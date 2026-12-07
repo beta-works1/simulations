@@ -30,35 +30,59 @@
 ==========================================================================
 -->
 <style>
+:root{
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-tick:#666; --c-rest:#5560d8; --c-string:#000; --c-pivot:#2236d8; --c-chart:#fff; --c-axis:#000; --c-shadow:rgba(0,0,0,.22);
+}
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-tick:#8d9aa8; --c-rest:#8b96ff; --c-string:#d8e0e8; --c-pivot:#9fb0ff; --c-chart:#0e141a; --c-axis:#e8eef4; --c-shadow:rgba(0,0,0,.6);
+}
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; height:100%; background:#fff; overflow:hidden; }
-body{ font-family:Arial,Helvetica,sans-serif; color:#000; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
 :focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
-/* Fixed 1024×618 sim, scaled to fit the window like a projector screen */
+/* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
 #stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:156px; }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-l{ left:12px; bottom:66px; width:156px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
 
 /* Panels */
-.panel{ background:rgb(230,230,230); border:1px solid #888; border-radius:6px; padding:7px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
-.between{ display:flex; justify-content:space-between; align-items:center; }
-.vbox{ background:#fff; border:1px solid #999; border-radius:3px; padding:1px 6px; min-width:64px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:#333; padding:0 2px; margin-top:4px; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid #333; border-radius:2px; background:#fff; cursor:pointer; font-size:9px; line-height:16px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
 .ctl + .ctl{ margin-top:10px; }
 .panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:center; gap:6px; min-height:19px; cursor:pointer; }
-label.chk input{ width:15px; height:15px; margin:0; accent-color:#000; }
-select{ font:inherit; font-size:12.5px; width:100%; margin-top:4px; border:1px solid #333; border-radius:3px; background:#fff; padding:1px 4px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+select{ font:inherit; font-size:12.5px; width:100%; height:24px; margin-top:6px; border:1px solid var(--track-border); border-radius:4px; background:var(--field); color:var(--text); padding:0 4px; }
 
 /* Sliders: thin track, upright thumb with a white centre line */
 input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:#bbb; border:1px solid #333; }
-input[type=range]::-moz-range-track{ height:3px; background:#bbb; border:1px solid #333; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
   background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
 input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
@@ -69,43 +93,48 @@ input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,
 input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 
 /* Bottom bar */
-.tbtn{ width:36px; height:36px; border:1px solid #555; border-radius:5px; background:#fff; cursor:pointer; padding:0; }
-.tbtn[aria-pressed="true"]{ border:2px solid #000; box-shadow:0 0 0 2px #fff inset; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; display:grid; place-items:center; }
-#playBtn{ width:38px; height:38px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:28px; height:28px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+.tbtn{ width:38px; height:38px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:pointer; padding:0; }
+.tbtn svg .ink{ stroke:var(--text); }
+.tbtn[aria-pressed="true"]{ border:2px solid var(--text); }
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
 #stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-#stopBtn{ width:36px; height:36px; }
+.speed label.chk{ min-height:20px; }
 
 /* Draggable tools */
-.tool{ background:linear-gradient(#8ab4f4,#3a6fd8); border:1px solid #1d3f8c; border-radius:7px; padding:6px; cursor:move; touch-action:none; color:#000; }
-.tool .read{ background:#fff; border:1px solid #333; border-radius:3px; font-size:20px; padding:1px 6px; font-variant-numeric:tabular-nums; text-align:center; min-width:96px; }
+.tool{ background:linear-gradient(#8ab4f4,#3a6fd8); border:1px solid #1d3f8c; border-radius:8px; padding:6px; cursor:move; touch-action:none; color:#000; text-align:center; }
+.tool .read{ background:#fff; border:1px solid #333; border-radius:4px; font-size:20px; height:30px; line-height:28px; padding:0 8px; font-variant-numeric:tabular-nums; min-width:110px; }
 .tool .read small{ font-size:13px; }
-.tool .tiny{ width:30px; height:24px; border:1px solid #333; border-radius:3px; background:#ddd; cursor:pointer; margin-top:5px; padding:0; }
-.tool .lbl{ color:#fff; font-weight:700; font-size:12px; margin-bottom:3px; }
+.tool .tiny{ width:32px; height:24px; border:1px solid #333; border-radius:4px; background:#e4e4e4; cursor:pointer; margin-top:6px; padding:0; font-size:12px; }
+.tool .lbl{ color:#fff; font-weight:700; font-size:12px; margin-bottom:4px; }
 
 /* Navigation bar */
-#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:#000; color:#fff; display:flex; align-items:center; gap:12px; padding:0 12px; }
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ border:1px solid #888; border-radius:5px; padding:2px 7px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
-#tTask{ font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#tHint{ font-size:12.5px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.nbtn{ font:inherit; font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
 
 /* Quiz dialog */
-dialog{ border:1px solid #888; border-radius:10px; padding:16px 20px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; }
-dialog::backdrop{ background:rgba(0,0,0,.45); }
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
 .q{ border:0; padding:0; margin:0 0 14px; }
 .q legend{ font-weight:700; margin-bottom:6px; padding:0; }
-.q button{ display:block; width:100%; text-align:start; font:inherit; margin-bottom:5px; padding:8px 12px; border:1px solid #888; border-radius:6px; background:#fff; cursor:pointer; }
-.q button.right{ border:2px solid #237A46; }
-.q button.wrong{ border:2px solid #A0173F; }
-.q p{ margin:4px 0 0; color:#46565F; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
@@ -113,7 +142,7 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
   <!-- top left: vectors + energy graph -->
-  <div class="abs" style="left:12px; top:8px; width:150px">
+  <div class="abs col-l">
     <div class="panel">
       <label class="chk"><input type="checkbox" id="cVel"><span data-t="velocity"></span>
         <svg width="22" height="12" style="margin-inline-start:auto"><path d="M1 4h12V0l8 6-8 6V8H1z" fill="rgb(41,253,46)" stroke="#000"/></svg></label>
@@ -127,7 +156,7 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
           <label class="chk"><input type="radio" name="esel" value="0" checked>1</label>
           <label class="chk"><input type="radio" name="esel" value="1">2</label>
         </div>
-        <canvas id="eChart" width="128" height="250" style="width:128px; height:250px; background:#fff; border:1px solid #888; border-radius:4px; display:block"></canvas>
+        <canvas id="eChart" width="134" height="250" style="width:134px; height:250px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px; display:block"></canvas>
         <div class="row" style="justify-content:center; margin-top:5px">
           <button type="button" class="arrowbtn" id="zOut" style="width:26px;height:22px;font-size:14px" aria-label="Zoom out">−</button>
           <button type="button" class="arrowbtn" id="zIn" style="width:26px;height:22px;font-size:14px" aria-label="Zoom in">+</button>
@@ -137,13 +166,13 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
   </div>
 
   <!-- top right: pendulum + world controls -->
-  <div class="abs" style="right:10px; top:8px; width:168px">
+  <div class="abs col-r">
     <div class="panel" id="pPanel"></div>
     <div class="panel" id="wPanel"></div>
   </div>
 
   <!-- bottom left: tools -->
-  <div class="panel abs" style="left:12px; bottom:66px; width:150px">
+  <div class="panel abs dock-l">
     <label class="chk"><input type="checkbox" id="cRuler"><span data-t="ruler"></span></label>
     <label class="chk"><input type="checkbox" id="cWatch"><span data-t="stopwatch"></span></label>
     <label class="chk"><input type="checkbox" id="cTimer"><span data-t="periodTimer"></span></label>
@@ -151,24 +180,24 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
   </div>
 
   <!-- bottom centre: one/two pendulums, stop, play/step, speed -->
-  <div class="abs row" style="left:330px; bottom:68px; gap:10px">
+  <div class="abs row dock-c" style="gap:8px">
     <button type="button" class="tbtn" id="one" aria-label="One pendulum">
-      <svg viewBox="0 0 36 36" width="34" height="34"><path d="M18 3v20" stroke="#000"/><rect x="13" y="21" width="10" height="12" fill="#2236d8" stroke="#000"/></svg></button>
+      <svg viewBox="0 0 36 36" width="34" height="34"><path class="ink" d="M18 3v20"/><rect x="13" y="21" width="10" height="12" fill="#2236d8" stroke="#000"/></svg></button>
     <button type="button" class="tbtn" id="two" aria-label="Two pendulums">
-      <svg viewBox="0 0 36 36" width="34" height="34"><path d="M18 3l-8 18M18 3l8 14" stroke="#000"/><rect x="5" y="20" width="9" height="11" fill="#2236d8" stroke="#000"/><rect x="22" y="16" width="9" height="11" fill="#c8141e" stroke="#000"/></svg></button>
-    <span style="width:20px"></span>
+      <svg viewBox="0 0 36 36" width="34" height="34"><path class="ink" d="M18 3l-8 18M18 3l8 14"/><rect x="5" y="20" width="9" height="11" fill="#2236d8" stroke="#000"/><rect x="22" y="16" width="9" height="11" fill="#c8141e" stroke="#000"/></svg></button>
+    <span class="sep"></span>
     <button type="button" class="tbtn" id="stopBtn"><svg viewBox="0 0 36 36" width="34" height="34"><rect x="9" y="9" width="18" height="18" rx="2" fill="#e11" stroke="#700"/></svg></button>
-    <span style="width:24px"></span>
+    <span class="sep"></span>
     <button type="button" class="round" id="playBtn"></button>
     <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span style="width:14px"></span>
-    <div>
+    <span class="sep"></span>
+    <div class="speed">
       <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
       <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
     </div>
   </div>
 
-  <button type="button" class="round abs" id="resetBtn" style="right:26px; bottom:68px">
+  <button type="button" class="round abs dock-r" id="resetBtn">
     <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
 
   <!-- draggable measuring tools -->
@@ -192,6 +221,7 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
     </div>
     <button type="button" class="nbtn primary" id="gBtn"></button>
     <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
     <button type="button" class="nbtn" id="langBtn"></button>
   </nav>
   <p class="sr" id="narr" aria-live="polite"></p>
@@ -199,9 +229,9 @@ dialog::backdrop{ background:rgba(0,0,0,.45); }
 
 <dialog id="quizDlg">
   <div class="between"><h2 data-t="quizTitle" style="margin:0 0 12px; font-size:19px"></h2>
-    <button type="button" class="nbtn" id="quizClose" style="background:#fff;color:#000" data-t="close"></button></div>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
   <div id="quizBody"></div>
-  <div class="between"><b id="score"></b><button type="button" class="nbtn" style="background:#fff;color:#000" id="againBtn" data-t="again"></button></div>
+  <div class="between"><b id="score"></b><button type="button" class="nbtn" id="againBtn" data-t="again"></button></div>
 </dialog>
 
 <script>
@@ -253,7 +283,7 @@ en: {
   narrPeriod:"Pendulum {who}: one full swing took {T} seconds.",
   narrDrag:"Holding bob {who} at {deg} degrees. Let go to start.",
   stageLabel:"Pendulum scene. Drag a bob to pull it aside and let go. Arrow keys move bob 1 by 5 degrees; space plays or pauses.",
-  quiz:"Quiz", quizTitle:"Check your understanding", score:"Score: {n} / 5", again:"Try again", close:"Close", lang:"اردو",
+  quiz:"Quiz", quizTitle:"Check your understanding", score:"Score: {n} / 5", again:"Try again", close:"Close", lang:"اردو", dark:"Dark mode", light:"Light mode",
   play:"Play", pause:"Pause", step:"Step", reset:"Reset all", stop:"Stop the pendulums",
   quizQ:[
     {q:"You double the mass of the bob. What happens to the period?", o:["It doubles","It halves","It stays the same"], a:2,
@@ -294,7 +324,7 @@ ur: {
   narrPeriod:"پینڈولم {who}: ایک پورے جھولے میں {T} سیکنڈ لگے۔",
   narrDrag:"گولا {who} {deg} درجے پر تھاما ہوا ہے۔ شروع کرنے کے لیے چھوڑ دیں۔",
   stageLabel:"پینڈولم کا منظر۔ گولے کو کھینچ کر چھوڑیں۔ تیر والے بٹن گولا 1 کو 5 درجے ہلاتے ہیں۔",
-  quiz:"کوئز", quizTitle:"اپنی سمجھ جانچیں", score:"اسکور: {n} / 5", again:"دوبارہ کوشش کریں", close:"بند کریں", lang:"English",
+  quiz:"کوئز", quizTitle:"اپنی سمجھ جانچیں", score:"اسکور: {n} / 5", again:"دوبارہ کوشش کریں", close:"بند کریں", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
   play:"چلائیں", pause:"روکیں", step:"ایک قدم", reset:"سب دوبارہ", stop:"پینڈولم روکیں",
   quizQ:[
     {q:"آپ گولے کی کمیت دگنی کر دیتے ہیں۔ دورانیے کا کیا ہوتا ہے؟", o:["دگنا ہو جاتا ہے","آدھا ہو جاتا ہے","وہی رہتا ہے"], a:2,
@@ -320,7 +350,7 @@ const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
    STATE
    ====================================================================== */
 function pend(L, m){
-  return { L, m, th:rad(CONFIG.START_DEG), om:0, lastCross:null, cycMax:0, period:null, amp:rad(CONFIG.START_DEG), therm:0, trace:[], done:null, fade:0 };
+  return { L, m, th:rad(CONFIG.START_DEG), om:0, target:null, settle:false, ampShow:0, ghost:[], lastCross:null, cycMax:0, period:null, amp:rad(CONFIG.START_DEG), therm:0, trace:[], done:null, fade:0 };
 }
 function initial(){
   return {
@@ -340,30 +370,40 @@ function invalidate(i){
   const p = S.p[i]; p.lastCross = null; p.cycMax = 0; p.period = null; p.trace = []; p.done = null;
 }
 function release(i, d){
-  const p = S.p[i]; p.th = rad(d); p.om = 0; p.amp = Math.abs(p.th); p.therm = 0; invalidate(i);
+  const p = S.p[i]; p.th = rad(d); p.om = 0; p.settle = false; p.amp = Math.abs(p.th); p.therm = 0; invalidate(i);
   G.released = true; S.running = true;
 }
 function energy(p){
   const v = p.L * p.om;
   return { pe: p.m * S.g * p.L * (1 - Math.cos(p.th)), ke: 0.5 * p.m * v * v, therm: p.therm };
 }
-function alpha(p){ return -(S.g / p.L) * Math.sin(p.th) - S.fr * p.om; }
+function accel(p, th, om){ return -(S.g / p.L) * Math.sin(th) - S.fr * om; }
+function alpha(p){ return accel(p, p.th, p.om); }
+/* Runge–Kutta 4: keeps the swing height steady over many minutes instead of slowly gaining energy. */
+function rk4(p, h){
+  const a1 = accel(p, p.th, p.om),                   v1 = p.om;
+  const a2 = accel(p, p.th + v1*h/2, p.om + a1*h/2), v2 = p.om + a1*h/2;
+  const a3 = accel(p, p.th + v2*h/2, p.om + a2*h/2), v3 = p.om + a2*h/2;
+  const a4 = accel(p, p.th + v3*h,   p.om + a3*h),   v4 = p.om + a3*h;
+  p.th += h/6 * (v1 + 2*v2 + 2*v3 + v4);
+  p.om += h/6 * (a1 + 2*a2 + 2*a3 + a4);
+}
+const STEP_H = 1/480;   // physics step (s) — small enough that the period timer is exact to 0.01 s
 function step(dt){
-  const n = Math.ceil(dt / 0.002), h = dt / n;
+  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
   for (let i = 0; i < S.count; i++){
     const p = S.p[i];
-    if (S.drag === i) continue;
+    if (S.drag === i || p.settle) continue;
     for (let k = 0; k < n; k++){
-      /* Gravity pulls the bob back to the middle; mass is not in this line,
+      /* Gravity pulls the bob back to the middle; mass is not in this rule,
          which is why mass does not change the period. */
       const omBefore = p.om, thBefore = p.th;
-      p.om += alpha(p) * h;
-      p.th += p.om * h;
-      p.therm += p.m * p.L * p.L * S.fr * p.om * p.om * h;   // energy friction turns into heat
-      if (omBefore * p.om < 0) p.amp = Math.abs(p.th);       // turning point = how far it swings
+      rk4(p, h);
+      p.therm += p.m * p.L * p.L * S.fr * 0.25 * (omBefore + p.om) ** 2 * h;   // energy friction turns into heat
+      if (omBefore * p.om < 0) p.amp = Math.abs(p.th);                         // turning point = how far it swings
       p.cycMax = Math.max(p.cycMax, Math.abs(p.th));
       if (thBefore < 0 && p.th >= 0){
-        const tc = S.t + (k + 1) * h;
+        const tc = S.t + (k + (-thBefore / (p.th - thBefore))) * h;           // exact moment it passed the middle
         if (p.lastCross !== null && p.cycMax > 0.01){
           p.period = tc - p.lastCross;
           p.done = p.trace; p.fade = 1;
@@ -378,6 +418,18 @@ function step(dt){
   if (S.sw.on) S.sw.t += dt;
   S.t += dt;
 }
+/* Things that should glide even while paused: dragging, the Stop button, the swing markers, the motion trail. */
+function animate(dt, now){
+  const ease = r => 1 - Math.exp(-dt * r);
+  for (let i = 0; i < 2; i++){
+    const p = S.p[i];
+    if (S.drag === i && p.target !== null) p.th += (p.target - p.th) * ease(30);
+    if (p.settle){ p.th += -p.th * ease(9); p.om = 0; if (Math.abs(p.th) < 0.002){ p.th = 0; p.settle = false; } }
+    p.ampShow += (p.amp - p.ampShow) * ease(14);
+    const b = bob(i); p.ghost.push({ x:b.x, y:b.y, t:now });
+    while (p.ghost.length && now - p.ghost[0].t > 220) p.ghost.shift();
+  }
+}
 function onPeriod(i, period, amp){
   el("narr").textContent = T("narrPeriod", { who:i+1, T:period.toFixed(2) });
   if (!G.done && G.i < TASKS.length && TASKS[G.i].check({ i, T:period, amp })){ G.done = true; renderGuide(); }
@@ -389,6 +441,11 @@ function onPeriod(i, period, amp){
 const W = 1024, H = 564, PIV = { x:512, y:16 }, PPM = 400, PROT = 100;
 const COLORS = [ ["#00008c","#8080ff","#0000ff"], ["#8c0000","#ff8080","#ff0000"] ];
 const stage = el("stage"), ctx = stage.getContext("2d");
+let C = {};
+function readTheme(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["stage","c-tick","c-rest","c-string","c-pivot","c-chart","c-axis","c-shadow"]) C[k] = cs.getPropertyValue("--"+k).trim();
+}
 let K = 1;
 function bob(i){
   const p = S.p[i], L = p.L * PPM, w = 20 + 18 * Math.cbrt(p.m);
@@ -422,7 +479,10 @@ function drawBob(i){
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(-p.th);
   const g = ctx.createLinearGradient(-b.w/2, 0, b.w/2, 0);
   g.addColorStop(0, d); g.addColorStop(0.45, l); g.addColorStop(1, d);
+  ctx.shadowColor = C["c-shadow"]; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
   ctx.fillStyle = g; ctx.fillRect(-b.w/2, -b.h/2, b.w, b.h);
+  ctx.shadowColor = "transparent";
+  if (S.drag === i){ ctx.strokeStyle = "rgba(255,200,0,.9)"; ctx.lineWidth = 3; ctx.strokeRect(-b.w/2 - 3, -b.h/2 - 3, b.w + 6, b.h + 6); ctx.lineWidth = 1; }
   ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.moveTo(-b.w/2, -b.h*0.2); ctx.lineTo(b.w/2, -b.h*0.2); ctx.stroke();
   ctx.strokeStyle = mid; ctx.strokeRect(-b.w/2, -b.h/2, b.w, b.h);
   ctx.fillStyle = "#fff"; ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -431,10 +491,10 @@ function drawBob(i){
 }
 function draw(){
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
 
   /* protractor: fine degree ticks around the pivot */
-  ctx.strokeStyle = "#666"; ctx.lineWidth = 1;
+  ctx.strokeStyle = C["c-tick"]; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(PIV.x, PIV.y, PROT, 0, Math.PI); ctx.stroke();
   for (let d = -90; d <= 90; d++){
     const a = rad(d), t = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4;
@@ -443,14 +503,14 @@ function draw(){
     ctx.lineTo(PIV.x + (PROT+t)*Math.sin(a), PIV.y + (PROT+t)*Math.cos(a)); ctx.stroke();
   }
   /* rest line */
-  ctx.setLineDash([4,5]); ctx.strokeStyle = "#5560d8"; ctx.lineWidth = 1.5;
+  ctx.setLineDash([4,5]); ctx.strokeStyle = C["c-rest"]; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(PIV.x, PIV.y); ctx.lineTo(PIV.x, PIV.y + PPM*CONFIG.L_MAX + 40); ctx.stroke(); ctx.setLineDash([]);
 
   for (let i = 0; i < S.count; i++){
     const p = S.p[i], col = COLORS[i][2];
     /* swing-limit markers on the protractor */
-    if (p.amp > 0.01) for (const s of [-1, 1]){
-      const a = s * p.amp;
+    if (p.ampShow > 0.01) for (const s of [-1, 1]){
+      const a = s * p.ampShow;
       ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
       ctx.moveTo(PIV.x + (PROT-8)*Math.sin(a), PIV.y + (PROT-8)*Math.cos(a));
       ctx.lineTo(PIV.x + (PROT+10)*Math.sin(a), PIV.y + (PROT+10)*Math.cos(a)); ctx.stroke();
@@ -467,13 +527,24 @@ function draw(){
     }
   }
   if (S.ruler) drawRuler();
+  /* motion trail: a short fading streak behind each moving bob */
+  if (!REDUCED) for (let i = 0; i < S.count; i++){
+    const g = S.p[i].ghost, now = performance.now();
+    ctx.lineCap = "round";
+    for (let k = 1; k < g.length; k++){
+      const a = 1 - (now - g[k].t) / 220; if (a <= 0) continue;
+      ctx.strokeStyle = COLORS[i][2]; ctx.globalAlpha = a * 0.28; ctx.lineWidth = bob(i).w * 0.55 * a;
+      ctx.beginPath(); ctx.moveTo(g[k-1].x, g[k-1].y); ctx.lineTo(g[k].x, g[k].y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.lineCap = "butt";
+  }
   for (let i = S.count - 1; i >= 0; i--){
     const b = bob(i);
-    ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PIV.x, PIV.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = C["c-string"]; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(PIV.x, PIV.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     drawBob(i);
   }
-  ctx.strokeStyle = "#2236d8"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 4, 0, 7); ctx.stroke();
-  ctx.fillStyle = "#2236d8"; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 1.5, 0, 7); ctx.fill();
+  ctx.strokeStyle = C["c-pivot"]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 4, 0, 7); ctx.stroke();
+  ctx.fillStyle = C["c-pivot"]; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 1.5, 0, 7); ctx.fill();
 
   /* vectors: velocity along the swing, acceleration toward where gravity and the string pull */
   for (let i = 0; i < S.count; i++){
@@ -490,16 +561,18 @@ const eCan = el("eChart"), ectx = eCan.getContext("2d");
 function drawEnergy(){
   if (!S.energy) return;
   const c = ectx, p = S.p[S.eSel], e = energy(p), base = 196, k = 60 * S.zoom;
-  c.clearRect(0,0,128,250);
-  c.fillStyle = COLORS[S.eSel][2]; c.font = "bold 11px Arial"; c.textAlign = "center"; c.fillText(T("mass") + " " + (S.eSel+1), 64, 12);
-  c.strokeStyle = "#000"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(10, base); c.lineTo(122, base); c.moveTo(12, base); c.lineTo(12, 22); c.stroke();
-  c.beginPath(); c.moveTo(8, 28); c.lineTo(12, 20); c.lineTo(16, 28); c.fill();
+  c.clearRect(0,0,134,250);
+  c.fillStyle = S.eSel ? "#ff5a5a" : (C["c-pivot"]); c.font = "bold 11px Arial"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(T("mass") + " " + (S.eSel+1), 67, 14);
+  c.strokeStyle = C["c-axis"]; c.fillStyle = C["c-axis"]; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(12, base); c.lineTo(124, base); c.moveTo(14, base); c.lineTo(14, 24); c.stroke();
+  c.beginPath(); c.moveTo(10, 30); c.lineTo(14, 22); c.lineTo(18, 30); c.fill();
   const bar = (x, vals) => { let y = base; for (const [v, col] of vals){ const hgt = Math.min(v*k, y - 22); c.fillStyle = col; c.fillRect(x, y - hgt, 18, hgt); y -= hgt; } };
-  const cols = { ke:"rgb(31,202,46)", pe:"rgb(55,132,213)", therm:"rgb(253,87,31)", total:"#000" };
-  bar(22, [[e.ke, cols.ke]]); bar(47, [[e.pe, cols.pe]]); bar(72, [[e.therm, cols.therm]]);
-  bar(97, [[e.ke, cols.ke], [e.pe, cols.pe], [e.therm, cols.therm]]);
+  const cols = { ke:"rgb(31,202,46)", pe:"rgb(55,132,213)", therm:"rgb(253,87,31)", total:C["c-axis"] };
+  // four 18px bars on a 26px pitch, centred between the axis and the right edge
+  bar(25, [[e.ke, cols.ke]]); bar(51, [[e.pe, cols.pe]]); bar(77, [[e.therm, cols.therm]]);
+  bar(103, [[e.ke, cols.ke], [e.pe, cols.pe], [e.therm, cols.therm]]);
   c.font = "bold 11px Arial";
-  [["ke",31],["pe",56],["therm",81],["total",106]].forEach(([key, x]) => {
+  [["ke",34],["pe",60],["therm",86],["total",112]].forEach(([key, x]) => {
     c.save(); c.translate(x, base + 6); c.rotate(-Math.PI/2); c.textAlign = "right"; c.textBaseline = "middle";
     c.fillStyle = cols[key]; c.fillText(T(key), 0, 0); c.restore();
   });
@@ -526,7 +599,7 @@ function sliderCtl(c){
   const id = c.id;
   return `<div class="ctl">
     <div class="between"><h3 id="h_${id}"></h3>${c.box ? `<span class="vbox" id="o_${id}"></span>` : ""}</div>
-    <div class="ends"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
+    <div class="ends${c.arrows ? " arrows" : ""}"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
     <div class="row">${c.arrows ? `<button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="−">◀</button>` : ""}
       <input type="range" id="s_${id}" class="${c.cls||""}" min="${c.min}" max="${c.max}" step="${c.step}" aria-labelledby="h_${id}">
       ${c.arrows ? `<button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+">▶</button>` : ""}</div>
@@ -579,7 +652,7 @@ el("zIn").addEventListener("click", () => { S.zoom = Math.min(8, S.zoom * 1.5); 
 el("zOut").addEventListener("click", () => { S.zoom = Math.max(0.125, S.zoom / 1.5); });
 el("one").addEventListener("click", () => { S.count = 1; sync(); });
 el("two").addEventListener("click", () => { S.count = 2; invalidate(1); sync(); });
-el("stopBtn").addEventListener("click", () => { for (const i of [0,1]){ const p = S.p[i]; p.th = 0; p.om = 0; p.amp = 0; invalidate(i); } });
+el("stopBtn").addEventListener("click", () => { for (const i of [0,1]){ const p = S.p[i]; p.settle = true; p.om = 0; p.amp = 0; invalidate(i); } });
 el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
 el("stepBtn").addEventListener("click", () => { step(1/60); readouts(); });
 el("spdN").addEventListener("change", () => { S.slow = false; });
@@ -598,15 +671,15 @@ function worldPtr(e){
 }
 function dragBob(e){
   const q = worldPtr(e), i = S.drag, p = S.p[i];
-  p.th = clamp(Math.atan2(q.x - PIV.x, Math.max(1, q.y - PIV.y)), -rad(CONFIG.MAX_DEG), rad(CONFIG.MAX_DEG)); p.om = 0;
-  p.amp = Math.abs(p.th);
-  el("narr").textContent = T("narrDrag", { who:i+1, deg:Math.round(deg(p.th)) });
+  p.target = clamp(Math.atan2(q.x - PIV.x, Math.max(1, q.y - PIV.y)), -rad(CONFIG.MAX_DEG), rad(CONFIG.MAX_DEG));
+  p.om = 0; p.settle = false; p.amp = Math.abs(p.target);
+  el("narr").textContent = T("narrDrag", { who:i+1, deg:Math.round(deg(p.target)) });
 }
 stage.addEventListener("pointerdown", e => {
   const q = worldPtr(e);
   for (let i = 0; i < S.count; i++){
     const b = bob(i);
-    if (Math.hypot(q.x - b.x, q.y - b.y) < b.h * 0.75){ S.drag = i; stage.setPointerCapture(e.pointerId); dragBob(e); return; }
+    if (Math.hypot(q.x - b.x, q.y - b.y) < b.h * 0.75){ S.drag = i; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragBob(e); return; }
   }
   const r = S.rulerPos;
   if (S.ruler && q.x >= r.x && q.x <= r.x + 34 && q.y >= r.y && q.y <= r.y + PPM + 16){
@@ -624,7 +697,7 @@ stage.addEventListener("pointermove", e => {
   }
 });
 function endDrag(){
-  if (S.drag >= 0){ release(S.drag, deg(S.p[S.drag].th)); S.drag = -1; readouts(); }
+  if (S.drag >= 0){ const p = S.p[S.drag]; release(S.drag, deg(p.target ?? p.th)); p.target = null; S.drag = -1; stage.style.cursor = "grab"; readouts(); }
   rulerGrab = null;
 }
 stage.addEventListener("pointerup", endDrag);
@@ -721,7 +794,7 @@ function layout(){
   stage.width = Math.round(W * K); stage.height = Math.round(H * K);
   stage.style.width = W + "px"; stage.style.height = H + "px";
   const ek = Math.min(2, devicePixelRatio || 1) * scale;
-  eCan.width = Math.round(128 * ek); eCan.height = Math.round(250 * ek); ectx.setTransform(ek,0,0,ek,0,0);
+  eCan.width = Math.round(134 * ek); eCan.height = Math.round(250 * ek); ectx.setTransform(ek,0,0,ek,0,0);
 }
 function applyLang(){
   const ur = LANG === "ur";
@@ -738,20 +811,43 @@ function applyLang(){
   el("resetBtn").setAttribute("aria-label", T("reset")); el("stopBtn").setAttribute("aria-label", T("stop")); el("stepBtn").setAttribute("aria-label", T("step"));
   stage.setAttribute("aria-label", T("stageLabel"));
   document.title = T("title");
-  renderGuide(); buildQuiz(); sync();
+  renderGuide(); buildQuiz(); sync(); themeLabel();
 }
 el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
 
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let last = 0, lastDraw = 0, lastRead = 0;
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
   if (S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
+  animate(dt, now);
   if (!REDUCED || now - lastDraw > 250){ draw(); drawEnergy(); lastDraw = now; }   // reduced motion: still pictures
   if (now - lastRead > 50){ readouts(); lastRead = now; }
   requestAnimationFrame(frame);
 }
-buildControls(); layout(); applyLang();
+readTheme(); buildControls(); layout(); applyLang();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
