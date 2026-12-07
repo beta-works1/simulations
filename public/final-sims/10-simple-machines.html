@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<title>Simple Machines: Levers, Pulleys &amp; Mechanical Advantage — PCTB Class 8 Science</title>
+<title>Simple Machines — Class 8 Science</title>
 <!--
 ==========================================================================
- SIMPLE MACHINES: LEVERS, PULLEYS & MECHANICAL ADVANTAGE  ·  Sim 10 of 10
+ SIMPLE MACHINES: LEVERS, PULLEYS & MECHANICAL ADVANTAGE  ·  Sim 10
  PCTB / SNC Class 8 General Science — Work, Energy and Simple Machines
+
+ Layout follows the same "lab bench" shell as the Pendulum Lab: a fixed
+ 1024×618 bench scaled to the window, floating control panels, and a black
+ task bar along the bottom.
 
  LEARNING OBJECTIVES
    1. A machine does not shrink the work. It trades force for distance
@@ -41,236 +44,209 @@
    extra effort multiplier in Mode 2. ARM_MIN stops the fulcrum sitting
    on the load. If effort FORCE falls while effort DISTANCE stays flat
    as the fulcrum moves, that is the send-back bug.
+   Everything works with no internet: save this one file.
 
  No error dialogs. A poorly placed fulcrum just will not lift.
 ==========================================================================
 -->
 <style>
 :root{
-  --accent:#1F6FD0; --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
-  --panel:#FFFFFF; --panel-2:#F2F4F5; --panel-border:#8A8A8A;
-  --text:#14202A; --text-2:#46565F; --text-3:#71828C;
-  --effort:#1F6FD0; --load:#C45C12; --fulc:#237A46;
-  --board:#EEF2F4; --grid:#D3DBDF; --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14); --focus:#14202A; --on-accent:#FFFFFF;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-text:#000; --c-text2:#46565F; --c-bar:#14202A; --c-ground:#c3ccd2; --c-wheel:#fff; --c-beam:#46565F; --c-on:#fff;
+  --c-effort:#1F6FD0; --c-load:#C45C12; --c-fulc:#237A46; --c-warn:#8C5A05; --c-crit:#A0173F;
+  --c-chart:#fff; --c-axis:#666; --c-off:#d3d9de;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0; --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
-  --panel:#1A2126; --panel-2:#242D33; --panel-border:#5F6C74;
-  --text:#F1F5F7; --text-2:#C3CFD5; --text-3:#95A4AD;
-  --effort:#4E9BF0; --load:#F0A040; --fulc:#4FB27A;
-  --board:#131A1F; --grid:#26313A; --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5); --focus:#FFFFFF; --on-accent:#0B1220;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-text:#e8eef4; --c-text2:#aebbc8; --c-bar:#d8e0e8; --c-ground:#3a4756; --c-wheel:#1d252f; --c-beam:#8f9eae; --c-on:#0b1220;
+  --c-effort:#5aa6ff; --c-load:#F0A040; --c-fulc:#4FB27A; --c-warn:#D9A93F; --c-crit:#ff6f9a;
+  --c-chart:#0e141a; --c-axis:#8d9aa8; --c-off:#3a4756;
 }
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{ font-family:var(--font); background:var(--panel-2); color:var(--text); font-size:16px; line-height:1.45; overflow-x:hidden; }
-:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
-:root[dir="rtl"] body{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
-.head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; padding:2px 2px 10px; }
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; }
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
-.guide{
-  background:var(--panel); border:2px solid var(--accent); border-radius:var(--radius);
-  padding:10px 13px; margin-bottom:10px;
-  display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{ min-width:72px; padding:6px 10px; border-radius:9px; text-align:center; background:var(--panel-2); border:1px solid var(--panel-border); }
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{ font-size:20px; font-weight:700; font-family:var(--mono); font-variant-numeric:tabular-nums; }
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ font-size:13.5px; padding:0 12px; }
-.btn[aria-pressed="true"]{ box-shadow:inset 0 0 0 2px var(--focus); }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center; background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
-.main{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:10px; align-items:start; }
-@media (max-width:1080px){ .main{ grid-template-columns:1fr; } }
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; flex-wrap:wrap; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 12px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
-.stage{ border:1px solid var(--panel-border); border-radius:var(--radius); overflow:hidden; background:var(--board); }
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; }
-.stage__bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline); }
-.reads{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.read{ background:var(--panel-2); border:1px solid var(--hairline); border-radius:9px; padding:8px 10px; }
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{ font-family:var(--mono); font-size:18px; font-variant-numeric:tabular-nums; font-weight:700; }
-.read--ma .read__v{ color:var(--accent); }
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.row{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
-.row label{ font-size:13.5px; font-weight:700; color:var(--text-2); min-width:92px; }
-.val{ font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:14px; min-width:52px; }
-#tGraphCvs{ display:block; width:100%; height:176px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
-.legend{ display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:var(--text-2); align-items:center; }
-.leg-f, .leg-d{ display:inline-flex; align-items:center; gap:6px; }
-.leg-f i, .leg-d i{ display:block; background:currentColor; border-radius:2px; }
-.leg-f i{ width:22px; height:10px; color:var(--effort); }
-.leg-d i{ width:36px; height:3px; color:var(--warn); }
-.screen{ display:none; } .screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{ display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px; background:var(--panel-2); border-inline-start:5px solid var(--panel-border); }
-.fb.show{ display:block; } .fb.ok{ border-inline-start-color:var(--good); } .fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px; flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{ cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px; color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700; padding:5px 11px; min-height:44px; }
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
-input[type=range]{ -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer; flex:1; min-width:80px; }
-input[type=range]::-webkit-slider-runnable-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-moz-range-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:30px; margin-top:-12px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
-input[type=range]::-moz-range-thumb{ width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
-.pz{ padding:8px 10px; border-radius:9px; background:var(--panel-2); border:1px solid var(--hairline); font-size:14.5px; margin:0 0 8px; }
-@media (prefers-reduced-motion:reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:200px; }
+.col-r{ right:12px; top:12px; width:200px; }
+.dock-t{ left:224px; right:224px; top:12px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
+
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.ctl, .grp + .grp, .grp + .chk, .pz + .grp{ margin-top:8px; }
+.panel + .panel{ margin-top:8px; }
+label.chk{ display:flex; align-items:flex-start; gap:7px; min-height:22px; padding-top:3px; cursor:pointer; line-height:15px; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+.hold{ width:100%; height:32px; margin-top:10px; font-size:13px; font-weight:700; border-radius:6px; border:1px solid #a35b00; background:#f7a11a; color:#000; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
+.hold:active{ background:#e3820a; }
+.hold.next{ background:#2fa35a; border-color:#1d6b3a; color:#fff; }
+.pz{ margin:4px 0 0; font-size:12px; line-height:15px; }
+.pzmax{ margin-top:6px; font-size:12px; }
+
+/* Readings */
+.reads{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:4px; }
+.read{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:3px 6px; min-width:0; }
+.read.wide{ grid-column:span 2; display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+.read .k{ font-size:10.5px; line-height:12px; color:var(--text-2); }
+.read .v{ font-size:14px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.read.ma .v{ color:var(--c-effort); }
+#narr{ margin:0; font-size:13px; line-height:17px; min-height:51px; }
+.legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:11.5px; color:var(--text-2); }
+.legend span{ display:inline-flex; align-items:center; gap:6px; }
+.legend i{ display:block; border-radius:2px; }
+.note{ margin:4px 0 0; font-size:10.5px; line-height:13px; color:var(--text-2); }
+
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#C45C12 0 42%,#fff 42% 58%,#C45C12 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#C45C12 0 42%,#fff 42% 58%,#C45C12 58%); cursor:pointer; }
+
+/* Bottom controls */
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speed label.chk{ min-height:20px; padding-top:2px; }
+
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:17px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+/* long tasks may wrap to two lines; the hint keeps one line (full text in its tooltip) */
+#tTask{ font-weight:700; font-size:12.5px; line-height:15px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#tHint{ font-size:11.5px; line-height:14px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Simple Machines</h1>
-    <p class="head__sub" id="tSub">Less force always costs more distance. That trade is mechanical advantage — not a free gain.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img"></canvas>
+
+  <!-- top left: machine + its options -->
+  <div class="abs col-l" id="colL">
+    <div class="panel" role="radiogroup" aria-labelledby="h_mode">
+      <h3 id="h_mode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
     </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
-    </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-  <div class="main">
-    <div>
-      <div class="tray" id="modeTray"></div>
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Lever and pulley bench" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">Drag the fulcrum. Watch effort force and effort distance move in opposite directions. A fat short arrow is a big force over a short move. A thin long arrow is a small force over a long move.</p>
-        </div>
-        <div class="stage__bar">
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1" style="width:96px" aria-label="Speed" />
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:10px" id="modeOpts"></div>
-    </div>
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live readings</h2>
-        <div class="reads" aria-live="polite">
-          <div class="read"><div class="read__k" id="kA">Effort force</div><div class="read__v" id="rA">—</div></div>
-          <div class="read"><div class="read__k" id="kB">Load force</div><div class="read__v" id="rB">—</div></div>
-          <div class="read"><div class="read__k" id="kC">Effort distance</div><div class="read__v" id="rC">—</div></div>
-          <div class="read"><div class="read__k" id="kD">Load height</div><div class="read__v" id="rD">—</div></div>
-          <div class="read read--ma"><div class="read__k" id="kE">Mechanical advantage</div><div class="read__v" id="rE">—</div></div>
-          <div class="read"><div class="read__k" id="kF">Lift</div><div class="read__v" id="rF">—</div></div>
-        </div>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-        <div class="legend" aria-hidden="true">
-          <span class="leg-f"><i></i><span id="legF">fat + short = large force, small move</span></span>
-          <span class="leg-d"><i></i><span id="legD">thin + long = small force, large move</span></span>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">The trade-off</h2>
-        <canvas id="tGraphCvs" role="img" aria-label="Effort force versus effort distance. The point slides along constant work."></canvas>
-        <p class="graph-note" id="tGraphNote">Force down, distance up. Same work. Never one without the other.</p>
-      </div>
+    <div class="panel" id="opts"></div>
+  </div>
+
+  <!-- top centre: what is happening, in words -->
+  <div class="panel abs dock-t" id="narrBox">
+    <p id="narr" aria-live="polite"></p>
+    <div class="legend" aria-hidden="true">
+      <span><i style="width:22px;height:10px;background:var(--c-effort)"></i><span data-t="legF"></span></span>
+      <span><i style="width:36px;height:3px;background:var(--c-warn)"></i><span data-t="legD"></span></span>
     </div>
   </div>
+
+  <!-- top right: live numbers + trade-off graph -->
+  <div class="abs col-r" id="colR">
+    <div class="panel">
+      <h3 data-t="readings"></h3>
+      <div class="reads" aria-live="polite">
+        <div class="read"><div class="k" data-t="effortF"></div><div class="v" id="rA"></div></div>
+        <div class="read"><div class="k" data-t="loadF"></div><div class="v" id="rB"></div></div>
+        <div class="read"><div class="k" data-t="effortD"></div><div class="v" id="rC"></div></div>
+        <div class="read"><div class="k" data-t="loadD"></div><div class="v" id="rD"></div></div>
+        <div class="read wide ma"><div class="k" data-t="ma"></div><div class="v" id="rE"></div></div>
+        <div class="read wide"><div class="k" data-t="lift"></div><div class="v" id="rF"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-t="graph"></h3>
+      <canvas id="gCvs" role="img" style="width:180px; height:90px; display:block; margin-top:4px; border:1px solid var(--panel-border); border-radius:4px"></canvas>
+      <p class="note" data-t="graphNote"></p>
+    </div>
+  </div>
+
+  <!-- bottom centre: play/step, speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="round" id="playBtn"></button>
+    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="speed" role="radiogroup" id="spdGrp">
+      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="resetBtn">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="navTitle"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Simple Machines</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz" type="button">Quiz</button>
-</nav>
-</div>
+
+<dialog id="quizDlg">
+  <div class="between"><h2 data-t="quizTitle" style="margin:0; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p data-t="quizSub" style="margin:4px 0 12px; color:var(--dlg-2)"></p>
+  <div id="quizBody"></div>
+  <div class="between"><b id="score"></b><button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG
+   CONFIG — teachers may edit these numbers
    Effort force Fe and effort distance dE are locked together:
    Fe × dE = load × lift height (ideal). Sliding the fulcrum MUST
    move both numbers — never only one.
@@ -284,7 +260,7 @@ const CONFIG = {
   LOAD_MAX: 200,
   LOAD0: 90,
   PULL_SPEED: 55,    // cm of rope per second while holding Pull
-  SAMPLE_DT: 0.12
+  SLOW: 0.25         // "Slow" speed factor
 };
 
 const TOOLS = {
@@ -304,19 +280,21 @@ const PUZZLES = [
 const STRANDS = { fixed:1, movable:2, block:3 };
 
 /* ======================================================================
-   2. STRINGS
+   STRINGS — every word the student sees
    ====================================================================== */
 const STRINGS = {
   en: {
     title:"Simple Machines: Levers, Pulleys & Mechanical Advantage",
-    sub:"Less force always costs more distance. Mechanical advantage is a trade, not extra force from nowhere.",
-    navTitle:"Simple Machines", bench:"Bench", quiz:"Quiz", lang:"اردو", dim:"Dim room", bright:"Bright room",
+    navTitle:"Simple Machines", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode", close:"Close",
+    mode:"Machine", tool:"Tool", normal:"Normal", slow:"Slow", finish:"Finish",
+    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
+    keys:"Arrow keys move the fulcrum; hold Space to lift.",
     play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset",
     readings:"Live readings", graph:"The trade-off (constant work)",
     graphNote:"As you slide the fulcrum, the point moves along a curve of the same work: effort force × effort distance stays equal to load × load height.",
     boardDesc:"Drag the fulcrum along the bar. Effort force and effort distance must move in opposite directions. Fat short arrows mean large force over a small move.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next", show:"Show me", task:"TASK",
+    tryAgain:"Try again", score:"Score", next:"Next task", show:"Show me", task:"Task",
     m1:"Lever playground", m2:"Pulley systems", m3:"MA challenge",
     effortF:"Effort force", loadF:"Load force", effortD:"Effort distance", loadD:"Load height",
     ma:"Mechanical advantage", lift:"Lift",
@@ -402,14 +380,16 @@ const STRINGS = {
   },
   ur: {
     title:"سادہ مشینیں: لیور، گھرے اور میکانی فائدہ",
-    sub:"کم زور کی قیمت ہمیشہ زیادہ فاصلہ ہے۔ میکانی فائدہ سودا ہے، مفت زور نہیں۔",
-    navTitle:"سادہ مشینیں", bench:"بینچ", quiz:"سوالات", lang:"English", dim:"مدھم کمرہ", bright:"روشن کمرہ",
+    navTitle:"سادہ مشینیں", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", close:"بند کریں",
+    mode:"مشین", tool:"اوزار", normal:"عام", slow:"آہستہ", finish:"مکمل",
+    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    keys:"تیر والے بٹن تکیہ ہلاتے ہیں؛ اٹھانے کے لیے اسپیس دبائے رکھیں۔",
     play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"ری سیٹ",
     readings:"لائیو ریڈنگز", graph:"سودا (ایک جیسا کام)",
     graphNote:"تکیہ کھिसکانے پر نقطہ اسی کام کے منحنی پر چلتا ہے: زور × فاصلہ = بار × اونچائی۔",
     boardDesc:"تکیہ کھिसکائیں۔ زور اور فاصلہ الٹی سمتوں میں چلیں۔ موٹا چھوٹا تیر بڑا زور، چھوٹی حرکت۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
-    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"آگے", show:"دکھاؤ", task:"کام",
+    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", show:"دکھاؤ", task:"کام",
     m1:"لیور کا میدان", m2:"گھروں کے نظام", m3:"میکانی فائدہ کا چیلنج",
     effortF:"کوشش کا زور", loadF:"بار کا زور", effortD:"کوشش کا فاصلہ", loadD:"بار کی اونچائی",
     ma:"میکانی فائدہ", lift:"اٹھان",
@@ -495,35 +475,34 @@ const STRINGS = {
   }
 };
 let LANG = "en";
-function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
-function el(id){ return document.getElementById(id); }
-function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function lerp(a,b,t){ return a+(b-a)*t; }
-function fillTpl(s, map){ return s.replace(/\{(\w+)\}/g, (_,k)=> map[k] ?? ""); }
+function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
+const el = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const ltr = s => "⁦" + s + "⁩";      // keep numbers left-to-right inside Urdu text
 function fmtN(n){ return (Math.round(n*10)/10).toFixed(n>=20?0:1); }
 function fmtMA(n){ return (Math.round(n*100)/100).toFixed(2); }
 
 /* ======================================================================
-   3. STATE
+   STATE
    ====================================================================== */
 function initial(){
   return {
     mode: 1,
     running: true,
-    speed: 1,
+    slow: false,
     klass: 1,
     tool: null,
     classGuess: null,
-    u: 0.50,
+    u: 0.50, uTarget: null,          // fulcrum position; drags ease u toward uTarget
     loadN: CONFIG.LOAD0,
     maxPush: CONFIG.MAX_PUSH,
-    pose: 0,
+    pose: 0, poseShow: 0,
     hold: false,
     shake: 0,
     pulley: "fixed",
     friction: false,
-    rope: 0,
+    rope: 0, ropeShow: 0,
     pz: 0,
     pzSolved: false,
     lastDir: 0,
@@ -538,43 +517,23 @@ function initial(){
   };
 }
 let S = initial();
-let dim = false;
-const drag = { kind:null };
-
-const W = 900, H = 500;
-const canvas = el("board");
-const ctx = canvas.getContext("2d");
-const gcv = el("tGraphCvs");
-const gctx = gcv.getContext("2d");
-let cssW=900, cssH=500;
-function dpr(){ return Math.min(2, window.devicePixelRatio||1); }
-function fitBoard(){
-  const wrap = el("stageInner");
-  const w = Math.max(280, wrap.clientWidth);
-  const h = Math.max(300, Math.min(540, Math.round(w * H/W)));
-  cssW=w; cssH=h;
-  const d=dpr();
-  canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
-  canvas.style.width=w+"px"; canvas.style.height=h+"px";
-}
+let dragging = false;
 
 function station(){
   if(S.mode===3) return PUZZLES[S.pz].type;
   if(S.mode===2) return "pulley";
   return "lever";
 }
-
-function maxPush(){
-  return S.mode===3 ? PUZZLES[S.pz].maxE : S.maxPush;
-}
+function maxPush(){ return S.mode===3 ? PUZZLES[S.pz].maxE : S.maxPush; }
 
 /* ======================================================================
-   4. PHYSICS / MODEL
+   MODEL
    Class 1: effort left, load right, fulcrum slides. u↑ (toward load)
    shortens the load arm → Fe ↓ and dEffort ↑ together.
    ====================================================================== */
+const BAR0 = 292, BAR1 = 732, Y0 = 310;    // lever bar on the stage (px)
 function leverMeasure(){
-  const bar0=90, bar1=810, L=bar1-bar0;
+  const bar0=BAR0, bar1=BAR1, L=bar1-bar0;
   const u = clamp(S.u, CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
   const klass = S.klass;
   let fulc, load, effort;
@@ -614,9 +573,6 @@ function noteLift(m){
     if(S.friction) S.seen.liftFric = true;
     else S.seen.liftIdeal = true;
   }
-  if(m.kind==="lever" && S.pose>0.55){
-    /* lever lift still counts as a successful raise for puzzles */
-  }
 }
 function checkPuzzle(m){
   if(S.mode!==3 || S.pzSolved) return;
@@ -630,46 +586,73 @@ function checkPuzzle(m){
   }
 }
 
-function step(dt){
+/* One small fixed step of the machine: the lever rises/falls, the rope is hauled in or let out. */
+function tick(dt){
   S.tSim += dt;
   const m = measure();
   if(S.shake>0) S.shake = Math.max(0, S.shake - dt*3);
   if(m.kind==="lever"){
     const want = S.hold || (S.running && m.can && S.mode!==3);
     if(S.hold && !m.can){ S.shake = 1; S.pose = Math.max(0, S.pose - dt*2); }
-    else if(want && m.can) S.pose = Math.min(1, S.pose + dt*0.85*S.speed);
-    else if(!S.hold) S.pose = Math.max(0, S.pose - dt*1.1*S.speed);
+    else if(want && m.can) S.pose = Math.min(1, S.pose + dt*0.85);
+    else if(!S.hold) S.pose = Math.max(0, S.pose - dt*1.1);
   } else {
     const pulling = S.hold || (S.running && m.can && S.mode!==3);
     if(pulling && m.can){
-      S.rope = Math.min(m.dEffort, S.rope + CONFIG.PULL_SPEED*dt*S.speed);
+      S.rope = Math.min(m.dEffort, S.rope + CONFIG.PULL_SPEED*dt);
       noteLift(pulleyMeasure());
     } else if(S.hold && !m.can){ S.shake = 1; }
-    else if(!S.hold && S.mode!==3) S.rope = Math.max(0, S.rope - CONFIG.PULL_SPEED*0.6*dt*S.speed);
+    else if(!S.hold && S.mode!==3) S.rope = Math.max(0, S.rope - CONFIG.PULL_SPEED*0.6*dt);
   }
   checkPuzzle(measure());
+}
+const STEP_H = 1/120;
+function step(dt){
+  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
+  for(let k=0;k<n;k++) tick(h);
+}
+/* Things that glide even while paused: the fulcrum following a drag, the bar and crate settling. */
+function animate(dt){
+  const ease = r => 1 - Math.exp(-dt * r);
+  if(S.uTarget !== null){
+    S.u += (S.uTarget - S.u) * ease(22);
+    if(Math.abs(S.uTarget - S.u) < 0.0005){ S.u = S.uTarget; if(!dragging) S.uTarget = null; }
+    if(S.klass===1 && Math.abs(S.u-0.5)>0.10) S.seen.fulc = true;
+  }
+  S.poseShow += (S.pose - S.poseShow) * ease(14);
+  S.ropeShow += (S.rope - S.ropeShow) * ease(14);
 }
 
 function applyTool(id){
   const t = TOOLS[id];
-  S.tool = id; S.klass = t.klass; S.u = t.u; S.loadN = t.load;
+  S.tool = id; S.klass = t.klass; S.uTarget = t.u; S.loadN = t.load;
   S.classGuess = null; S.pose = 0;
 }
 function applyPuzzle(){
   const p = PUZZLES[S.pz];
   S.pzSolved = false; S.pose = 0; S.rope = 0; S.hold = false; S.tool = null; S.classGuess = null;
   S.loadN = p.load;
-  if(p.type==="lever"){ S.klass = p.klass||1; S.u = p.u; }
+  if(p.type==="lever"){ S.klass = p.klass||1; S.uTarget = p.u; }
   else { S.pulley = p.pulley||"fixed"; S.friction = !!p.friction; }
 }
 
 /* ======================================================================
-   5. RENDER
+   RENDER
    ====================================================================== */
+const W = 1024, H = 564;
+const stage = el("stage"), ctx = stage.getContext("2d");
+const gcv = el("gCvs"), gctx = gcv.getContext("2d"), GW = 180, GH = 90;
+let C = {}, K = 1, GK = 1;
+function readTheme(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["stage","c-text","c-text2","c-bar","c-ground","c-wheel","c-beam","c-on","c-effort","c-load","c-fulc","c-warn","c-crit","c-chart","c-axis","c-off"])
+    C[k] = cs.getPropertyValue("--"+k).trim();
+}
+const FONT = 'Arial,system-ui,"Noto Nastaliq Urdu",sans-serif';
 function label(text, x, y, opt){
   opt = opt||{};
-  ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+css("--font");
-  ctx.fillStyle = opt.fill || css("--text");
+  ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+FONT;
+  ctx.fillStyle = opt.fill || C["c-text"];
   ctx.textAlign = opt.align || "center";
   ctx.textBaseline = opt.base || "middle";
   ctx.fillText(text, x, y);
@@ -703,10 +686,9 @@ function distArrow(x,y,ang,norm,color){
   arrow(x,y,ang, lerp(26, 108, n), lerp(8, 2.2, n), color);
 }
 
-function barAngle(m){
-  const maxTh = 0.22;
-  const sgn = m.klass===1 ? 1 : -1;
-  let th = sgn * S.pose * maxTh;
+function barAngle(){
+  /* every class tips so the LOAD end rises (negative = counter-clockwise on screen) */
+  let th = -S.poseShow * 0.22;
   if(S.shake>0) th += Math.sin(S.tSim*28)*0.012*S.shake;
   return th;
 }
@@ -717,119 +699,120 @@ function rot(px, py, ox, oy, th){
 
 function drawCrate(x,y,n){
   roundRect(x-28, y-36, 56, 44, 6);
-  ctx.fillStyle = css("--load"); ctx.fill();
-  label(fmtN(n)+" N", x, y-16, { size:12, fill:"#fff", bold:true });
+  ctx.fillStyle = C["c-load"]; ctx.fill();
+  label(fmtN(n)+" N", x, y-16, { size:12, fill:C["c-on"], bold:true });
 }
 function drawFulcrum(x,y){
   ctx.beginPath();
   ctx.moveTo(x, y); ctx.lineTo(x-22, y+36); ctx.lineTo(x+22, y+36); ctx.closePath();
-  ctx.fillStyle = css("--fulc"); ctx.fill();
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle = C["c-fulc"]; ctx.fill();
+  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=1.5; ctx.stroke();
+}
+function topLabels(main, sub, subFill){
+  label(main, W/2, 112, { size:14, bold:true, fill:C["c-text2"] });
+  if(sub) label(sub, W/2, 134, { size:sub===T("stuck")?16:13, bold:true, fill:subFill });
 }
 function drawLever(m){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  const y0 = 250;
-  const th = barAngle(m);
-  const F = rot(m.fulc, y0, m.fulc, y0, th);
+  const y0 = Y0;
+  const th = barAngle();
+  const F = { x:m.fulc, y:y0 };
   const E = rot(m.effort, y0, m.fulc, y0, th);
   const L = rot(m.load, y0, m.fulc, y0, th);
-  ctx.strokeStyle = css("--hairline"); ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(60, y0+36); ctx.lineTo(840, y0+36); ctx.stroke();
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=14; ctx.lineCap="round";
+  ctx.strokeStyle = C["c-ground"]; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(BAR0-40, y0+44); ctx.lineTo(BAR1+40, y0+44); ctx.stroke();
+  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=14; ctx.lineCap="round";
   ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(L.x, L.y); ctx.stroke();
+  ctx.lineCap="butt";
   drawFulcrum(F.x, F.y+8);
+  if(dragging){ ctx.strokeStyle = "rgba(255,200,0,.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(F.x, F.y+30, 30, 0, Math.PI*2); ctx.stroke(); }
   drawCrate(L.x, L.y-8, m.Fl);
   ctx.beginPath(); ctx.arc(E.x, E.y, 16, 0, Math.PI*2);
-  ctx.fillStyle = css("--effort"); ctx.fill();
-  label("E", E.x, E.y, { size:13, fill:"#fff", bold:true });
-  label("F", F.x, F.y+52, { size:13, fill:css("--fulc"), bold:true });
-  label("L", L.x, L.y+28, { size:13, fill:css("--load"), bold:true });
+  ctx.fillStyle = C["c-effort"]; ctx.fill();
+  label("E", E.x, E.y, { size:13, fill:C["c-on"], bold:true });
+  label("F", F.x, F.y+60, { size:13, fill:C["c-fulc"], bold:true });
+  label("L", L.x, L.y+28, { size:13, fill:C["c-load"], bold:true });
   const fN = clamp(m.Fe / Math.max(m.Fl, maxPush()), 0, 1);
   const dN = clamp(m.dEffort / (CONFIG.LIFT_CM*4), 0, 1);
   const down = m.klass===1;
-  forceArrow(E.x + (down? -36: 36), E.y, down? Math.PI: 0, fN, css("--effort"));
-  distArrow(E.x + (down? 36: -36), E.y, down? Math.PI: 0, dN, css("--warn"));
-  forceArrow(L.x+40, L.y-10, 0, clamp(m.Fl/200,0.25,1), css("--load"));
-  distArrow(L.x-44, L.y-10, 0, clamp(m.dLoad/(CONFIG.LIFT_CM*2),0.15,0.5), css("--warn"));
+  forceArrow(E.x + (down? -36: 36), E.y, down? Math.PI: 0, fN, C["c-effort"]);
+  distArrow(E.x + (down? 36: -36), E.y, down? Math.PI: 0, dN, C["c-warn"]);
+  forceArrow(L.x+40, L.y-10, 0, clamp(m.Fl/200,0.25,1), C["c-load"]);
+  distArrow(L.x-44, L.y-10, 0, clamp(m.dLoad/(CONFIG.LIFT_CM*2),0.15,0.5), C["c-warn"]);
   const tool = S.tool ? T(S.tool) : (m.klass===1?T("c1"):m.klass===2?T("c2"):T("c3"));
-  label(tool, 20, 24, { size:14, align:"left", bold:true, fill:css("--text-2") });
-  if(!m.can) label(T("stuck"), W/2, 56, { size:16, bold:true, fill:css("--crit") });
+  topLabels(tool, m.can ? "" : T("stuck"), C["c-crit"]);
 }
 function pulleyWheel(x,y,r){
   ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-  ctx.fillStyle = css("--panel"); ctx.fill();
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle = C["c-wheel"]; ctx.fill();
+  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=3; ctx.stroke();
   ctx.beginPath(); ctx.arc(x,y,r*0.35,0,Math.PI*2);
-  ctx.fillStyle = css("--fulc"); ctx.fill();
+  ctx.fillStyle = C["c-fulc"]; ctx.fill();
+}
+/* All three rigs share one origin (stage px). The rope is one continuous path that wraps each wheel,
+   so every strand that holds the crate is visible. Load lift and rope pulled use the same px-per-cm. */
+const RIG = { CX:500, BEAM:150, WY:200, REST:470, HAND0:230, PX:2 };
+function rigGeom(n, rope){
+  const { CX, WY } = RIG, h = Math.min(CONFIG.LIFT_CM, rope / n);
+  const crateY = RIG.REST - h*RIG.PX, crateTop = crateY - 36, MY = crateTop - 30, hy = RIG.HAND0 + rope*RIG.PX;
+  if(n===1) return { fixed:[{x:CX,r:22}], mov:null, anchorX:null, crateX:CX-22, hx:CX+22, crateY, crateTop, MY, hy };
+  if(n===2) return { fixed:[{x:CX,r:18}], mov:{x:CX-36,r:18}, anchorX:CX-54, crateX:CX-36, hx:CX+18, crateY, crateTop, MY, hy };
+  return { fixed:[{x:CX-32,r:16},{x:CX+32,r:16}], mov:{x:CX,r:16}, anchorX:CX-48, crateX:CX, hx:CX+48, crateY, crateTop, MY, hy };
 }
 function drawPulley(m){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = css("--text-2");
-  ctx.fillRect(200, 48, 500, 14);
-  const n = m.n;
-  const hPx = m.h * 3.4;
-  const crateY = 390 - hPx;
-  const topY = 78;
-  const x0 = 340;
-  const gap = 28;
-  ctx.strokeStyle = css("--effort"); ctx.lineWidth=3;
+  const n = m.n, { BEAM, WY, CX } = RIG, top = BEAM + 14;
+  const g = rigGeom(n, S.ropeShow), { fixed, mov, anchorX, MY, hx, hy } = g;
+  ctx.fillStyle = C["c-beam"]; ctx.fillRect(CX-110, BEAM, 220, 14);
+  /* straps: beam → fixed wheels, movable wheel → crate, and the block's yoke */
+  ctx.strokeStyle = C["c-beam"]; ctx.lineWidth = 4; ctx.beginPath();
+  fixed.forEach(f => { ctx.moveTo(f.x, top); ctx.lineTo(f.x, WY); });
+  if(mov){ ctx.moveTo(mov.x, MY); ctx.lineTo(mov.x, g.crateTop); }
+  if(n===3){ ctx.moveTo(anchorX, MY); ctx.lineTo(mov.x, MY); }
+  ctx.stroke();
+  fixed.forEach(f => pulleyWheel(f.x, WY, f.r));
+  if(mov) pulleyWheel(mov.x, MY, mov.r);
+  /* the rope */
+  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth = 2.5; ctx.beginPath();
   if(n===1){
-    pulleyWheel(430, topY, 22);
-    ctx.beginPath(); ctx.moveTo(400, topY); ctx.lineTo(400, crateY-36); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(460, topY); ctx.lineTo(460, 120+m.rope*1.6); ctx.stroke();
-    ctx.beginPath(); ctx.arc(460, 128+m.rope*1.6, 12, 0, Math.PI*2);
-    ctx.fillStyle = css("--effort"); ctx.fill();
-    drawCrate(400, crateY, m.Fl);
+    ctx.moveTo(g.crateX, g.crateTop); ctx.lineTo(g.crateX, WY); ctx.arc(CX, WY, 22, Math.PI, 0);
+  } else if(n===2){
+    ctx.moveTo(anchorX, top); ctx.lineTo(anchorX, MY); ctx.arc(mov.x, MY, 18, Math.PI, 0, true);
+    ctx.lineTo(CX-18, WY); ctx.arc(CX, WY, 18, Math.PI, 0);
   } else {
-    const wheels = n===2 ? 2 : 3;
-    for(let i=0;i<Math.min(2,wheels);i++) pulleyWheel(x0+i*gap, topY, 18);
-    if(n>=2) pulleyWheel(x0+gap*0.5, crateY-58, 18);
-    if(n>=3){ pulleyWheel(x0+gap*1.5, topY, 18); pulleyWheel(x0+gap, crateY-58, 16); }
-    ctx.beginPath();
-    for(let i=0;i<n;i++){
-      const x = x0 + i*gap*0.7;
-      ctx.moveTo(x, topY+18); ctx.lineTo(x, crateY-48);
-    }
-    ctx.stroke();
-    const pullX = x0 + n*gap*0.7 + 36;
-    const pullY = 110 + m.rope*1.35;
-    ctx.beginPath(); ctx.moveTo(x0 + (n-1)*gap*0.7, topY); ctx.lineTo(pullX, topY); ctx.lineTo(pullX, pullY); ctx.stroke();
-    ctx.beginPath(); ctx.arc(pullX, pullY, 12, 0, Math.PI*2);
-    ctx.fillStyle = css("--effort"); ctx.fill();
-    drawCrate(x0+gap*0.5, crateY, m.Fl);
+    ctx.moveTo(anchorX, MY); ctx.lineTo(anchorX, WY); ctx.arc(CX-32, WY, 16, Math.PI, 0);
+    ctx.lineTo(CX-16, MY); ctx.arc(CX, MY, 16, Math.PI, 0, true);
+    ctx.lineTo(CX+16, WY); ctx.arc(CX+32, WY, 16, Math.PI, 0);
   }
+  ctx.lineTo(hx, hy); ctx.stroke();
+  drawCrate(g.crateX, g.crateY, m.Fl);
+  ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI*2); ctx.fillStyle = C["c-effort"]; ctx.fill();
+  label("E", hx, hy, { size:12, fill:C["c-on"], bold:true });
+  /* arrows ride with what they describe: effort arrows end at the hand, the load arrow sits beside the crate */
   const fN = clamp(m.Fe / Math.max(m.Fl, maxPush()), 0, 1);
   const dN = clamp(m.dEffort / (CONFIG.LIFT_CM*4), 0, 1);
-  forceArrow(700, 210, Math.PI, fN, css("--effort"));
-  distArrow(760, 210, Math.PI, dN, css("--warn"));
-  forceArrow(520, crateY, 0, clamp(m.Fl/220,0.3,1), css("--load"));
-  label(T(S.pulley==="fixed"?"pFixed":S.pulley==="movable"?"pMove":"pBlock"), 20, 24, { size:14, align:"left", bold:true, fill:css("--text-2") });
-  if(S.friction) label(T("frictionOn"), 20, 46, { size:13, align:"left", fill:css("--warn") });
-  if(!m.can) label(T("stuck"), W/2, 28, { size:16, bold:true, fill:css("--crit") });
+  forceArrow(hx+24, hy + 8 - lerp(92, 32, fN), Math.PI, fN, C["c-effort"]);
+  distArrow(hx+52, hy + 8 - lerp(26, 108, dN), Math.PI, dN, C["c-warn"]);
+  forceArrow(g.crateX-64, g.crateY-10, 0, clamp(m.Fl/220,0.3,1), C["c-load"]);
+  const name = T(S.pulley==="fixed"?"pFixed":S.pulley==="movable"?"pMove":"pBlock");
+  if(!m.can) topLabels(name + (S.friction ? " · " + T("frictionOn") : ""), T("stuck"), C["c-crit"]);
+  else topLabels(name, S.friction ? T("frictionOn") : "", C["c-warn"]);
 }
 function draw(){
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const d=dpr();
-  ctx.setTransform(d*cssW/W, 0, 0, d*cssH/H, 0, 0);
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
   const m = measure();
   if(m.kind==="lever") drawLever(m); else drawPulley(m);
 }
 
 function drawGraph(){
-  const d=dpr(), w=gcv.clientWidth||300, h=176;
-  if(gcv.width!==Math.round(w*d)){ gcv.width=Math.round(w*d); gcv.height=Math.round(h*d); }
-  gctx.setTransform(d,0,0,d,0,0);
-  gctx.clearRect(0,0,w,h);
-  gctx.fillStyle = css("--panel-2"); gctx.fillRect(0,0,w,h);
-  const padL=40, padB=24, padT=10, padR=12;
+  const g = gctx, w = GW, h = GH;
+  g.setTransform(GK,0,0,GK,0,0);
+  g.fillStyle = C["c-chart"]; g.fillRect(0,0,w,h);
+  const padL=24, padB=16, padT=8, padR=8;
   const pw=w-padL-padR, ph=h-padT-padB;
-  gctx.strokeStyle=css("--hairline"); gctx.lineWidth=1;
-  gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
+  g.strokeStyle=C["c-axis"]; g.lineWidth=1;
+  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
   const m = measure();
-  gctx.fillStyle = css("--text-3");
-  gctx.font = "11px "+css("--font");
-  gctx.textAlign = "center";
+  g.font = "10px "+FONT; g.textBaseline = "alphabetic";
   if(m.kind==="lever"){
     const work = m.Fl * m.dLoad; /* Fe × dE = work along this curve (ideal lever) */
     const dMin = CONFIG.LIFT_CM * (CONFIG.ARM_MIN/(1-CONFIG.ARM_MIN));
@@ -837,46 +820,38 @@ function drawGraph(){
     const Fmax = work / dMin;
     const X = de => padL + (de-dMin)/(dMax-dMin)*pw;
     const Y = f => padT+ph - clamp(f,0,Fmax)/Fmax*ph;
-    gctx.beginPath(); gctx.strokeStyle = css("--effort"); gctx.lineWidth=2;
-    let first=true;
+    g.beginPath(); g.strokeStyle = C["c-effort"]; g.lineWidth=2;
     for(let i=0;i<=48;i++){
-      const de = lerp(dMin, dMax, i/48);
-      const fe = work / de;
-      const x=X(de), y=Y(fe);
-      if(first){ gctx.moveTo(x,y); first=false; } else gctx.lineTo(x,y);
+      const de = lerp(dMin, dMax, i/48), x=X(de), y=Y(work/de);
+      i ? g.lineTo(x,y) : g.moveTo(x,y);
     }
-    gctx.stroke();
-    gctx.beginPath(); gctx.fillStyle = css("--accent");
-    gctx.arc(X(clamp(m.dEffort,dMin,dMax)), Y(m.Fe), 6, 0, Math.PI*2); gctx.fill();
-    gctx.textAlign="left";
-    gctx.fillStyle = css("--text-3");
-    gctx.fillText("dE", padL+pw-14, padT+ph+16);
-    gctx.save(); gctx.translate(14, padT+ph/2); gctx.rotate(-Math.PI/2);
-    gctx.textAlign="center"; gctx.fillText("Fe", 0, 0); gctx.restore();
+    g.stroke();
+    g.beginPath(); g.fillStyle = C["c-effort"]; g.strokeStyle = C["c-text"]; g.lineWidth = 1.5;
+    g.arc(X(clamp(m.dEffort,dMin,dMax)), Y(m.Fe), 5, 0, Math.PI*2); g.fill(); g.stroke();
+    g.fillStyle = C["c-text2"]; g.textAlign="right";
+    g.fillText("dE", padL+pw, padT+ph+12);
+    g.save(); g.translate(10, padT+ph/2); g.rotate(-Math.PI/2);
+    g.textAlign="center"; g.fillText("Fe", 0, 0); g.restore();
   } else {
-    const items = [
-      { id:"fixed", n:1 }, { id:"movable", n:2 }, { id:"block", n:3 }
-    ];
+    const items = [ { id:"fixed", n:1 }, { id:"movable", n:2 }, { id:"block", n:3 } ];
     const barW = pw/3 - 10;
     items.forEach((it,i)=>{
       const fe = (m.Fl / it.n) * (S.friction?CONFIG.FRICTION:1);
-      const x = padL + i*(pw/3) + 8;
-      const bh = clamp(fe / (m.Fl*1.15), 0, 1) * ph;
-      gctx.fillStyle = it.id===S.pulley ? css("--effort") : css("--hairline");
-      gctx.fillRect(x, padT+ph-bh, barW, bh);
-      gctx.fillStyle = css("--text");
-      gctx.font = "11px "+css("--font");
-      gctx.textAlign="center";
-      gctx.fillText(fmtN(fe)+" N", x+barW/2, padT+ph-bh-8);
-      gctx.fillStyle = css("--text-3");
-      gctx.fillText(it.n+"×", x+barW/2, padT+ph+14);
+      const x = padL + i*(pw/3) + 5;
+      const bh = clamp(fe / (m.Fl*1.15), 0, 1) * (ph - 12);
+      g.fillStyle = it.id===S.pulley ? C["c-effort"] : C["c-off"];
+      g.fillRect(x, padT+ph-bh, barW, bh);
+      g.fillStyle = C["c-text"]; g.textAlign="center";
+      g.fillText(fmtN(fe)+" N", x+barW/2, padT+ph-bh-3);
+      g.fillStyle = C["c-text2"];
+      g.fillText(it.n+"×", x+barW/2, padT+ph+12);
     });
   }
 }
 
 function narrFor(m){
   if(S.mode===3){
-    if(S.pzSolved) return fillTpl(T("nPzOk"), { ma:fmtMA(m.MA), why:T(PUZZLES[S.pz].why) });
+    if(S.pzSolved) return T("nPzOk", { ma:ltr(fmtMA(m.MA)), why:T(PUZZLES[S.pz].why) });
     return T(PUZZLES[S.pz].t)+" "+T("nPzGo");
   }
   if(m.kind==="pulley"){
@@ -896,25 +871,27 @@ function narrFor(m){
   if(S.lastDir<0) return T("nAway");
   return T("nPlay");
 }
-
-function sync(){
+function setText(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }
+let shownSolved = false;
+function readouts(){
   const m = measure();
-  el("kA").textContent=T("effortF"); el("kB").textContent=T("loadF");
-  el("kC").textContent=T("effortD"); el("kD").textContent=T("loadD");
-  el("kE").textContent=T("ma"); el("kF").textContent=T("lift");
-  el("rA").textContent=fmtN(m.Fe)+" N";
-  el("rB").textContent=fmtN(m.Fl)+" N";
-  el("rC").textContent=fmtN(m.dEffort)+" cm";
-  el("rD").textContent=fmtN(m.dLoad)+" cm";
-  el("rE").textContent=fmtMA(m.MA)+"×";
-  el("rF").textContent = m.can ? (S.hold||S.pose>0.05||(m.h||0)>1 ? T("lifting"): T("can")) : T("stuck");
-  el("narr").textContent = narrFor(m);
-  drawGraph();
+  setText("rA", ltr(fmtN(m.Fe)+" N"));
+  setText("rB", ltr(fmtN(m.Fl)+" N"));
+  setText("rC", ltr(fmtN(m.dEffort)+" cm"));
+  setText("rD", ltr(fmtN(m.dLoad)+" cm"));
+  setText("rE", ltr(fmtMA(m.MA)+"×"));
+  setText("rF", m.can ? (S.hold||S.pose>0.05||(m.h||0)>1 ? T("lifting") : T("can")) : T("stuck"));
+  setText("narr", narrFor(m));
+  el("playBtn").innerHTML = S.running
+    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  if(S.pzSolved !== shownSolved && S.mode===3) buildOpts();   // a solved puzzle shows "Next puzzle"
   checkGuide();
 }
 
 /* ======================================================================
-   6. CONTROLS
+   CONTROLS
    ====================================================================== */
 function setMode(mode){
   S.mode = mode;
@@ -922,146 +899,146 @@ function setMode(mode){
   if(mode!==1){ S.tool=null; S.classGuess=null; }
   if(mode===1){ S.klass=1; S.maxPush=CONFIG.MAX_PUSH; if(!S.loadN) S.loadN=CONFIG.LOAD0; }
   if(mode===3) applyPuzzle();
-  buildModeTray(); buildOpts(); sync();
+  buildOpts(); sync();
 }
-function buildModeTray(){
-  const host=el("modeTray"); host.innerHTML="";
-  const seg=document.createElement("div"); seg.className="seg";
-  [[1,"m1"],[2,"m2"],[3,"m3"]].forEach(([m,k])=>{
-    const b=document.createElement("button"); b.type="button";
-    b.textContent=T(k); b.setAttribute("aria-pressed", String(S.mode===m));
-    b.addEventListener("click", ()=>setMode(m));
-    seg.appendChild(b);
-  });
-  host.appendChild(seg);
-}
-function togBtn(label, pressed, fn){
-  const b=document.createElement("button"); b.type="button"; b.className="btn btn--ghost btn--sm";
-  b.textContent=label; b.setAttribute("aria-pressed", String(pressed));
-  b.addEventListener("click", fn); return b;
-}
+const radio = (name, value, text, on) =>
+  `<label class="chk"><input type="radio" name="${name}" value="${value}"${on?" checked":""}><span>${text}</span></label>`;
 function bindHold(b){
   const on=()=>{ S.hold=true; };
   const off=()=>{ S.hold=false; };
   b.addEventListener("pointerdown", e=>{ e.preventDefault(); on(); try{ b.setPointerCapture(e.pointerId);}catch(_){} });
   b.addEventListener("pointerup", off);
   b.addEventListener("pointercancel", off);
+  b.addEventListener("lostpointercapture", off);
   b.addEventListener("keydown", e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); on(); }});
   b.addEventListener("keyup", off);
+  b.addEventListener("blur", off);
 }
+/* The options panel changes with the machine, so it is rebuilt; focus is put back where it was. */
 function buildOpts(){
-  const host=el("modeOpts"); host.innerHTML="";
-  const st = station();
+  const host = el("opts"), st = station(), parts = [];
+  const a = document.activeElement, focusKey = a && host.contains(a) ? (a.id || a.name + "=" + a.value) : null;
+  S.hold = false; shownSolved = S.pzSolved;
   if(S.mode===3){
-    const p=document.createElement("p"); p.className="pz";
-    p.textContent = T(PUZZLES[S.pz].t)+"  ·  ≤ "+PUZZLES[S.pz].maxE+" N";
-    host.appendChild(p);
-    if(S.pzSolved){
-      const n=document.createElement("button"); n.type="button"; n.className="btn btn--go";
-      n.textContent=T("nextPz");
-      n.addEventListener("click", ()=>{
-        S.pz = (S.pz+1)%PUZZLES.length; applyPuzzle(); buildOpts(); sync();
-      });
-      host.appendChild(n);
-    }
+    const p = PUZZLES[S.pz];
+    parts.push(`<h3>${T("m3")} ${ltr((S.pz+1)+"/"+PUZZLES.length)}</h3><p class="pz">${T(p.t)}</p>
+      <div class="between pzmax"><span>${T("effortF")}</span><span class="vbox">≤ ${ltr(p.maxE+" N")}</span></div>`);
   }
-  if(st==="lever"){
-    if(S.mode===1){
-      const tools=document.createElement("div"); tools.className="row";
-      ["seesaw","barrow","rod"].forEach(id=>{
-        tools.appendChild(togBtn(T(id), S.tool===id, ()=>{ applyTool(id); buildOpts(); sync(); }));
-      });
-      host.appendChild(tools);
-      if(S.tool){
-        const q=document.createElement("div"); q.className="row";
-        const lab=document.createElement("label"); lab.textContent=T("classQ"); q.appendChild(lab);
-        [1,2,3].forEach(c=>{
-          q.appendChild(togBtn(T("c"+c), S.classGuess===c, ()=>{
-            S.classGuess=c;
-            if(c===TOOLS[S.tool].klass) S.seen.classOk=true;
-            buildOpts(); sync();
-          }));
-        });
-        host.appendChild(q);
-      }
-      const r=document.createElement("div"); r.className="row";
-      r.innerHTML='<label>'+T("load")+'</label>';
-      const sl=document.createElement("input"); sl.type="range";
-      sl.min=String(CONFIG.LOAD_MIN); sl.max=String(CONFIG.LOAD_MAX); sl.step="5"; sl.value=String(S.loadN);
-      sl.setAttribute("aria-label", T("load"));
-      const v=document.createElement("span"); v.className="val"; v.textContent=fmtN(S.loadN)+" N";
-      sl.addEventListener("input", ()=>{ S.loadN=+sl.value; v.textContent=fmtN(S.loadN)+" N"; S.pose=0; sync(); });
-      r.appendChild(sl); r.appendChild(v); host.appendChild(r);
-    }
-    const lift=document.createElement("button"); lift.type="button"; lift.className="btn";
-    lift.textContent=T("holdLift"); bindHold(lift); host.appendChild(lift);
-  } else {
-    if(!(S.mode===3 && S.pzSolved)){
-      const row=document.createElement("div"); row.className="row";
-      [["fixed","pFixed"],["movable","pMove"],["block","pBlock"]].forEach(([id,k])=>{
-        row.appendChild(togBtn(T(k), S.pulley===id, ()=>{ S.pulley=id; S.rope=0; buildOpts(); sync(); }));
-      });
-      host.appendChild(row);
-      host.appendChild(togBtn(S.friction?T("frictionOn"):T("frictionOff"), S.friction, ()=>{
-        S.friction=!S.friction; S.rope=0; buildOpts(); sync();
-      }));
-    }
-    const pull=document.createElement("button"); pull.type="button"; pull.className="btn";
-    pull.textContent=T("pulling"); bindHold(pull); host.appendChild(pull);
+  if(st==="lever" && S.mode===1){
+    parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_tool"><h3 id="h_tool">${T("tool")}</h3>`
+      + ["seesaw","barrow","rod"].map(id => radio("tool", id, T(id), S.tool===id)).join("") + `</div>`);
+    if(S.tool) parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_cls"><h3 id="h_cls">${T("classQ")}</h3>`
+      + [1,2,3].map(c => radio("cls", c, T("c"+c), S.classGuess===c)).join("") + `</div>`);
+    parts.push(`<div class="ctl">
+      <div class="between"><h3 id="h_load">${T("load")}</h3><span class="vbox" id="o_load"></span></div>
+      <div class="ends arrows" dir="ltr"><span>${CONFIG.LOAD_MIN}</span><span>${CONFIG.LOAD_MAX}</span></div>
+      <div class="row" dir="ltr"><button type="button" class="arrowbtn" id="loadDn" aria-label="−">◀</button>
+        <input type="range" id="s_load" min="${CONFIG.LOAD_MIN}" max="${CONFIG.LOAD_MAX}" step="5" aria-labelledby="h_load">
+        <button type="button" class="arrowbtn" id="loadUp" aria-label="+">▶</button></div></div>`);
   }
-}
+  if(st==="pulley" && !(S.mode===3 && S.pzSolved)){
+    parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_pul"><h3 id="h_pul">${T("m2")}</h3>`
+      + [["fixed","pFixed"],["movable","pMove"],["block","pBlock"]].map(([id,k]) => radio("pul", id, T(k), S.pulley===id)).join("") + `</div>`);
+    parts.push(`<label class="chk" style="margin-top:6px"><input type="checkbox" id="cFric"${S.friction?" checked":""}><span>${T("frictionOn")}</span></label>`);
+  }
+  parts.push(`<button type="button" class="hold" id="holdBtn">${T(st==="lever"?"holdLift":"pulling")}</button>`);
+  if(S.mode===3 && S.pzSolved) parts.push(`<button type="button" class="hold next" id="nextPz">${T("nextPz")}</button>`);
+  host.innerHTML = parts.join("");
 
-function worldPtr(e){
-  const r=canvas.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height };
-}
-canvas.addEventListener("pointerdown", e=>{
-  const m=measure();
-  const p=worldPtr(e);
-  if(m.kind==="lever"){
-    if(Math.hypot(p.x-m.fulc, p.y-258)<42){
-      drag.kind="fulc";
-      try{ canvas.setPointerCapture(e.pointerId);}catch(_){}
-    }
+  host.querySelectorAll("input[name=tool]").forEach(r => r.addEventListener("change", () => { applyTool(r.value); buildOpts(); readouts(); }));
+  host.querySelectorAll("input[name=cls]").forEach(r => r.addEventListener("change", () => {
+    S.classGuess = Number(r.value);
+    if(S.classGuess===TOOLS[S.tool].klass) S.seen.classOk = true;
+    readouts();
+  }));
+  host.querySelectorAll("input[name=pul]").forEach(r => r.addEventListener("change", () => { S.pulley = r.value; S.rope = 0; readouts(); }));
+  el("cFric")?.addEventListener("change", e => { S.friction = e.target.checked; S.rope = 0; readouts(); });
+  if(el("s_load")){
+    const setLoad = v => { S.loadN = clamp(v, CONFIG.LOAD_MIN, CONFIG.LOAD_MAX); S.pose = 0; syncLoad(); readouts(); };
+    el("s_load").addEventListener("input", e => setLoad(Number(e.target.value)));
+    el("loadDn").addEventListener("click", () => setLoad(S.loadN - 5));
+    el("loadUp").addEventListener("click", () => setLoad(S.loadN + 5));
+    syncLoad();
   }
+  bindHold(el("holdBtn"));
+  el("nextPz")?.addEventListener("click", () => { S.pz = (S.pz+1)%PUZZLES.length; applyPuzzle(); buildOpts(); readouts(); });
+  if(focusKey){
+    const back = el(focusKey) || host.querySelector(`input[name="${focusKey.split("=")[0]}"][value="${focusKey.split("=")[1]}"]`) || el("holdBtn");
+    back.focus();
+  }
+}
+function syncLoad(){
+  if(!el("s_load")) return;
+  el("s_load").value = S.loadN; el("o_load").textContent = ltr(fmtN(S.loadN)+" N");
+}
+/* Push state into every fixed control, so Reset and "Show me" never leave a control lying. */
+function sync(){
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value) === S.mode);
+  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
+  syncLoad();
+  readouts();
+}
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
+el("spdN").addEventListener("change", () => { S.slow = false; });
+el("spdS").addEventListener("change", () => { S.slow = true; });
+el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
+el("stepBtn").addEventListener("click", () => { S.hold = true; step(0.25); S.hold = false; readouts(); });
+el("resetBtn").addEventListener("click", () => {
+  const mode=S.mode, guide=S.guide, seen=S.seen;
+  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
+  if(mode===3) applyPuzzle();
+  buildOpts(); renderGuide(); sync();
 });
-canvas.addEventListener("pointermove", e=>{
-  if(drag.kind!=="fulc") return;
-  const p=worldPtr(e);
-  const m=leverMeasure();
-  const u0=S.u;
-  S.u = clamp((p.x-m.bar0)/(m.bar1-m.bar0), CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
-  if(S.klass===1 && Math.abs(S.u-0.5)>0.10) S.seen.fulc=true;
-  S.lastDir = S.u>u0 ? 1 : S.u<u0 ? -1 : S.lastDir;
-  S.pose=0;
-  sync();
+
+/* Dragging the fulcrum on the stage (it eases toward the pointer) */
+function worldPtr(e){
+  const r = stage.getBoundingClientRect();
+  return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
+}
+function overFulcrum(p){ return station()==="lever" && Math.hypot(p.x - leverMeasure().fulc, p.y - (Y0+26)) < 42; }
+function moveFulcrum(u){
+  const from = S.uTarget ?? S.u;
+  S.uTarget = clamp(u, CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
+  S.lastDir = S.uTarget>from ? 1 : S.uTarget<from ? -1 : S.lastDir;
+  S.pose = 0;
+}
+function uFromX(x){ return (x-BAR0)/(BAR1-BAR0); }
+stage.addEventListener("pointerdown", e => {
+  const p = worldPtr(e);
+  if(overFulcrum(p)){ dragging = true; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; moveFulcrum(uFromX(p.x)); }
 });
-canvas.addEventListener("pointerup", ()=>{ drag.kind=null; });
-canvas.addEventListener("keydown", e=>{
+stage.addEventListener("pointermove", e => {
+  const p = worldPtr(e);
+  if(dragging){ moveFulcrum(uFromX(p.x)); readouts(); }
+  else stage.style.cursor = overFulcrum(p) ? "grab" : "default";
+});
+function endDrag(){ if(dragging){ dragging = false; stage.style.cursor = "grab"; } }
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("keydown", e => {
   if(station()!=="lever") return;
   if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
-    const u0=S.u;
-    S.u = clamp(S.u + (e.key==="ArrowRight"?0.03:-0.03), CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
-    if(S.klass===1 && Math.abs(S.u-0.5)>0.10) S.seen.fulc=true;
-    S.lastDir = S.u>u0?1:-1; S.pose=0; e.preventDefault(); sync();
+    e.preventDefault();
+    moveFulcrum((S.uTarget ?? S.u) + (e.key==="ArrowRight"?0.03:-0.03)); readouts();
   }
   if(e.key===" "){ e.preventDefault(); S.hold=true; }
 });
-canvas.addEventListener("keyup", e=>{ if(e.key===" ") S.hold=false; });
+stage.addEventListener("keyup", e => { if(e.key===" ") S.hold=false; });
+stage.addEventListener("blur", () => { S.hold=false; });
 
 /* ======================================================================
-   7. GUIDE
+   GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
   {
     t:"t1", h:"h1", p:"p1",
     done:()=> S.seen.fulc,
-    show:()=>{ S.mode=1; S.klass=1; S.tool=null; S.u=0.78; S.seen.fulc=true; S.lastDir=1; S.loadN=90; }
+    show:()=>{ S.mode=1; S.klass=1; S.tool=null; S.classGuess=null; S.uTarget=0.78; S.seen.fulc=true; S.lastDir=1; S.loadN=90; S.pose=0; }
   },
   {
     t:"t2", h:"h2", p:"p2",
     done:()=> S.seen.classOk,
-    show:()=>{ applyTool("barrow"); S.classGuess=2; S.seen.classOk=true; S.mode=1; }
+    show:()=>{ S.mode=1; applyTool("barrow"); S.classGuess=2; S.seen.classOk=true; }
   },
   {
     t:"t3", h:"h3", p:"p3",
@@ -1077,43 +1054,39 @@ const TASKS = [
     t:"t5", h:"h5", p:"p5",
     done:()=> S.seen.puzzles>=3,
     show:()=>{
-      S.mode=3; S.pz=0; applyPuzzle();
+      S.mode=3; S.pz=0; applyPuzzle(); S.uTarget=0.75;   // fulcrum near the load: Fe falls under the 58 N ceiling
       [0,1,2].forEach(i=>{ S.seen.pzGot[i]=true; });
       S.seen.puzzles=Math.max(S.seen.puzzles,3); S.pzSolved=true;
     }
   }
 ];
 function renderGuide(){
-  const i=S.guide.i, task=TASKS[i];
-  el("gNum").textContent=(i+1)+"/5";
-  el("gTask").textContent=T(task.t);
-  el("gHint").textContent = S.guide.done ? T(task.p) : T(task.h);
-  el("gShow").textContent=T("show");
-  el("gNext").textContent=T("next");
-  el("tStep").textContent=T("task");
-  el("gNext").hidden = !S.guide.done || i>=4;
-  el("guide").classList.toggle("done", S.guide.done);
-  const dots=el("gDots"); dots.innerHTML="";
-  TASKS.forEach((_,k)=>{
-    const d=document.createElement("span"); d.className="guide__dot";
-    if(k<i) d.classList.add("on"); if(k===i) d.classList.add("now");
-    dots.appendChild(d);
-  });
+  const i = S.guide.i, all = i >= TASKS.length, n = i + 1;
+  el("tBadge").className = "badge" + (S.guide.done || all ? " done" : "");
+  el("tBadge").textContent = T("task") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (S.guide.done ? "✓ " : "") + T(TASKS[i].t);
+  el("tHint").textContent = all ? T("allDoneHint") : T(S.guide.done ? TASKS[i].p : TASKS[i].h);
+  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(S.guide.done ? (n === TASKS.length ? "finish" : "next") : "show");
 }
 function checkGuide(){
-  const task=TASKS[S.guide.i];
-  if(!S.guide.done && task.done()){ S.guide.done=true; renderGuide(); }
+  const task = TASKS[S.guide.i];
+  if(task && !S.guide.done && task.done()){ S.guide.done = true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{
+function showMe(){
+  if(!TASKS[S.guide.i]) return;
+  S.uTarget = null; S.hold = false;
   TASKS[S.guide.i].show();
-  buildModeTray(); buildOpts(); renderGuide(); sync();
-});
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i<4){ S.guide.i++; S.guide.done=false; renderGuide(); }
+  buildOpts(); renderGuide(); sync();
+}
+el("gBtn").addEventListener("click", () => {
+  if(S.guide.done){ S.guide.i++; S.guide.done = false; renderGuide(); checkGuide(); }
+  else showMe();
 });
 
 /* ======================================================================
-   8. QUIZ
+   QUIZ
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
@@ -1122,116 +1095,92 @@ const QUESTIONS = [
   { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
   { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
 ];
+let score = 0;
+function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + QUESTIONS.length); }
 function buildQuiz(){
-  const host=el("quiz"); host.innerHTML="";
-  let score=0, answered=0;
-  QUESTIONS.forEach((Q, qi)=>{
-    const box=document.createElement("div"); box.className="panel q"; box.style.marginBottom="12px";
-    box.innerHTML = '<div class="q__n">Q '+(qi+1)+'</div><p class="q__t">'+T(Q.q)+'</p><div class="opts"></div><div class="fb"></div>';
-    const opts=box.querySelector(".opts"), fb=box.querySelector(".fb");
-    Q.opts.forEach((ok, oi)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="opt";
-      b.innerHTML='<span class="opt__k">'+"ABC"[oi]+'</span><span>'+T(ok)+'</span>';
-      b.addEventListener("click", ()=>{
-        if(b.disabled) return;
-        opts.querySelectorAll(".opt").forEach(o=>o.disabled=true);
-        const good = oi===Q.ans;
-        b.classList.add(good?"correct":"wrong");
-        opts.children[Q.ans].classList.add("correct");
-        fb.className="fb show "+(good?"ok":"no");
-        fb.textContent=T(Q.why);
-        answered++; if(good) score++;
-        if(answered===QUESTIONS.length){
-          const s=document.createElement("div"); s.className="panel score"; s.style.marginTop="12px";
-          s.innerHTML='<span>'+T("score")+'</span><span class="score__v">'+score+' / '+QUESTIONS.length+'</span>';
-          const again=document.createElement("button"); again.className="btn"; again.textContent=T("tryAgain");
-          again.addEventListener("click", buildQuiz); s.appendChild(again);
-          host.appendChild(s);
-        }
-      });
-      opts.appendChild(b);
+  score = 0; const body = el("quizBody"); body.innerHTML = "";
+  QUESTIONS.forEach((Q, qi) => {
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${T(o)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev => {
+      const o = ev.target.closest("button")?.dataset.o; if (o === undefined || fs.dataset.done) return;
+      fs.dataset.done = "1"; const ok = Number(o) === Q.ans; if (ok) score++;
+      fs.querySelectorAll("button")[o].classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.ans].classList.add("right");
+      fs.querySelectorAll("button").forEach(b => b.disabled = true);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
+      showScore();
     });
-    host.appendChild(box);
+    body.appendChild(fs);
   });
+  showScore();
 }
+el("quizBtn").addEventListener("click", () => el("quizDlg").showModal());
+el("quizClose").addEventListener("click", () => el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
-   9. LOOP
+   LOOP
    ====================================================================== */
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc=0, syncT=0;
-function frame(now){
-  const dt=Math.min(0.1,(now-prev)/1000); prev=now;
-  if(S.running || S.hold){
-    if(REDUCED){ acc+=dt; if(acc>0.5){ acc=0; step(0.5*S.speed); syncT=1; } }
-    else { step(dt*(S.running?S.speed:1)); syncT+=dt; }
-    if(syncT>CONFIG.SAMPLE_DT){ syncT=0; sync(); }
-  }
-  draw();
-  requestAnimationFrame(frame);
-}
-function setRunning(on){
-  S.running=on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on ? T("pause") : T("play"));
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  K = scale * Math.min(2, devicePixelRatio || 1);
+  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
+  stage.style.width = W + "px"; stage.style.height = H + "px";
+  GK = K; gcv.width = Math.round(GW * GK); gcv.height = Math.round(GH * GK);
+  draw(); drawGraph();
 }
 function applyLang(){
-  document.documentElement.lang=LANG;
-  document.documentElement.dir=LANG==="ur"?"rtl":"ltr";
-  el("tTitle").textContent=T("title"); el("tSub").textContent=T("sub");
-  el("tNavTitle").textContent=T("navTitle");
-  el("navBench").textContent=T("bench"); el("navQuiz").textContent=T("quiz");
-  el("btnLang").textContent=T("lang");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-  el("tReadings").textContent=T("readings");
-  el("tSpeed").textContent=T("speed"); el("btnStep").textContent=T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tGraph").textContent=T("graph"); el("tGraphNote").textContent=T("graphNote");
-  el("tQuizTitle").textContent=T("quizTitle"); el("tQuizSub").textContent=T("quizSub");
-  el("boardDesc").textContent=T("boardDesc");
-  el("legF").textContent=T("legF"); el("legD").textContent=T("legD");
-  el("gShow").textContent=T("show"); el("gNext").textContent=T("next");
-  setRunning(S.running);
-  buildModeTray(); buildOpts(); renderGuide(); buildQuiz(); sync();
+  const ur = LANG === "ur";
+  document.documentElement.lang = LANG;
+  for (const id of ["nav", "quizDlg", "colL", "colR", "narrBox"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  el("langBtn").textContent = T("lang");
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  el("spdGrp").setAttribute("aria-label", T("speed"));
+  stage.setAttribute("aria-label", T("boardDesc") + " " + T("keys"));
+  gcv.setAttribute("aria-label", T("graph") + ". " + T("graphNote"));
+  document.title = T("title");
+  buildOpts(); renderGuide(); buildQuiz(); sync(); themeLabel();
 }
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
-el("btnProfile").addEventListener("click", ()=>{
-  dim=!dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-});
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ S.hold=true; step(0.25); S.hold=false; sync(); });
-el("speed").addEventListener("input", e=>{ S.speed=+e.target.value; });
-el("btnReset").addEventListener("click", ()=>{
-  const mode=S.mode, guide=S.guide, seen=S.seen;
-  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
-  if(mode===3) applyPuzzle();
-  el("speed").value=1;
-  setRunning(true);
-  buildModeTray(); buildOpts(); renderGuide(); sync();
-});
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench") fitBoard();
-}
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-addEventListener("resize", ()=>{ fitBoard(); drawGraph(); });
+el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
 
-fitBoard();
-applyLang();
-requestAnimationFrame(frame);
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0, lastDraw = 0, lastRead = 0;
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
+function frame(now){
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
+  if (S.running || S.hold) step(dt * (S.slow ? CONFIG.SLOW : 1));
+  animate(dt);
+  if (!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
+  if (now - lastRead > 50){ readouts(); lastRead = now; }
+  requestAnimationFrame(frame);
+}
+readTheme(); layout(); applyLang();
+addEventListener("resize", layout);
+requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
 </html>
