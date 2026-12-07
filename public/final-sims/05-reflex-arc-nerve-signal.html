@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
 <title>Reflex Arc &amp; Nerve Signal — PCTB Class 8 Science</title>
 <!--
 ==========================================================================
- REFLEX ARC & NERVE SIGNAL  ·  Sim 5 of 5
+ REFLEX ARC & NERVE SIGNAL  ·  Sim 5
  PCTB / SNC Class 8 General Science — Nervous system: reflex action
+
+ Layout follows the "lab bench" style of the Pendulum Lab: a fixed
+ 1024×618 bench scaled to the window, a plain stage, floating control
+ panels, and a black task bar along the bottom (task, Show me, Quiz,
+ light/dark, اردو).
 
  LEARNING OBJECTIVES (all reachable by watching / building the arc)
    1. Neuron: dendrites receive, cell body, axon sends. A synapse is a
@@ -36,7 +40,7 @@
    In Mode 2 the arm MUST physically move BEFORE the "Ouch!" bubble.
    Two independent clocks at the spinal split: (a) motor → muscle → arm,
    (b) longer brain path. Ouch is gated on armMoved already being true
-   from a PREVIOUS frame, plus OUCH_AFTER_ARM_MS. Same-instant arrival
+   from a PREVIOUS step, plus OUCH_AFTER_ARM_MS. Same-instant arrival
    is a failed lesson.
 
  SIMPLIFICATIONS FOR CLASS 8
@@ -57,553 +61,271 @@
 -->
 <style>
 :root{
-  --accent:#1F6FD0;
-  --good:#237A46;
-  --warn:#8C5A05;
-  --crit:#A0173F;
-  --panel:#FFFFFF;
-  --panel-2:#F2F4F5;
-  --panel-border:#8A8A8A;
-  --text:#14202A;
-  --text-2:#46565F;
-  --text-3:#71828C;
-
-  --sensory:#C45C14;
-  --relay:#6B3AA0;
-  --motor:#0F7A6B;
-  --aware:#A0173F;
-
-  --board:#EEF2F4;
-  --grid:#D3DBDF;
-  --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14);
-  --focus:#14202A;
-  --on-accent:#FFFFFF;
-  --skin:#E8C4A0;
-  --skin-2:#D4A882;
-  --hot:#C4320A;
-  --glow:#FFB020;
-
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
-  --space:8px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333; --text-3:#5c666e;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --on-accent:#fff; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  --good:#237A46; --warn:#8C5A05; --crit:#A0173F; --hairline:#c9cfd3; --panel-2:#f4f5f6;
+  /* domain colours (also read by the drawing code) */
+  --sensory:#C45C14; --relay:#6B3AA0; --motor:#0F7A6B; --aware:#A0173F;
+  --skin:#E8C4A0; --skin-2:#C9986E; --hot:#C4320A; --glow:#FFB020;
+  --font:Arial,Helvetica,sans-serif;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0;
-  --good:#4FB27A;
-  --warn:#D0A03A;
-  --crit:#E0648F;
-  --panel:#1A2126;
-  --panel-2:#242D33;
-  --panel-border:#5F6C74;
-  --text:#F1F5F7;
-  --text-2:#C3CFD5;
-  --text-3:#95A4AD;
-  --sensory:#E8893A;
-  --relay:#B07AE0;
-  --motor:#3CB8A4;
-  --aware:#E0648F;
-  --board:#131A1F;
-  --grid:#26313A;
-  --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5);
-  --focus:#FFFFFF;
-  --on-accent:#0B1220;
-  --skin:#C49A78;
-  --skin-2:#A87C5C;
-  --hot:#F2572A;
-  --glow:#FFC44D;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8; --text-3:#8d9aa8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --on-accent:#0b0f14; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F; --hairline:#3B464D; --panel-2:#161d25;
+  --sensory:#E8893A; --relay:#B07AE0; --motor:#3CB8A4; --aware:#E0648F;
+  --skin:#C49A78; --skin-2:#A87C5C; --hot:#F2572A; --glow:#FFC44D;
 }
-
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{
-  font-family:var(--font);
-  background:var(--panel-2);
-  color:var(--text);
-  font-size:16px;
-  line-height:1.45;
-  overflow-x:hidden;
-}
-:focus-visible{
-  outline:3px solid var(--focus);
-  outline-offset:2px;
-  border-radius:4px;
-}
-.sr{
-  position:absolute; width:1px; height:1px; overflow:hidden;
-  clip:rect(0 0 0 0); white-space:nowrap;
-}
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:var(--font); color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
 
-:root[dir="rtl"] body{
-  font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif;
-}
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; direction:ltr; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:168px; }
+.col-r{ right:12px; top:12px; width:228px; }
+.dock-l{ left:12px; bottom:66px; width:168px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
 
-.head{
-  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  padding:2px 2px 10px;
-}
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.panel + .panel{ margin-top:8px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:56px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; line-height:1.2; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+.cap{ margin:0 0 6px; font-size:11.5px; line-height:14px; color:var(--text-2); }
+.sbtn{ width:100%; min-height:26px; margin-top:6px; padding:4px 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:pointer; font-size:12.5px; font-weight:700; text-align:center; }
 
-.panel{
-  background:var(--panel);
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  padding:12px 14px;
-}
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; direction:ltr; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
 
-.guide{
-  background:var(--panel);
-  border:2px solid var(--accent);
-  border-radius:var(--radius);
-  padding:10px 13px;
-  margin-bottom:10px;
-  display:grid;
-  grid-template-columns:auto 1fr auto;
-  gap:12px;
-  align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{
-  min-width:72px; padding:6px 10px; border-radius:9px; text-align:center;
-  background:var(--panel-2); border:1px solid var(--panel-border);
-}
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{
-  font-size:20px; font-weight:700; font-family:var(--mono);
-  font-variant-numeric:tabular-nums;
-}
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.tick{ color:var(--good); font-weight:700; }
-
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-  box-shadow:0 1px 2px rgba(0,0,0,.18);
-  transition:filter .15s ease, transform .12s ease;
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn:active{ transform:translateY(1px); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ min-height:44px; font-size:13.5px; padding:0 12px; }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center;
-  box-shadow:var(--shadow); background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
-
-.main{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,330px); gap:10px; align-items:start; }
-.main > div{ min-width:0; }
-@media (max-width:1080px){ .main{ grid-template-columns:minmax(0,1fr); } }
-
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.tray__label{
-  width:100%; font-size:12.5px; font-weight:700; color:var(--text-3);
-  margin:4px 0 2px; letter-spacing:.04em; text-transform:uppercase;
-}
-.part{
-  min-width:74px; min-height:66px; padding:6px 8px 4px; cursor:grab;
-  border:2px solid var(--panel-border); border-radius:10px; background:var(--panel);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-  font-family:inherit; font-size:12.5px; font-weight:600; color:var(--text);
-  touch-action:none; user-select:none;
-  transition:border-color .15s ease, background .15s ease;
-}
-.part:hover{ border-color:var(--accent); }
-.part[aria-pressed="true"]{
-  border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 14%,var(--panel));
-}
+/* Part buttons (Mode 1 tray) */
+.part{ display:inline-grid; grid-auto-flow:column; place-items:center; justify-content:start; gap:7px; width:100%; height:20px; padding:0 8px;
+  border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); cursor:grab; font-size:12px; font-weight:700;
+  touch-action:none; user-select:none; -webkit-user-select:none; }
+.part + .part{ margin-top:2px; }
+.part[aria-pressed="true"]{ border:2px solid var(--text); }
 .part.used{ opacity:.38; cursor:default; }
-.part--mode{ min-width:88px; cursor:pointer; }
-.part .dot{
-  width:12px; height:12px; border-radius:50%;
-  border:1px solid rgba(0,0,0,.35);
-}
+.part .dot{ width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.35); }
 
-.stage{
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  overflow:hidden;
-  background:var(--board);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
-}
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
-.stage__bar{
-  display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-  padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline);
-}
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 13px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
+/* Legend */
+.legend__row{ display:flex; align-items:flex-start; gap:6px; font-size:10.5px; line-height:12px; font-weight:700; }
+.legend__row + .legend__row{ margin-top:4px; }
+.legend__sw{ width:12px; height:12px; border-radius:50%; flex:0 0 12px; border:1px solid rgba(0,0,0,.4); }
 
-.legend{
-  display:grid; gap:6px; margin-bottom:10px;
-}
-.legend__row{
-  display:flex; align-items:center; gap:8px; min-height:28px;
-  font-size:13.5px; font-weight:700;
-}
-.legend__sw{
-  width:14px; height:14px; border-radius:50%; flex:0 0 14px;
-  border:1px solid rgba(0,0,0,.4);
-}
-.legend__sw.sensory{ background:var(--sensory); }
-.legend__sw.relay{ background:var(--relay); }
-.legend__sw.motor{ background:var(--motor); }
-.legend__sw.aware{ background:var(--aware); }
-
-.steps{
-  display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
-  margin-bottom:10px;
-}
-.step{
-  border:1px solid var(--hairline); border-radius:8px; padding:6px 8px;
-  background:var(--panel-2); font-size:12.5px; font-weight:700; color:var(--text-3);
-  min-height:44px; display:flex; align-items:center;
-}
-.step.on{
-  color:var(--text); border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 14%,var(--panel));
-  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent);
-}
+/* Instruments */
+.steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:6px; }
+.step{ display:grid; place-items:center; text-align:center; min-height:24px; padding:2px 3px; border:1px solid var(--hairline); border-radius:4px;
+  background:var(--field); font-size:10.5px; line-height:11px; font-weight:700; color:var(--text-3); transition:background .2s, border-color .2s; }
+.step.on{ color:var(--text); border:2px solid var(--accent); }
 .step.done{ color:var(--good); border-color:var(--good); }
+.clocks{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+.clock{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:3px 6px; }
+.clock.win{ border:2px solid var(--good); }
+.k{ font-size:11px; line-height:13px; color:var(--text-2); font-weight:700; }
+.clock .v{ font-size:15px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+.reads{ margin-top:6px; }
+.reads .between + .between{ margin-top:4px; }
+.honest{ margin:6px 0 0; padding:5px 7px; border-radius:4px; border:1px solid var(--warn); background:var(--field); font-size:11.5px; line-height:14px; }
+.narr{ margin:6px 0 0; min-height:64px; font-size:12.5px; line-height:16px; }
+#pChart{ display:block; width:206px; height:84px; margin-top:4px; border:1px solid var(--panel-border); border-radius:4px; }
+.note{ margin:4px 0 0; font-size:11.5px; line-height:14px; color:var(--text-2); }
 
-.clocks{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
-.clock{
-  background:var(--panel-2); border:1px solid var(--hairline);
-  border-radius:9px; padding:8px 10px;
-}
-.clock__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.clock__v{
-  font-family:var(--mono); font-size:20px; font-variant-numeric:tabular-nums; font-weight:700;
-}
-.clock.win{ border-color:var(--good); background:color-mix(in srgb,var(--good) 12%,var(--panel)); }
+/* Bottom-centre dock */
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#btnPlay{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#btnStep{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#btnReset{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speedctl h3{ margin:0; font-size:13px; }
+.speedctl .ends{ margin-top:0; margin-bottom:5px; }
+.speed label.chk{ min-height:20px; }
 
-.reads{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.read{
-  background:var(--panel-2); border:1px solid var(--hairline);
-  border-radius:9px; padding:8px 10px;
-}
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{
-  font-family:var(--mono); font-size:18px; font-variant-numeric:tabular-nums; font-weight:700;
-}
-
-.honest{
-  margin:8px 0 0; padding:10px 12px; border-radius:9px;
-  background:color-mix(in srgb,var(--warn) 14%,var(--panel));
-  border:1px solid var(--warn); font-size:13.5px; color:var(--text);
-}
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.extra{ font-size:13.5px; color:var(--text-2); margin:8px 0 0; }
-
-#pChart{ display:block; width:100%; height:132px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
-
-.row{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
-.chk{
-  display:flex; align-items:center; gap:8px; min-height:44px;
-  font-size:14px; font-weight:600; cursor:pointer;
-}
-.chk input{ width:20px; height:20px; accent-color:var(--accent); }
-
-.screen{ display:none; }
-.screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt:hover:not(:disabled){ border-color:var(--accent); background:var(--panel); }
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{
-  display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px;
-  background:var(--panel-2); border-inline-start:5px solid var(--panel-border);
-}
-.fb.show{ display:block; }
-.fb.ok{ border-inline-start-color:var(--good); }
-.fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px;
-  flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{
-  cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px;
-  color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700;
-  padding:5px 11px; min-height:44px;
-}
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
-
-input[type=range]{
-  -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer;
-  flex:1; min-width:80px;
-}
-input[type=range]::-webkit-slider-runnable-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-moz-range-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:26px; height:30px; margin-top:-12px;
-  border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-input[type=range]::-moz-range-thumb{
-  width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-.val{
-  font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums;
-  min-width:52px; text-align:end;
-}
-
-#ghost{
-  position:fixed; pointer-events:none; z-index:80;
-  min-width:72px; min-height:44px; max-width:min(240px,80vw); padding:8px 12px;
-  border:2px solid var(--accent); border-radius:10px;
-  background:var(--panel); color:var(--text);
-  font-weight:700; font-size:12.5px; line-height:1.3; box-shadow:var(--shadow);
-  display:none; align-items:center; gap:6px;
-  white-space:normal; overflow-wrap:break-word; text-align:center;
-}
-#ghost.on{ display:flex; }
-
-/* Mode 4: HTML grid overlay — canvas cards were 160px wide on a 170px stride
-   with nowrap fillText, so labels bled into neighbours. */
-.stage__inner.is-sort #board{ display:none; }
-.sort{
-  display:flex; flex-direction:column; gap:10px; padding:10px;
-  min-width:0; min-height:280px;
-}
-.sort[hidden]{ display:none !important; }
-:root[dir="rtl"] .sort{ direction:rtl; }
-.sort__deck{
-  display:grid; gap:10px; min-width:0; align-content:start;
-  grid-template-columns:repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
-}
-@media (min-width:720px){
-  .sort__deck{ grid-template-columns:repeat(5, minmax(0, 1fr)); }
-}
-.scard{
-  appearance:none; -webkit-appearance:none;
-  display:flex; align-items:center; justify-content:center;
-  box-sizing:border-box; min-width:0; width:100%; max-width:100%;
-  min-height:64px; margin:0; padding:12px 10px;
-  border:2px solid var(--panel-border); border-radius:10px;
-  background:var(--panel); color:var(--text);
-  font-family:inherit; cursor:grab; touch-action:none;
-  text-align:center; white-space:normal;
-  user-select:none; -webkit-user-select:none;
-  box-shadow:var(--shadow);
-}
-.sort__deck > *, .sort__binDeck > *, .sort__bins > *{ min-width:0; }
-.scard:hover{ border-color:var(--accent); }
-.scard.is-ok{
-  border-color:var(--good);
-  background:color-mix(in srgb,var(--good) 12%,var(--panel));
-}
-.scard.is-no{ border-color:var(--warn); }
-.scard.is-sel{ box-shadow:0 0 0 3px var(--focus); }
+/* Mode 4: HTML sort overlay inside the scene area */
+.sort{ position:absolute; left:192px; top:12px; width:580px; height:430px; display:flex; flex-direction:column; gap:8px; }
+.sort[hidden]{ display:none; }
+.sort__deck{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); align-content:start; }
+.scard{ display:inline-grid; place-items:center; text-align:center; min-width:0; width:100%; min-height:50px; margin:0; padding:6px;
+  border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:grab; touch-action:none;
+  user-select:none; -webkit-user-select:none; transition:border-color .2s, background .2s; }
+.scard.is-ok{ border:2px solid var(--good); }
+.scard.is-no{ border:2px solid var(--warn); }
+.scard.is-sel{ box-shadow:0 0 0 3px var(--accent); }
 .scard.is-drag{ opacity:.42; cursor:grabbing; pointer-events:none; }
-.scard__label{
-  display:block; min-width:0; pointer-events:none;
-  font-size:12.5px; font-weight:700; line-height:1.3;
-  white-space:normal; overflow-wrap:anywhere; word-break:break-word;
-}
-.sort__msg{
-  margin:0; min-height:1.4em; padding:0 4px;
-  font-size:13.5px; line-height:1.4; color:var(--text);
-  text-align:center; overflow-wrap:break-word;
-}
-.sort__bins{
-  display:grid; gap:10px; min-width:0;
-  grid-template-columns:repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-}
-.sort__bin{
-  box-sizing:border-box; min-width:0; min-height:88px;
-  display:flex; flex-direction:column; gap:8px;
-  padding:8px; border-radius:12px; border:2px solid;
-}
-.sort__bin--r{
-  border-color:var(--crit);
-  background:color-mix(in srgb,var(--crit) 12%,var(--board));
-  color:var(--crit);
-}
-.sort__bin--v{
-  border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 12%,var(--board));
-  color:var(--accent);
-}
-.sort__binTitle{
-  font-size:14px; font-weight:700; text-align:center;
-  overflow-wrap:break-word; line-height:1.3;
-}
-.sort__binDeck{
-  display:grid; gap:8px; min-width:0; min-height:44px; align-content:start;
-  grid-template-columns:repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
-}
-.sort__bin .scard{ color:var(--text); }
+.scard__label{ pointer-events:none; font-size:12px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+.sort__msg{ margin:0; min-height:32px; font-size:12.5px; line-height:16px; text-align:center; }
+.sort__bins{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.sort__bin{ min-height:120px; padding:6px; border-radius:8px; border:2px solid; background:var(--panel); }
+.sort__bin--r{ border-color:var(--crit); }
+.sort__bin--v{ border-color:var(--sensory); }
+.sort__binTitle{ font-size:13px; font-weight:700; text-align:center; line-height:20px; margin-bottom:4px; }
+.sort__bin--r .sort__binTitle{ color:var(--crit); }
+.sort__bin--v .sort__binTitle{ color:var(--sensory); }
+.sort__binDeck{ display:grid; gap:5px; grid-template-columns:1fr 1fr; }
+.sort__binDeck .scard{ min-height:40px; padding:4px; }
 
-@media (prefers-reduced-motion:reduce){
-  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
-}
+#ghost{ position:fixed; pointer-events:none; z-index:80; display:none; max-width:220px; padding:6px 10px;
+  border:2px solid var(--text); border-radius:6px; background:var(--btn); color:var(--text);
+  font-family:var(--font); font-weight:700; font-size:12.5px; line-height:1.3; text-align:center; }
+#ghost.on{ display:block; }
+
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:17px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:580px; width:92vw; max-height:88vh; font-family:var(--font); background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:grid; grid-template-columns:1.4em 1fr; gap:6px; align-items:start; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button b{ color:var(--dlg-2); }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
+  <p class="sr" id="boardDesc"></p>
 
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Reflex Arc &amp; Nerve Signal</h1>
-    <p class="head__sub" id="tSub">The arm pulls back first. Pain arrives later — the brain was not asked.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
-
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
-    </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
-    </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-
-  <div class="main">
-    <div>
-      <div class="tray" id="modeTray" role="tablist" aria-label="Modes"></div>
-      <div class="tray" id="toolTray"></div>
-
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Reflex arc stage" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">A stylised body. A hot flame. Colour-coded neurons. The arm pulls back before the brain feels pain.</p>
-          <div class="sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort reflex or voluntary">
-            <div class="sort__deck" id="sortDeck"></div>
-            <p class="sort__msg" id="sortMsg" aria-live="polite"></p>
-            <div class="sort__bins">
-              <div class="sort__bin sort__bin--r" data-bin="r">
-                <div class="sort__binTitle" id="binRTitle">Reflex (involuntary)</div>
-                <div class="sort__binDeck" id="binRDeck"></div>
-              </div>
-              <div class="sort__bin sort__bin--v" data-bin="v">
-                <div class="sort__binTitle" id="binVTitle">Voluntary</div>
-                <div class="sort__binDeck" id="binVDeck"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="stage__bar">
-          <div class="seg" id="modeOpts" role="group"></div>
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.2" max="2" step="0.05" value="0.35" style="width:96px" aria-label="Speed" />
-            <span class="val" id="speedVal">0.35×</span>
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
+  <!-- Mode 4 only: cards and bins as real buttons over the scene area -->
+  <div class="sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort reflex or voluntary">
+    <div class="sort__deck" id="sortDeck"></div>
+    <p class="sort__msg" id="sortMsg" aria-live="polite"></p>
+    <div class="sort__bins">
+      <div class="sort__bin sort__bin--r" data-bin="r">
+        <div class="sort__binTitle" id="binRTitle"></div>
+        <div class="sort__binDeck" id="binRDeck"></div>
       </div>
-    </div>
-
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live instruments</h2>
-        <div class="legend" id="neuronLeg" aria-label="Neuron types"></div>
-        <div class="steps" id="stepTrack" aria-live="polite"></div>
-        <div class="clocks" id="clocks">
-          <div class="clock" id="clkRef">
-            <div class="clock__k" id="tClkRef">Reflex pull</div>
-            <div class="clock__v" id="vClkRef">—</div>
-          </div>
-          <div class="clock" id="clkVol">
-            <div class="clock__k" id="tClkVol">Voluntary pull</div>
-            <div class="clock__v" id="vClkVol">—</div>
-          </div>
-        </div>
-        <div class="reads">
-          <div class="read"><div class="read__k" id="tSample">Now</div><div class="read__v" id="rSample" style="font-size:15px">—</div></div>
-          <div class="read"><div class="read__k" id="tExtraK">Delay</div><div class="read__v" id="rExtra">—</div></div>
-        </div>
-        <p class="honest" id="honest" hidden></p>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-        <div id="extraCtrls"></div>
-      </div>
-
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">Two clocks after the split</h2>
-        <canvas id="pChart" role="img" aria-label="Motor vs brain arrival chart"></canvas>
-        <p class="graph-note" id="tGraphNote">Motor path vs brain path. The arm mark must sit left of Ouch.</p>
+      <div class="sort__bin sort__bin--v" data-bin="v">
+        <div class="sort__binTitle" id="binVTitle"></div>
+        <div class="sort__binDeck" id="binVDeck"></div>
       </div>
     </div>
   </div>
+
+  <!-- top left: mode + the tools of that mode -->
+  <div class="abs col-l">
+    <div class="panel" id="modeTray" role="radiogroup" aria-label="Modes"></div>
+    <div class="panel">
+      <p class="cap" id="toolCap"></p>
+      <div id="toolTray"></div>
+      <div id="extraCtrls"></div>
+      <div id="modeOpts"></div>
+    </div>
+  </div>
+
+  <!-- top right: live instruments + chart -->
+  <div class="abs col-r">
+    <div class="panel">
+      <h3 id="tReadings"></h3>
+      <div class="steps" id="stepTrack" aria-live="polite"></div>
+      <div class="clocks" id="clocks">
+        <div class="clock" id="clkRef"><div class="k" id="tClkRef"></div><div class="v" id="vClkRef">—</div></div>
+        <div class="clock" id="clkVol"><div class="k" id="tClkVol"></div><div class="v" id="vClkVol">—</div></div>
+      </div>
+      <div class="reads">
+        <div class="between"><span class="k" id="tSample"></span><span class="vbox" id="rSample">—</span></div>
+        <div class="between"><span class="k" id="tExtraK"></span><span class="vbox" id="rExtra">—</span></div>
+      </div>
+      <p class="honest" id="honest" hidden></p>
+      <p class="narr" id="narr" aria-live="polite">—</p>
+    </div>
+    <div class="panel">
+      <h3 id="tGraph"></h3>
+      <canvas id="pChart" role="img" aria-label="Motor vs brain arrival chart"></canvas>
+      <p class="note" id="tGraphNote"></p>
+    </div>
+  </div>
+
+  <!-- bottom left: neuron colour key -->
+  <div class="panel abs dock-l" id="neuronLeg" role="group"></div>
+
+  <!-- bottom centre: play/step, speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="round" id="btnPlay"></button>
+    <button type="button" class="round" id="btnStep"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="row speedctl">
+      <h3 id="tSpeed"></h3>
+      <div style="width:170px">
+        <div class="ends arrows"><span id="lo_speed"></span><span id="hi_speed"></span></div>
+        <div class="row">
+          <button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
+          <input type="range" id="speed">
+          <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button>
+        </div>
+      </div>
+      <span class="vbox" id="speedVal"></span>
+    </div>
+    <span class="sep"></span>
+    <div class="speed">
+      <label class="chk"><input type="radio" name="spd" id="spdN"><span data-t="normal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="btnReset">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="navTitle"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
 
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Reflex Arc &amp; Nerve Signal</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz"  type="button">Quiz</button>
-</nav>
-</div>
+<dialog id="quizDlg">
+  <div class="between"><h2 data-t="quizTitle" style="margin:0; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p data-t="quizSub" style="margin:4px 0 12px; color:var(--dlg-2)"></p>
+  <div id="quizBody"></div>
+  <div class="between"><span><b id="score"></b> <span id="scoreMsg" style="color:var(--dlg-2)"></span></span>
+    <button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 <div id="ghost" aria-hidden="true"></div>
 
 <script>
@@ -692,8 +414,10 @@ en:{
   title:"Reflex Arc & Nerve Signal",
   sub:"The arm pulls back first. Pain arrives later — the brain was not asked.",
   navTitle:"Reflex Arc & Nerve Signal", bench:"Bench", quiz:"Quiz",
-  lang:"اردو", dim:"Dim room", bright:"Bright room",
-  step:"TASK", showMe:"Show me", next:"Next", finish:"Go to the quiz",
+  lang:"اردو", dim:"Dark mode", bright:"Light mode",
+  step:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
+  allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
+  normal:"Normal", slow:"Slow", close:"Close", best:"Best",
   readings:"Live instruments",
   speed:"Speed", play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
   graph:"Two clocks after the split",
@@ -827,8 +551,10 @@ ur:{
   title:"اضطرابی قوس اور عصبی اشارہ",
   sub:"پہلے بازو ہٹتا ہے۔ درد بعد میں آتا ہے — دماغ سے اجازت نہیں لی گئی۔",
   navTitle:"اضطرابی قوس اور عصبی اشارہ", bench:"میز", quiz:"سوالات",
-  lang:"English", dim:"کم روشنی", bright:"تیز روشنی",
+  lang:"English", dim:"تاریک موڈ", bright:"روشن موڈ",
   step:"کام", showMe:"دکھاؤ", next:"اگلا", finish:"سوالات کی طرف",
+  allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
+  normal:"عام", slow:"آہستہ", close:"بند کریں", best:"بہترین",
   readings:"براہِ راست آلات",
   speed:"رفتار", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
   graph:"تقسیم کے بعد دو گھڑیاں",
@@ -963,7 +689,6 @@ ur:{
 let LANG = "en";
 const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
 const el = id => document.getElementById(id);
-let dim = false;
 
 /* ======================================================================
    3. STATE
@@ -1082,8 +807,10 @@ function resetImpulseKeepTimes(){
 /* Body joints. armPull 0 = at the flame, 1 = withdrawn. approach 0–1. */
 function geom(){
   const I = S.impulse;
-  const ap = I.phase==="idle" ? 0 : I.phase==="approach" ? clamp(I.approachT / CONFIG.APPROACH_MS, 0, 1) : 1;
-  const pull = I.armPull;
+  /* smoothstep: the hand eases in and the arm eases back instead of moving at a constant rate */
+  const ease = t => t*t*(3-2*t);
+  const ap = ease(I.phase==="idle" ? 0 : I.phase==="approach" ? clamp(I.approachT / CONFIG.APPROACH_MS, 0, 1) : 1);
+  const pull = ease(I.armPull);
   const shoulder = { x:330, y:222 };
   const elbowReach = { x:228, y:318 };
   const elbowPull  = { x:268, y:268 };
@@ -1479,28 +1206,26 @@ function stepEvent(){
 
 /* ======================================================================
    5. RENDER
+   The scene is drawn in WORLD units (900×540) shifted into the middle of
+   the 1024×564 stage, between the left and right panel columns.
    ====================================================================== */
-const canvas = el("board");
-const ctx = canvas.getContext("2d");
+const SW = 1024, SH = 564;          // stage size
+const OX = 160, OY = 0;             // world origin on the stage (keeps the body clear of both columns)
+const CX = 322;                     // world x of the free scene centre (Mode 3 text)
+const CW = 206, CH = 84;            // chart size
+const stage = el("stage");
+const ctx = stage.getContext("2d");
 const chart = el("pChart");
 const cctx = chart.getContext("2d");
-let cssW=900, cssH=540;
-function dpr(){ return Math.min(2, window.devicePixelRatio||1); }
-function fitBoard(){
-  const wrap = el("stageInner");
-  const w = Math.max(280, wrap.clientWidth);
-  const h = Math.max(300, Math.min(560, Math.round(w * H/W)));
-  cssW=w; cssH=h;
-  const d=dpr();
-  canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
-  canvas.style.width=w+"px"; canvas.style.height=h+"px";
-  chart.width=Math.round((el("pChart").clientWidth||300)*d);
-  chart.height=Math.round(132*d);
-  chart.style.height="132px";
-}
+let K = 1, CK = 1;
+/* Colours come from CSS variables; cached until the theme changes. */
+let CC = {};
+function css(n){ return CC[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function readTheme(){ CC = {}; }
+const ltr = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu text
 function worldPtr(e){
-  const r = canvas.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) };
+  const r = stage.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*SW - OX, y:(e.clientY-r.top)/r.height*SH - OY };
 }
 function roundRect(x,y,w,h,r){
   ctx.beginPath();
@@ -1530,10 +1255,10 @@ function chip(text, x, y, opt){
   const h = size + 10;
   const align = opt.align||"center";
   const bx = align==="right" ? x-w : align==="left" ? x : x-w/2;
-  const dim = document.documentElement.getAttribute("data-profile")==="dim";
-  ctx.fillStyle = dim ? "rgba(16,20,24,0.9)" : "rgba(255,255,255,0.92)";
+  const dark = document.documentElement.dataset.theme==="dark";
+  ctx.fillStyle = dark ? "rgba(16,20,24,0.9)" : "rgba(255,255,255,0.92)";
   roundRect(bx-6, y-h/2, w+12, h, 6); ctx.fill();
-  ctx.strokeStyle = dim ? "rgba(255,255,255,0.12)" : "rgba(20,32,42,0.08)";
+  ctx.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(20,32,42,0.18)";
   ctx.lineWidth = 1; ctx.stroke();
   ctx.fillStyle = opt.fill || css("--text");
   ctx.fillText(text, x, y);
@@ -1544,6 +1269,15 @@ function kindColor(k){
   if(k==="relay") return css("--relay");
   if(k==="motor") return css("--motor");
   return css("--aware");
+}
+function colorMix(token, a){
+  /* token colour (#rrggbb) at alpha a */
+  const n = css(token).replace("#","");
+  if(n.length>=6){
+    const r=parseInt(n.slice(0,2),16), g=parseInt(n.slice(2,4),16), b=parseInt(n.slice(4,6),16);
+    return "rgba("+r+","+g+","+b+","+a+")";
+  }
+  return css(token);
 }
 
 function strokePoly(pts, color, width, dash){
@@ -1625,21 +1359,6 @@ function drawBody(g){
   }
 }
 
-function colorMix(token, a){
-  /* tiny helper: token colour at alpha over board */
-  const c = css(token);
-  ctx.save();
-  /* parse #rrggbb */
-  const n = c.replace("#","");
-  if(n.length>=6){
-    const r=parseInt(n.slice(0,2),16), g=parseInt(n.slice(2,4),16), b=parseInt(n.slice(4,6),16);
-    ctx.restore();
-    return "rgba("+r+","+g+","+b+","+a+")";
-  }
-  ctx.restore();
-  return c;
-}
-
 function drawPaths(g){
   strokePoly(pathSensory(g), css("--sensory"), 5);
   strokePoly(pathRelay(g), css("--relay"), 5);
@@ -1712,27 +1431,29 @@ function drawSparks(){
 function drawOuch(g){
   const I=S.impulse;
   if(I.voluntary && I.decided && !I.armMoved){
-    bubble(g.brain.x+48, g.brain.y-36, T("narVolDecide").split(":")[0] || "…");
+    /* left of the head, so the bubble never runs under the right-hand panel */
+    bubble(g.brain.x-48, g.brain.y-36, T("narVolDecide").split(":")[0] || "…", true);
   }
   if(!I.ouch) return;
   bubble(g.brain.x+56, g.brain.y-42, "Ouch!");
 }
-function bubble(x,y,text){
+function bubble(x,y,text,rightEdge){
   ctx.font = "700 16px "+css("--font");
   const w = Math.max(70, ctx.measureText(text).width + 24);
+  if(rightEdge) x -= w;
   ctx.fillStyle = css("--panel");
   roundRect(x, y, w, 36, 12); ctx.fill();
   ctx.strokeStyle = css("--aware"); ctx.lineWidth=2; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x+16, y+36); ctx.lineTo(x+8, y+48); ctx.lineTo(x+28, y+36); ctx.fill(); ctx.stroke();
+  const tx = rightEdge ? x+w-28 : x+8;
+  ctx.beginPath(); ctx.moveTo(tx+8, y+36); ctx.lineTo(rightEdge ? tx+20 : tx, y+48); ctx.lineTo(tx+20, y+36); ctx.fill(); ctx.stroke();
   label(text, x+w/2, y+18, { size:16, fill:css("--aware"), bold:true });
 }
 
 function drawMode2(){
   const g = geom();
-  /* bench */
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = colorMix("--warn", 0.12);
-  roundRect(20, 430, 260, 90, 12); ctx.fill();
+  /* bench top under the flame */
+  ctx.fillStyle = colorMix("--warn", 0.16);
+  roundRect(30, 424, 250, 26, 8); ctx.fill();
   drawFlame(g);
   drawBody(g);
   drawPaths(g);
@@ -1758,7 +1479,7 @@ function slotPts(g){
 const SLOT_LAB = {
   receptor: { dx:-46, dy:-6, align:"right" },
   sensory:  { dx:0, dy:-46, align:"center" },
-  spinal:   { dx:50, dy:0, align:"left" },
+  spinal:   { dx:24, dy:-38, align:"left" },
   motor:    { dx:0, dy:46, align:"center" },
   effector: { dx:-8, dy:44, align:"right" },
   brain:    { dx:54, dy:-12, align:"left" }
@@ -1766,7 +1487,6 @@ const SLOT_LAB = {
 function drawMode1(){
   const g = geom();
   g.hideLabels = true;
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
   drawFlame(g); drawBody(g); drawPaths(g);
   const pts = slotPts(g);
   PIECES.forEach(p=>{
@@ -1789,12 +1509,15 @@ function drawMode1(){
   });
   if(S.nudge){
     const k = clamp(S.nudge.t / CONFIG.NUDGE_MS, 0, 1);
+    const e = k*k*(3-2*k);
     const wob = Math.sin(k*Math.PI*3)*10*(1-k);
-    const x = lerp(S.nudge.x, S.nudge.tx, k) + wob;
-    const y = lerp(S.nudge.y, S.nudge.ty, k);
+    const x = lerp(S.nudge.x, S.nudge.tx, e) + wob;
+    const y = lerp(S.nudge.y, S.nudge.ty, e);
+    ctx.globalAlpha = 1-k*0.6;
     ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2);
-    ctx.fillStyle = kindColor(S.nudge.color); ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle = kindColor(S.nudge.color); ctx.fill();
     label(T(S.nudge.id), x, y-20, { size:12, bold:true, fill:kindColor(S.nudge.color) });
+    ctx.globalAlpha = 1;
   }
   if(S.celebrateT>0){
     pulsePos(g).forEach(q => drawPulse(q.p, kindColor(q.k)));
@@ -1806,45 +1529,33 @@ function cardRect(id){
   const c = S.cards[id];
   return { x:c.x, y:c.y, w:160, h:76 };
 }
-function binRects(){
-  return {
-    r: { x:40, y:430, w:400, h:90 },
-    v: { x:460, y:430, w:400, h:90 }
-  };
-}
-function drawMode4(){
-  /* Cards and bins live in the HTML overlay (.sort). Canvas is hidden in Mode 4. */
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-}
 
 function drawMode3(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
   const R=S.react;
-  label(T("m3full"), W/2, 48, { size:20, bold:true });
+  label(T("m3full"), CX, 48, { size:20, bold:true });
   if(R.phase==="idle"){
-    label(T("narReactWait"), W/2, 260, { size:16, fill:css("--text-2") });
-    roundRect(W/2-90, 300, 180, 52, 12); ctx.fillStyle=css("--accent"); ctx.fill();
-    label(T("touch").replace(T("stimulus")||"x","Go"), W/2, 326, { size:16, fill:css("--on-accent"), bold:true });
-    /* start hint */
-    label(T("trayReact"), W/2, 370, { size:13, fill:css("--text-3") });
+    label(T("narReactWait"), CX, 260, { size:14, fill:css("--text-2") });
+    roundRect(CX-90, 300, 180, 52, 12); ctx.fillStyle=css("--accent"); ctx.fill();
+    label(T("touch").replace(T("stimulus")||"x","Go"), CX, 326, { size:16, fill:css("--on-accent"), bold:true });
+    label(T("trayReact"), CX, 370, { size:13, fill:css("--text-3") });
   } else if(R.phase==="wait"){
-    ctx.beginPath(); ctx.arc(W/2, 260, 50, 0, Math.PI*2);
-    ctx.fillStyle = css("--panel-2"); ctx.fill();
+    ctx.beginPath(); ctx.arc(CX, 260, 50, 0, Math.PI*2);
+    ctx.fillStyle = css("--panel"); ctx.fill();
     ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=3; ctx.stroke();
-    label("…", W/2, 260, { size:28, fill:css("--text-3"), bold:true });
+    label("…", CX, 260, { size:28, fill:css("--text-3"), bold:true });
   } else if(R.phase==="go"){
     /* stimulus icon — hot pan */
-    ctx.beginPath(); ctx.arc(W/2, 250, 64, 0, Math.PI*2);
+    ctx.beginPath(); ctx.arc(CX, 250, 64, 0, Math.PI*2);
     ctx.fillStyle = css("--hot"); ctx.fill();
     ctx.fillStyle = css("--glow");
-    ctx.beginPath(); ctx.arc(W/2, 250, 28, 0, Math.PI*2); ctx.fill();
-    label("!", W/2, 250, { size:36, fill:"#fff", bold:true });
-    label(T("narReactGo"), W/2, 340, { size:18, fill:css("--hot"), bold:true });
+    ctx.beginPath(); ctx.arc(CX, 250, 28, 0, Math.PI*2); ctx.fill();
+    label("!", CX, 250, { size:36, fill:"#fff", bold:true });
+    label(T("narReactGo"), CX, 340, { size:18, fill:css("--hot"), bold:true });
   } else {
     const best = R.best==null ? "—" : R.best+" ms";
-    label(best, W/2, 230, { size:36, bold:true, fill:css("--accent") });
+    label(best, CX, 230, { size:36, bold:true, fill:css("--text") });
     const msg = T("narReactDone").replace("{x}", String(R.best||"—"));
-    wrapLabel(msg, W/2, 290, 720, 16);
+    wrapLabel(msg, CX, 290, 540, 16);
   }
 }
 
@@ -1862,32 +1573,29 @@ function wrapLabel(text, x, y, maxW, size){
 }
 
 function draw(){
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const d=dpr();
-  ctx.setTransform(d*cssW/W, 0, 0, d*cssH/H, 0, 0);
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle = css("--stage"); ctx.fillRect(0,0,SW,SH);
+  ctx.translate(OX, OY);
   if(S.mode===1) drawMode1();
   else if(S.mode===2) drawMode2();
   else if(S.mode===3) drawMode3();
-  else drawMode4();
+  /* Mode 4: cards and bins are the HTML overlay (#sortUI). */
 }
 
 function drawChart(){
-  const d=dpr();
-  const w=chart.width, h=chart.height;
-  cctx.setTransform(1,0,0,1,0,0); cctx.clearRect(0,0,w,h);
-  cctx.fillStyle = css("--panel-2"); cctx.fillRect(0,0,w,h);
-  cctx.strokeStyle = css("--hairline"); cctx.strokeRect(0.5,0.5,w-1,h-1);
+  const w=CW, h=CH;
+  cctx.setTransform(CK,0,0,CK,0,0); cctx.clearRect(0,0,w,h);
+  cctx.fillStyle = css("--field"); cctx.fillRect(0,0,w,h);
   const tr = S.impulse.trace;
-  const pad=18, iw=w-pad*2, ih=h-pad*2;
+  const pad=12, iw=w-pad*2, ih=h-pad*2;
   function Y(v){ return pad + ih*(1-v); }
   function X(t, maxT){ return pad + (t/Math.max(1,maxT))*iw; }
   const maxT = Math.max(reflexOuchMs(), volArmMs(), 1);
   /* axes */
-  cctx.strokeStyle = css("--panel-border"); cctx.beginPath();
+  cctx.strokeStyle = css("--text-2"); cctx.lineWidth=1; cctx.beginPath();
   cctx.moveTo(pad, pad); cctx.lineTo(pad, pad+ih); cctx.lineTo(pad+iw, pad+ih); cctx.stroke();
   if(!tr.length){
-    cctx.fillStyle = css("--text-3"); cctx.font="12px "+css("--font");
+    cctx.fillStyle = css("--text-3"); cctx.font="12px "+css("--font"); cctx.textAlign="left"; cctx.textBaseline="alphabetic";
     cctx.fillText("—", pad+8, pad+16);
     return;
   }
@@ -1902,42 +1610,40 @@ function drawChart(){
   line("motor", css("--motor"));
   line("brain", css("--aware"));
   const I=S.impulse;
+  cctx.lineWidth=1; cctx.textAlign="left"; cctx.textBaseline="alphabetic"; cctx.font="bold 10px "+css("--font");
   if(I.armMovedAt!=null){
     const x=X(I.armMovedAt, maxT);
     cctx.strokeStyle=css("--motor"); cctx.setLineDash([4,3]);
     cctx.beginPath(); cctx.moveTo(x,pad); cctx.lineTo(x,pad+ih); cctx.stroke(); cctx.setLineDash([]);
-    cctx.fillStyle=css("--motor"); cctx.font="11px "+css("--font");
-    cctx.fillText("arm", x+4, pad+12);
+    cctx.fillStyle=css("--motor");
+    cctx.fillText("arm", x+3, pad+10);
   }
   if(I.ouchAt!=null){
     const x=X(I.ouchAt, maxT);
     cctx.strokeStyle=css("--aware"); cctx.setLineDash([4,3]);
     cctx.beginPath(); cctx.moveTo(x,pad); cctx.lineTo(x,pad+ih); cctx.stroke(); cctx.setLineDash([]);
-    cctx.fillStyle=css("--aware"); cctx.font="11px "+css("--font");
-    cctx.fillText("Ouch", x+4, pad+24);
+    cctx.fillStyle=css("--aware");
+    cctx.fillText("Ouch", x+3, pad+22);
   }
 }
 
-function msTxt(v){ return v==null ? "—" : Math.round(v)+" ms"; }
+function msTxt(v){ return v==null ? "—" : ltr(Math.round(v)+" ms"); }
 
+/* Push state into every readout. */
 function sync(){
   const I=S.impulse;
   el("vClkRef").textContent = msTxt(S.lastReflex ?? (I.phase==="travel" && !I.voluntary && !I.frozen ? I.stopwatch : (I.frozen && !I.voluntary ? I.frozen : null)));
   el("vClkVol").textContent = msTxt(S.lastVoluntary ?? (I.phase==="travel" && I.voluntary && !I.frozen ? I.stopwatch : (I.frozen && I.voluntary ? I.frozen : null)));
   el("clkRef").classList.toggle("win", S.lastReflex!=null && S.lastVoluntary!=null && S.lastReflex < S.lastVoluntary);
-  el("clkVol").classList.toggle("win", false);
   const stepId = currentStepId();
-  const host = el("stepTrack");
-  host.innerHTML = TRACK.map(id=>{
-    const on = id===stepId;
+  el("stepTrack").innerHTML = TRACK.map(id=>{
     const idx = TRACK.indexOf(id), cur = TRACK.indexOf(stepId);
-    const done = idx < cur;
-    return `<div class="step ${on?"on":""} ${done?"done":""}">${T(id)}</div>`;
+    return `<div class="step ${id===stepId?"on":""} ${idx<cur?"done":""}">${T(id)}</div>`;
   }).join("");
   el("rSample").textContent = T(stepId);
   let delay = "—";
   if(I.armMoved && I.ouch && I.ouchAt!=null && I.armMovedAt!=null){
-    delay = Math.round(I.ouchAt - I.armMovedAt)+" ms";
+    delay = ltr(Math.round(I.ouchAt - I.armMovedAt)+" ms");
   } else if(I.armMoved && !I.ouch && !I.voluntary){
     delay = T("narArm").slice(0, 18)+"…";
   }
@@ -1948,17 +1654,15 @@ function sync(){
   el("tGraphNote").textContent = T("graph"+S.mode);
   el("honest").hidden = S.mode!==3;
   el("honest").textContent = T("honest");
-  el("speedVal").textContent = S.speed.toFixed(2)+"×";
-  const clocks = el("clocks");
-  clocks.style.display = S.mode===2 ? "grid" : "none";
+  el("clocks").style.display = S.mode===2 ? "grid" : "none";
   if(S.mode===3){
     el("tSample").textContent = T("m3");
-    el("rSample").textContent = S.react.round+" / "+CONFIG.REACTION_ROUNDS;
-    el("tExtraK").textContent = "Best";
+    el("rSample").textContent = ltr(S.react.round+" / "+CONFIG.REACTION_ROUNDS);
+    el("tExtraK").textContent = T("best");
     el("rExtra").textContent = msTxt(S.react.best);
   } else if(S.mode===4){
     el("tSample").textContent = T("m4");
-    el("rSample").textContent = S.sortOk+" / "+SORT_CARDS.length;
+    el("rSample").textContent = ltr(S.sortOk+" / "+SORT_CARDS.length);
     el("tExtraK").textContent = T("extraK");
     el("rExtra").textContent = S.sortMsg ? "·" : "—";
     syncSortUI();
@@ -1978,49 +1682,32 @@ function setMode(m){
   if(m===1) S.narr="narBuild";
   if(m===3) S.narr="narReactWait";
   if(m===4) S.narr="t5h";
-  el("stageInner").classList.toggle("is-sort", m===4);
   el("sortUI").hidden = m!==4;
   if(m===4){
     buildSortUI();
     try{ el("sortUI").focus({preventScroll:true}); }catch(_){}
-  } else {
-    fitBoard();
   }
-  buildModeTray(); buildModeOpts(); buildToolTray(); buildExtra();
+  document.querySelectorAll("input[name=mode]").forEach(r=>{ r.checked = Number(r.value)===m; });
+  buildModeOpts(); buildToolTray(); buildExtra();
   sync(); checkGuide();
 }
 
 function buildModeTray(){
-  const host=el("modeTray"); host.innerHTML="";
-  [1,2,3,4].forEach(m=>{
-    const b=document.createElement("button");
-    b.type="button"; b.className="part part--mode";
-    b.setAttribute("role","tab");
-    b.setAttribute("aria-pressed", String(S.mode===m));
-    b.innerHTML = `<span>${T("m"+m)}</span>`;
-    b.addEventListener("click", ()=>setMode(m));
-    host.appendChild(b);
-  });
+  el("modeTray").innerHTML = [1,2,3,4].map(m=>
+    `<label class="chk"><input type="radio" name="mode" value="${m}" ${S.mode===m?"checked":""}><span title="${T("m"+m+"full")}">${T("m"+m)}</span></label>`).join("");
 }
+el("modeTray").addEventListener("change", e=>{ if(e.target.name==="mode") setMode(Number(e.target.value)); });
+
 function buildModeOpts(){
   const host=el("modeOpts"); host.innerHTML="";
   if(S.mode===2){
-    const b=document.createElement("button");
-    b.type="button"; b.textContent=T("volToggle");
-    b.setAttribute("aria-pressed", String(!!S.impulse.voluntary));
-    b.addEventListener("click", ()=>{
-      S.impulse.voluntary = !S.impulse.voluntary;
-      startApproach();
-      buildModeOpts(); sync();
-    });
-    host.appendChild(b);
     const t=document.createElement("button");
-    t.type="button"; t.textContent=T("touch");
+    t.type="button"; t.className="sbtn"; t.textContent=T("touch");
     t.addEventListener("click", ()=> startApproach());
     host.appendChild(t);
   } else if(S.mode===3){
     const t=document.createElement("button");
-    t.type="button"; t.textContent=T("again");
+    t.type="button"; t.className="sbtn"; t.textContent=T("again");
     t.addEventListener("click", ()=>{
       S.react.round=0; S.react.times=[]; S.react.best=null; S.react.last=null; S.react.phase="idle";
       S.narr="narReactWait"; sync();
@@ -2029,52 +1716,39 @@ function buildModeOpts(){
   }
 }
 function pieceDot(color){
-  return `<span class="dot" style="background:${kindColor(color)}"></span>`;
+  return `<span class="dot" style="background:var(--${color})"></span>`;
 }
 function buildToolTray(){
   const host=el("toolTray"); host.innerHTML="";
-  const cap=document.createElement("div"); cap.className="tray__label";
-  if(S.mode===1){
-    cap.textContent=T("trayPieces"); host.appendChild(cap);
-    PIECES.forEach(p=>{
-      const used = Object.values(S.slots).includes(p.id);
-      const b=document.createElement("button");
-      b.type="button"; b.className="part"+(used?" used":"");
-      b.disabled = used;
-      b.setAttribute("aria-pressed", String(S.selectedPiece===p.id));
-      b.innerHTML = pieceDot(p.color)+`<span>${T(p.id)}</span>`;
-      if(!used){
-        b.addEventListener("pointerdown", e=>{ S.selectedPiece=p.id; startDrag("piece", p.id, e); buildToolTray(); });
-        b.addEventListener("click", ()=>{ S.selectedPiece=p.id; buildToolTray(); });
-      }
-      host.appendChild(b);
-    });
-  } else if(S.mode===2){
-    cap.textContent=T("trayWatch"); host.appendChild(cap);
-  } else if(S.mode===3){
-    cap.textContent=T("trayReact"); host.appendChild(cap);
-  } else {
-    cap.textContent=T("traySort"); host.appendChild(cap);
-  }
+  el("toolCap").textContent = T(S.mode===1 ? "trayPieces" : S.mode===2 ? "trayWatch" : S.mode===3 ? "trayReact" : "traySort");
+  if(S.mode!==1) return;
+  PIECES.forEach(p=>{
+    const used = Object.values(S.slots).includes(p.id);
+    const b=document.createElement("button");
+    b.type="button"; b.className="part"+(used?" used":"");
+    b.disabled = used;
+    b.setAttribute("aria-pressed", String(S.selectedPiece===p.id));
+    b.innerHTML = pieceDot(p.color)+`<span>${T(p.id)}</span>`;
+    if(!used){
+      b.addEventListener("pointerdown", e=>{ S.selectedPiece=p.id; startDrag("piece", p.id, e); buildToolTray(); });
+      b.addEventListener("click", ()=>{ S.selectedPiece=p.id; buildToolTray(); });
+    }
+    host.appendChild(b);
+  });
 }
 function buildLegend(){
-  el("neuronLeg").innerHTML =
-    `<div class="legend__row"><span class="legend__sw sensory"></span><span>${T("legSensory")}</span></div>
-     <div class="legend__row"><span class="legend__sw relay"></span><span>${T("legRelay")}</span></div>
-     <div class="legend__row"><span class="legend__sw motor"></span><span>${T("legMotor")}</span></div>
-     <div class="legend__row"><span class="legend__sw aware"></span><span>${T("legAware")}</span></div>`;
+  el("neuronLeg").setAttribute("aria-label", "Neuron types");
+  el("neuronLeg").innerHTML = ["sensory","relay","motor","aware"].map(k=>
+    `<div class="legend__row"><span class="legend__sw" style="background:var(--${k})"></span><span>${T("leg"+k[0].toUpperCase()+k.slice(1))}</span></div>`).join("");
 }
 function buildExtra(){
   const host=el("extraCtrls"); host.innerHTML="";
   if(S.mode===2){
-    host.innerHTML = `<label class="chk"><input type="checkbox" id="chkVol" ${S.impulse.voluntary?"checked":""}/> ${T("volToggle")}</label>
-      <p class="extra">${T("graph2")}</p>`;
+    host.innerHTML = `<label class="chk"><input type="checkbox" id="chkVol" ${S.impulse.voluntary?"checked":""}/><span>${T("volToggle")}</span></label>`;
     el("chkVol").addEventListener("change", e=>{
       S.impulse.voluntary = e.target.checked;
-      startApproach(); buildModeOpts(); sync();
+      startApproach(); sync();
     });
-  } else if(S.mode===3){
-    host.innerHTML = `<p class="extra">${T("graph3")}</p>`;
   }
 }
 
@@ -2099,7 +1773,7 @@ function buildSortUI(){
     deck.dataset.ready = "1";
   }
   SORT_CARDS.forEach(sc=>{
-    const b = deck.parentNode.querySelector('.scard[data-id="'+sc.id+'"]') || document.querySelector('.scard[data-id="'+sc.id+'"]');
+    const b = document.querySelector('.scard[data-id="'+sc.id+'"]');
     if(b) b.querySelector(".scard__label").textContent = T(sc.id);
   });
   el("binRTitle").textContent = T("binR");
@@ -2107,14 +1781,10 @@ function buildSortUI(){
   syncSortUI();
 }
 function syncSortUI(){
-  const root = el("sortUI");
   const on = S.mode===4;
-  root.hidden = !on;
-  el("stageInner").classList.toggle("is-sort", on);
+  el("sortUI").hidden = !on;
   if(!on) return;
-  const deck = el("sortDeck");
-  const binR = el("binRDeck");
-  const binV = el("binVDeck");
+  const deck = el("sortDeck"), binR = el("binRDeck"), binV = el("binVDeck");
   SORT_CARDS.forEach(sc=>{
     const b = document.querySelector('.scard[data-id="'+sc.id+'"]');
     if(!b) return;
@@ -2132,11 +1802,20 @@ function syncSortUI(){
 function startDrag(kind, id, e){
   drag.kind=kind; drag.id=id; drag.moved=false;
   drag.x=e.clientX; drag.y=e.clientY;
+  drag.gx=e.clientX+10; drag.gy=e.clientY+10;
   const g=el("ghost");
   g.classList.add("on");
   g.textContent = T(id);
-  g.style.left=(e.clientX+10)+"px"; g.style.top=(e.clientY+10)+"px";
+  drag.tx=drag.gx; drag.ty=drag.gy;
+  g.style.left=drag.gx+"px"; g.style.top=drag.gy+"px";
   try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
+}
+/* The ghost label glides after the pointer instead of snapping to it. */
+function stepGhost(dt){
+  if(!drag.kind || drag.tx==null) return;
+  const k = REDUCED ? 1 : 1 - Math.exp(-dt*30);
+  drag.gx += (drag.tx - drag.gx)*k; drag.gy += (drag.ty - drag.gy)*k;
+  el("ghost").style.left=drag.gx+"px"; el("ghost").style.top=drag.gy+"px";
 }
 
 function hitSlot(p){
@@ -2214,8 +1893,7 @@ function handleSortKeys(e){
 addEventListener("pointermove", e=>{
   if(!drag.kind) return;
   if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y)>6) drag.moved=true;
-  const g=el("ghost");
-  g.style.left=(e.clientX+10)+"px"; g.style.top=(e.clientY+10)+"px";
+  drag.tx=e.clientX+10; drag.ty=e.clientY+10;
   if(drag.kind==="card"){
     const p=worldPtr(e);
     drag.wx=p.x; drag.wy=p.y;
@@ -2224,7 +1902,7 @@ addEventListener("pointermove", e=>{
 });
 addEventListener("pointerup", e=>{
   if(!drag.kind) return;
-  const g=el("ghost"); g.classList.remove("on");
+  el("ghost").classList.remove("on");
   const p = worldPtr(e);
   if(drag.kind==="piece"){
     const slot = hitSlot(p);
@@ -2236,7 +1914,7 @@ addEventListener("pointerup", e=>{
   sync(); checkGuide();
 });
 
-canvas.addEventListener("pointerdown", e=>{
+stage.addEventListener("pointerdown", e=>{
   const p=worldPtr(e);
   if(S.mode===1){
     const slot=hitSlot(p);
@@ -2253,12 +1931,21 @@ canvas.addEventListener("pointerdown", e=>{
     const id=hitCard(p);
     if(id){
       drag.kind="card"; drag.id=id; drag.moved=false; drag.x=e.clientX; drag.y=e.clientY;
-      try{ canvas.setPointerCapture(e.pointerId); }catch(_){}
+      try{ stage.setPointerCapture(e.pointerId); }catch(_){}
     }
   }
 });
+stage.addEventListener("pointermove", e=>{
+  if(drag.kind) return;
+  const p=worldPtr(e);
+  let hot=false;
+  if(S.mode===1) hot = !!hitSlot(p);
+  else if(S.mode===2){ const g=geom(); hot = Math.hypot(p.x-g.flame.x, p.y-g.flame.y)<50 || Math.hypot(p.x-g.tip.x,p.y-g.tip.y)<40; }
+  else if(S.mode===3) hot = true;
+  stage.style.cursor = hot ? "pointer" : "default";
+});
 
-canvas.addEventListener("keydown", e=>{
+stage.addEventListener("keydown", e=>{
   if(S.mode===1){
     const ids=PIECES.map(p=>p.id);
     const i=Math.max(0, ids.indexOf(S.selectedPiece));
@@ -2280,11 +1967,50 @@ el("sortUI").addEventListener("keydown", e=>{
   if(S.mode===4){ sync(); checkGuide(); }
 });
 
+/* Play / step / speed / reset */
+function setRunning(on){
+  S.running=on;
+  el("btnPlay").innerHTML = on
+    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("btnPlay").setAttribute("aria-label", on? T("pause"):T("play"));
+  if(on && S.mode===2 && S.impulse.phase==="idle") startApproach();
+  if(on && S.mode===2 && S.impulse.phase==="done") startApproach();
+}
+function setSpeed(v){
+  S.speed = clamp(+(+v).toFixed(2), CONFIG.SPEED_MIN, CONFIG.SPEED_MAX);
+  syncSpeed();
+}
+function syncSpeed(){
+  el("speed").value = S.speed;
+  el("speedVal").textContent = ltr(S.speed.toFixed(2)+"×");
+  el("spdN").checked = Math.abs(S.speed-1) < 1e-6;
+  el("spdS").checked = Math.abs(S.speed-CONFIG.DEFAULT_SPEED) < 1e-6;
+}
+{
+  const s = el("speed");
+  s.min = CONFIG.SPEED_MIN; s.max = CONFIG.SPEED_MAX; s.step = 0.05;
+  s.addEventListener("input", ()=> setSpeed(s.value));
+  document.querySelectorAll(".speedctl .arrowbtn").forEach(b=> b.addEventListener("click", ()=> setSpeed(S.speed + Number(b.dataset.d)*0.05)));
+  el("spdN").addEventListener("change", ()=> setSpeed(1));
+  el("spdS").addEventListener("change", ()=> setSpeed(CONFIG.DEFAULT_SPEED));
+}
+el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
+el("btnStep").addEventListener("click", ()=>{ stepEvent(); sync(); checkGuide(); });
+el("btnReset").addEventListener("click", ()=>{
+  const fresh=seed();
+  Object.keys(S).forEach(k=>{ delete S[k]; });
+  Object.assign(S, fresh);
+  lastSynKey="";
+  setRunning(true);
+  applyLang();
+});
+
 /* ======================================================================
-   7. GUIDE
+   7. GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  { keys:["t1","t1h","t1p"],
+  { keys:["t1","t1h","t1p"], mode:1,
     fix:()=>{
       setMode(1);
       PIECES.forEach(p=> S.slots[p.slot]=p.id);
@@ -2293,24 +2019,24 @@ const TASKS = [
     },
     done:()=> PIECES.every(p=>S.slots[p.slot]===p.id)
   },
-  { keys:["t2","t2h","t2p"],
+  { keys:["t2","t2h","t2p"], mode:2,
     fix:()=>{
-      setMode(2); S.impulse.voluntary=false; S.speed=CONFIG.DEFAULT_SPEED; el("speed").value=S.speed;
-      startApproach(); setRunning(true);
+      setMode(2); S.impulse.voluntary=false; setSpeed(CONFIG.DEFAULT_SPEED);
+      startApproach(); setRunning(true); buildExtra();
     },
     done:()=> S.seenReflexSeq && S.lastReflex!=null
   },
-  { keys:["t3","t3h","t3p"],
+  { keys:["t3","t3h","t3p"], mode:2,
     fix:()=>{
       setMode(2);
       S.lastReflex = Math.round(reflexArmMs());
       S.lastVoluntary = Math.round(volArmMs());
       S.seenReflexSeq = true; S.seenVoluntary = true;
-      S.impulse.voluntary = true; startApproach(); setRunning(true);
+      S.impulse.voluntary = true; startApproach(); setRunning(true); buildExtra();
     },
     done:()=> S.seenReflexSeq && S.seenVoluntary && S.lastReflex!=null && S.lastVoluntary!=null
   },
-  { keys:["t4","t4h","t4p"],
+  { keys:["t4","t4h","t4p"], mode:3,
     fix:()=>{
       setMode(3);
       S.react.times=[240,210,198]; S.react.best=198; S.react.round=3; S.react.phase="result"; S.react.last=198;
@@ -2318,7 +2044,7 @@ const TASKS = [
     },
     done:()=> S.react.times.length >= CONFIG.REACTION_TASK_N
   },
-  { keys:["t5","t5h","t5p"],
+  { keys:["t5","t5h","t5p"], mode:4,
     fix:()=>{
       setMode(4);
       SORT_CARDS.slice(0,6).forEach(sc=>{
@@ -2330,39 +2056,35 @@ const TASKS = [
 ];
 
 function renderGuide(){
-  const t = TASKS[S.guide.i];
-  el("gNum").textContent = (S.guide.i+1)+"/"+TASKS.length;
-  el("tStep").textContent = T("step");
-  el("gDots").innerHTML = TASKS.map((_,i)=>
-    `<span class="guide__dot ${i<S.guide.i?"on":""} ${i===S.guide.i?"now":""}"></span>`).join("");
-  const box = el("guide");
-  if(S.guide.done){
-    box.classList.add("done");
-    el("gTask").innerHTML = `<span class="tick" aria-hidden="true">✓</span> ${T(t.keys[2])}`;
-    el("gHint").textContent = "";
-    el("gShow").hidden = true; el("gNext").hidden = false;
-    el("gNext").textContent = S.guide.i===TASKS.length-1 ? T("finish") : T("next");
+  const G = S.guide, all = G.i >= TASKS.length, n = G.i + 1;
+  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
+  el("tBadge").textContent = T("step") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
+  if(all){
+    el("tTask").textContent = T("allDone");
+    el("tHint").textContent = T("allDoneHint");
   } else {
-    box.classList.remove("done");
-    el("gTask").textContent = T(t.keys[0]);
-    el("gHint").textContent = T(t.keys[1]);
-    el("gShow").hidden = false; el("gNext").hidden = true;
-    el("gShow").textContent = T("showMe");
+    const t = TASKS[G.i];
+    el("tTask").textContent = (G.done ? "✓ " : "") + T(t.keys[0]);
+    el("tHint").textContent = T(t.keys[G.done ? 2 : 1]);
   }
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = G.done ? (G.i===TASKS.length-1 ? T("finish") : T("next")) : T("showMe");
 }
 function checkGuide(){
-  if(S.guide.done) return;
+  if(S.guide.done || S.guide.i >= TASKS.length) return;
   if(TASKS[S.guide.i].done()){ S.guide.done = true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{ const f=TASKS[S.guide.i].fix; if(f) f(); sync(); checkGuide(); });
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i===TASKS.length-1){ showScreen("quiz"); return; }
-  S.guide.i++; S.guide.done=false;
-  if(S.guide.i===0) setMode(1);
-  if(S.guide.i===1) setMode(2);
-  if(S.guide.i===2) setMode(2);
-  if(S.guide.i===3) setMode(3);
-  if(S.guide.i===4) setMode(4);
+function showMe(){
+  const t = TASKS[S.guide.i]; if(!t) return;
+  t.fix(); sync(); checkGuide();
+}
+el("gBtn").addEventListener("click", ()=>{
+  const G = S.guide;
+  if(G.i >= TASKS.length) return;
+  if(!G.done){ showMe(); return; }
+  G.i++; G.done = false;
+  if(G.i >= TASKS.length){ renderGuide(); openQuiz(); return; }
+  setMode(TASKS[G.i].mode);
   renderGuide(); sync();
 });
 
@@ -2377,136 +2099,128 @@ const QUESTIONS = [
   { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
 ];
 function buildQuiz(){
-  const host=el("quiz"); host.innerHTML=""; const KEYS=["A","B","C","D"];
+  const host=el("quizBody"); host.innerHTML=""; const KEYS=["A","B","C","D"];
   let answered=0, score=0;
-  QUESTIONS.forEach((Q,qi)=>{
-    const w=document.createElement("div"); w.className="q panel";
-    w.innerHTML = `<div class="q__n">${qi+1} / ${QUESTIONS.length}</div>
-      <p class="q__t">${T(Q.q)}</p><div class="opts"></div><p class="fb" id="fb${qi}"></p>`;
-    const box=w.querySelector(".opts");
-    Q.opts.forEach((ok,oi)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="opt";
-      b.innerHTML = `<span class="opt__k">${KEYS[oi]}</span><span>${T(ok)}</span>`;
-      b.addEventListener("click", ()=>{
-        if(w.dataset.done) return; w.dataset.done="1";
-        const right=oi===Q.a; answered++; if(right) score++;
-        box.querySelectorAll(".opt").forEach((btn,bi)=>{
-          btn.disabled=true;
-          if(bi===Q.a) btn.classList.add("correct");
-          if(bi===oi && !right) btn.classList.add("wrong");
-        });
-        const fb=el("fb"+qi);
-        fb.className="fb show "+(right?"ok":"no");
-        fb.innerHTML = `<b>${right?"✓":"✗"}</b> ${T(Q.why)}`;
-        upd();
-      });
-      box.appendChild(b);
-    });
-    host.appendChild(w);
-  });
-  const bar=document.createElement("div"); bar.className="panel score";
-  bar.innerHTML = `<span class="score__v" id="sv">0 / ${QUESTIONS.length}</span>
-    <span id="sm" style="color:var(--text-2);font-size:14.5px"></span>
-    <button class="btn btn--ghost" id="sRetry" style="margin-inline-start:auto">${T("tryAgain")}</button>`;
-  host.appendChild(bar);
   function upd(){
-    el("sv").textContent = score+" / "+QUESTIONS.length;
+    el("score").textContent = ltr(score+" / "+QUESTIONS.length);
     const left=QUESTIONS.length-answered;
-    el("sm").textContent = left? left+" "+T("left") : (score===5?T("scoreAll"): score>=3?T("scoreMid"):T("scoreLow"));
+    el("scoreMsg").textContent = left ? ltr(String(left))+" "+T("left") : (score===5?T("scoreAll"): score>=3?T("scoreMid"):T("scoreLow"));
   }
-  el("sRetry").addEventListener("click", ()=>buildQuiz());
+  QUESTIONS.forEach((Q,qi)=>{
+    const fs=document.createElement("fieldset"); fs.className="q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` +
+      Q.opts.map((ok,oi)=>`<button type="button" data-o="${oi}"><b>${KEYS[oi]}</b><span>${T(ok)}</span></button>`).join("") +
+      `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev=>{
+      const btn = ev.target.closest("button[data-o]");
+      if(!btn || fs.dataset.done) return;
+      fs.dataset.done="1";
+      const oi = Number(btn.dataset.o), right = oi===Q.a;
+      answered++; if(right) score++;
+      btn.classList.add(right ? "right" : "wrong");
+      fs.querySelectorAll("button")[Q.a].classList.add("right");
+      fs.querySelectorAll("button").forEach(b=> b.disabled = true);
+      fs.querySelector("p").textContent = (right ? "✓ " : "✗ ") + T(Q.why);
+      upd();
+    });
+    host.appendChild(fs);
+  });
   upd();
 }
+function openQuiz(){ if(!el("quizDlg").open) el("quizDlg").showModal(); }
+el("quizBtn").addEventListener("click", openQuiz);
+el("quizClose").addEventListener("click", ()=> el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
    9. LOOP
    ====================================================================== */
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  const d = Math.min(2, devicePixelRatio || 1);
+  K = scale * d;
+  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
+  stage.style.width = SW + "px"; stage.style.height = SH + "px";
+  CK = scale * d;
+  chart.width = Math.round(CW * CK); chart.height = Math.round(CH * CK);
+  drawChart();
+}
+
+function applyLang(){
+  const ur = LANG === "ur";
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  document.title = T("title");
+  el("langBtn").textContent = T("lang");
+  el("tReadings").textContent=T("readings");
+  el("tSpeed").textContent=T("speed");
+  el("lo_speed").textContent = ltr(CONFIG.SPEED_MIN+"×"); el("hi_speed").textContent = ltr(CONFIG.SPEED_MAX+"×");
+  el("speed").setAttribute("aria-label", T("speed"));
+  el("btnStep").setAttribute("aria-label", T("stepBtn")); el("btnStep").title = T("stepBtn");
+  el("btnReset").setAttribute("aria-label", T("reset")); el("btnReset").title = T("reset");
+  el("tGraph").textContent=T("graph");
+  el("tClkRef").textContent=T("clkRef"); el("tClkVol").textContent=T("clkVol");
+  el("boardDesc").textContent=T("boardDesc");
+  stage.setAttribute("aria-label", T("title"));
+  buildLegend(); buildModeTray();
+  setRunning(S.running); syncSpeed();
+  buildModeOpts(); buildToolTray(); buildExtra(); buildSortUI(); renderGuide(); buildQuiz();
+  themeLabel();
+  sync();
+}
+el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
+
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel(); sync();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "bright" : "dim");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
 const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
 let REDUCED = mqReduce.matches;
 mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc=0, syncT=0;
+const FIX = 1/240;   // fixed model step (s of sim time): the arm-before-Ouch gate never depends on frame rate
+function advance(simDt, rawDt){
+  const n = Math.max(1, Math.ceil(simDt / FIX));
+  for(let i=0;i<n;i++) step(simDt/n, rawDt/n);
+}
+let last = 0, acc = 0, syncT = 0;
+document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
 function frame(now){
-  const dt=Math.min(0.1,(now-prev)/1000); prev=now;
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
   if(S.running){
     if(REDUCED){
+      /* reduced motion: discrete, still-ordered jumps instead of continuous travel */
       acc+=dt;
       if(acc>0.55){ acc=0; if(S.mode===2 || S.celebrateT>0) stepEvent(); else step(0.55, 0.55); syncT=1; }
     } else {
-      step(dt*S.speed, dt);
+      advance(dt*S.speed, dt);
       syncT+=dt;
     }
     if(syncT>0.12){ syncT=0; sync(); checkGuide(); }
   }
+  stepGhost(dt);
   draw();
   requestAnimationFrame(frame);
 }
-
-function setRunning(on){
-  S.running=on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on? T("pause"):T("play"));
-  if(on && S.mode===2 && S.impulse.phase==="idle") startApproach();
-  if(on && S.mode===2 && S.impulse.phase==="done") startApproach();
-}
-
-function applyLang(){
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = LANG==="ur" ? "rtl" : "ltr";
-  el("tTitle").textContent=T("title"); el("tSub").textContent=T("sub");
-  el("tNavTitle").textContent=T("navTitle");
-  el("navBench").textContent=T("bench"); el("navQuiz").textContent=T("quiz");
-  el("btnLang").textContent=T("lang");
-  el("btnProfile").textContent = dim? T("bright"):T("dim");
-  el("tReadings").textContent=T("readings");
-  el("tSample").textContent=T("sample"); el("tExtraK").textContent=T("extraK");
-  el("tSpeed").textContent=T("speed");
-  el("btnStep").textContent=T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tGraph").textContent=T("graph");
-  el("tClkRef").textContent=T("clkRef"); el("tClkVol").textContent=T("clkVol");
-  el("tQuizTitle").textContent=T("quizTitle"); el("tQuizSub").textContent=T("quizSub");
-  el("boardDesc").textContent=T("boardDesc");
-  el("speed").setAttribute("aria-label", T("speed"));
-  buildLegend();
-  setRunning(S.running);
-  buildModeTray(); buildModeOpts(); buildToolTray(); buildExtra(); buildSortUI(); renderGuide(); buildQuiz();
-  sync();
-}
-
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
-el("btnProfile").addEventListener("click", ()=>{
-  dim=!dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent = dim? T("bright"):T("dim");
-});
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ stepEvent(); sync(); checkGuide(); });
-el("speed").addEventListener("input", e=>{ S.speed=+e.target.value; el("speedVal").textContent=S.speed.toFixed(2)+"×"; });
-el("btnReset").addEventListener("click", ()=>{
-  const fresh=seed();
-  Object.keys(S).forEach(k=>{ delete S[k]; });
-  Object.assign(S, fresh);
-  S.speed=CONFIG.DEFAULT_SPEED; el("speed").value=CONFIG.DEFAULT_SPEED;
-  lastSynKey="";
-  setRunning(true);
-  applyLang();
-});
-
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench"){ fitBoard(); sync(); }
-}
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-addEventListener("resize", ()=>{ fitBoard(); drawChart(); });
 
 if(!CanvasRenderingContext2D.prototype.roundRect){
   CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
@@ -2515,9 +2229,9 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
   };
 }
 
-fitBoard();
-applyLang();
-requestAnimationFrame(frame);
+readTheme(); layout(); applyLang();
+addEventListener("resize", layout);
+requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
 </html>
