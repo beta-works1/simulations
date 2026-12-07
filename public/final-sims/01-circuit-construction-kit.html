@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
 <title>Circuit Construction Kit — PCTB Class 8 Science</title>
 <!--
 ==========================================================================
- CIRCUIT CONSTRUCTION KIT  ·  Sim 1 of 5
+ CIRCUIT CONSTRUCTION KIT  ·  Sim 1
  PCTB / SNC Class 8 General Science — Chapter 10, Electricity & Magnetism
+
+ Layout follows the same "lab bench" style as the Pendulum Lab: a plain
+ stage with a dotted grid, floating panels (parts tray on the left, live
+ readings and a V–I graph on the right, starting circuits bottom left),
+ playback controls at the bottom, and a black task bar along the bottom.
 
  LEARNING OBJECTIVES (all reachable by dragging parts on the board)
    1. Current only flows in a COMPLETE, CLOSED loop.
@@ -40,6 +44,14 @@
    - Nodal analysis (G v = i) is used instead of series/parallel reduction
      so odd topologies (bridges, opposing cells) do not silently lie.
 
+ HOW TO USE
+   - Drag a part from the tray onto the grid (or click a part, then click
+     the grid). Drag a part back onto a panel to remove it.
+   - Click a switch to open/close it. Click any other part to change its
+     value, reverse a cell, or remove it.
+   - Keyboard: focus the board, arrows move the cursor, Enter places the
+     chosen part (Shift+Enter = upright), Delete removes.
+
  TEACHER: every tunable number lives in the CONFIG block at the top of the
  script. Safe to adjust: CELL_V, BULB_R, RESISTOR_R, FUSE_A, HOT_A,
  R_INTERNAL, R_WIRE, ELECTRON_SPACING, ELECTRON_SPEED, GRID cols/rows.
@@ -53,396 +65,216 @@
 -->
 <style>
 :root{
-  --accent:#1F6FD0;
-  --good:#237A46;
-  --warn:#8C5A05;
-  --crit:#A0173F;
-  --panel:#FFFFFF;
-  --panel-2:#F2F4F5;
-  --panel-border:#8A8A8A;
-  --text:#14202A;
-  --text-2:#46565F;
-  --text-3:#71828C;
-
-  --wire:#6B7B84;
-  --electron:#0092B0;
-  --glow:#FFB020;
-  --hot:#C4320A;
-
-  --board:#EEF2F4;
-  --grid:#D3DBDF;
-  --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14);
-  --focus:#14202A;
-  --on-accent:#FFFFFF;
-
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
-  --space:8px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333; --text-3:#5f6f78;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-grid:#b4bec5; --c-axis:#333; --c-sel:#1F6FD0; --c-bulb:#E8EDF0; --c-fuse:rgba(255,255,255,.6);
+  --wire:#6B7B84; --electron:#0092B0; --glow:#FFB020; --hot:#C4320A;
+  --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0;
-  --good:#4FB27A;
-  --warn:#D0A03A;
-  --crit:#E0648F;
-  --panel:#1A2126;
-  --panel-2:#242D33;
-  --panel-border:#5F6C74;
-  --text:#F1F5F7;
-  --text-2:#C3CFD5;
-  --text-3:#95A4AD;
-  --wire:#93A4AD;
-  --electron:#3EC8E4;
-  --glow:#FFC44D;
-  --hot:#F2572A;
-  --board:#131A1F;
-  --grid:#26313A;
-  --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5);
-  --focus:#FFFFFF;
-  --on-accent:#0B1220;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8; --text-3:#8d9aa8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-grid:#3c4a57; --c-axis:#c3ced8; --c-sel:#6fb0ff; --c-bulb:#2a343f; --c-fuse:rgba(255,255,255,.08);
+  --wire:#93A4AD; --electron:#3EC8E4; --glow:#FFC44D; --hot:#F2572A;
+  --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
 }
-
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{
-  font-family:var(--font);
-  background:var(--panel-2);
-  color:var(--text);
-  font-size:16px;
-  line-height:1.45;
-  overflow-x:hidden;
-}
-:focus-visible{
-  outline:3px solid var(--focus);
-  outline-offset:2px;
-  border-radius:4px;
-}
-.sr{
-  position:absolute; width:1px; height:1px; overflow:hidden;
-  clip:rect(0 0 0 0); white-space:nowrap;
-}
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+.num{ unicode-bidi:isolate; direction:ltr; }
 
-/* Circuit diagram conventions stay LTR even when chrome is RTL. */
-:root[dir="rtl"] body{
-  font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif;
-}
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:156px; }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-l{ left:12px; bottom:66px; width:156px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
 
-.head{
-  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  padding:2px 2px 10px;
-}
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.panel + .panel{ margin-top:8px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
 
-.panel{
-  background:var(--panel);
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  padding:12px 14px;
-}
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
-
-.guide{
-  background:var(--panel);
-  border:2px solid var(--accent);
-  border-radius:var(--radius);
-  padding:10px 13px;
-  margin-bottom:10px;
-  display:grid;
-  grid-template-columns:auto 1fr auto;
-  gap:12px;
-  align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{
-  min-width:72px; padding:6px 10px; border-radius:9px; text-align:center;
-  background:var(--panel-2); border:1px solid var(--panel-border);
-}
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{
-  font-size:20px; font-weight:700; font-family:var(--mono);
-  font-variant-numeric:tabular-nums;
-}
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.tick{ color:var(--good); font-weight:700; }
-
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-  box-shadow:0 1px 2px rgba(0,0,0,.18);
-  transition:filter .15s ease, transform .12s ease;
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn:active{ transform:translateY(1px); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ min-height:44px; font-size:13.5px; padding:0 12px; }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center;
-  box-shadow:var(--shadow); background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
-
-.main{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:10px; align-items:start; }
-@media (max-width:1080px){ .main{ grid-template-columns:1fr; } }
-
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.part{
-  min-width:74px; min-height:66px; padding:6px 8px 4px; cursor:grab;
-  border:2px solid var(--panel-border); border-radius:10px; background:var(--panel);
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  font-family:inherit; font-size:12.5px; font-weight:600; color:var(--text);
-  touch-action:none; user-select:none;
-  transition:border-color .15s ease, background .15s ease;
-}
-.part:hover{ border-color:var(--accent); }
-.part[aria-pressed="true"]{
-  border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 14%,var(--panel));
-}
+/* Parts tray: two columns of part buttons */
+.parts{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:2px 0 6px; }
+.parts:last-child{ margin-bottom:0; }
+.part{ width:100%; height:38px; padding:2px; gap:1px; grid-template-rows:20px 12px; border:1px solid var(--btn-border); border-radius:6px;
+  background:var(--btn); color:var(--text); font-size:10.5px; cursor:grab; touch-action:none; user-select:none; }
+.part span{ max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .part svg{ display:block; pointer-events:none; }
-.tray__label{
-  width:100%; font-size:12.5px; font-weight:700; color:var(--text-3);
-  margin:4px 0 2px; letter-spacing:.04em; text-transform:uppercase;
-}
+.part[aria-pressed="true"]{ border:2px solid var(--c-sel); }
+.pbtn{ width:100%; height:24px; padding:0 6px; border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); color:var(--text); font-size:12px; cursor:pointer; white-space:nowrap; }
+.pbtn + .pbtn{ margin-top:4px; }
 
-.stage{
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  overflow:hidden;
-  background:var(--board);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
-}
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; }
-.stage__bar{
-  display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-  padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline);
-}
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 13px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
+/* Readings */
+.rd{ min-height:24px; }
+.rd + .rd{ margin-top:4px; }
+.rd span:first-child{ font-size:12px; line-height:14px; }
+.rd .vbox{ min-width:66px; }
+#narr{ margin:8px 0 0; height:100px; overflow:auto; font-size:12px; line-height:15px; color:var(--text); }
+#narr .dot{ font-weight:700; }
+#narr .good{ color:var(--good); } #narr .warn{ color:var(--warn); } #narr .crit{ color:var(--crit); }
+#viGraph{ display:block; width:146px; height:100px; background:var(--field); border:1px solid var(--panel-border); border-radius:4px; margin-top:4px; }
+.note{ margin:5px 0 0; font-size:10.5px; line-height:13px; color:var(--text-2); }
 
-.popover{
-  position:absolute; z-index:20; min-width:186px; padding:10px;
-  background:var(--panel); border:2px solid var(--accent); border-radius:10px;
-  box-shadow:0 8px 24px rgba(20,32,42,.28);
-}
-.popover h4{ margin:0 0 8px; font-size:13.5px; }
-.popover .row{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
-.popover input[type=range]{ flex:1; }
-.popover .val{
-  font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums;
-  min-width:56px; text-align:end;
-}
-.popover .acts{ display:flex; gap:6px; }
-.popover .acts .btn{ flex:1; min-height:44px; font-size:13px; padding:0 8px; }
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
 
-.reads{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.read{
-  background:var(--panel-2); border:1px solid var(--hairline);
-  border-radius:9px; padding:8px 10px;
-}
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{
-  font-family:var(--mono); font-size:19px; font-variant-numeric:tabular-nums; font-weight:700;
-}
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.badge{
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:13.5px; font-weight:700; padding:3px 9px; border-radius:20px;
-}
-.badge--good{ color:var(--good); background:color-mix(in srgb,var(--good) 14%,transparent); }
-.badge--warn{ color:var(--warn); background:color-mix(in srgb,var(--warn) 16%,transparent); }
-.badge--crit{ color:var(--crit); background:color-mix(in srgb,var(--crit) 14%,transparent); }
-#viGraph{ display:block; width:100%; height:150px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
+/* Part popover: floats next to the clicked part */
+.popover{ position:absolute; z-index:20; width:190px; }
+.popover h3{ margin-bottom:4px; }
+.popover .acts{ display:flex; gap:6px; margin-top:8px; }
+.popover .acts .pbtn{ flex:1; margin:0; height:26px; }
+.popover .pbtn.del{ background:#c8141e; border-color:#7a0b11; color:#fff; }
 
-.screen{ display:none; }
-.screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt:hover:not(:disabled){ border-color:var(--accent); background:var(--panel); }
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{
-  display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px;
-  background:var(--panel-2); border-inline-start:5px solid var(--panel-border);
-}
-.fb.show{ display:block; }
-.fb.ok{ border-inline-start-color:var(--good); }
-.fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+/* Bottom bar */
+.tbtn{ width:38px; height:38px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:pointer; padding:0; }
+.tbtn svg .ink{ stroke:var(--text); }
+.tbtn[aria-pressed="true"]{ border:2px solid var(--text); }
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#stepBtn:disabled{ opacity:.45; cursor:default; }
+#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speed label.chk{ min-height:20px; }
 
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px;
-  flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{
-  cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px;
-  color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700;
-  padding:5px 11px; min-height:44px;
-}
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:17px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+#tTask{ font-weight:700; font-size:13px; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tHint{ font-size:11.5px; line-height:14px; color:#cfd6dc; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
 
-input[type=range]{
-  -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer;
-}
-input[type=range]::-webkit-slider-runnable-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-moz-range-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:26px; height:30px; margin-top:-12px;
-  border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-input[type=range]::-moz-range-thumb{
-  width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-
-@media (prefers-reduced-motion:reduce){
-  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
-}
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+dialog .sub{ margin:-6px 0 12px; color:var(--dlg-2); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
+  <p class="sr" id="boardDesc"></p>
 
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Circuit Construction Kit</h1>
-    <p class="head__sub" id="tSub">Build circuits and watch the electrons move.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
-
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
-    </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
-    </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-
-  <div class="main">
-    <div>
-      <div class="tray" id="tray"></div>
-
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Circuit board" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">A grid workbench. Drag parts from the tray onto the grid to build a circuit. Moving blue dots are electrons; their speed shows how big the current is. Electrons travel from the negative terminal toward the positive terminal.</p>
-        </div>
-        <div class="stage__bar">
-          <div class="seg" role="group" aria-label="View">
-            <button id="vReal" type="button" aria-pressed="true">Realistic</button>
-            <button id="vSym"  type="button" aria-pressed="false">Symbols</button>
-          </div>
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1" style="width:96px" aria-label="Speed" />
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <div class="panel" style="margin-top:10px">
-        <div class="tray" id="presets"></div>
-      </div>
-    </div>
-
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live readings</h2>
-        <div class="reads" aria-live="polite">
-          <div class="read"><div class="read__k" id="tCur">Current</div><div class="read__v" id="rCur">0.00 A</div></div>
-          <div class="read"><div class="read__k" id="tVol">Circuit voltage</div><div class="read__v" id="rVol">0.0 V</div></div>
-          <div class="read"><div class="read__k" id="tRes">Resistance</div><div class="read__v" id="rRes">— Ω</div></div>
-          <div class="read"><div class="read__k" id="tPow">Power</div><div class="read__v" id="rPow">0.00 W</div></div>
-        </div>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-      </div>
-
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">Voltage vs Current</h2>
-        <canvas id="viGraph" role="img" aria-label="Graph of current against voltage"></canvas>
-        <p class="graph-note" id="tGraphNote">Each dot is one measurement you made. A straight line through zero means V = I × R.</p>
-      </div>
+  <!-- top left: parts tray -->
+  <div class="abs col-l" id="colL">
+    <div class="panel">
+      <h3 data-t="parts"></h3>
+      <div class="parts" id="tray"></div>
+      <h3 data-t="testObjects"></h3>
+      <div class="parts" id="tests"></div>
     </div>
   </div>
+
+  <!-- top right: live readings + V–I graph -->
+  <div class="abs col-r" id="colR">
+    <div class="panel">
+      <h3 data-t="readings"></h3>
+      <div class="between rd"><span data-t="current"></span><span class="vbox num" id="rCur"></span></div>
+      <div class="between rd"><span data-t="voltage"></span><span class="vbox num" id="rVol"></span></div>
+      <div class="between rd"><span data-t="resistance"></span><span class="vbox num" id="rRes"></span></div>
+      <div class="between rd"><span data-t="power"></span><span class="vbox num" id="rPow"></span></div>
+      <p id="narr" aria-live="polite"></p>
+    </div>
+    <div class="panel">
+      <h3 data-t="graph"></h3>
+      <canvas id="viGraph" role="img" width="146" height="100"></canvas>
+      <p class="note" id="graphNote"></p>
+    </div>
+  </div>
+
+  <!-- bottom left: starting circuits -->
+  <div class="panel abs dock-l" id="dockL">
+    <h3 data-t="presets"></h3>
+    <div id="presets"></div>
+  </div>
+
+  <!-- bottom centre: view, play/step, speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="tbtn" id="vReal">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><circle cx="18" cy="18" r="12" fill="#FFB020" opacity=".35"/><circle cx="18" cy="18" r="7" fill="#FFE08A" stroke="#000" stroke-width="1.5"/><path class="ink" d="M2 18h9M25 18h9" stroke-width="2.5"/></svg></button>
+    <button type="button" class="tbtn" id="vSym">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><g class="ink" fill="none" stroke-width="2"><circle cx="18" cy="18" r="7"/><path d="M13 13l10 10M23 13l-10 10M2 18h9M25 18h9"/></g></svg></button>
+    <span class="sep"></span>
+    <button type="button" class="round" id="playBtn"></button>
+    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="speed" role="radiogroup" id="spdGroup">
+      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="resetBtn">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="title"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
 
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Circuit Construction Kit</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz"  type="button">Quiz</button>
-</nav>
-</div>
+<dialog id="quizDlg">
+  <div class="between"><h2 data-t="quizTitle" style="margin:0 0 12px; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p class="sub" data-t="quizSub"></p>
+  <div id="quizBody"></div>
+  <div class="between"><span><b id="score" class="num"></b> <span id="scoreMsg"></span></span><button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG — every tunable number a teacher might want to change.
+   CONFIG — every tunable number a teacher might want to change.
    ====================================================================== */
 const CONFIG = {
   GRID_COLS: 15,        // grid POINTS across (cells = COLS-1)
@@ -463,6 +295,7 @@ const CONFIG = {
                         // density never changes: that is the whole point
   ELECTRON_SPEED:   34, // px per second per amp
   MAX_VI_POINTS:    48,
+  SLOW:          0.25,  // "Slow" speed factor
   DPR_CAP:          2   // cap backing-store DPR so hit-tests match drawing
 };
 
@@ -477,14 +310,15 @@ const MATERIALS = {
 };
 
 /* ======================================================================
-   2. STRINGS — every user-facing string, in one place.
+   STRINGS — every user-facing string, in one place.
    ====================================================================== */
 const STRINGS = {
 en:{
   title:"Circuit Construction Kit", sub:"Build circuits and watch the electrons move.",
-  navTitle:"Circuit Construction Kit", bench:"Bench", quiz:"Quiz",
-  lang:"اردو", dim:"Dim room", bright:"Bright room",
-  step:"TASK", showMe:"Show me", next:"Next", finish:"Go to the quiz",
+  quiz:"Quiz", close:"Close",
+  lang:"اردو", dark:"Dark mode", light:"Light mode", normal:"Normal", slow:"Slow",
+  task:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
+  allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
   readings:"Live readings", current:"Current", voltage:"Circuit voltage",
   resistance:"Resistance", power:"Power", speed:"Speed", play:"Play", pause:"Pause",
   reset:"Reset", stepBtn:"Step",
@@ -566,9 +400,10 @@ en:{
 },
 ur:{
   title:"برقی دور بنانے کی کٹ", sub:"برقی دور بنائیں اور الیکٹرانوں کو چلتے ہوئے دیکھیں۔",
-  navTitle:"برقی دور بنانے کی کٹ", bench:"میز", quiz:"سوالات",
-  lang:"English", dim:"کم روشنی", bright:"تیز روشنی",
-  step:"کام", showMe:"مجھے دکھائیں", next:"اگلا", finish:"سوالات کی طرف",
+  quiz:"سوالات", close:"بند کریں",
+  lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", normal:"عام", slow:"آہستہ",
+  task:"کام", showMe:"مجھے دکھائیں", next:"اگلا کام", finish:"سوالات کی طرف",
+  allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
   readings:"براہِ راست پیمائش", current:"برقی رو", voltage:"دور کا وولٹیج",
   resistance:"مزاحمت", power:"طاقت", speed:"رفتار", play:"چلائیں", pause:"روکیں",
   reset:"ری سیٹ", stepBtn:"قدم",
@@ -650,15 +485,17 @@ ur:{
 }};
 let LANG = "en";
 const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
+const el = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
 /* ======================================================================
-   3. STATE
+   STATE
    ====================================================================== */
 const S = {
-  parts: [],            // {id,type,c,r,dir,value,closed,blown,material,flip,phase}
+  parts: [],            // {id,type,c,r,dir,value,closed,blown,material,flip,phase, vx,vy,va,glow,heat}
   nextId: 1,
   running: true,
-  speed: 1,
+  slow: false,
   view: "real",         // "real" | "sym"
   armed: null,
   drag: null,
@@ -671,11 +508,9 @@ const S = {
   guide: { i:0, done:false, memo:{} },
   everShorted:false, everBlown:false
 };
-const el = id => document.getElementById(id);
-let dim = false;
 
 /* ======================================================================
-   4. MODEL — the circuit solver.
+   MODEL — the circuit solver.
 
    Every component is an EDGE between two grid points (its terminals).
    Two components touching the same grid point are joined there — that
@@ -910,40 +745,43 @@ function step(dt){
 }
 
 /* ======================================================================
-   5. RENDER
+   RENDER
    ====================================================================== */
-const cv = el("board"), ctx = cv.getContext("2d");
-let PX = 60, OX = 0, OY = 0, BOARD_W = 700, BOARD_H = 400;
+const W = 1024, H = 564;
+/* The grid sits in the open stage between the left and right panel columns. */
+const AREA = { x0:176, x1:836, y0:20, y1:492 };
+const PX = Math.floor(Math.min(64, (AREA.x1-AREA.x0)/(COLS-0.4), (AREA.y1-AREA.y0-40)/(ROWS-0.4)));
+const OX = Math.round((AREA.x0+AREA.x1)/2 - (COLS-1)*PX/2);
+const OY = Math.round((AREA.y0+AREA.y1)/2 - (ROWS-1)*PX/2) - 10;
 const CELL_PX = () => PX;
 const gx = c => OX + c*PX, gy = r => OY + r*PX;
-const dpr = () => Math.min(CONFIG.DPR_CAP, window.devicePixelRatio || 1);
+const FONT = "Arial, Helvetica, sans-serif";
+const stage = el("stage"), ctx = stage.getContext("2d");
+const vg = el("viGraph"), vctx = vg.getContext("2d");
+let K = 1;
 
-function fitBoard(){
-  const wrapW = cv.parentElement.clientWidth || 700;
-  PX = Math.max(38, Math.min(64, Math.floor(wrapW / (COLS+0.6))));
-  const w = PX*(COLS-1) + PX*1.2, h = PX*(ROWS-1) + PX*1.2;
-  const d = dpr();
-  BOARD_W = w; BOARD_H = h;
-  cv.style.width = "100%";
-  cv.style.aspectRatio = `${w} / ${h}`;
-  cv.width = Math.round(w*d);
-  cv.height = Math.round(h*d);
-  ctx.setTransform(d,0,0,d,0,0);
-  OX = PX*0.6; OY = PX*0.6;
+/* Theme colours are read once per theme change, not every frame. */
+const C = {};
+const THEME_VARS = ["--stage","--c-grid","--c-axis","--c-sel","--c-bulb","--c-fuse","--wire","--electron","--glow","--hot",
+                    "--good","--warn","--crit","--text","--text-2","--text-3","--panel","--field"];
+function readTheme(){
+  const cs = getComputedStyle(document.documentElement);
+  for(const k of THEME_VARS) C[k] = cs.getPropertyValue(k).trim();
 }
+const css = v => C[v];
 
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const inGrid = (x,y) => x > OX-PX*0.6 && x < gx(COLS-1)+PX*0.6 && y > OY-PX*0.6 && y < gy(ROWS-1)+PX*0.6;
 
 function draw(){
-  ctx.clearRect(0,0,BOARD_W,BOARD_H);
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,BOARD_W,BOARD_H);
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle = css("--stage"); ctx.fillRect(0,0,W,H);
 
-  ctx.fillStyle = css("--grid");
+  ctx.fillStyle = css("--c-grid");
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-    ctx.beginPath(); ctx.arc(gx(c),gy(r),2,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx(c),gy(r),2.2,0,7); ctx.fill();
   }
-  if(document.activeElement === cv){
-    ctx.strokeStyle = css("--accent"); ctx.lineWidth = 3;
+  if(document.activeElement === stage){
+    ctx.strokeStyle = css("--c-sel"); ctx.lineWidth = 3;
     ctx.strokeRect(gx(S.cursor.c)-PX*0.34, gy(S.cursor.r)-PX*0.34, PX*0.68, PX*0.68);
   }
   const sol = S.sol || { cur:new Map(), volt:new Map() };
@@ -952,22 +790,28 @@ function draw(){
   else if(S.hover) drawGhost(S.hover);
 }
 
+/* Where a part belongs on the grid (its midpoint and angle). */
+function gridPose(p){
+  const bt = termB(p);
+  return { x:(gx(p.c)+gx(bt.c))/2, y:(gy(p.r)+gy(bt.r))/2, a: p.dir==="h" ? 0 : Math.PI/2 };
+}
+function setPose(p){ const g = gridPose(p); p.vx = g.x; p.vy = g.y; p.va = g.a; }
+/* Where a part is DRAWN: it glides toward its grid spot instead of jumping. */
 function partGeom(p){
-  const a = { x:gx(p.c), y:gy(p.r) }, bt = termB(p);
-  const b = { x:gx(bt.c), y:gy(bt.r) };
-  return { a, b, mx:(a.x+b.x)/2, my:(a.y+b.y)/2, horiz:p.dir==="h" };
+  const ux = Math.cos(p.va)*PX/2, uy = Math.sin(p.va)*PX/2;
+  return { a:{ x:p.vx-ux, y:p.vy-uy }, b:{ x:p.vx+ux, y:p.vy+uy }, mx:p.vx, my:p.vy };
 }
 
 function drawPart(p, sol){
-  const G = partGeom(p), I = sol.cur.get(p.id)||0, aI = Math.abs(I);
+  const G = partGeom(p), I = sol.cur.get(p.id)||0;
   const lead = PX*0.30;
   ctx.save();
+  if(p.out) ctx.globalAlpha = 0.4;       // being dragged off the board: will be removed on release
   ctx.translate(G.mx, G.my);
-  if(!G.horiz) ctx.rotate(Math.PI/2);
+  ctx.rotate(p.va);
   const L = PX/2;
 
-  const hot = Math.min(1, Math.max(0, (aI-CONFIG.HOT_A)/(CONFIG.HOT_A*1.6)));
-  const wireCol = hot>0 ? mix(css("--wire"), css("--hot"), hot) : css("--wire");
+  const wireCol = p.heat>0.01 ? mix(css("--wire"), css("--hot"), p.heat) : css("--wire");
 
   ctx.lineCap = "round";
   ctx.strokeStyle = wireCol; ctx.lineWidth = Math.max(3, PX*0.075);
@@ -978,7 +822,7 @@ function drawPart(p, sol){
   switch(p.type){
     case "wire": ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(lead,0); ctx.stroke(); break;
     case "cell": drawCell(p,lead,sym); break;
-    case "bulb": drawBulb(p,I,lead,sym); break;
+    case "bulb": drawBulb(p,lead,sym); break;
     case "switch": drawSwitch(p,lead,sym); break;
     case "resistor": drawResistor(p,lead,sym); break;
     case "fuse": drawFuse(p,lead,sym); break;
@@ -989,7 +833,7 @@ function drawPart(p, sol){
   ctx.restore();
 
   if(S.selected === p.id){
-    ctx.strokeStyle = css("--accent"); ctx.lineWidth = 3;
+    ctx.strokeStyle = css("--c-sel"); ctx.lineWidth = 3;
     ctx.strokeRect(Math.min(G.a.x,G.b.x)-PX*0.3, Math.min(G.a.y,G.b.y)-PX*0.3,
                    Math.abs(G.b.x-G.a.x)+PX*0.6, Math.abs(G.b.y-G.a.y)+PX*0.6);
   }
@@ -1037,20 +881,19 @@ function drawCell(p, lead, sym){
   ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(-s,0); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(s,0); ctx.lineTo(lead,0); ctx.stroke();
   ctx.fillStyle = css("--text-2");
-  ctx.font = `700 ${Math.max(12.5,PX*0.18)}px ${css("--font")}`;
+  ctx.font = `700 ${Math.max(12.5,PX*0.18)}px ${FONT}`;
   ctx.textAlign = "center";
   ctx.fillText("+", -s*longEnd, PX*0.38);
   ctx.fillText("−",  s*longEnd, PX*0.38);
   if(!sym){
     ctx.fillStyle = css("--text-3");
-    ctx.font = `700 ${Math.max(12.5,PX*0.20)}px ${css("--mono")||"monospace"}`;
+    ctx.font = `700 ${Math.max(12.5,PX*0.20)}px ${FONT}`;
     ctx.fillText(p.value.toFixed(1)+"V", 0, -PX*0.32);
   }
 }
 
-function drawBulb(p, I, lead, sym){
-  const R = PX*0.24, P = I*I*p.value;
-  const bright = Math.max(0, Math.min(1, P / 4));
+function drawBulb(p, lead, sym){
+  const R = PX*0.24, bright = p.glow || 0;     // glow eases toward I²R / 4 W (see animate)
   if(bright > 0.02){
     const g = ctx.createRadialGradient(0,0,R*0.3, 0,0,R*3.1);
     g.addColorStop(0, `rgba(255,190,60,${0.85*bright})`);
@@ -1058,11 +901,12 @@ function drawBulb(p, I, lead, sym){
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,R*3.1,0,7); ctx.fill();
   }
   ctx.beginPath(); ctx.arc(0,0,R,0,7);
-  ctx.fillStyle = bright>0.02 ? mix("#FFF6DC", css("--glow"), bright) : (sym ? "transparent" : "#E8EDF0");
+  ctx.fillStyle = bright>0.02 ? mix("#FFF6DC", css("--glow"), bright) : (sym ? css("--stage") : css("--c-bulb"));
   ctx.fill();
   ctx.strokeStyle = css("--text"); ctx.lineWidth = 2.5; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-R*0.7,-R*0.7); ctx.lineTo(R*0.7,R*0.7);
-  ctx.moveTo(R*0.7,-R*0.7); ctx.lineTo(-R*0.7,R*0.7); ctx.lineWidth=2; ctx.stroke();
+  ctx.moveTo(R*0.7,-R*0.7); ctx.lineTo(-R*0.7,R*0.7); ctx.lineWidth=2;
+  ctx.strokeStyle = bright>0.02 ? "#000" : css("--text"); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(-R,0); ctx.moveTo(R,0); ctx.lineTo(lead,0);
   ctx.lineWidth = Math.max(3,PX*0.075); ctx.strokeStyle = css("--wire"); ctx.stroke();
 }
@@ -1105,7 +949,7 @@ function drawResistor(p, lead, sym){
   ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(-w,0); ctx.moveTo(w,0); ctx.lineTo(lead,0);
   ctx.lineWidth = Math.max(3,PX*0.075); ctx.strokeStyle=css("--wire"); ctx.stroke();
   ctx.fillStyle = css("--text-3");
-  ctx.font=`700 ${Math.max(12.5,PX*0.19)}px ${css("--mono")||"monospace"}`;
+  ctx.font=`700 ${Math.max(12.5,PX*0.19)}px ${FONT}`;
   ctx.textAlign="center"; ctx.fillText(p.value+"Ω", 0, -PX*0.30);
 }
 
@@ -1115,7 +959,7 @@ function drawFuse(p, lead, sym){
   if(sym){
     ctx.strokeRect(-w,-h,2*w,2*h);
   } else {
-    ctx.fillStyle = p.blown ? "rgba(160,23,63,.12)" : "rgba(255,255,255,.35)";
+    ctx.fillStyle = p.blown ? "rgba(160,23,63,.15)" : css("--c-fuse");
     ctx.beginPath();
     ctx.roundRect ? ctx.roundRect(-w,-h,2*w,2*h,h) : ctx.rect(-w,-h,2*w,2*h);
     ctx.fill(); ctx.stroke();
@@ -1140,12 +984,12 @@ function drawFuse(p, lead, sym){
 function drawMeter(letter, text, lead){
   const R = PX*0.25;
   ctx.beginPath(); ctx.arc(0,0,R,0,7);
-  ctx.fillStyle = css("--panel"); ctx.fill();
+  ctx.fillStyle = css("--field"); ctx.fill();
   ctx.strokeStyle = css("--text"); ctx.lineWidth=2.5; ctx.stroke();
   ctx.fillStyle = css("--text"); ctx.textAlign="center";
-  ctx.font = `700 ${Math.max(12.5,PX*0.22)}px ${css("--font")}`;
+  ctx.font = `700 ${Math.max(12.5,PX*0.22)}px ${FONT}`;
   ctx.fillText(letter, 0, R*0.28);
-  ctx.font = `700 ${Math.max(12.5,PX*0.19)}px ${css("--mono")||"monospace"}`;
+  ctx.font = `700 ${Math.max(12.5,PX*0.19)}px ${FONT}`;
   ctx.fillText(text, 0, -PX*0.32);
   ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(-R,0); ctx.moveTo(R,0); ctx.lineTo(lead,0);
   ctx.lineWidth=Math.max(3,PX*0.075); ctx.strokeStyle=css("--wire"); ctx.stroke();
@@ -1160,18 +1004,55 @@ function drawTest(p, lead){
   ctx.beginPath(); ctx.moveTo(-lead,0); ctx.lineTo(-w,0); ctx.moveTo(w,0); ctx.lineTo(lead,0);
   ctx.lineWidth=Math.max(3,PX*0.075); ctx.strokeStyle=css("--wire"); ctx.stroke();
   ctx.fillStyle = css("--text-2"); ctx.textAlign="center";
-  ctx.font = `700 ${Math.max(12.5,PX*0.17)}px ${css("--font")}`;
+  ctx.font = `700 ${Math.max(12.5,PX*0.17)}px ${FONT}`;
   ctx.fillText(T(p.material), 0, PX*0.40);
 }
 
 function drawGhost(d){
   ctx.save(); ctx.globalAlpha = 0.55;
-  ctx.strokeStyle = css("--accent"); ctx.lineWidth = 4;
+  ctx.strokeStyle = css("--c-sel"); ctx.lineWidth = 4;
   const a = {x:gx(d.c),y:gy(d.r)}, b = d.dir==="h" ? {x:gx(d.c+1),y:gy(d.r)} : {x:gx(d.c),y:gy(d.r+1)};
   ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-  ctx.fillStyle = css("--accent");
+  ctx.fillStyle = css("--c-sel");
   [a,b].forEach(pt=>{ ctx.beginPath(); ctx.arc(pt.x,pt.y,6,0,7); ctx.fill(); });
   ctx.restore();
+}
+
+/* V–I graph: one dot per measurement, dashed line = this circuit's I = V / R */
+function drawVI(){
+  const w = 146, h = 100, c = vctx;
+  c.clearRect(0,0,w,h);
+  const padL=28, padB=16, padT=10, padR=8;
+  const pw=w-padL-padR, ph=h-padT-padB;
+  const maxV = Math.max(12, ...S.viPoints.map(p=>p.v));
+  const maxI = Math.max(1, ...S.viPoints.map(p=>p.i));
+  const X = v => padL + v/maxV*pw, Y = i => padT + ph - i/maxI*ph;
+
+  c.strokeStyle = css("--c-axis"); c.lineWidth=1;
+  c.beginPath(); c.moveTo(padL,padT); c.lineTo(padL,padT+ph); c.lineTo(padL+pw,padT+ph); c.stroke();
+  c.fillStyle = css("--text-2"); c.font = `10px ${FONT}`; c.textBaseline = "alphabetic";
+  c.textAlign="right"; c.fillText(maxI.toFixed(1), padL-4, padT+8);
+  c.fillText("0", padL-4, padT+ph);
+  c.textAlign="right"; c.fillText(maxV.toFixed(0)+" V", padL+pw, padT+ph+12);
+  c.textAlign="left"; c.fillText("A", 3, padT+8);
+
+  const sol = S.sol;
+  if(sol && sol.solvable){
+    const m = readMeters(sol);
+    if(m.I>1e-4 && m.V>0){
+      c.strokeStyle = css("--c-sel"); c.setLineDash([5,4]); c.lineWidth=1.6;
+      c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(maxV), Y(m.I/m.V*maxV)); c.stroke();
+      c.setLineDash([]);
+    }
+  }
+  c.save(); c.beginPath(); c.rect(padL, padT-4, pw+4, ph+4); c.clip();
+  S.viPoints.forEach((p,k)=>{
+    const age = k/Math.max(1,S.viPoints.length-1);
+    c.globalAlpha = 0.35 + 0.65*age;
+    c.fillStyle = css("--c-sel");
+    c.beginPath(); c.arc(X(p.v), Y(p.i), 3.2, 0, 7); c.fill();
+  });
+  c.restore(); c.globalAlpha = 1;
 }
 
 function mix(a,b,t){
@@ -1189,8 +1070,56 @@ function hex(s){
 const fmtA = I => (Math.abs(I)>=100 ? Math.abs(I).toFixed(0) : Math.abs(I).toFixed(2)) + " A";
 const fmtV = V => Math.abs(V).toFixed(1) + " V";
 
+/* Readouts, narration and the play button follow the model. */
+function sync(){
+  const sol = S.sol || refreshModel();
+  const m = readMeters(sol);
+
+  if(!sol.solvable){
+    el("rCur").textContent = "—";
+    el("rVol").textContent = "—";
+    el("rRes").textContent = "— Ω";
+    el("rPow").textContent = "—";
+  } else {
+    el("rCur").textContent = m.I===null ? "—" : fmtA(m.I||0);
+    el("rVol").textContent = m.V===null ? "—" : fmtV(m.V||0);
+    el("rRes").textContent = m.R===null ? "— Ω" : (m.R>=1000? (m.R/1000).toFixed(1)+" kΩ" : m.R.toFixed(1)+" Ω");
+    el("rPow").textContent = m.P===null ? "—" : ((m.P>=1000? (m.P/1000).toFixed(2)+" kW" : m.P.toFixed(2)+" W"));
+  }
+
+  const d = describe(sol);
+  let msg = T(d.key);
+  if(d.n) msg = msg.replace("{n}", d.n);
+  const tone = d.kind==="crit" ? "crit" : d.kind==="open"||d.kind==="empty"||d.kind==="nocell"||d.kind==="bad" ? "warn" : "good";
+  if(el("narr").dataset.msg !== msg){      // only re-announce when the sentence changes
+    el("narr").dataset.msg = msg;
+    el("narr").innerHTML = `<span class="dot ${tone}" aria-hidden="true">●</span> ${msg}`;
+    stage.setAttribute("aria-label", msg);
+  }
+
+  if(sol.solvable && m.I > 1e-4 && m.V > 0){
+    const last = S.viPoints[S.viPoints.length-1];
+    if(!last || Math.abs(last.v-m.V)>1e-3 || Math.abs(last.i-m.I)>1e-3){
+      S.viPoints.push({v:m.V,i:m.I});
+      if(S.viPoints.length > CONFIG.MAX_VI_POINTS) S.viPoints.shift();
+    }
+  }
+  drawVI();
+  checkGuide();
+}
+function readouts(){
+  el("playBtn").innerHTML = S.running
+    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled = S.running;
+  el("vReal").setAttribute("aria-pressed", S.view==="real");
+  el("vSym").setAttribute("aria-pressed", S.view==="sym");
+  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
+}
+
 /* ======================================================================
-   6. CONTROLS
+   CONTROLS
    ====================================================================== */
 const TRAY = [
   {type:"cell"},{type:"wire"},{type:"bulb"},{type:"switch"},
@@ -1199,18 +1128,16 @@ const TRAY = [
 const TESTS = ["copper","iron","graphite","plastic","wood","rubber"];
 
 function buildTray(){
-  const tray = el("tray"); tray.innerHTML = "";
-  const lab = t => { const d=document.createElement("div"); d.className="tray__label"; d.textContent=t; return d; };
-  tray.appendChild(lab(T("parts")));
-  TRAY.forEach(t=> tray.appendChild(partButton(t.type)));
-  tray.appendChild(lab(T("testObjects")));
-  TESTS.forEach(m => tray.appendChild(partButton("test", m)));
+  el("tray").innerHTML = ""; el("tests").innerHTML = "";
+  TRAY.forEach(t=> el("tray").appendChild(partButton(t.type)));
+  TESTS.forEach(m => el("tests").appendChild(partButton("test", m)));
 }
 function partButton(type, material){
   const b = document.createElement("button");
   b.className = "part"; b.type = "button";
   b.dataset.type = type; if(material) b.dataset.material = material;
-  b.setAttribute("aria-pressed","false");
+  const armed = S.armed && S.armed.type===type && S.armed.material===material;
+  b.setAttribute("aria-pressed", armed ? "true" : "false");
   b.innerHTML = `${trayIcon(type,material)}<span>${T(material||type)}</span>`;
   b.setAttribute("aria-label", T(material||type));
   b.addEventListener("click", ()=> armPart(type, material, b));
@@ -1220,16 +1147,17 @@ function partButton(type, material){
 function trayIcon(type, material){
   const c = MAT_COLOR[material] || "#6B7B84";
   const S_=`stroke="currentColor" fill="none" stroke-width="2.4" stroke-linecap="round"`;
+  const o = `width="28" height="20" viewBox="0 0 34 26" aria-hidden="true"`;
   switch(type){
-    case "cell": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><line x1="2" y1="13" x2="12" y2="13" ${S_}/><line x1="12" y1="5" x2="12" y2="21" ${S_}/><line x1="19" y1="9" x2="19" y2="17" stroke="currentColor" stroke-width="5"/><line x1="19" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "wire": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><line x1="2" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "bulb": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><circle cx="17" cy="13" r="7" ${S_}/><line x1="12" y1="8" x2="22" y2="18" ${S_}/><line x1="22" y1="8" x2="12" y2="18" ${S_}/><line x1="2" y1="13" x2="10" y2="13" ${S_}/><line x1="24" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "switch": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><line x1="2" y1="13" x2="11" y2="13" ${S_}/><line x1="11" y1="13" x2="23" y2="5" ${S_}/><line x1="23" y1="13" x2="32" y2="13" ${S_}/><circle cx="11" cy="13" r="2" fill="currentColor"/><circle cx="23" cy="13" r="2" fill="currentColor"/></svg>`;
-    case "resistor": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><line x1="2" y1="13" x2="8" y2="13" ${S_}/><rect x="8" y="8" width="18" height="10" ${S_}/><line x1="26" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "ammeter": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><circle cx="17" cy="13" r="8" ${S_}/><text x="17" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">A</text><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "voltmeter": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><circle cx="17" cy="13" r="8" ${S_}/><text x="17" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">V</text><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    case "fuse": return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="9" y="8" width="16" height="10" ${S_}/><line x1="9" y1="13" x2="25" y2="13" ${S_}/><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
-    default: return `<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="7" y="9" width="20" height="8" fill="${c}" stroke="currentColor" stroke-width="1.6"/><line x1="2" y1="13" x2="7" y2="13" ${S_}/><line x1="27" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "cell": return `<svg ${o}><line x1="2" y1="13" x2="12" y2="13" ${S_}/><line x1="12" y1="5" x2="12" y2="21" ${S_}/><line x1="19" y1="9" x2="19" y2="17" stroke="currentColor" stroke-width="5"/><line x1="19" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "wire": return `<svg ${o}><line x1="2" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "bulb": return `<svg ${o}><circle cx="17" cy="13" r="7" ${S_}/><line x1="12" y1="8" x2="22" y2="18" ${S_}/><line x1="22" y1="8" x2="12" y2="18" ${S_}/><line x1="2" y1="13" x2="10" y2="13" ${S_}/><line x1="24" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "switch": return `<svg ${o}><line x1="2" y1="13" x2="11" y2="13" ${S_}/><line x1="11" y1="13" x2="23" y2="5" ${S_}/><line x1="23" y1="13" x2="32" y2="13" ${S_}/><circle cx="11" cy="13" r="2" fill="currentColor"/><circle cx="23" cy="13" r="2" fill="currentColor"/></svg>`;
+    case "resistor": return `<svg ${o}><line x1="2" y1="13" x2="8" y2="13" ${S_}/><rect x="8" y="8" width="18" height="10" ${S_}/><line x1="26" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "ammeter": return `<svg ${o}><circle cx="17" cy="13" r="8" ${S_}/><text x="17" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">A</text><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "voltmeter": return `<svg ${o}><circle cx="17" cy="13" r="8" ${S_}/><text x="17" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">V</text><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    case "fuse": return `<svg ${o}><rect x="9" y="8" width="16" height="10" ${S_}/><line x1="9" y1="13" x2="25" y2="13" ${S_}/><line x1="2" y1="13" x2="9" y2="13" ${S_}/><line x1="25" y1="13" x2="32" y2="13" ${S_}/></svg>`;
+    default: return `<svg ${o}><rect x="7" y="9" width="20" height="8" fill="${c}" stroke="currentColor" stroke-width="1.6"/><line x1="2" y1="13" x2="7" y2="13" ${S_}/><line x1="27" y1="13" x2="32" y2="13" ${S_}/></svg>`;
   }
 }
 function armPart(type, material, btn){
@@ -1239,7 +1167,7 @@ function armPart(type, material, btn){
 }
 
 function defaultsFor(type, material){
-  const base = { value:0, closed:true, blown:false, flip:false, phase:0 };
+  const base = { value:0, closed:true, blown:false, flip:false, phase:0, glow:0, heat:0 };
   if(type==="cell")     base.value = CONFIG.CELL_V;
   if(type==="bulb")     base.value = CONFIG.BULB_R;
   if(type==="resistor") base.value = CONFIG.RESISTOR_R;
@@ -1252,6 +1180,7 @@ function addPart(type, c, r, dir, material){
   if(dir==="v" && r>=ROWS-1) return null;
   if(S.parts.some(p=>p.c===c && p.r===r && p.dir===dir)) return null;
   const p = Object.assign({ id:S.nextId++, type, c, r, dir }, defaultsFor(type, material));
+  setPose(p);
   S.parts.push(p);
   return p;
 }
@@ -1265,8 +1194,8 @@ function partsTouching(c, r){
 }
 
 function toBoard(ev){
-  const r = cv.getBoundingClientRect();
-  return { x:(ev.clientX-r.left)*(BOARD_W/r.width), y:(ev.clientY-r.top)*(BOARD_H/r.height) };
+  const r = stage.getBoundingClientRect();
+  return { x:(ev.clientX-r.left)*(W/r.width), y:(ev.clientY-r.top)*(H/r.height) };
 }
 function nearestSlot(x,y){
   const c = Math.round((x-OX)/PX), r = Math.round((y-OY)/PX);
@@ -1292,15 +1221,16 @@ function hitPart(x,y){
   }
   return null;
 }
+/* Drag from the tray: a ghost shows where the part will snap; drop it on the grid. */
 function startTrayDrag(ev, type, material){
   ev.preventDefault();
   const move = e=>{
-    const b = cv.getBoundingClientRect();
-    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){ S.drag=null; return; }
-    const {x,y} = toBoard(e); const s = nearestSlot(x,y);
+    const {x,y} = toBoard(e);
+    if(!inGrid(x,y)){ S.drag=null; return; }
+    const s = nearestSlot(x,y);
     S.drag = { ghost:true, type, material, c:s.c, r:s.r, dir:s.dir };
   };
-  const up = e=>{
+  const up = ()=>{
     window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up);
     if(S.drag && S.drag.ghost){ addPart(type, S.drag.c, S.drag.r, S.drag.dir, material); }
     S.drag = null; afterMutate();
@@ -1308,22 +1238,23 @@ function startTrayDrag(ev, type, material){
   window.addEventListener("pointermove",move); window.addEventListener("pointerup",up);
 }
 
-cv.addEventListener("pointermove", ev=>{
+stage.addEventListener("pointermove", ev=>{
   const {x,y} = toBoard(ev);
   S.lastPtr = {x,y};
   const n = nearestNode(x,y);
   S.cursor.c = n.c; S.cursor.r = n.r;
-  if(S.armed && !S.drag){
+  if(S.armed && !S.drag && inGrid(x,y)){
     const s = nearestSlot(x,y);
     S.hover = { c:s.c, r:s.r, dir:s.dir };
   } else {
     S.hover = null;
   }
+  if(!S.drag) stage.style.cursor = hitPart(x,y) ? "grab" : S.hover ? "copy" : "default";
 });
-cv.addEventListener("pointerleave", ()=>{ S.hover = null; });
+stage.addEventListener("pointerleave", ()=>{ S.hover = null; });
 
-cv.addEventListener("pointerdown", ev=>{
-  ev.preventDefault(); cv.focus();
+stage.addEventListener("pointerdown", ev=>{
+  ev.preventDefault(); stage.focus();
   const {x,y} = toBoard(ev);
   S.lastPtr = {x,y};
   const hit = hitPart(x,y);
@@ -1334,20 +1265,19 @@ cv.addEventListener("pointerdown", ev=>{
     const hold = setTimeout(()=>{ longPress = true; openPopover(hit); }, 520);
     const move = e=>{
       const q = toBoard(e);
-      if(Math.hypot(q.x-x, q.y-y) > PX*0.28){
-        moved = true; clearTimeout(hold);
-        const s = nearestSlot(q.x,q.y);
-        hit.c=s.c; hit.r=s.r; hit.dir=s.dir;
+      if(moved || Math.hypot(q.x-x, q.y-y) > PX*0.28){
+        if(!moved) closePopover();
+        moved = true; clearTimeout(hold); stage.style.cursor = "grabbing";
+        hit.out = !inGrid(q.x,q.y);
+        if(!hit.out){ const s = nearestSlot(q.x,q.y); hit.c=s.c; hit.r=s.r; hit.dir=s.dir; }
         S.drag = { ghost:false };
       }
     };
     const up = e=>{
       clearTimeout(hold);
       window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up);
-      S.drag = null;
-      const q = toBoard(e); const b = cv.getBoundingClientRect();
-      const outside = e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom;
-      if(outside){ removePart(hit.id); }
+      S.drag = null; stage.style.cursor = "default";
+      if(hit.out){ removePart(hit.id); }        // dropped off the grid (e.g. back on the tray): removed
       else if(!moved && !longPress){
         if(hit.type==="switch"){ hit.closed = !hit.closed; }
         else openPopover(hit);
@@ -1355,23 +1285,24 @@ cv.addEventListener("pointerdown", ev=>{
         if(S.parts.some(p=>p!==hit && p.c===hit.c && p.r===hit.r && p.dir===hit.dir))
           Object.assign(hit, orig);
       }
+      hit.out = false;
       afterMutate();
     };
     window.addEventListener("pointermove",move); window.addEventListener("pointerup",up);
-  } else if(S.armed){
+  } else if(S.armed && inGrid(x,y)){
     const s = nearestSlot(x,y);
     addPart(S.armed.type, s.c, s.r, s.dir, S.armed.material);
     afterMutate();
   }
 });
-cv.addEventListener("contextmenu", ev=>{
+stage.addEventListener("contextmenu", ev=>{
   ev.preventDefault();
   const {x,y} = toBoard(ev);
   const hit = hitPart(x,y);
   if(hit){ openPopover(hit); afterMutate(); }
 });
 
-cv.addEventListener("keydown", ev=>{
+stage.addEventListener("keydown", ev=>{
   const k = ev.key;
   if(k==="ArrowLeft") S.cursor.c = Math.max(0,S.cursor.c-1);
   else if(k==="ArrowRight") S.cursor.c = Math.min(COLS-1,S.cursor.c+1);
@@ -1386,47 +1317,60 @@ cv.addEventListener("keydown", ev=>{
       const hits = partsTouching(S.cursor.c, S.cursor.r);
       if(hits.length) removePart(hits[hits.length-1].id);
     }
-  } else return;
+  } else if(k==="Escape"){ closePopover(); }
+  else return;
   ev.preventDefault(); afterMutate();
 });
 
+/* Part popover: value slider (pendulum style), switch toggle, reverse, remove */
 let popover = null;
 function closePopover(){ if(popover){ popover.remove(); popover=null; } S.selected=null; }
 function openPopover(p){
   closePopover(); S.selected = p.id;
   const G = partGeom(p);
   const d = document.createElement("div");
-  d.className = "popover";
-  const scale = cv.getBoundingClientRect().width / BOARD_W;
-  d.style.left = Math.max(4, G.mx*scale - 90) + "px";
-  d.style.top  = (G.my*scale + 26) + "px";
-  let inner = `<h4>${T(p.material||p.type)}${p.type==="test" ? " — " + (MATERIALS[p.material].conductor ? T("conductor") : T("insulator")) : ""}</h4>`;
-  if(p.type==="cell" || p.type==="bulb" || p.type==="resistor"){
-    const min = p.type==="cell" ? 1.5 : 1, max = p.type==="cell" ? 12 : 100;
-    const stepv = p.type==="cell" ? 0.5 : 1;
-    inner += `<div class="row"><input type="range" id="pv" min="${min}" max="${max}" step="${stepv}" value="${p.value}" aria-label="${T("value")}">
-              <span class="val" id="pvv">${p.value}${p.type==="cell"?"V":"Ω"}</span></div>`;
+  d.className = "panel popover"; d.dir = LANG==="ur" ? "rtl" : "ltr";
+  let inner = `<h3>${T(p.material||p.type)}${p.type==="test" ? " — " + (MATERIALS[p.material].conductor ? T("conductor") : T("insulator")) : ""}</h3>`;
+  const hasVal = p.type==="cell" || p.type==="bulb" || p.type==="resistor";
+  const unit = p.type==="cell" ? " V" : " Ω";
+  const min = p.type==="cell" ? 1.5 : 1, max = p.type==="cell" ? 12 : 100, stepv = p.type==="cell" ? 0.5 : 1;
+  if(hasVal){
+    inner += `<div class="between"><span id="pvh">${T("value")}</span><span class="vbox num" id="pvv"></span></div>
+      <div class="ends arrows num"><span>${min}</span><span>${max}</span></div>
+      <div class="row num"><button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
+        <input type="range" id="pv" min="${min}" max="${max}" step="${stepv}" value="${p.value}" aria-labelledby="pvh">
+        <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button></div>`;
   }
   if(p.type==="switch"){
-    inner += `<div class="row"><button class="btn btn--ghost" id="ptog" style="flex:1">${p.closed?T("closed"):T("open")}</button></div>`;
+    inner += `<button type="button" class="pbtn" id="ptog"></button>`;
   }
   inner += `<div class="acts">
-      ${p.type==="cell"?`<button class="btn btn--ghost" id="prev">${T("reverse")}</button>`:""}
-      <button class="btn" id="pdel" style="background:var(--crit);color:#fff">${T("remove")}</button></div>`;
+      ${p.type==="cell"?`<button type="button" class="pbtn" id="prev">${T("reverse")}</button>`:""}
+      <button type="button" class="pbtn del" id="pdel">${T("remove")}</button></div>`;
   d.innerHTML = inner;
-  el("stageInner").appendChild(d); popover = d;
+  el("sim").appendChild(d); popover = d;
+  d.style.left = clamp(G.mx - 95, 4, W - 194) + "px";
+  const below = G.my + PX*0.6;
+  d.style.top = (below + d.offsetHeight > H - 4 ? G.my - PX*0.6 - d.offsetHeight : below) + "px";
 
   const pv = d.querySelector("#pv");
-  if(pv) pv.addEventListener("input", ()=>{ p.value = +pv.value;
-    d.querySelector("#pvv").textContent = pv.value + (p.type==="cell"?"V":"Ω"); afterMutate(); });
+  const show = ()=>{ d.querySelector("#pvv").textContent = p.value + unit; pv.value = p.value; };
+  if(pv){
+    show();
+    pv.addEventListener("input", ()=>{ p.value = +pv.value; show(); afterMutate(); });
+    d.querySelectorAll(".arrowbtn").forEach(b=> b.addEventListener("click", ()=>{
+      p.value = clamp(+(p.value + Number(b.dataset.d)*stepv).toFixed(2), min, max); show(); afterMutate();
+    }));
+  }
   const tog = d.querySelector("#ptog");
-  if(tog) tog.addEventListener("click", ()=>{ p.closed=!p.closed; tog.textContent = p.closed?T("closed"):T("open"); afterMutate(); });
+  const togText = ()=>{ tog.textContent = p.closed?T("closed"):T("open"); };
+  if(tog){ togText(); tog.addEventListener("click", ()=>{ p.closed=!p.closed; togText(); afterMutate(); }); }
   const rev = d.querySelector("#prev");
   if(rev) rev.addEventListener("click", ()=>{ p.flip=!p.flip; afterMutate(); });
-  d.querySelector("#pdel").addEventListener("click", ()=>{ removePart(p.id); closePopover(); afterMutate(); });
+  d.querySelector("#pdel").addEventListener("click", ()=>{ removePart(p.id); closePopover(); afterMutate(); stage.focus(); });
 }
 document.addEventListener("pointerdown", e=>{
-  if(popover && !popover.contains(e.target) && e.target!==cv) closePopover();
+  if(popover && !popover.contains(e.target) && e.target!==stage) closePopover();
 }, true);
 
 const PRESETS = {
@@ -1469,18 +1413,36 @@ function loadPreset(key){
 }
 function buildPresets(){
   const box = el("presets"); box.innerHTML = "";
-  const lab = document.createElement("div"); lab.className="tray__label"; lab.textContent = T("presets");
-  box.appendChild(lab);
   Object.keys(PRESETS).forEach(k=>{
     const b = document.createElement("button");
-    b.className="btn btn--ghost btn--sm"; b.type="button"; b.textContent = T(k);
+    b.className="pbtn"; b.type="button"; b.textContent = T(k);
     b.addEventListener("click", ()=>loadPreset(k));
     box.appendChild(b);
   });
 }
 
+function afterMutate(){
+  refreshModel();
+  sync();
+}
+
+el("vReal").addEventListener("click", ()=>{ S.view="real"; readouts(); });
+el("vSym").addEventListener("click", ()=>{ S.view="sym"; readouts(); });
+el("playBtn").addEventListener("click", ()=>{ S.running = !S.running; readouts(); });
+el("stepBtn").addEventListener("click", ()=>{ step(0.25); sync(); });
+el("spdN").addEventListener("change", ()=>{ S.slow = false; });
+el("spdS").addEventListener("change", ()=>{ S.slow = true; });
+el("resetBtn").addEventListener("click", ()=>{
+  S.parts=[]; S.nextId=1; S.viPoints=[]; S.sol=null; S.armed=null; S.selected=null;
+  S.everShorted=false; S.everBlown=false; S.drag=null; S.hover=null;
+  S.guide = { i:0, done:false, memo:{} };
+  S.slow = false; S.running = true; S.view = "real";
+  closePopover(); document.querySelectorAll(".part").forEach(b=>b.setAttribute("aria-pressed","false"));
+  readouts(); renderGuide(); afterMutate();
+});
+
 /* ======================================================================
-   7. GUIDE
+   GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
   { keys:["t1","t1h","t1p"],
@@ -1513,28 +1475,17 @@ const litBulbs = () => S.parts.filter(p=>p.type==="bulb" &&
   Math.abs((S.sol?.cur.get(p.id))||0) > 1e-3);
 
 function renderGuide(){
-  const t = TASKS[S.guide.i];
-  el("gNum").textContent = (S.guide.i+1)+"/"+TASKS.length;
-  el("tStep").textContent = T("step");
-  el("gDots").innerHTML = TASKS.map((_,i)=>
-    `<span class="guide__dot ${i<S.guide.i?"on":""} ${i===S.guide.i?"now":""}"></span>`).join("");
-  const box = el("guide");
-  if(S.guide.done){
-    box.classList.add("done");
-    el("gTask").innerHTML = `<span class="tick" aria-hidden="true">✓</span> ${T(t.keys[2])}`;
-    el("gHint").textContent = "";
-    el("gShow").hidden = true; el("gNext").hidden = false;
-    el("gNext").textContent = S.guide.i===TASKS.length-1 ? T("finish") : T("next");
-  } else {
-    box.classList.remove("done");
-    el("gTask").textContent = T(t.keys[0]);
-    el("gHint").textContent = T(t.keys[1]);
-    el("gShow").hidden = false; el("gNext").hidden = true;
-    el("gShow").textContent = T("showMe");
-  }
+  const n = TASKS.length, all = S.guide.i >= n, t = TASKS[S.guide.i];
+  el("tBadge").className = "badge" + (S.guide.done || all ? " done" : "");
+  el("tBadge").innerHTML = `${T("task")} <span class="num">${all ? n : S.guide.i+1}/${n}</span>`;
+  el("tTask").textContent = all ? T("allDone") : (S.guide.done ? "✓ " : "") + T(t.keys[0]);
+  el("tHint").textContent = all ? T("allDoneHint") : T(t.keys[S.guide.done ? 2 : 1]);
+  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(S.guide.done ? (S.guide.i===n-1 ? "finish" : "next") : "showMe");
 }
 function checkGuide(){
-  if(S.guide.done) return;
+  if(S.guide.done || S.guide.i >= TASKS.length) return;
   const sol = S.sol;
   if(sol){
     S.guide.memo.tested = S.guide.memo.tested || {};
@@ -1547,14 +1498,17 @@ function checkGuide(){
   }
   if(TASKS[S.guide.i].done()){ S.guide.done = true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{ const f = TASKS[S.guide.i].fix; if(f) f(); });
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i===TASKS.length-1){ showScreen("quiz"); return; }
-  S.guide.i++; S.guide.done=false; renderGuide();
+function showMe(){ TASKS[S.guide.i]?.fix?.(); }
+el("gBtn").addEventListener("click", ()=>{
+  if(S.guide.done){
+    const last = S.guide.i === TASKS.length-1;
+    S.guide.i++; S.guide.done = false; renderGuide();
+    if(last) openQuiz(); else checkGuide();
+  } else showMe();
 });
 
 /* ======================================================================
-   8. QUIZ
+   QUIZ
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c","q1d"], a:1, why:"q1w" },
@@ -1564,230 +1518,135 @@ const QUESTIONS = [
   { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
 ];
 function buildQuiz(){
-  const host = el("quiz"); host.innerHTML = ""; const KEYS = ["A","B","C","D"];
+  const body = el("quizBody"); body.innerHTML = "";
   let answered = 0, score = 0;
-  QUESTIONS.forEach((Q,qi)=>{
-    const w = document.createElement("div"); w.className = "q panel";
-    w.innerHTML = `<div class="q__n">${qi+1} / ${QUESTIONS.length}</div>
-      <p class="q__t">${T(Q.q)}</p><div class="opts"></div><p class="fb" id="fb${qi}"></p>`;
-    const box = w.querySelector(".opts");
-    Q.opts.forEach((ok,oi)=>{
-      const b = document.createElement("button");
-      b.type="button"; b.className="opt";
-      b.innerHTML = `<span class="opt__k">${KEYS[oi]}</span><span>${T(ok)}</span>`;
-      b.addEventListener("click", ()=>{
-        if(w.dataset.done) return; w.dataset.done="1";
-        const right = oi===Q.a; answered++; if(right) score++;
-        box.querySelectorAll(".opt").forEach((btn,bi)=>{
-          btn.disabled = true;
-          if(bi===Q.a) btn.classList.add("correct");
-          if(bi===oi && !right) btn.classList.add("wrong");
-        });
-        const fb = el("fb"+qi);
-        fb.className = "fb show " + (right?"ok":"no");
-        fb.innerHTML = `<b>${right?"✓":"✗"}</b> ${T(Q.why)}`;
-        upd();
-      });
-      box.appendChild(b);
-    });
-    host.appendChild(w);
-  });
-  const bar = document.createElement("div"); bar.className="panel score";
-  bar.innerHTML = `<span class="score__v" id="sv">0 / ${QUESTIONS.length}</span>
-    <span id="sm" style="color:var(--text-2);font-size:14.5px"></span>
-    <button class="btn btn--ghost" id="sRetry" style="margin-inline-start:auto">${T("tryAgain")}</button>`;
-  host.appendChild(bar);
-  function upd(){
-    el("sv").textContent = `${score} / ${QUESTIONS.length}`;
+  const upd = ()=>{
+    el("score").textContent = `${score} / ${QUESTIONS.length}`;
     const left = QUESTIONS.length - answered;
-    el("sm").textContent = left>0 ? `${left} ${T("left")}`
+    el("scoreMsg").textContent = left>0 ? `${left} ${T("left")}`
       : score===QUESTIONS.length ? T("scoreAll") : score>=3 ? T("scoreMid") : T("scoreLow");
-  }
-  upd();
-  el("sRetry").addEventListener("click", buildQuiz);
-}
-
-/* ======================================================================
-   9. VIEW SYNC
-   ====================================================================== */
-function afterMutate(){
-  refreshModel();
-  sync();
-}
-
-function sync(){
-  const sol = S.sol || refreshModel();
-  const m = readMeters(sol);
-
-  if(!sol.solvable){
-    el("rCur").textContent = "—";
-    el("rVol").textContent = "—";
-    el("rRes").textContent = "— Ω";
-    el("rPow").textContent = "—";
-  } else {
-    el("rCur").textContent = m.I===null ? "—" : fmtA(m.I||0);
-    el("rVol").textContent = m.V===null ? "—" : fmtV(m.V||0);
-    el("rRes").textContent = m.R===null ? "— Ω" : (m.R>=1000? (m.R/1000).toFixed(1)+" kΩ" : m.R.toFixed(1)+" Ω");
-    el("rPow").textContent = m.P===null ? "—" : ((m.P>=1000? (m.P/1000).toFixed(2)+" kW" : m.P.toFixed(2)+" W"));
-  }
-
-  const d = describe(sol);
-  let msg = T(d.key);
-  if(d.n) msg = msg.replace("{n}", d.n);
-  const badge = d.kind==="crit" ? "badge--crit" : d.kind==="open"||d.kind==="empty"||d.kind==="nocell"||d.kind==="bad" ? "badge--warn" : "badge--good";
-  el("narr").innerHTML = `<span class="badge ${badge}">●</span> ${msg}`;
-  cv.setAttribute("aria-label", msg);
-
-  if(sol.solvable && m.I > 1e-4 && m.V > 0){
-    const last = S.viPoints[S.viPoints.length-1];
-    if(!last || Math.abs(last.v-m.V)>1e-3 || Math.abs(last.i-m.I)>1e-3){
-      S.viPoints.push({v:m.V,i:m.I});
-      if(S.viPoints.length > CONFIG.MAX_VI_POINTS) S.viPoints.shift();
-    }
-  }
-  drawVI();
-  checkGuide();
-}
-
-const vg = el("viGraph"), vctx = vg.getContext("2d");
-function drawVI(){
-  const d = dpr();
-  const w = vg.clientWidth, h = 150;
-  if(vg.width !== Math.round(w*d)){ vg.width=Math.round(w*d); vg.height=Math.round(h*d); }
-  vctx.setTransform(d,0,0,d,0,0); vctx.clearRect(0,0,w,h);
-  const padL=42, padB=26, padT=8, padR=8;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  const maxV = Math.max(12, ...S.viPoints.map(p=>p.v));
-  const maxI = Math.max(1, ...S.viPoints.map(p=>p.i));
-  const X = v => padL + v/maxV*pw, Y = i => padT + ph - i/maxI*ph;
-
-  vctx.strokeStyle = css("--hairline"); vctx.lineWidth=1;
-  vctx.beginPath(); vctx.moveTo(padL,padT); vctx.lineTo(padL,padT+ph); vctx.lineTo(padL+pw,padT+ph); vctx.stroke();
-  vctx.fillStyle = css("--text-3"); vctx.font = `12.5px ${css("--mono")||"monospace"}`;
-  vctx.textAlign="right"; vctx.fillText(maxI.toFixed(1), padL-6, padT+9);
-  vctx.fillText("0", padL-6, padT+ph);
-  vctx.textAlign="center"; vctx.fillText(maxV.toFixed(0)+" V", padL+pw, padT+ph+16);
-  vctx.textAlign="left"; vctx.fillText("A", 6, padT+9);
-
-  const sol = S.sol;
-  if(sol && sol.solvable){
-    const m = readMeters(sol);
-    if(m.I>1e-4 && m.V>0){
-      vctx.strokeStyle = css("--accent"); vctx.setLineDash([5,4]); vctx.lineWidth=1.6;
-      vctx.beginPath(); vctx.moveTo(X(0),Y(0)); vctx.lineTo(X(maxV), Y(m.I/m.V*maxV)); vctx.stroke();
-      vctx.setLineDash([]);
-    }
-  }
-  S.viPoints.forEach((p,k)=>{
-    const age = k/Math.max(1,S.viPoints.length-1);
-    vctx.globalAlpha = 0.35 + 0.65*age;
-    vctx.fillStyle = css("--accent");
-    vctx.beginPath(); vctx.arc(X(p.v), Y(p.i), 3.6, 0, 7); vctx.fill();
+  };
+  QUESTIONS.forEach((Q,qi)=>{
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.opts.map((o,oi)=>`<button type="button" data-o="${oi}">${T(o)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev=>{
+      const o = ev.target.closest("button")?.dataset.o; if(o === undefined || fs.dataset.done) return;
+      fs.dataset.done = "1"; answered++;
+      const ok = Number(o) === Q.a; if(ok) score++;
+      const bs = fs.querySelectorAll("button");
+      bs[o].classList.add(ok ? "right" : "wrong"); bs[Q.a].classList.add("right");
+      bs.forEach(b => b.disabled = true);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
+      upd();
+    });
+    body.appendChild(fs);
   });
-  vctx.globalAlpha = 1;
+  upd();
 }
+function openQuiz(){ el("quizDlg").showModal(); }
+el("quizBtn").addEventListener("click", openQuiz);
+el("quizClose").addEventListener("click", ()=> el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
-   10. LOOP
+   LOOP
    ====================================================================== */
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  const d = Math.min(CONFIG.DPR_CAP, devicePixelRatio || 1);
+  K = scale * d;
+  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
+  stage.style.width = W + "px"; stage.style.height = H + "px";
+  vg.width = Math.round(146 * K); vg.height = Math.round(100 * K); vctx.setTransform(K,0,0,K,0,0);
+  drawVI();
+}
+function applyLang(){
+  const ur = LANG === "ur";
+  document.documentElement.lang = LANG;
+  for(const id of ["nav","quizDlg","colL","colR","dockL"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  el("langBtn").textContent = T("lang");
+  el("graphNote").textContent = T("graphNote") + " " + T("ohmHint");
+  vg.setAttribute("aria-label", T("graph") + ". " + T("ohmHint"));
+  el("boardDesc").textContent = T("boardDesc");
+  el("vReal").setAttribute("aria-label", T("realistic")); el("vReal").title = T("realistic");
+  el("vSym").setAttribute("aria-label", T("symbols"));    el("vSym").title = T("symbols");
+  el("spdGroup").setAttribute("aria-label", T("speed"));
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  document.querySelector("#nav .title").title = T("sub");
+  document.title = T("title");
+  closePopover(); el("narr").dataset.msg = "";
+  buildTray(); buildPresets(); renderGuide(); buildQuiz(); readouts(); themeLabel();
+  if(S.sol) sync(); else afterMutate();
+}
+el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
+
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel(); drawVI();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
 const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
 let REDUCED = mqReduce.matches;
 mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc = 0, syncT = 0;
+
+/* Things that glide even while paused: parts sliding to their grid spot, bulbs fading, wires heating. */
+function animate(dt){
+  const k = r => REDUCED ? 1 : 1 - Math.exp(-dt * r);
+  const sol = S.sol || { cur:new Map() };
+  for(const p of S.parts){
+    const g = gridPose(p);
+    p.vx += (g.x - p.vx) * k(22); p.vy += (g.y - p.vy) * k(22); p.va += (g.a - p.va) * k(22);
+    const I = Math.abs(sol.cur.get(p.id)||0);
+    const heat = Math.min(1, Math.max(0, (I-CONFIG.HOT_A)/(CONFIG.HOT_A*1.6)));
+    p.heat += (heat - p.heat) * k(6);
+    if(p.type==="bulb"){
+      const bright = Math.max(0, Math.min(1, I*I*p.value / 4));
+      p.glow += (bright - p.glow) * k(8);
+    }
+  }
+}
+
+let last = 0, acc = 0, syncT = 0;
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
-  const dt = Math.min(0.1,(now-prev)/1000); prev = now;
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
+  const speed = S.slow ? CONFIG.SLOW : 1;
   if(S.running){
     if(REDUCED){
-      acc += dt; if(acc > 0.5){ acc = 0; step(0.5*S.speed); syncT = 1; }
+      acc += dt; if(acc > 0.5){ acc = 0; step(0.5*speed); syncT = 1; }   // reduced motion: still pictures
     } else {
-      step(dt*S.speed);
+      step(dt*speed);
       syncT += dt;
     }
     if(syncT > 0.12){ syncT = 0; sync(); }
   }
+  animate(dt);
   draw();
   requestAnimationFrame(frame);
 }
-
-/* ======================================================================
-   11. WIRING UP
-   ====================================================================== */
-function setRunning(on){
-  S.running = on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on ? T("pause") : T("play"));
-}
-
-function applyLang(){
-  document.documentElement.lang = LANG;
-  document.documentElement.dir  = LANG==="ur" ? "rtl" : "ltr";
-  el("tTitle").textContent = T("title");   el("tSub").textContent = T("sub");
-  el("tNavTitle").textContent = T("navTitle");
-  el("navBench").textContent = T("bench"); el("navQuiz").textContent = T("quiz");
-  el("btnLang").textContent = T("lang");
-  el("btnProfile").textContent = dim ? T("bright") : T("dim");
-  el("tReadings").textContent = T("readings");
-  el("tCur").textContent = T("current"); el("tVol").textContent = T("voltage");
-  el("tRes").textContent = T("resistance"); el("tPow").textContent = T("power");
-  el("tSpeed").textContent = T("speed");
-  el("btnStep").textContent = T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tGraph").textContent = T("graph"); el("tGraphNote").textContent = T("graphNote") + " " + T("ohmHint");
-  el("viGraph").setAttribute("aria-label", T("graph") + ". " + T("ohmHint"));
-  el("vReal").textContent = T("realistic"); el("vSym").textContent = T("symbols");
-  el("tQuizTitle").textContent = T("quizTitle"); el("tQuizSub").textContent = T("quizSub");
-  el("boardDesc").textContent = T("boardDesc");
-  el("speed").setAttribute("aria-label", T("speed"));
-  setRunning(S.running);
-  buildTray(); buildPresets(); renderGuide(); buildQuiz();
-  if(S.sol) sync(); else afterMutate();
-}
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
-
-el("btnProfile").addEventListener("click", ()=>{
-  dim = !dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent = dim ? T("bright") : T("dim");
-});
-el("vReal").addEventListener("click", ()=>{ S.view="real";
-  el("vReal").setAttribute("aria-pressed","true"); el("vSym").setAttribute("aria-pressed","false"); });
-el("vSym").addEventListener("click", ()=>{ S.view="sym";
-  el("vSym").setAttribute("aria-pressed","true"); el("vReal").setAttribute("aria-pressed","false"); });
-
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ step(0.25); sync(); });
-el("speed").addEventListener("input", e=>{ S.speed = +e.target.value; });
-el("btnReset").addEventListener("click", ()=>{
-  S.parts=[]; S.nextId=1; S.viPoints=[]; S.sol=null; S.armed=null; S.selected=null;
-  S.everShorted=false; S.everBlown=false; S.drag=null; S.hover=null;
-  S.guide = { i:0, done:false, memo:{} };
-  S.speed = 1; el("speed").value = 1;
-  closePopover(); document.querySelectorAll(".part").forEach(b=>b.setAttribute("aria-pressed","false"));
-  setRunning(true);
-  renderGuide(); afterMutate();
-});
-
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench"){ fitBoard(); afterMutate(); }
-}
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-
-addEventListener("resize", ()=>{ fitBoard(); drawVI(); });
-
-fitBoard();
-applyLang();
+readTheme(); layout(); applyLang();
 loadPreset("pEmpty");
-requestAnimationFrame(frame);
+addEventListener("resize", layout);
+requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
 </html>
