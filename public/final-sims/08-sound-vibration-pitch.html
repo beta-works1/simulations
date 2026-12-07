@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
 <title>Sound: Vibration, Pitch &amp; Loudness — PCTB Class 8 Science</title>
 <!--
 ==========================================================================
- SOUND: VIBRATION, PITCH & LOUDNESS  ·  Sim 8 of 10
+ SOUND: VIBRATION, PITCH & LOUDNESS  ·  Sim 8
  PCTB / SNC Class 8 General Science — Sound
+
+ Layout follows the "lab bench" style of Sim 13 (Pendulum Lab): a fixed
+ 1024×618 bench scaled to the window, floating panels, a black task bar.
 
  LEARNING OBJECTIVES
    1. Sound is produced by a vibrating object. No vibration, no sound.
@@ -36,6 +38,7 @@
    particles swing. V_SOLID/V_LIQUID/V_AIR set the medium race. Frequency
    must never change oscilloscope height; amplitude must never change
    wave spacing — those two sliders are the point of Mode 2.
+   Everything works with no internet: save this one file.
 
  No error dialogs. Strike into a vacuum: the drum still shakes, nothing
  travels. That is the lesson.
@@ -43,302 +46,236 @@
 -->
 <style>
 :root{
-  --accent:#1F6FD0; --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
-  --panel:#FFFFFF; --panel-2:#F2F4F5; --panel-border:#8A8A8A;
-  --text:#14202A; --text-2:#46565F; --text-3:#71828C;
-  --comp:#C45C12; --rare:#2B6CB0; --pulse:#1F6FD0;
-  --board:#EEF2F4; --grid:#D3DBDF; --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14); --focus:#14202A; --on-accent:#FFFFFF;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-chart:#fff; --text-3:#5d6b75; --hairline:#c9d0d5; --board:#fff; --lane:#f1f3f5;
+  --comp:#C45C12; --rare:#2B6CB0; --pulse:#1F6FD0; --good:#237A46;
+  --font:Arial,Helvetica,sans-serif;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0; --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
-  --panel:#1A2126; --panel-2:#242D33; --panel-border:#5F6C74;
-  --text:#F1F5F7; --text-2:#C3CFD5; --text-3:#95A4AD;
-  --comp:#F0A040; --rare:#6BA3E8; --pulse:#4E9BF0;
-  --board:#131A1F; --grid:#26313A; --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5); --focus:#FFFFFF; --on-accent:#0B1220;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-chart:#0e141a; --text-3:#95a4ad; --hairline:#3b464d; --board:#11171e; --lane:#18202a;
+  --comp:#F0A040; --rare:#6BA3E8; --pulse:#6fb0ff; --good:#4FB27A;
 }
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{ font-family:var(--font); background:var(--panel-2); color:var(--text); font-size:16px; line-height:1.45; overflow-x:hidden; }
-:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
-:root[dir="rtl"] body{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
-.head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; padding:2px 2px 10px; }
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; }
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
-.guide{
-  background:var(--panel); border:2px solid var(--accent); border-radius:var(--radius);
-  padding:10px 13px; margin-bottom:10px;
-  display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{ min-width:72px; padding:6px 10px; border-radius:9px; text-align:center; background:var(--panel-2); border:1px solid var(--panel-border); }
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{ font-size:20px; font-weight:700; font-family:var(--mono); font-variant-numeric:tabular-nums; }
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ font-size:13.5px; padding:0 12px; }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center; background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
-.main{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,330px); gap:10px; align-items:start; }
-@media (max-width:1080px){ .main{ grid-template-columns:1fr; } }
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; flex-wrap:wrap; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 12px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
-.stage{ border:1px solid var(--panel-border); border-radius:var(--radius); overflow:hidden; background:var(--board); }
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; }
-.stage__bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline); }
-.reads{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.read{ background:var(--panel-2); border:1px solid var(--hairline); border-radius:9px; padding:8px 10px; }
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{ font-family:var(--mono); font-size:18px; font-variant-numeric:tabular-nums; font-weight:700; }
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.row{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
-.row label{ font-size:13.5px; font-weight:700; color:var(--text-2); min-width:88px; }
-.val{ font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:14px; min-width:52px; }
-#tGraphCvs{ display:block; width:100%; height:168px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
-.legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:var(--text-2); }
-.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:5px; vertical-align:middle; }
-.screen{ display:none; } .screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{ display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px; background:var(--panel-2); border-inline-start:5px solid var(--panel-border); }
-.fb.show{ display:block; } .fb.ok{ border-inline-start-color:var(--good); } .fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px; flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{ cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px; color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700; padding:5px 11px; min-height:44px; }
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
-input[type=range]{ -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer; flex:1; min-width:80px; }
-input[type=range]::-webkit-slider-runnable-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-moz-range-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:30px; margin-top:-12px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
-input[type=range]::-moz-range-thumb{ width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
-.stage__inner.is-sort #board{ display:none; }
-.sort{ display:flex; flex-direction:column; gap:10px; padding:10px; min-width:0; min-height:380px; }
-.sort[hidden]{ display:none !important; }
-:root[dir="rtl"] .sort{ direction:rtl; }
-.sort__deck{
-  display:grid; gap:8px; min-width:0;
-  grid-template-columns:repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
-}
-.scard{
-  appearance:none; -webkit-appearance:none;
-  display:flex; align-items:center; justify-content:center;
-  box-sizing:border-box; min-width:0; width:100%;
-  min-height:56px; margin:0; padding:10px 8px;
-  border:2px solid var(--panel-border); border-radius:10px;
-  background:var(--panel); color:var(--text);
-  font-family:inherit; cursor:grab; touch-action:none;
-  text-align:center; user-select:none; -webkit-user-select:none;
-  box-shadow:var(--shadow);
-}
-.scard:hover{ border-color:var(--accent); }
-.scard.is-ok{ border-color:var(--good); background:color-mix(in srgb,var(--good) 12%,var(--panel)); }
-.scard.is-sel{ box-shadow:0 0 0 3px var(--focus); }
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the sim edge */
+.col-l{ left:12px; top:12px; width:156px; }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-l{ left:12px; bottom:66px; width:156px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
+/* scene sits between the columns (x 180–832); caption under it */
+.cap{ left:180px; top:404px; width:652px; text-align:center; }
+.cap p{ margin:0; font-size:13px; line-height:17px; }
+
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.between.wrap{ flex-wrap:wrap; row-gap:2px; }
+.between.wrap .vbox{ margin-inline-start:auto; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.ctl + .ctl{ margin-top:10px; }
+.panel + .panel{ margin-top:8px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+.pbtn{ width:100%; height:30px; margin-bottom:6px; border:1px solid #f7a11a; border-radius:6px; background:#f7a11a; color:#000; font-size:13px; font-weight:700; cursor:pointer; }
+.rd + .rd{ margin-top:4px; }
+.rd .k{ font-size:11.5px; line-height:14px; color:var(--text-2); }
+.rd .vbox{ text-align:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.note{ margin:5px 0 0; font-size:11px; line-height:13px; color:var(--text-2); }
+.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; flex:none; }
+.dock-l .row{ font-size:12px; line-height:15px; min-height:20px; }
+
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
+input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
+
+/* Bottom controls */
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#stepBtn:disabled{ opacity:.45; cursor:default; }
+#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speed label.chk{ min-height:20px; }
+
+/* Everyday sort (Mode 4) — sits over the scene area */
+.sort{ left:180px; top:12px; width:652px; height:380px; display:flex; flex-direction:column; gap:8px; }
+.sort[hidden]{ display:none; }
+.sort__deck{ display:grid; gap:6px; grid-template-columns:repeat(4,1fr); }
+.scard{ display:inline-grid; place-items:center; min-width:0; width:100%; min-height:38px; margin:0; padding:6px;
+  border:2px solid var(--btn-border); border-radius:8px; background:var(--btn); color:var(--text);
+  cursor:grab; touch-action:none; text-align:center; user-select:none; -webkit-user-select:none; }
+.scard:hover{ border-color:#1F6FD0; }
+.scard.is-ok{ border-color:var(--good); }
+.scard.is-sel{ box-shadow:0 0 0 3px #1F6FD0; }
 .scard.is-drag{ opacity:.42; cursor:grabbing; pointer-events:none; }
-.scard__label{ font-size:12.5px; font-weight:700; line-height:1.3; overflow-wrap:anywhere; pointer-events:none; }
-.sort__msg{ margin:0; min-height:2.6em; padding:0 4px; font-size:13.5px; line-height:1.4; text-align:center; }
-.sort__map{
-  display:grid; gap:8px; min-width:0;
-  grid-template-columns:40px 1fr 1fr;
-  grid-template-rows:minmax(92px,1fr) minmax(92px,1fr) auto;
-  grid-template-areas:
-    "ylab ll hl"
-    "ylab lq hq"
-    ". xlab xlab";
-}
-.sort__ylab{ writing-mode:vertical-rl; transform:rotate(180deg); font-size:12.5px; font-weight:700; color:var(--text-2); text-align:center; grid-area:ylab; }
-.sort__bin[data-bin="LL"]{ grid-area:ll; }
-.sort__bin[data-bin="HL"]{ grid-area:hl; }
-.sort__bin[data-bin="LQ"]{ grid-area:lq; }
-.sort__bin[data-bin="HQ"]{ grid-area:hq; }
-.sort__x{ grid-area:xlab; display:flex; justify-content:space-between; font-size:12.5px; font-weight:700; color:var(--text-2); }
-.sort__bin{
-  min-height:92px; min-width:0; padding:8px; border-radius:12px; border:2px dashed var(--panel-border);
-  background:color-mix(in srgb,var(--accent) 6%,var(--board));
-  display:flex; flex-direction:column; gap:6px;
-}
-.sort__binTitle{ font-size:12.5px; font-weight:700; color:var(--text-3); text-align:center; }
-.sort__binDeck{ display:grid; gap:6px; grid-template-columns:repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); min-height:44px; }
-#ghost{
-  position:fixed; z-index:80; pointer-events:none;
-  max-width:160px; padding:8px 10px; border:2px solid var(--accent); border-radius:10px;
-  background:var(--panel); color:var(--text); font-weight:700; font-size:12.5px;
-  display:none; box-shadow:var(--shadow);
-}
+.scard__label{ font-size:12.5px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; pointer-events:none; }
+.sort__map{ flex:1; display:grid; gap:8px; min-height:0;
+  grid-template-columns:22px 1fr 1fr; grid-template-rows:1fr 1fr auto;
+  grid-template-areas:"ylab ll hl" "ylab lq hq" ". xlab xlab"; }
+.sort__ylab{ writing-mode:vertical-rl; transform:rotate(180deg); font-size:12px; font-weight:700; color:var(--text-2); text-align:center; grid-area:ylab; }
+.sort__bin[data-bin="LL"]{ grid-area:ll; } .sort__bin[data-bin="HL"]{ grid-area:hl; }
+.sort__bin[data-bin="LQ"]{ grid-area:lq; } .sort__bin[data-bin="HQ"]{ grid-area:hq; }
+.sort__x{ grid-area:xlab; display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--text-2); }
+.sort__bin{ min-width:0; padding:6px; border-radius:8px; border:2px dashed var(--panel-border); background:var(--field); display:flex; flex-direction:column; gap:6px; }
+.sort__binTitle{ font-size:12px; font-weight:700; color:var(--text-2); text-align:center; }
+.sort__binDeck{ display:grid; gap:6px; grid-template-columns:repeat(2,1fr); }
+#ghost{ position:fixed; left:0; top:0; z-index:80; pointer-events:none; max-width:160px; padding:8px 10px;
+  border:2px solid #1F6FD0; border-radius:8px; background:var(--field); color:var(--text);
+  font:700 12.5px Arial,sans-serif; display:none; }
 #ghost.on{ display:block; }
-@media (prefers-reduced-motion:reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:17px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+#tTask{ font-weight:700; font-size:12.5px; line-height:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+#tHint{ font-size:12px; line-height:15px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Sound</h1>
-    <p class="head__sub" id="tSub">A vibration passed particle to particle. No medium, no sound.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
+  <p class="sr" id="boardDesc" data-t="boardDesc"></p>
+
+  <!-- top left: experiment + its controls -->
+  <div class="abs col-l" id="colL">
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="modeT"></h3>
+      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
     </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
+    <div class="panel" id="opts"></div>
+  </div>
+
+  <!-- top right: readings + pressure graph -->
+  <div class="abs col-r" id="colR">
+    <div class="panel" aria-live="polite">
+      <h3 data-t="readings"></h3>
+      <div class="rd"><div class="k" id="kA"></div><div class="vbox" id="rA"></div></div>
+      <div class="rd"><div class="k" id="kB"></div><div class="vbox" id="rB"></div></div>
+      <div class="rd"><div class="k" id="kC"></div><div class="vbox" id="rC"></div></div>
+      <div class="rd"><div class="k" id="kD"></div><div class="vbox" id="rD"></div></div>
     </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-  <div class="main">
-    <div>
-      <div class="tray" id="modeTray"></div>
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Sound particles compressing and spreading" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">Particles bunch and spread along the direction sound travels. The squiggle on the right is a graph of pressure, not a picture of the air.</p>
-          <div class="sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort everyday sounds by pitch and loudness">
-            <div class="sort__deck" id="sortDeck"></div>
-            <p class="sort__msg" id="sortMsg" aria-live="polite"></p>
-            <div class="sort__map">
-              <div class="sort__ylab" id="yLoud">Loud ↑ Quiet</div>
-              <div class="sort__bin" data-bin="LL">
-                <div class="sort__binTitle" id="binLL">Loud · low</div>
-                <div class="sort__binDeck" id="deckLL"></div>
-              </div>
-              <div class="sort__bin" data-bin="HL">
-                <div class="sort__binTitle" id="binHL">Loud · high</div>
-                <div class="sort__binDeck" id="deckHL"></div>
-              </div>
-              <div class="sort__bin" data-bin="LQ">
-                <div class="sort__binTitle" id="binLQ">Quiet · low</div>
-                <div class="sort__binDeck" id="deckLQ"></div>
-              </div>
-              <div class="sort__bin" data-bin="HQ">
-                <div class="sort__binTitle" id="binHQ">Quiet · high</div>
-                <div class="sort__binDeck" id="deckHQ"></div>
-              </div>
-              <div class="sort__x"><span id="xLow">Low pitch</span><span id="xHigh">High pitch</span></div>
-            </div>
-          </div>
-        </div>
-        <div class="stage__bar">
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1" style="width:96px" aria-label="Speed" />
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:10px" id="modeOpts"></div>
-    </div>
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live readings</h2>
-        <div class="reads" aria-live="polite">
-          <div class="read"><div class="read__k" id="kA">Pitch</div><div class="read__v" id="rA">—</div></div>
-          <div class="read"><div class="read__k" id="kB">Loudness</div><div class="read__v" id="rB">—</div></div>
-          <div class="read"><div class="read__k" id="kC">Medium</div><div class="read__v" id="rC">—</div></div>
-          <div class="read"><div class="read__k" id="kD">Race</div><div class="read__v" id="rD">—</div></div>
-        </div>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-        <div class="legend">
-          <span><i class="sw" style="background:var(--comp)"></i><span id="legC">compression</span></span>
-          <span><i class="sw" style="background:var(--rare)"></i><span id="legR">rarefaction</span></span>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">Pressure graph</h2>
-        <canvas id="tGraphCvs" role="img" aria-label="Oscilloscope: frequency is spacing of peaks, amplitude is height of peaks"></canvas>
-        <p class="graph-note" id="tGraphNote">This line is a graph of pressure. The air itself does not wiggle up and down.</p>
-      </div>
+    <div class="panel">
+      <h3 data-t="graph" style="line-height:16px"></h3>
+      <canvas id="gCvs" role="img" aria-label="Oscilloscope: frequency is spacing of peaks, amplitude is height of peaks"
+        style="width:148px; height:110px; margin-top:4px; display:block; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px"></canvas>
+      <p class="note" data-t="graphNote"></p>
     </div>
   </div>
-</div>
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Sound</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz" type="button">Quiz</button>
-</nav>
+
+  <!-- bottom left: legend -->
+  <div class="panel abs dock-l" id="dockL">
+    <div class="row"><i class="sw" style="background:var(--comp)"></i><span data-t="legC"></span></div>
+    <div class="row"><i class="sw" style="background:var(--rare)"></i><span data-t="legR"></span></div>
+  </div>
+
+  <!-- what is happening, in words -->
+  <div class="panel abs cap" id="cap"><p id="narr" aria-live="polite"></p></div>
+
+  <!-- Mode 4: everyday sort, over the scene -->
+  <div class="panel abs sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort everyday sounds by pitch and loudness. Arrow keys pick a card; keys 1 to 4 drop it.">
+    <div class="sort__deck" id="sortDeck"></div>
+    <div class="sort__map">
+      <div class="sort__ylab" data-t="yLoud"></div>
+      <div class="sort__bin" data-bin="LL"><div class="sort__binTitle" data-t="binLL"></div><div class="sort__binDeck" id="deckLL"></div></div>
+      <div class="sort__bin" data-bin="HL"><div class="sort__binTitle" data-t="binHL"></div><div class="sort__binDeck" id="deckHL"></div></div>
+      <div class="sort__bin" data-bin="LQ"><div class="sort__binTitle" data-t="binLQ"></div><div class="sort__binDeck" id="deckLQ"></div></div>
+      <div class="sort__bin" data-bin="HQ"><div class="sort__binTitle" data-t="binHQ"></div><div class="sort__binDeck" id="deckHQ"></div></div>
+      <div class="sort__x"><span data-t="xLow"></span><span data-t="xHigh"></span></div>
+    </div>
+  </div>
+
+  <!-- bottom centre: play/step, speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="round" id="playBtn"></button>
+    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="speed">
+      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="resetBtn">
+    <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="navTitle"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
 <div id="ghost"></div>
+
+<dialog id="quizDlg">
+  <div class="between"><h2 data-t="quizTitle" style="margin:0 0 4px; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p data-t="quizSub" style="margin:0 0 12px; color:var(--dlg-2)"></p>
+  <div id="quizBody"></div>
+  <div class="between"><b id="score"></b><button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG
+   CONFIG — teachers may edit these numbers
    Frequency sets HOW OFTEN pulses arrive (spacing). Amplitude sets HOW
    FAR each particle swings (height / bunching). They must not bleed.
    ====================================================================== */
@@ -357,7 +294,8 @@ const CONFIG = {
   RACE_LEN: 620,
   AUDIO_LO: 220,      // flavour Hz at freq=0
   AUDIO_HI: 880,      // flavour Hz at freq=1
-  SAMPLE_DT: 0.12
+  SAMPLE_DT: 0.12,    // how often readings refresh (s)
+  SLOW: 0.3           // "Slow" speed factor
 };
 
 const CARDS = [
@@ -372,31 +310,32 @@ const CARDS = [
 ];
 
 /* ======================================================================
-   2. STRINGS
+   STRINGS — every word the student sees
    ====================================================================== */
 const STRINGS = {
   en: {
     title:"Sound: Vibration, Pitch & Loudness",
-    sub:"Sound is a vibration passed particle to particle. No medium, no sound — and pitch is not loudness.",
-    navTitle:"Sound", bench:"Bench", quiz:"Quiz", lang:"اردو", dim:"Dim room", bright:"Bright room",
-    play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset",
-    readings:"Live readings", graph:"Pressure graph (not a picture of the air)",
+    navTitle:"Sound", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
+    play:"Play", pause:"Pause", stepBtn:"Step", reset:"Reset all", normal:"Normal", slow:"Slow",
+    modeT:"Experiment", readings:"Live readings", graph:"Pressure graph (not a picture of the air)",
     graphNote:"Peak spacing = pitch. Peak height = loudness. The squiggle is a graph — particles move left and right, not up and down.",
     boardDesc:"Particles bunch (compression) and spread (rarefaction) along the direction sound travels. Vacuum has no particles, so nothing travels.",
+    stageLabel:"Sound scene. In Vibrating source, click the drum or press Space to strike it. In other experiments Space plays or pauses.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next", show:"Show me", task:"TASK",
+    tryAgain:"Try again", score:"Score", close:"Close",
+    task:"Task", show:"Show me", next:"Next task", finish:"Finish",
+    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
     m1:"Vibrating source", m2:"Pitch & loudness", m3:"Medium race", m4:"Everyday sort",
     strike:"Strike", mediumOn:"Medium on", mediumOff:"No medium (vacuum)",
-    hear:"Hear the tone", mute:"Mute tone",
+    hear:"Hear the tone",
     freq:"Frequency (pitch)", amp:"Amplitude (loudness)",
     pitch:"Pitch", loudness:"Loudness", medium:"Medium", race:"Who arrived",
     low:"low", mid:"medium", high:"high", quiet:"quiet", mediumL:"medium", loud:"loud",
     hz:"Hz (flavour)",
-    solid:"Solid", liquid:"Liquid", air:"Air",
+    solid:"Solid", liquid:"Liquid", air:"Air", finishLine:"finish",
     sendPulse:"Send the same pulse", racing:"Racing…", finished:"Finished",
     waiting:"—", none:"no medium", airMed:"air / particles",
     still:"still", ringing:"vibrating",
-    scopeIdle:"Strike the drum, or open Pitch & loudness, to see the pressure graph.",
     legC:"compression (bunched)", legR:"rarefaction (spread)",
     yLoud:"Loud ↑ Quiet", xLow:"Low pitch", xHigh:"High pitch",
     binLL:"Loud · low pitch", binHL:"Loud · high pitch", binLQ:"Quiet · low pitch", binHQ:"Quiet · high pitch",
@@ -464,26 +403,27 @@ const STRINGS = {
   },
   ur: {
     title:"آواز: کمپن، زیر و بم اور بلندی",
-    sub:"آواز ایک کمپن ہے جو ذرہ بہ ذرہ آگے جاتی ہے۔ واسطہ نہ ہو تو آواز نہیں — اور زیر و بم بلندی نہیں۔",
-    navTitle:"آواز", bench:"بینچ", quiz:"سوالات", lang:"English", dim:"مدھم کمرہ", bright:"روشن کمرہ",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"ری سیٹ",
-    readings:"لائیو ریڈنگز", graph:"دباؤ کا گراف (ہوا کی تصویر نہیں)",
+    navTitle:"آواز", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
+    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", reset:"سب دوبارہ", normal:"عام", slow:"آہستہ",
+    modeT:"تجربہ", readings:"لائیو ریڈنگز", graph:"دباؤ کا گراف (ہوا کی تصویر نہیں)",
     graphNote:"چوٹیوں کا فاصلہ = زیر و بم۔ اونچائی = بلندی۔ یہ لہر گراف ہے — ذرات بائیں دائیں ہلتے ہیں، اوپر نیچے نہیں۔",
     boardDesc:"ذرات سفر کی سمت میں جم جاتے ہیں اور پھیل جاتے ہیں۔ خلا میں ذرات نہیں، اس لیے کچھ سفر نہیں کرتا۔",
+    stageLabel:"آواز کا منظر۔ کانپتا منبع میں ڈھول پر کلک کریں یا اسپیس دبائیں۔ دوسرے تجربوں میں اسپیس چلاتا یا روکتا ہے۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
-    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"آگے", show:"دکھاؤ", task:"کام",
+    tryAgain:"دوبارہ کوشش", score:"اسکور", close:"بند کریں",
+    task:"کام", show:"دکھاؤ", next:"اگلا کام", finish:"مکمل",
+    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
     m1:"کانپتا منبع", m2:"زیر و بم اور بلندی", m3:"واسطوں کی دوڑ", m4:"روزمرہ ترتیب",
     strike:"ضرب", mediumOn:"واسطہ موجود", mediumOff:"واسطہ نہیں (خلا)",
-    hear:"سر سنیں", mute:"خاموش",
+    hear:"سر سنیں",
     freq:"تعدد (زیر و بم)", amp:"وسعت (بلندی)",
     pitch:"زیر و بم", loudness:"بلندی", medium:"واسطہ", race:"کون پہنچا",
     low:"بم", mid:"درمیانہ", high:"زیر", quiet:"ہلکی", mediumL:"درمیانہ", loud:"اونچی",
     hz:"Hz (ذوق)",
-    solid:"ٹھوس", liquid:"مائع", air:"ہوا",
+    solid:"ٹھوس", liquid:"مائع", air:"ہوا", finishLine:"اختتام",
     sendPulse:"ایک ہی نبض بھیجیں", racing:"دوڑ…", finished:"ختم",
     waiting:"—", none:"کوئی واسطہ نہیں", airMed:"ہوا / ذرات",
     still:"ساکن", ringing:"کانپ رہا",
-    scopeIdle:"ڈھول پر ضرب لگائیں، یا زیر و بم کھولیں، تب دباؤ کا گراف نظر آئے گا۔",
     legC:"دباؤ (جمے ہوئے)", legR:"پھیلاؤ (کھلے)",
     yLoud:"اونچی ↑ ہلکی", xLow:"بم", xHigh:"زیر",
     binLL:"اونچی · بم", binHL:"اونچی · زیر", binLQ:"ہلکی · بم", binHQ:"ہلکی · زیر",
@@ -552,23 +492,15 @@ const STRINGS = {
 };
 let LANG = "en";
 function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
-function el(id){ return document.getElementById(id); }
-function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function lerp(a,b,t){ return a+(b-a)*t; }
 function fillTpl(s, map){ return s.replace(/\{(\w+)\}/g, (_,k)=> map[k] ?? ""); }
-
-/* Pitch/loudness: frequency → λ and f only. Amplitude → A only. */
-function visF(){ return lerp(CONFIG.FMIN, CONFIG.FMAX, S.freq); }
-function visA(){ return lerp(CONFIG.AMIN, CONFIG.AMAX, S.amp); }
-function visL(){ return lerp(CONFIG.LMAX, CONFIG.LMIN, S.freq); }
-function flavourHz(){ return Math.round(lerp(CONFIG.AUDIO_LO, CONFIG.AUDIO_HI, S.freq)); }
-function pitchWord(u){ return u<0.34?T("low"): u<0.67?T("mid"):T("high"); }
-function loudWord(u){ return u<0.34?T("quiet"): u<0.67?T("mediumL"):T("loud"); }
-function env1(){ return Math.exp(-S.src.t / CONFIG.DECAY) * S.src.A0; }
+const num = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu text
+const el = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a+(b-a)*t;
+function put(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }   // no repeat screen-reader announcements
 
 /* ======================================================================
-   3. STATE
+   STATE
    ====================================================================== */
 function freshPlaced(){
   const o={};
@@ -579,10 +511,11 @@ function initial(){
   return {
     mode: 1,
     running: true,
-    speed: 1,
+    slow: false,
     medium: true,
-    freq: 0.35,
-    amp: 0.45,
+    freq: 0.35, amp: 0.45,      // slider values
+    fv: 0.35, av: 0.45,         // values on screen, eased toward the sliders
+    ph: 0,                      // Mode 2 wave phase, integrated each step
     src: { t: 8, A0: 0 },
     race: { on:false, t:0, order:[], done:false },
     placed: freshPlaced(),
@@ -591,34 +524,25 @@ function initial(){
     heard: false,
     tSim: 0,
     lastCtrl: "idle",
-    seen: { strikeMed:false, strikeVac:false, pitchSolo:false, ampSolo:false, raceDone:false },
-    guide: { i:0, done:false }
+    seen: { strikeMed:false, strikeVac:false, pitchSolo:false, ampSolo:false, raceDone:false }
   };
 }
 let S = initial();
-let dim = false;
-const drag = { kind:null, id:null, x:0, y:0 };
-
-const W = 900, H = 500;
-const canvas = el("board");
-const ctx = canvas.getContext("2d");
-const gcv = el("tGraphCvs");
-const gctx = gcv.getContext("2d");
-let cssW=900, cssH=500;
-function dpr(){ return Math.min(2, window.devicePixelRatio||1); }
-function fitBoard(){
-  const wrap = el("stageInner");
-  const w = Math.max(280, wrap.clientWidth);
-  const h = Math.max(300, Math.min(540, Math.round(w * H/W)));
-  cssW=w; cssH=h;
-  const d=dpr();
-  canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
-  canvas.style.width=w+"px"; canvas.style.height=h+"px";
-}
+const G = { i:0, done:false };   // guide progress survives Reset all
+const drag = { kind:null, id:null, x:0, y:0, tx:0, ty:0 };
 
 /* ======================================================================
-   4. PHYSICS / MODEL
+   MODEL
    ====================================================================== */
+/* Pitch/loudness: frequency → λ and f only. Amplitude → A only. */
+function visF(){ return lerp(CONFIG.FMIN, CONFIG.FMAX, S.fv); }
+function visA(){ return lerp(CONFIG.AMIN, CONFIG.AMAX, S.av); }
+function visL(){ return lerp(CONFIG.LMAX, CONFIG.LMIN, S.fv); }
+function flavourHz(){ return Math.round(lerp(CONFIG.AUDIO_LO, CONFIG.AUDIO_HI, S.freq)); }
+function pitchWord(u){ return u<0.34?T("low"): u<0.67?T("mid"):T("high"); }
+function loudWord(u){ return u<0.34?T("quiet"): u<0.67?T("mediumL"):T("loud"); }
+function env1(){ return Math.exp(-S.src.t / CONFIG.DECAY) * S.src.A0; }
+
 function strike(){
   S.src.t = 0;
   S.src.A0 = S.mode===1 ? 1 : S.amp;
@@ -642,27 +566,38 @@ function stepRace(dt){
   ];
   lanes.forEach(L=>{
     if(S.race.order.indexOf(L.id)>=0) return;
-    if(S.race.t * L.v >= CONFIG.RACE_LEN){
-      S.race.order.push(L.id);
-    }
+    if(S.race.t * L.v >= CONFIG.RACE_LEN) S.race.order.push(L.id);
   });
   if(S.race.order.length===3){
     S.race.done = true;
     S.seen.raceDone = true;
   }
 }
+const STEP_H = 1/240;   // fixed physics step (s)
 function step(dt){
-  S.tSim += dt;
-  S.src.t += dt;
-  if(S.mode===3) stepRace(dt);
+  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
+  for(let k=0;k<n;k++){
+    S.tSim += h;
+    S.src.t += h;
+    S.ph += 2*Math.PI*visF()*h;   // integrating phase keeps the wave continuous while frequency glides
+    if(S.mode===3) stepRace(h);
+  }
   syncAudio();
+}
+/* Things that glide even while paused: slider changes, the dragged card. */
+function animate(dt){
+  const ease = r => REDUCED ? 1 : 1 - Math.exp(-dt * r);
+  S.fv += (S.freq - S.fv) * ease(8);
+  S.av += (S.amp - S.av) * ease(8);
+  if(drag.kind==="card"){
+    drag.x += (drag.tx - drag.x) * ease(30); drag.y += (drag.ty - drag.y) * ease(30);
+    el("ghost").style.transform = `translate(${drag.x+10}px, ${drag.y+10}px)`;
+  }
 }
 
 /* Optional Web Audio — visual sim is complete without it. */
 const audio = { ctx:null, osc:null, gain:null };
-function canAudio(){
-  return !!(window.AudioContext || window.webkitAudioContext);
-}
+function canAudio(){ return !!(window.AudioContext || window.webkitAudioContext); }
 function ensureAudio(){
   if(!canAudio() || audio.ctx) return;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -692,8 +627,18 @@ function setHeard(on){
 }
 
 /* ======================================================================
-   5. RENDER  (read-only)
+   RENDER  (read-only)
    ====================================================================== */
+const SW = 1024, SH = 564;                 // stage canvas
+const W = 900, H = 500;                    // scene world units
+const SC = { x:180, y:24, s:652/900 };     // scene box on the stage: x 180–832, y 24–386 (12px from each column)
+const GW = 148, GH = 110;                  // pressure graph
+const stage = el("stage"), ctx = stage.getContext("2d");
+const gcv = el("gCvs"), gctx = gcv.getContext("2d");
+let C = {}, K = 1;
+function css(n){ return C[n] ?? (C[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
+function readTheme(){ C = {}; }
+
 function label(text, x, y, opt){
   opt = opt || {};
   ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||14)+"px "+css("--font");
@@ -722,10 +667,7 @@ function drawDrum(x, y, disp){
   ctx.fill();
   ctx.restore();
 }
-function colorMix(a,b,t){
-  /* tiny helper using canvas — fall back to a */
-  return t>0.55?a:b;
-}
+function colorMix(a,b,t){ return t>0.55?a:b; }
 function drawVacuumHatch(){
   ctx.fillStyle = css("--board");
   ctx.fillRect(0,0,W,H);
@@ -747,7 +689,6 @@ function drawMode1(){
   if(!S.medium){
     drawVacuumHatch();
     drawDrum(d.x, d.y, disp);
-    label(T("nVac"), W*0.58, H-28, { size:13, fill:css("--text-2") });
     return;
   }
   ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
@@ -801,23 +742,22 @@ function drawSpeaker(x, y, disp){
   ctx.lineTo(18+disp, 48);
   ctx.lineTo(-14, 22);
   ctx.closePath();
-  ctx.fillStyle = css("--accent");
+  ctx.fillStyle = css("--pulse");
   ctx.fill();
   ctx.restore();
 }
 function drawMode2(){
   ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  const f = visF(), A = visA(), L = visL();
-  const omega = 2*Math.PI*f;
-  const cone = A * Math.sin(omega * S.tSim);
+  const A = visA(), L = visL();
+  const cone = A * Math.sin(S.ph);
   drawSpeaker(70, H/2, cone);
   /* faint compression bands: spacing from L (freq) only; opacity from amp only */
   const origin = 120;
   for(let bx=origin; bx<W; bx+=L){
-    const phase = 2*Math.PI*((bx-origin)/L) - omega*S.tSim;
+    const phase = 2*Math.PI*((bx-origin)/L) - S.ph;
     const band = 0.5 + 0.5*Math.cos(phase);
     ctx.fillStyle = css("--comp");
-    ctx.globalAlpha = 0.08 + 0.22 * S.amp * band;
+    ctx.globalAlpha = 0.08 + 0.22 * S.av * band;
     ctx.fillRect(bx - 10, 40, 20, H-80);
     ctx.globalAlpha = 1;
   }
@@ -825,11 +765,11 @@ function drawMode2(){
   for(let r=0;r<rows;r++){
     for(let i=0;i<n;i++){
       const rest = x0 + (i/(n-1))*span;
-      const phase = 2*Math.PI*((rest-x0)/L) - omega*S.tSim;
+      const phase = 2*Math.PI*((rest-x0)/L) - S.ph;
       /* excursion uses A only; phase uses L (freq) only */
       const x = rest + A * Math.sin(phase);
       const y = y0 + r*dy;
-      const bunch = 0.5 + 0.5 * S.amp * Math.cos(phase);
+      const bunch = 0.5 + 0.5 * S.av * Math.cos(phase);
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI*2);
       ctx.fillStyle = bunch>0.55 ? css("--comp") : css("--rare");
@@ -851,9 +791,9 @@ function drawMode3(){
   ctx.setLineDash([6,6]);
   ctx.beginPath(); ctx.moveTo(finish, 50); ctx.lineTo(finish, 450); ctx.stroke();
   ctx.setLineDash([]);
-  label("finish", finish, 36, { size:12, fill:css("--good") });
+  label(T("finishLine"), finish, 36, { size:12, fill:css("--good") });
   lanes.forEach(L=>{
-    ctx.fillStyle = css("--panel");
+    ctx.fillStyle = css("--lane");
     roundRect(40, L.y-48, 820, 96, 12); ctx.fill();
     ctx.strokeStyle = css("--hairline"); ctx.lineWidth=1; ctx.stroke();
     label(L.label, 52, L.y-30, { size:13, align:"left", bold:true });
@@ -867,9 +807,7 @@ function drawMode3(){
       ctx.fillStyle = u>2 ? css("--comp") : css("--rare");
       ctx.fill();
     }
-    if(place>=0){
-      label((place+1)+"", finish+28, L.y+8, { size:20, bold:true, fill:css("--good") });
-    }
+    if(place>=0) label((place+1)+"", finish+28, L.y+8, { size:20, bold:true, fill:css("--good") });
   });
 }
 function roundRect(x,y,w,h,r){
@@ -877,32 +815,56 @@ function roundRect(x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
-function drawMode4(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-}
 function draw(){
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const d=dpr();
-  ctx.setTransform(d*cssW/W, 0, 0, d*cssH/H, 0, 0);
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle = css("--stage"); ctx.fillRect(0,0,SW,SH);
+  if(S.mode===4) return;   // the sort grid (HTML) covers the scene
+  ctx.save();
+  ctx.translate(SC.x, SC.y); ctx.scale(SC.s, SC.s);
+  ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
   if(S.mode===1) drawMode1();
   else if(S.mode===2) drawMode2();
-  else if(S.mode===3) drawMode3();
-  else drawMode4();
+  else drawMode3();
+  ctx.restore();
 }
 
 function drawGraph(){
-  const d=dpr(), w=gcv.clientWidth||300, h=168;
-  if(gcv.width!==Math.round(w*d)){ gcv.width=Math.round(w*d); gcv.height=Math.round(h*d); }
-  gctx.setTransform(d,0,0,d,0,0);
-  gctx.clearRect(0,0,w,h);
-  gctx.fillStyle = css("--panel-2");
+  const w=GW, h=GH;
+  gctx.setTransform(K,0,0,K,0,0);
+  gctx.fillStyle = css("--c-chart");
   gctx.fillRect(0,0,w,h);
-  const padL=36, padB=22, padT=10, padR=10;
+  const padL=28, padB=10, padT=8, padR=6;
   const pw=w-padL-padR, ph=h-padT-padB;
   gctx.strokeStyle=css("--hairline"); gctx.lineWidth=1;
   gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
-  /* dashed ± amplitude guides at current A AND at AMAX so height can't fake-scale with frequency */
+
+  if(S.mode===3){
+    const names = ["solid","liquid","air"];
+    const cols = [css("--comp"), css("--pulse"), css("--rare")];
+    names.forEach((id,i)=>{
+      const y = padT + 18 + i*30;
+      const v = id==="solid"?CONFIG.V_SOLID:id==="liquid"?CONFIG.V_LIQUID:CONFIG.V_AIR;
+      const p = S.race.on ? clamp((S.race.t * v)/CONFIG.RACE_LEN, 0, 1) : 0;
+      gctx.fillStyle = css("--hairline");
+      gctx.fillRect(padL, y, pw, 12);
+      gctx.fillStyle = cols[i];
+      gctx.fillRect(padL, y, pw*p, 12);
+      gctx.fillStyle = css("--text");
+      gctx.font = "11px "+css("--font");
+      gctx.textAlign = "left";
+      const place = S.race.order.indexOf(id);
+      gctx.fillText(T(id)+(place>=0?"  #"+(place+1):""), padL, y-3);
+    });
+    return;
+  }
+  if(S.mode===4){
+    gctx.fillStyle = css("--text-2");
+    gctx.font = "bold 16px "+css("--font");
+    gctx.textAlign = "center";
+    gctx.fillText(sortOkCount()+" / "+CARDS.length, padL+pw/2, padT+ph/2+5);
+    return;
+  }
+  /* dashed ± amplitude guides at current A; the y-axis is always ±AMAX so height can't fake-scale with frequency */
   const Y = v => padT + ph/2 - (v / CONFIG.AMAX) * (ph/2 - 4);
   gctx.strokeStyle = css("--hairline");
   gctx.setLineDash([3,4]);
@@ -912,53 +874,23 @@ function drawGraph(){
   gctx.fillStyle = css("--text-3");
   gctx.font = "11px "+css("--font");
   gctx.textAlign = "right";
-  gctx.fillText("+A", padL-6, Y(CONFIG.AMAX)+3);
-  gctx.fillText("0", padL-6, Y(0)+3);
+  gctx.fillText("+A", padL-5, Y(CONFIG.AMAX)+4);
+  gctx.fillText("0", padL-5, Y(0)+4);
 
-  if(S.mode===3){
-    const names = ["solid","liquid","air"];
-    const cols = [css("--comp"), css("--accent"), css("--rare")];
-    names.forEach((id,i)=>{
-      const y = padT + 28 + i*36;
-      const v = id==="solid"?CONFIG.V_SOLID:id==="liquid"?CONFIG.V_LIQUID:CONFIG.V_AIR;
-      const p = S.race.on ? clamp((S.race.t * v)/CONFIG.RACE_LEN, 0, 1) : 0;
-      gctx.fillStyle = css("--hairline");
-      gctx.fillRect(padL, y, pw, 14);
-      gctx.fillStyle = cols[i];
-      gctx.fillRect(padL, y, pw*p, 14);
-      gctx.fillStyle = css("--text");
-      gctx.font = "12px "+css("--font");
-      gctx.textAlign = "left";
-      const place = S.race.order.indexOf(id);
-      gctx.fillText(T(id)+(place>=0?"  #"+(place+1):""), padL, y-4);
-    });
-    return;
-  }
-  if(S.mode===4){
-    gctx.fillStyle = css("--text-2");
-    gctx.font = "13px "+css("--font");
-    gctx.textAlign = "left";
-    const n = CARDS.filter(c=>S.placed[c.id].ok).length;
-    gctx.fillText(n+" / "+CARDS.length, padL, padT+ph/2);
-    return;
-  }
-
-  /* Oscilloscope: y = A sin(2π f t). Y-axis fixed to ±AMAX so frequency
-     cannot change height and amplitude cannot change spacing. */
+  /* Oscilloscope: y = A sin(phase). Frequency changes only the spacing, amplitude only the height. */
   const win = 1.15; /* seconds of graph, constant */
   const f = S.mode===1 ? CONFIG.SRC_F : visF();
   const A = S.mode===1 ? env1()*CONFIG.AMAX : visA();
-  const t0 = S.mode===1 ? S.src.t : S.tSim;
   gctx.beginPath();
   gctx.strokeStyle = css("--pulse");
-  gctx.lineWidth = 2.2;
-  const N = 220;
+  gctx.lineWidth = 2;
+  const N = 160;
   for(let i=0;i<=N;i++){
-    const u = i/N;
-    const tt = t0 - win + u*win;
-    const yv = (tt<0 && S.mode===1) ? 0 : A * Math.sin(2*Math.PI*f*tt);
-    const x = padL + u*pw;
-    const y = Y(yv);
+    const u = i/N, back = (1-u)*win;
+    let yv;
+    if(S.mode===1){ const tt = S.src.t - back; yv = tt<0 ? 0 : A * Math.sin(2*Math.PI*f*tt); }
+    else yv = A * Math.sin(S.ph - 2*Math.PI*f*back);
+    const x = padL + u*pw, y = Y(yv);
     if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
   }
   gctx.stroke();
@@ -966,153 +898,139 @@ function drawGraph(){
 
 function sortOkCount(){ return CARDS.filter(c=>S.placed[c.id].ok).length; }
 
+/* Push state into every reading and control. */
 function sync(){
-  let narr = T("nPlay");
+  let narr;
   if(S.mode===1){
-    el("kA").textContent = T("medium");
-    el("kB").textContent = T("m1");
-    el("kC").textContent = T("pitch");
-    el("kD").textContent = T("loudness");
-    el("rA").textContent = S.medium ? T("airMed") : T("none");
-    el("rB").textContent = env1()>0.08 ? T("ringing") : T("still");
-    el("rC").textContent = "—";
-    el("rD").textContent = "—";
+    put("kA", T("medium")); put("kB", T("m1")); put("kC", T("pitch")); put("kD", T("loudness"));
+    put("rA", S.medium ? T("airMed") : T("none"));
+    put("rB", env1()>0.08 ? T("ringing") : T("still"));
+    put("rC", "—"); put("rD", "—");
     narr = S.medium ? (env1()>0.08 ? T("nStrike") : T("nPlay")) : T("nVac");
   } else if(S.mode===2){
-    el("kA").textContent = T("pitch");
-    el("kB").textContent = T("loudness");
-    el("kC").textContent = T("hz");
-    el("kD").textContent = T("medium");
-    el("rA").textContent = pitchWord(S.freq);
-    el("rB").textContent = loudWord(S.amp);
-    el("rC").textContent = flavourHz()+" Hz";
-    el("rD").textContent = T("airMed");
+    put("kA", T("pitch")); put("kB", T("loudness")); put("kC", T("hz")); put("kD", T("medium"));
+    put("rA", pitchWord(S.freq)); put("rB", loudWord(S.amp));
+    put("rC", num(flavourHz()+" Hz")); put("rD", T("airMed"));
     narr = S.lastCtrl==="amp" ? T("nLoud") : S.lastCtrl==="freq" ? T("nPitch") : T("nPlay2");
   } else if(S.mode===3){
-    el("kA").textContent = T("solid");
-    el("kB").textContent = T("liquid");
-    el("kC").textContent = T("air");
-    el("kD").textContent = T("race");
+    put("kA", T("solid")); put("kB", T("liquid")); put("kC", T("air")); put("kD", T("race"));
     const ord = S.race.order;
-    const tag = id => { const i=ord.indexOf(id); return i<0 ? T("waiting") : "#"+(i+1); };
-    el("rA").textContent = tag("solid");
-    el("rB").textContent = tag("liquid");
-    el("rC").textContent = tag("air");
-    el("rD").textContent = S.race.done ? T("finished") : (S.race.on ? T("racing") : T("waiting"));
-    narr = S.race.done ? T("nRace") : T("nRace");
+    const tag = id => { const i=ord.indexOf(id); return i<0 ? T("waiting") : num("#"+(i+1)); };
+    put("rA", tag("solid")); put("rB", tag("liquid")); put("rC", tag("air"));
+    put("rD", S.race.done ? T("finished") : (S.race.on ? T("racing") : T("waiting")));
+    narr = T("nRace");
   } else {
-    el("kA").textContent = T("pitch");
-    el("kB").textContent = T("loudness");
-    el("kC").textContent = T("m4");
-    el("kD").textContent = T("score");
-    el("rA").textContent = T("low")+" ↔ "+T("high");
-    el("rB").textContent = T("quiet")+" ↔ "+T("loud");
-    el("rC").textContent = sortOkCount()+" / "+CARDS.length;
-    el("rD").textContent = sortOkCount()>=6 ? T("finished") : T("waiting");
+    put("kA", T("pitch")); put("kB", T("loudness")); put("kC", T("m4")); put("kD", T("score"));
+    put("rA", T("low")+" ↔ "+T("high"));
+    put("rB", T("quiet")+" ↔ "+T("loud"));
+    put("rC", num(sortOkCount()+" / "+CARDS.length));
+    put("rD", sortOkCount()>=6 ? T("finished") : T("waiting"));
     narr = S.sortMsg || T("nSort");
   }
-  el("narr").textContent = narr;
-  drawGraph();
+  put("narr", narr);
+  if(S.mode===2){
+    for(const [k, v, w] of [["freq", S.freq, pitchWord], ["amp", S.amp, loudWord]]){
+      const s = el("s_"+k); if(s && +s.value !== v) s.value = v;
+      if(el("o_"+k)) put("o_"+k, w(v));
+    }
+  }
   checkGuide();
+}
+function readouts(){
+  el("playBtn").innerHTML = S.running
+    ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled = S.running;
+  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
 }
 
 /* ======================================================================
-   6. CONTROLS
+   CONTROLS
    ====================================================================== */
+function refresh(){
+  document.querySelectorAll("input[name=mode]").forEach(r=>{ r.checked = +r.value===S.mode; });
+  buildOpts(); syncSortUI(); sync(); readouts();
+}
 function setMode(m){
   S.mode = m;
   if(m!==2) setHeard(false);
-  el("stageInner").classList.toggle("is-sort", m===4);
-  buildModeTray(); buildOpts(); syncSortUI(); sync(); fitBoard();
+  refresh();
 }
-function buildModeTray(){
-  const host=el("modeTray"); host.innerHTML="";
-  const seg=document.createElement("div"); seg.className="seg";
-  [[1,"m1"],[2,"m2"],[3,"m3"],[4,"m4"]].forEach(([m,k])=>{
-    const b=document.createElement("button"); b.type="button";
-    b.textContent=T(k); b.setAttribute("aria-pressed", String(S.mode===m));
-    b.addEventListener("click", ()=>setMode(m));
-    seg.appendChild(b);
-  });
-  host.appendChild(seg);
+document.querySelectorAll("input[name=mode]").forEach(r=>r.addEventListener("change", ()=>setMode(+r.value)));
+
+function sliderCtl(key, lo, hi, cls){
+  return `<div class="ctl" data-k="${key}">
+    <div class="between wrap"><h3 id="h_${key}">${T(key)}</h3><span class="vbox" id="o_${key}"></span></div>
+    <div class="ends arrows"><span>${lo}</span><span>${hi}</span></div>
+    <div class="row"><button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
+      <input type="range" id="s_${key}" class="${cls}" min="0" max="1" step="0.01" aria-labelledby="h_${key}">
+      <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button></div></div>`;
 }
-function togBtn(label, pressed, fn){
-  const b=document.createElement("button"); b.type="button"; b.className="btn btn--ghost btn--sm";
-  b.textContent=label; b.setAttribute("aria-pressed", String(pressed));
-  b.addEventListener("click", fn); return b;
-}
-function sliderRow(key, val, onInput){
-  const r=document.createElement("div"); r.className="row";
-  const lab=document.createElement("label"); lab.textContent=T(key);
-  const sl=document.createElement("input"); sl.type="range"; sl.min="0"; sl.max="1"; sl.step="0.01"; sl.value=String(val);
-  sl.setAttribute("aria-label", T(key));
-  const v=document.createElement("span"); v.className="val";
-  const paint = ()=>{ v.textContent = key==="freq" ? pitchWord(+sl.value) : loudWord(+sl.value); };
-  paint();
-  /* Compare with the value at the start of this gesture, not the previous tick
-     (range input steps by 0.01, which would never trip a 0.12 threshold). */
-  let origin = val;
-  sl.addEventListener("pointerdown", ()=>{ origin = +sl.value; });
-  sl.addEventListener("focus", ()=>{ origin = +sl.value; });
-  sl.addEventListener("input", ()=>{ onInput(+sl.value, origin); paint(); sync(); });
-  r.appendChild(lab); r.appendChild(sl); r.appendChild(v);
-  return r;
+/* "Solo" = one gesture moved this slider by more than 0.08. Compare with the value
+   at the start of the gesture, not the previous tick (steps are 0.01). */
+function bindSlider(key, get, set){
+  const c = document.querySelector(`.ctl[data-k="${key}"]`), s = el("s_"+key);
+  let origin = get();
+  s.addEventListener("pointerdown", ()=>{ origin = get(); });
+  c.addEventListener("focusin", ()=>{ origin = get(); });
+  const apply = v => { set(clamp(v,0,1), origin); syncAudio(); sync(); };
+  s.addEventListener("input", ()=>apply(+s.value));
+  c.querySelectorAll(".arrowbtn").forEach(b=>b.addEventListener("click", ()=>apply(+(get() + Number(b.dataset.d)*0.05).toFixed(2))));
 }
 function buildOpts(){
-  const host=el("modeOpts"); host.innerHTML="";
+  const host = el("opts");
+  host.hidden = S.mode===4;
   if(S.mode===1){
-    const row=document.createElement("div"); row.className="row";
-    const st=document.createElement("button"); st.type="button"; st.className="btn"; st.textContent=T("strike");
-    st.addEventListener("click", ()=>{ strike(); sync(); });
-    row.appendChild(st);
-    row.appendChild(togBtn(S.medium?T("mediumOn"):T("mediumOff"), S.medium, ()=>{
-      S.medium=!S.medium; S.lastCtrl = S.medium?"strike":"vac"; buildOpts(); sync();
+    host.innerHTML = `<button type="button" class="pbtn" id="strikeBtn">${T("strike")}</button>
+      <div role="radiogroup" aria-label="${T("medium")}">
+      <label class="chk"><input type="radio" name="med" value="1"${S.medium?" checked":""}><span>${T("mediumOn")}</span></label>
+      <label class="chk"><input type="radio" name="med" value="0"${S.medium?"":" checked"}><span>${T("mediumOff")}</span></label></div>`;
+    el("strikeBtn").addEventListener("click", ()=>{ strike(); sync(); });
+    host.querySelectorAll("input[name=med]").forEach(r=>r.addEventListener("change", ()=>{
+      S.medium = r.value==="1"; S.lastCtrl = S.medium?"strike":"vac"; sync();
     }));
-    host.appendChild(row);
   } else if(S.mode===2){
-    host.appendChild(sliderRow("freq", S.freq, (v, origin)=>{
-      if(Math.abs(v-origin)>0.08) S.seen.pitchSolo = true;
-      S.freq=v; S.lastCtrl="freq"; syncAudio();
-    }));
-    host.appendChild(sliderRow("amp", S.amp, (v, origin)=>{
-      if(Math.abs(v-origin)>0.08) S.seen.ampSolo = true;
-      S.amp=v; S.lastCtrl="amp"; syncAudio();
-    }));
-    if(canAudio()){
-      const row=document.createElement("div"); row.className="row";
-      row.appendChild(togBtn(S.heard?T("mute"):T("hear"), S.heard, ()=>{
-        setHeard(!S.heard); buildOpts(); sync();
-      }));
-      host.appendChild(row);
-    }
+    host.innerHTML = sliderCtl("freq", T("low"), T("high"), "") + sliderCtl("amp", T("quiet"), T("loud"), "red")
+      + (canAudio() ? `<label class="chk" style="margin-top:8px"><input type="checkbox" id="cHear"${S.heard?" checked":""}><span>${T("hear")}</span></label>` : "");
+    bindSlider("freq", ()=>S.freq, (v, origin)=>{ if(Math.abs(v-origin)>0.08) S.seen.pitchSolo = true; S.freq=v; S.lastCtrl="freq"; });
+    bindSlider("amp",  ()=>S.amp,  (v, origin)=>{ if(Math.abs(v-origin)>0.08) S.seen.ampSolo = true;   S.amp=v;  S.lastCtrl="amp"; });
+    if(el("cHear")) el("cHear").addEventListener("change", e=>{ setHeard(e.target.checked); sync(); });
   } else if(S.mode===3){
-    const row=document.createElement("div"); row.className="row";
-    const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=T("sendPulse");
-    b.addEventListener("click", ()=>{ startRace(); sync(); });
-    row.appendChild(b);
-    host.appendChild(row);
-  } else {
-    host.innerHTML = '<p class="graph-note">'+T("nSort")+"</p>";
-  }
+    host.innerHTML = `<button type="button" class="pbtn" id="raceBtn" style="margin:0">${T("sendPulse")}</button>`;
+    el("raceBtn").addEventListener("click", ()=>{ startRace(); sync(); });
+  } else host.innerHTML = "";
 }
 
-function worldPtr(e){
-  const r=canvas.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*W/r.width, y:(e.clientY-r.top)*H/r.height };
-}
-canvas.addEventListener("pointerdown", e=>{
-  if(S.mode!==1) return;
-  const p=worldPtr(e), d=drumXY();
-  if(Math.hypot(p.x-d.x, p.y-d.y)<90){ strike(); sync(); }
+el("playBtn").addEventListener("click", ()=>{ S.running = !S.running; syncAudio(); readouts(); });
+el("stepBtn").addEventListener("click", ()=>{ step(1/20); sync(); });
+el("spdN").addEventListener("change", ()=>{ S.slow = false; });
+el("spdS").addEventListener("change", ()=>{ S.slow = true; });
+el("resetBtn").addEventListener("click", ()=>{
+  const mode = S.mode;
+  setHeard(false);
+  S = initial(); S.mode = mode;
+  refresh();
 });
-canvas.addEventListener("keydown", e=>{
-  if(e.key===" " && S.mode===1){ e.preventDefault(); strike(); sync(); }
+
+/* Stage: click the drum (Mode 1) */
+function worldPtr(e){
+  const r = stage.getBoundingClientRect();
+  const sx = (e.clientX-r.left)/r.width*SW, sy = (e.clientY-r.top)/r.height*SH;
+  return { x:(sx-SC.x)/SC.s, y:(sy-SC.y)/SC.s };
+}
+function overDrum(e){ const p=worldPtr(e), d=drumXY(); return S.mode===1 && Math.hypot(p.x-d.x, p.y-d.y)<90; }
+stage.addEventListener("pointerdown", e=>{ if(overDrum(e)){ strike(); sync(); } });
+stage.addEventListener("pointermove", e=>{ stage.style.cursor = overDrum(e) ? "pointer" : "default"; });
+stage.addEventListener("keydown", e=>{
+  if(e.key!==" ") return;
+  e.preventDefault();
+  if(S.mode===1) strike(); else { S.running = !S.running; syncAudio(); readouts(); }
+  sync();
 });
 
 /* Mode 4 sort */
-function binOf(pitch, loud){
-  return (pitch==="high"?"H":"L") + (loud==="loud"?"L":"Q");
-}
+function binOf(pitch, loud){ return (pitch==="high"?"H":"L") + (loud==="loud"?"L":"Q"); }
 function buildSortUI(){
   const deck = el("sortDeck");
   if(!deck.dataset.ready){
@@ -1124,9 +1042,9 @@ function buildSortUI(){
         if(e.button && e.button!==0) return;
         e.preventDefault();
         S.sortSel = sc.id;
-        drag.kind="card"; drag.id=sc.id; drag.x=e.clientX; drag.y=e.clientY;
+        drag.kind="card"; drag.id=sc.id; drag.x=drag.tx=e.clientX; drag.y=drag.ty=e.clientY;
         const g=el("ghost"); g.classList.add("on"); g.textContent=T(sc.id);
-        g.style.left=(e.clientX+10)+"px"; g.style.top=(e.clientY+10)+"px";
+        g.style.transform=`translate(${e.clientX+10}px, ${e.clientY+10}px)`;
         try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
         syncSortUI();
       });
@@ -1138,19 +1056,14 @@ function buildSortUI(){
     const b=document.querySelector('.scard[data-id="'+sc.id+'"]');
     if(b) b.querySelector(".scard__label").textContent = T(sc.id);
   });
-  el("binLL").textContent=T("binLL"); el("binHL").textContent=T("binHL");
-  el("binLQ").textContent=T("binLQ"); el("binHQ").textContent=T("binHQ");
-  el("yLoud").textContent=T("yLoud"); el("xLow").textContent=T("xLow"); el("xHigh").textContent=T("xHigh");
   syncSortUI();
 }
 function syncSortUI(){
-  const root=el("sortUI");
-  const on=S.mode===4;
-  root.hidden=!on;
-  el("stageInner").classList.toggle("is-sort", on);
+  const on = S.mode===4;
+  el("sortUI").hidden = !on;
   if(!on) return;
   const homes = { LL:el("deckLL"), HL:el("deckHL"), LQ:el("deckLQ"), HQ:el("deckHQ") };
-  const deck=el("sortDeck");
+  const deck = el("sortDeck");
   CARDS.forEach(sc=>{
     const b=document.querySelector('.scard[data-id="'+sc.id+'"]');
     if(!b) return;
@@ -1161,7 +1074,6 @@ function syncSortUI(){
     const home = (p.ok && p.bin) ? homes[p.bin] : deck;
     if(b.parentNode!==home) home.appendChild(b);
   });
-  el("sortMsg").textContent = S.sortMsg || "";
 }
 function hitBin(e){
   const node=document.elementFromPoint(e.clientX, e.clientY);
@@ -1192,8 +1104,7 @@ function dropCard(id, bin){
 }
 addEventListener("pointermove", e=>{
   if(drag.kind!=="card") return;
-  const g=el("ghost");
-  g.style.left=(e.clientX+10)+"px"; g.style.top=(e.clientY+10)+"px";
+  drag.tx=e.clientX; drag.ty=e.clientY;   // the ghost eases toward the pointer in animate()
 });
 addEventListener("pointerup", e=>{
   if(drag.kind!=="card") return;
@@ -1214,78 +1125,45 @@ el("sortUI").addEventListener("keydown", e=>{
 });
 
 /* ======================================================================
-   7. GUIDE
+   GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  {
-    t:"t1", h:"h1", p:"p1",
-    done:()=> S.seen.strikeMed,
-    show:()=>{ S.mode=1; S.medium=true; strike(); }
-  },
-  {
-    t:"t2", h:"h2", p:"p2",
-    done:()=> S.seen.strikeVac,
-    show:()=>{ S.mode=1; S.medium=false; strike(); }
-  },
-  {
-    t:"t3", h:"h3", p:"p3",
-    done:()=> S.seen.pitchSolo && S.seen.ampSolo,
-    show:()=>{
-      S.mode=2; S.amp=0.4; S.freq=0.85; S.seen.pitchSolo=true;
-      S.amp=0.85; S.seen.ampSolo=true; S.lastCtrl="amp";
-    }
-  },
-  {
-    t:"t4", h:"h4", p:"p4",
-    done:()=> S.seen.raceDone,
-    show:()=>{
-      S.mode=3; S.race={ on:true, t:CONFIG.RACE_LEN/CONFIG.V_AIR, order:["solid","liquid","air"], done:true };
-      S.seen.raceDone=true;
-    }
-  },
-  {
-    t:"t5", h:"h5", p:"p5",
-    done:()=> sortOkCount()>=6,
-    show:()=>{
+  { check:()=> S.seen.strikeMed,
+    show(){ S.mode=1; S.medium=true; S.running=true; strike(); } },
+  { check:()=> S.seen.strikeVac,
+    show(){ S.mode=1; S.medium=false; S.running=true; strike(); } },
+  { check:()=> S.seen.pitchSolo && S.seen.ampSolo,
+    show(){ S.mode=2; S.running=true; S.freq=0.85; S.seen.pitchSolo=true; S.amp=0.85; S.seen.ampSolo=true; S.lastCtrl="amp"; } },
+  { check:()=> S.seen.raceDone,
+    show(){ S.mode=3; S.running=true; startRace(); } },
+  { check:()=> sortOkCount()>=6,
+    show(){
       S.mode=4;
-      CARDS.slice(0,6).forEach(c=>{
-        S.placed[c.id]={ bin:binOf(c.pitch,c.loud), ok:true };
-      });
+      CARDS.slice(0,6).forEach(c=>{ S.placed[c.id]={ bin:binOf(c.pitch,c.loud), ok:true }; });
       S.sortMsg = T("nSort");
-    }
-  }
+    } }
 ];
-function renderGuide(){
-  const i=S.guide.i, task=TASKS[i];
-  el("gNum").textContent=(i+1)+"/5";
-  el("gTask").textContent=T(task.t);
-  el("gHint").textContent = S.guide.done ? T(task.p) : T(task.h);
-  el("gShow").textContent=T("show");
-  el("gNext").textContent=T("next");
-  el("tStep").textContent=T("task");
-  el("gNext").hidden = !S.guide.done || i>=4;
-  el("guide").classList.toggle("done", S.guide.done);
-  const dots=el("gDots"); dots.innerHTML="";
-  TASKS.forEach((_,k)=>{
-    const d=document.createElement("span"); d.className="guide__dot";
-    if(k<i) d.classList.add("on"); if(k===i) d.classList.add("now");
-    dots.appendChild(d);
-  });
-}
 function checkGuide(){
-  const task=TASKS[S.guide.i];
-  if(!S.guide.done && task.done()){ S.guide.done=true; renderGuide(); }
+  if(!G.done && G.i<TASKS.length && TASKS[G.i].check()){ G.done=true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{
-  TASKS[S.guide.i].show();
-  buildModeTray(); buildOpts(); buildSortUI(); renderGuide(); sync(); fitBoard();
-});
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i<4){ S.guide.i++; S.guide.done=false; renderGuide(); }
+function renderGuide(){
+  const all = G.i >= TASKS.length, n = G.i + 1;
+  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
+  el("tBadge").textContent = T("task") + " " + num((all ? TASKS.length : n) + "/" + TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h") + n);
+  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "show");
+}
+function showMe(){ TASKS[G.i].show(); refresh(); }
+el("gBtn").addEventListener("click", ()=>{
+  if(G.done){ G.i++; G.done=false; renderGuide(); sync(); }
+  else showMe();
 });
 
 /* ======================================================================
-   8. QUIZ
+   QUIZ
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
@@ -1294,118 +1172,89 @@ const QUESTIONS = [
   { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
   { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
 ];
+let score = 0;
+const scoreText = n => T("score") + ": " + num(n + " / " + QUESTIONS.length);
 function buildQuiz(){
-  const host=el("quiz"); host.innerHTML="";
-  let score=0, answered=0;
+  score = 0; const body = el("quizBody"); body.innerHTML = "";
   QUESTIONS.forEach((Q, qi)=>{
-    const box=document.createElement("div"); box.className="panel q"; box.style.marginBottom="12px";
-    box.innerHTML = '<div class="q__n">Q '+(qi+1)+'</div><p class="q__t">'+T(Q.q)+'</p><div class="opts"></div><div class="fb"></div>';
-    const opts=box.querySelector(".opts"), fb=box.querySelector(".fb");
-    Q.opts.forEach((ok, oi)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="opt";
-      b.innerHTML='<span class="opt__k">'+"ABC"[oi]+'</span><span>'+T(ok)+'</span>';
-      b.addEventListener("click", ()=>{
-        if(b.disabled) return;
-        opts.querySelectorAll(".opt").forEach(o=>o.disabled=true);
-        const good = oi===Q.ans;
-        b.classList.add(good?"correct":"wrong");
-        opts.children[Q.ans].classList.add("correct");
-        fb.className="fb show "+(good?"ok":"no");
-        fb.textContent=T(Q.why);
-        answered++; if(good) score++;
-        if(answered===QUESTIONS.length){
-          const s=document.createElement("div"); s.className="panel score"; s.style.marginTop="12px";
-          s.innerHTML='<span>'+T("score")+'</span><span class="score__v">'+score+' / '+QUESTIONS.length+'</span>';
-          const again=document.createElement("button"); again.className="btn"; again.textContent=T("tryAgain");
-          again.addEventListener("click", buildQuiz); s.appendChild(again);
-          host.appendChild(s);
-        }
-      });
-      opts.appendChild(b);
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${num(qi+1)}. ${T(Q.q)}</legend>` + Q.opts.map((k, oi)=>`<button type="button" data-o="${oi}">${T(k)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev=>{
+      const o = ev.target.closest("button")?.dataset.o; if(o === undefined || fs.dataset.done) return;
+      fs.dataset.done = "1"; const ok = Number(o) === Q.ans; if(ok) score++;
+      ev.target.closest("button").classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.ans].classList.add("right");
+      fs.querySelectorAll("button").forEach(b=>b.disabled = true);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
+      el("score").textContent = scoreText(score);
     });
-    host.appendChild(box);
+    body.appendChild(fs);
   });
+  el("score").textContent = scoreText(0);
 }
+el("quizBtn").addEventListener("click", ()=>{ setHeard(false); if(el("cHear")) el("cHear").checked = false; el("quizDlg").showModal(); });
+el("quizClose").addEventListener("click", ()=>el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
-   9. LOOP
+   LOOP
    ====================================================================== */
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc=0, syncT=0;
-function frame(now){
-  const dt=Math.min(0.1,(now-prev)/1000); prev=now;
-  if(S.running){
-    if(REDUCED){ acc+=dt; if(acc>0.5){ acc=0; step(0.5*S.speed); syncT=1; } }
-    else { step(dt*S.speed); syncT+=dt; }
-    if(syncT>CONFIG.SAMPLE_DT){ syncT=0; sync(); }
-  }
-  draw();
-  requestAnimationFrame(frame);
-}
-function setRunning(on){
-  S.running=on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on ? T("pause") : T("play"));
-  syncAudio();
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  K = scale * Math.min(2, devicePixelRatio || 1);
+  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
+  stage.style.width = SW + "px"; stage.style.height = SH + "px";
+  gcv.width = Math.round(GW * K); gcv.height = Math.round(GH * K);
 }
 function applyLang(){
-  document.documentElement.lang=LANG;
-  document.documentElement.dir=LANG==="ur"?"rtl":"ltr";
-  el("tTitle").textContent=T("title"); el("tSub").textContent=T("sub");
-  el("tNavTitle").textContent=T("navTitle");
-  el("navBench").textContent=T("bench"); el("navQuiz").textContent=T("quiz");
-  el("btnLang").textContent=T("lang");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-  el("tReadings").textContent=T("readings");
-  el("tSpeed").textContent=T("speed"); el("btnStep").textContent=T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tGraph").textContent=T("graph"); el("tGraphNote").textContent=T("graphNote");
-  el("tQuizTitle").textContent=T("quizTitle"); el("tQuizSub").textContent=T("quizSub");
-  el("boardDesc").textContent=T("boardDesc");
-  el("legC").textContent=T("legC"); el("legR").textContent=T("legR");
-  el("gShow").textContent=T("show"); el("gNext").textContent=T("next");
-  setRunning(S.running);
-  buildModeTray(); buildOpts(); buildSortUI(); renderGuide(); buildQuiz(); sync();
+  const ur = LANG === "ur";
+  document.documentElement.lang = LANG;
+  for (const id of ["nav", "quizDlg", "cap", "sortUI", "colR", "dockL"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  el("langBtn").textContent = T("lang");
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  stage.setAttribute("aria-label", T("stageLabel"));
+  document.title = T("title");
+  buildSortUI(); renderGuide(); buildQuiz(); refresh(); themeLabel();
 }
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
-el("btnProfile").addEventListener("click", ()=>{
-  dim=!dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-});
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ step(0.25); sync(); });
-el("speed").addEventListener("input", e=>{ S.speed=+e.target.value; });
-el("btnReset").addEventListener("click", ()=>{
-  const mode=S.mode;
-  setHeard(false);
-  S=initial(); S.mode=mode;
-  el("speed").value=1;
-  setRunning(true);
-  buildModeTray(); buildOpts(); buildSortUI(); renderGuide(); sync();
-});
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench") fitBoard();
-  if(which!=="bench") setHeard(false);
-}
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-addEventListener("resize", ()=>{ fitBoard(); drawGraph(); });
+el("langBtn").addEventListener("click", ()=>{ LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
 
-fitBoard();
-applyLang();
-requestAnimationFrame(frame);
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", ()=>setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0, lastDraw = 0, syncT = 0;
+document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
+function frame(now){
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
+  if(S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
+  animate(dt);
+  syncT += dt; if(syncT > CONFIG.SAMPLE_DT){ syncT = 0; sync(); }
+  if(!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
+  requestAnimationFrame(frame);
+}
+readTheme(); layout(); applyLang();
+addEventListener("resize", layout);
+requestAnimationFrame(t=>{ last = t; frame(t); });
 </script>
 </body>
 </html>
