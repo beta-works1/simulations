@@ -3,12 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
 <title>Force, Pressure &amp; Fluids — PCTB Class 8 Science</title>
 <!--
 ==========================================================================
- FORCE, PRESSURE & FLUIDS  ·  Sim 3 of 5
+ FORCE, PRESSURE & FLUIDS  ·  Sim 3
  PCTB / SNC Class 8 General Science — Force, pressure, liquids, atmosphere
+
+ Layout follows the "lab bench" style shared with the Pendulum Lab: a fixed
+ 1024×618 bench scaled to the window, a canvas stage, floating panels
+ (instruments on the left, controls and graph on the right), play / step /
+ speed at the bottom centre, and a black task bar along the bottom.
 
  LEARNING OBJECTIVES (all reachable by dragging on the stage)
    1. Force is a push or pull that can change speed, direction, or shape.
@@ -51,7 +55,7 @@
 
  TEACHER: every tunable lives in CONFIG. Safe to adjust: G, RHO, PATM,
  FORCE_MIN/MAX, P_SINK, NAIL_DRIVE, HOLE_FRACS, JET_SCALE, A1/A2 bounds,
- LOAD_MAX, SIP_MAX, ALT_MAX. One file, double-click to run.
+ LOAD_MAX, SIP_MAX, ALT_MAX, SLOW. One file, double-click to run, no internet.
 
  Productive failure is the lesson. Crush the sand, flood the tray with jets,
  fail to lift a too-heavy load. There is no error dialog.
@@ -59,420 +63,209 @@
 -->
 <style>
 :root{
-  --accent:#1F6FD0;
-  --good:#237A46;
-  --warn:#8C5A05;
-  --crit:#A0173F;
-  --panel:#FFFFFF;
-  --panel-2:#F2F4F5;
-  --panel-border:#8A8A8A;
-  --text:#14202A;
-  --text-2:#46565F;
-  --text-3:#71828C;
-
-  --sand:#C4A06A;
-  --sand-dk:#8C7048;
-  --water:#1F7A9A;
-  --water-hi:#4AA3C2;
-  --pressure:#C44512;
-  --foam:#E7D3A8;
-  --metal:#6B7B84;
-  --glass:#9BB7C4;
-
-  --board:#EEF2F4;
-  --grid:#D3DBDF;
-  --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14);
-  --focus:#14202A;
-  --on-accent:#FFFFFF;
-
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
-  --space:8px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-muted:#666; --c-accent:#2236d8; --c-car:#2236d8; --c-chart:#fff; --c-axis:#000;
+  --sand:#C4A06A; --sand-dk:#8C7048; --foam:#E7D3A8; --water:#1F7A9A; --water-hi:#4AA3C2; --pressure:#C44512;
+  --metal:#6B7B84; --glass:#7F9FAE; --cork:#C47A3A; --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0;
-  --good:#4FB27A;
-  --warn:#D0A03A;
-  --crit:#E0648F;
-  --panel:#1A2126;
-  --panel-2:#242D33;
-  --panel-border:#5F6C74;
-  --text:#F1F5F7;
-  --text-2:#C3CFD5;
-  --text-3:#95A4AD;
-  --sand:#A8844E;
-  --sand-dk:#6E5634;
-  --water:#3EB4D4;
-  --water-hi:#7AD0E6;
-  --pressure:#F07540;
-  --foam:#C9B07A;
-  --metal:#93A4AD;
-  --glass:#6A8A98;
-  --board:#131A1F;
-  --grid:#26313A;
-  --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5);
-  --focus:#FFFFFF;
-  --on-accent:#0B1220;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-muted:#8d9aa8; --c-accent:#9fb0ff; --c-car:#6f86ff; --c-chart:#0e141a; --c-axis:#e8eef4;
+  --sand:#A8844E; --sand-dk:#6E5634; --foam:#C9B07A; --water:#3EB4D4; --water-hi:#7AD0E6; --pressure:#F07540;
+  --metal:#93A4AD; --glass:#6A8A98; --cork:#D08A4A; --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
 }
-
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{
-  font-family:var(--font);
-  background:var(--panel-2);
-  color:var(--text);
-  font-size:16px;
-  line-height:1.45;
-  overflow-x:hidden;
-}
-:focus-visible{
-  outline:3px solid var(--focus);
-  outline-offset:2px;
-  border-radius:4px;
-}
-.sr{
-  position:absolute; width:1px; height:1px; overflow:hidden;
-  clip:rect(0 0 0 0); white-space:nowrap;
-}
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
-:root[dir="rtl"] body{
-  font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif;
-}
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; cursor:crosshair; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:180px; }
+.col-r{ right:12px; top:12px; width:228px; }
+.dock-t{ left:490px; top:12px; transform:translateX(-50%); }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
+#cap{ left:206px; top:52px; width:568px; text-align:center; padding:6px 12px; }
+#cap p{ margin:0; font-size:13px; line-height:17px; }
 
-.head{
-  display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
-  padding:2px 2px 10px;
-}
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; unicode-bidi:isolate; }
+.rd{ margin-top:4px; } .rd > span:first-child{ white-space:nowrap; } .rd .vbox{ flex:1; min-width:0; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; font-variant-numeric:tabular-nums; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.ctl + .ctl{ margin-top:10px; }
+.col-r .ctl h3{ font-size:12px; }
+.panel + .panel{ margin-top:8px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+.formula{ margin:6px 0 0; padding:4px 6px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; line-height:15px; font-variant-numeric:tabular-nums;
+  background:var(--field); border:1px solid var(--field-border); border-radius:4px; unicode-bidi:isolate; }
+.formula b{ color:var(--c-accent); } .formula .eq{ color:var(--good); font-weight:700; }
+.extra,.note{ margin:6px 0 0; font-size:11.5px; line-height:15px; color:var(--text-2); font-variant-numeric:tabular-nums; }
+.units{ margin-top:4px; gap:14px; }
 
-.panel{
-  background:var(--panel);
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-  padding:12px 14px;
-}
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
+/* Mode tabs, footprints, predictions */
+.mbtn{ height:32px; padding:0 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; }
+.mbtn[aria-pressed="true"]{ background:var(--text); color:var(--stage); border-color:var(--text); }
+.wgrid{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:4px; }
+.wbtn{ display:inline-grid; grid-template-columns:18px 1fr; place-items:center start; gap:4px; min-height:32px; padding:2px 5px;
+  border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); color:var(--text); font-size:11px; line-height:1.15; text-align:start; cursor:pointer; }
+.wbtn[aria-pressed="true"]{ border:2px solid var(--text); padding:1px 4px; font-weight:700; }
+.wbtn svg{ width:18px; height:18px; pointer-events:none; }
+.pred{ display:grid; gap:4px; margin-top:4px; }
+.pred button{ place-items:center start; min-height:28px; padding:4px 8px; border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); color:var(--text); font-size:12.5px; line-height:1.2; text-align:start; cursor:pointer; }
+.pred button[aria-pressed="true"]{ border:2px solid var(--text); padding:3px 7px; }
+.pred button.ok{ border:2px solid var(--good); padding:3px 7px; }
+.pred button.no{ border:2px solid var(--warn); padding:3px 7px; }
+#pChart{ display:block; width:206px; height:76px; margin-top:4px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px; }
+.note{ font-size:11px; line-height:14px; }
 
-.guide{
-  background:var(--panel);
-  border:2px solid var(--accent);
-  border-radius:var(--radius);
-  padding:10px 13px;
-  margin-bottom:10px;
-  display:grid;
-  grid-template-columns:auto 1fr auto;
-  gap:12px;
-  align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{
-  min-width:72px; padding:6px 10px; border-radius:9px; text-align:center;
-  background:var(--panel-2); border:1px solid var(--panel-border);
-}
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{
-  font-size:20px; font-weight:700; font-family:var(--mono);
-  font-variant-numeric:tabular-nums;
-}
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.tick{ color:var(--good); font-weight:700; }
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input.cyan::-webkit-slider-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
+input.cyan::-moz-range-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
+input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
+input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-  box-shadow:0 1px 2px rgba(0,0,0,.18);
-  transition:filter .15s ease, transform .12s ease;
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn:active{ transform:translateY(1px); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ min-height:44px; font-size:13.5px; padding:0 12px; }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center;
-  box-shadow:var(--shadow); background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
+/* Bottom controls */
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#stepBtn:disabled{ opacity:.45; cursor:default; }
+#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speed label.chk{ min-height:20px; }
 
-.main{ display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:10px; align-items:start; }
-@media (max-width:1080px){ .main{ grid-template-columns:1fr; } }
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:15px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+#tText{ min-width:0; font-size:12px; line-height:15px; color:#cfd6dc; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+#tTask{ font-weight:700; color:#fff; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
 
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.tray__label{
-  width:100%; font-size:12.5px; font-weight:700; color:var(--text-3);
-  margin:4px 0 2px; letter-spacing:.04em; text-transform:uppercase;
-}
-
-.stage{
-  border:1px solid var(--panel-border);
-  border-radius:var(--radius);
-  overflow:hidden;
-  background:var(--board);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
-}
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; cursor:crosshair; }
-.stage__bar{
-  display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-  padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline);
-}
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 13px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
-
-.reads{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.read{
-  background:var(--panel-2); border:1px solid var(--hairline);
-  border-radius:9px; padding:8px 10px;
-}
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{
-  font-family:var(--mono); font-size:17px; font-variant-numeric:tabular-nums; font-weight:700;
-}
-.formula{
-  margin:10px 0 0; padding:10px 12px; border-radius:9px;
-  background:var(--panel-2); border:1px solid var(--hairline);
-  font-family:var(--mono); font-size:14.5px; font-variant-numeric:tabular-nums;
-  line-height:1.45;
-}
-.formula b{ color:var(--accent); font-weight:800; }
-.formula .eq{ color:var(--good); font-weight:800; }
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.extra{ font-size:13.5px; color:var(--text-2); margin:8px 0 0; }
-.extra b{ color:var(--text); font-family:var(--mono); font-variant-numeric:tabular-nums; }
-
-#pChart{ display:block; width:100%; height:132px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
-
-.world{
-  display:grid; grid-template-columns:repeat(4,1fr); gap:6px;
-}
-@media (max-width:1080px){ .world{ grid-template-columns:repeat(4,minmax(56px,1fr)); } }
-.wbtn{
-  font-family:inherit; cursor:pointer; min-height:72px; padding:6px 4px;
-  border:2px solid var(--panel-border); border-radius:10px; background:var(--panel);
-  color:var(--text); display:flex; flex-direction:column; align-items:center; gap:4px;
-  font-size:12px; font-weight:700; line-height:1.15; text-align:center;
-}
-.wbtn:hover{ border-color:var(--accent); }
-.wbtn[aria-pressed="true"]{
-  border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 14%,var(--panel));
-}
-.wbtn svg{ display:block; pointer-events:none; }
-
-.row{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
-.chk{
-  display:flex; align-items:center; gap:8px; min-height:44px;
-  font-size:14px; font-weight:600; cursor:pointer;
-}
-.chk input{ width:20px; height:20px; accent-color:var(--accent); }
-.pred{ display:grid; gap:6px; margin:8px 0; }
-.pred button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 10px; border-radius:9px;
-  border:2px solid var(--panel-border); background:var(--panel-2); color:var(--text);
-  text-align:start;
-}
-.pred button[aria-pressed="true"]{ border-color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,var(--panel)); }
-.pred button.ok{ border-color:var(--good); }
-.pred button.no{ border-color:var(--warn); }
-
-.screen{ display:none; }
-.screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt:hover:not(:disabled){ border-color:var(--accent); background:var(--panel); }
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{
-  display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px;
-  background:var(--panel-2); border-inline-start:5px solid var(--panel-border);
-}
-.fb.show{ display:block; }
-.fb.ok{ border-inline-start-color:var(--good); }
-.fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px;
-  flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{
-  cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px;
-  color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700;
-  padding:5px 11px; min-height:44px;
-}
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
-
-input[type=range]{
-  -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer;
-}
-input[type=range]::-webkit-slider-runnable-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-moz-range-track{
-  height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border);
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:26px; height:30px; margin-top:-12px;
-  border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-input[type=range]::-moz-range-thumb{
-  width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
-}
-.val{
-  font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums;
-  min-width:64px; text-align:end;
-}
-
-@media (prefers-reduced-motion:reduce){
-  *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
-}
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.dsub{ margin:-6px 0 12px; color:var(--dlg-2); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+#scoreMsg{ color:var(--dlg-2); margin-inline-start:6px; }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img" aria-describedby="keysHelp"></canvas>
+  <p class="sr" id="keysHelp" data-t="keys"></p>
 
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Force, Pressure &amp; Fluids</h1>
-    <p class="head__sub" id="tSub">Same push, smaller patch — much more pressure.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
+  <!-- top centre: the four experiments, then the live explanation -->
+  <div class="abs row dock-t" id="tabs" role="group" style="gap:6px"></div>
+  <div class="panel abs" id="cap"><p id="narr" class="tx" aria-live="polite"></p></div>
 
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
-    </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
-    </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-
-  <div class="main">
-    <div>
-      <div class="tray" id="modeTray" role="tablist" aria-label="Modes"></div>
-
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Force and pressure stage" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">A sandbox, water tank, hydraulic lift, and straw. Pressure, not force, drives sink depth, jet distance, lift, and straw rise.</p>
-        </div>
-        <div class="stage__bar">
-          <div class="seg" id="modeOpts" role="group"></div>
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1" style="width:96px" aria-label="Speed" />
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
+  <!-- left: live instruments + footprints / presets -->
+  <div class="abs col-l">
+    <div class="panel">
+      <h3 data-t="readings"></h3>
+      <div class="between rd"><span data-t="fLab"></span><span class="vbox" id="rF" dir="ltr" aria-live="polite"></span></div>
+      <div class="between rd"><span data-t="aLab"></span><span class="vbox" id="rA" dir="ltr" aria-live="polite"></span></div>
+      <div class="between rd"><span data-t="pLab"></span><span class="vbox" id="rP" dir="ltr" aria-live="polite"></span></div>
+      <p class="formula" id="formula" dir="ltr"></p>
+      <p class="extra tx" id="extraRead"></p>
+      <div class="row units" role="radiogroup" id="unitGrp">
+        <label class="chk"><input type="radio" name="unit" id="uM"><span>m²</span></label>
+        <label class="chk"><input type="radio" name="unit" id="uCm"><span>cm²</span></label>
       </div>
     </div>
+    <div class="panel" id="worldPanel"></div>
+  </div>
 
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live instruments</h2>
-        <div class="reads" aria-live="polite">
-          <div class="read"><div class="read__k" id="tF">Force F</div><div class="read__v" id="rF">—</div></div>
-          <div class="read"><div class="read__k" id="tA">Area A</div><div class="read__v" id="rA">—</div></div>
-          <div class="read"><div class="read__k" id="tP">Pressure P</div><div class="read__v" id="rP">—</div></div>
-        </div>
-        <p class="formula" id="formula" aria-live="polite">P = F ÷ A</p>
-        <p class="extra" id="extraRead">—</p>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-        <div id="extraCtrls"></div>
-      </div>
-
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">Pressure, live</h2>
-        <canvas id="pChart" role="img" aria-label="Live pressure chart"></canvas>
-        <p class="graph-note" id="tGraphNote">Pressure is force spread over area. Shrink the patch, watch P jump.</p>
-      </div>
-
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tWorld">Footprints &amp; presets</h2>
-        <div class="world" id="world"></div>
-      </div>
+  <!-- right: controls for this experiment + live graph -->
+  <div class="abs col-r">
+    <div class="panel" id="ctlPanel"></div>
+    <div class="panel" id="gPanel">
+      <label class="chk"><input type="checkbox" id="cGraph"><b data-t="graph"></b></label>
+      <div id="gBody"><canvas id="pChart" role="img"></canvas><p class="note tx" id="gNote"></p></div>
     </div>
   </div>
+
+  <!-- bottom centre: play / step / speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="round" id="playBtn"></button>
+    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="speed" role="radiogroup">
+      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="resetBtn">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="title"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div id="tText"><span id="tTask"></span> <span id="tHint"></span></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
 
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Force, Pressure &amp; Fluids</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz"  type="button">Quiz</button>
-</nav>
-</div>
+<dialog id="quizDlg" aria-labelledby="qTitle">
+  <div class="between"><h2 id="qTitle" data-t="quizTitle" style="margin:0 0 12px; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p class="dsub" data-t="quizSub"></p>
+  <div id="quizBody"></div>
+  <div class="between"><span><b id="score"></b><span id="scoreMsg" aria-live="polite"></span></span>
+    <button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG — every tunable number a teacher might want to change.
+   CONFIG — every tunable number a teacher might want to change.
    ====================================================================== */
 const CONFIG = {
-  WORLD_W: 900,
-  WORLD_H: 520,
   G: 9.8,                 // m/s²
   RHO: 1000,              // kg/m³, water. No density slider — Class 8.
   PATM: 101325,           // Pa at sea level
@@ -489,6 +282,7 @@ const CONFIG = {
   TANK_H: 0.55,           // m of water (same for both shapes)
   HOLE_FRACS: [0.22, 0.52, 0.88], // depth / TANK_H  top, mid, bottom
   JET_SCALE: 0.14,        // metres of jet per (m/s) of efflux — tray nearby, deepest still farthest
+  JET_PX: 520,            // drawing: pixels per metre of jet
   /* Hydraulics: Pascal P = F/A equal throughout. */
   A1_MIN: 0.0004, A1_MAX: 0.008,   // m² input piston
   A2_MIN: 0.004,  A2_MAX: 0.08,    // m² output piston
@@ -500,7 +294,8 @@ const CONFIG = {
   SIP_MAX: 12000,         // Pa drop inside straw (Class 8 "sip", not vacuum pump)
   ALT_MAX: 4000,          // m  sea → mountain
   SCALE_H: 8500,          // m  exponential atmosphere scale height
-  BARO_FULL: 0.76         // relative column height at sea level (not mmHg drill)
+  BARO_FULL: 0.76,        // relative column height at sea level (not mmHg drill)
+  SLOW: 0.25              // "Slow" speed factor
 };
 
 /* Footprint contact areas in m². Extremes are the lesson. */
@@ -516,18 +311,24 @@ const FEET = [
 ];
 
 /* ======================================================================
-   2. STRINGS — every user-facing string, in one place.
+   STRINGS — every user-facing string, in one place.
    ====================================================================== */
 const STRINGS = {
 en:{
   title:"Force, Pressure & Fluids",
   sub:"Same push, smaller patch — much more pressure.",
-  navTitle:"Force, Pressure & Fluids", bench:"Bench", quiz:"Quiz",
-  lang:"اردو", dim:"Dim room", bright:"Bright room",
-  step:"TASK", showMe:"Show me", next:"Next", finish:"Go to the quiz",
+  quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
+  task:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
+  allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
+  close:"Close", score:"Score: {n}", normal:"Normal", slow:"Slow",
+  modes:"Experiment", units:"Area unit", shape:"Tank shape", tryThis:"Try this",
+  plugHint:"Click a plug on the tank wall to pull it.",
+  noteTank:"Pull the three plugs. Drag the probe to any wall, including under the cork.",
+  noteAtm:"Sip lowers P inside the straw. Altitude lowers the barometer column.",
+  keys:"Keys: arrows move the block or the probe, change the input force (up and down), or change sip and altitude. Keys 1, 2, 3 open the tank holes. Space plays or pauses.",
   readings:"Live instruments",
   fLab:"Force F", aLab:"Area A", pLab:"Pressure P",
-  speed:"Speed", play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
+  play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
   graph:"Pressure, live",
   graph1:"Same force. Tiny area → huge P. That is what sinks the block.",
   graph2:"P grows with depth only. Wide or narrow, the reading matches at the same depth.",
@@ -626,12 +427,18 @@ en:{
 ur:{
   title:"قوت، دباؤ اور سیال",
   sub:"ایک ہی دھکا، چھوٹا رقبہ — بہت زیادہ دباؤ۔",
-  navTitle:"قوت، دباؤ اور سیال", bench:"میز", quiz:"سوالات",
-  lang:"English", dim:"کم روشنی", bright:"تیز روشنی",
-  step:"کام", showMe:"مجھے دکھائیں", next:"اگلا", finish:"سوالات کی طرف",
+  quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
+  task:"کام", showMe:"مجھے دکھائیں", next:"اگلا کام", finish:"سوالات کی طرف",
+  allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
+  close:"بند کریں", score:"اسکور: {n}", normal:"عام", slow:"آہستہ",
+  modes:"تجربہ", units:"رقبے کی اکائی", shape:"ٹینک کی شکل", tryThis:"یہ آزمائیں",
+  plugHint:"ٹینک کی دیوار پر ڈاٹ دبا کر سوراخ کھولیں۔",
+  noteTank:"تینوں ڈاٹ کھولیں۔ پروب کو کسی بھی دیوار پر گھسیٹیں، کارک کے نیچے بھی۔",
+  noteAtm:"چوسنے سے نلکی کے اندر P کم۔ اونچائی سے بیرومیٹر کا ستون گرتا ہے۔",
+  keys:"کیز: تیر والے بٹن بلاک یا پروب ہلاتے ہیں، ان پٹ قوت (اوپر اور نیچے) بدلتے ہیں، یا چوسنے کی طاقت اور اونچائی بدلتے ہیں۔ 1، 2، 3 ٹینک کے سوراخ کھولتے ہیں۔ اسپیس چلاتا یا روکتا ہے۔",
   readings:"براہِ راست آلات",
   fLab:"قوت F", aLab:"رقبہ A", pLab:"دباؤ P",
-  speed:"رفتار", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
+  play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
   graph:"دباؤ، براہِ راست",
   graph1:"ایک ہی قوت۔ چھوٹا رقبہ → بڑا P۔ دھنسنے کی وجہ یہی ہے۔",
   graph2:"P صرف گہرائی سے بڑھتا ہے۔ چوڑا یا تنگ، ایک ہی گہرائی پر پڑھائی ایک جیسی۔",
@@ -730,18 +537,22 @@ ur:{
 };
 
 let LANG = "en";
-const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
+function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
 const el = id => document.getElementById(id);
-let dim = false;
+/* Numbers stay left-to-right inside Urdu sentences */
+const iso = s => LANG === "ur" ? "⁦" + s + "⁩" : String(s);
+function setText(id, s){ const n = el(id); if (n && n.textContent !== s) n.textContent = s; }   // no re-announce when unchanged
+function setHTML(id, s){ const n = el(id); if (n && n.dataset.h !== s){ n.innerHTML = s; n.dataset.h = s; } }
 
 /* ======================================================================
-   3. STATE
+   STATE
    ====================================================================== */
 function seed(){
   return {
     mode: 1,
     running: true,
-    speed: 1,
+    slow: false,
+    graph: true,
     unitCm: false,
     force: CONFIG.FORCE0,
     foot: "shoe",
@@ -749,13 +560,13 @@ function seed(){
     freeW: 0.12,          // m, free-form rectangle
     freeH: 0.08,
     sink: 0,              // animated dent depth, m
-    blockX: 450,
+    blockX: 490,
     /* tank */
     wide: false,
     holes: [false, false, false],
     jet: [0, 0, 0],       // animated length, m
-    probe: { x: 210, y: 260 },
-    corkX: 200,
+    probe: { x: 300, y: 300 },
+    corkX: 320,
     pred: null,
     drops: [],
     /* hydraulics */
@@ -774,37 +585,35 @@ function seed(){
     baroH: CONFIG.BARO_FULL,
     /* shared */
     t: 0,
+    acc: 0,               // time not yet stepped (fixed-step integration)
     samples: [],
     visited: { board:false, shoe:false, stiletto:false, camel:false, bknife:false, sknife:false, bnail:false, snail:false },
     probeHits: { side:false, under:false, up:false },
     guide: { i:0, done:false, memo:{} },
-    view: null
+    view: null,
+    tgt: {}               // where dragged things are gliding to
   };
 }
-const S = seed();
-const drag = { kind:null, dx:0, dy:0 };
+let S = seed();
+const drag = { kind:null, dx:0 };
 
 /* ======================================================================
-   4. PHYSICS / MODEL
+   MODEL
    P = F/A is the only driver of sink, jets, lift, and straw rise.
    ====================================================================== */
-const W = CONFIG.WORLD_W, H = CONFIG.WORLD_H;
+const W = 1024, H = 564, CX = 490;          // stage size; CX = middle of the open bench between the panels
+const SAND = { l:210, r:770, top:320, bot:500 };
+const HYD = { floor:470, inX:320, outX:650, top:270 };
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp = (a,b,t)=>a+(b-a)*t;
-
-function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
 function footArea(){
   if(S.free) return Math.max(4e-6, S.freeW * S.freeH);
   const f = FEET.find(x=>x.id===S.foot);
   return f ? f.A : 0.016;
 }
-function widestId(){
-  return FEET.reduce((a,b)=> b.A>a.A ? b : a).id;
-}
-function narrowestId(){
-  return FEET.reduce((a,b)=> b.A<a.A ? b : a).id;
-}
+function widestId(){ return FEET.reduce((a,b)=> b.A>a.A ? b : a).id; }
+function narrowestId(){ return FEET.reduce((a,b)=> b.A<a.A ? b : a).id; }
 
 function fmtP(p){
   if(!isFinite(p)) return "—";
@@ -830,12 +639,12 @@ function atmP(){
 }
 
 function tankGeom(){
-  const top = 70, bot = 430, floor = 500;
-  const tw = S.wide ? 340 : 150;
-  const left = S.wide ? 40 : 80;
+  const top = 120, bot = 470;
+  const tw = S.wide ? 260 : 140;
+  const left = S.wide ? 240 : 250;
   const waterTop = bot - CONFIG.TANK_H * 560; // px mapping ~560 px / m of depth
   const pxPerM = (bot - waterTop) / CONFIG.TANK_H;
-  return { top, bot, floor, tw, left, right:left+tw, waterTop, pxPerM };
+  return { top, bot, tw, left, right:left+tw, waterTop, pxPerM };
 }
 function probeDepthM(){
   const g = tankGeom();
@@ -876,7 +685,6 @@ function compute(){
     v.F = v.P * v.A;
     v.extra.h = h;
     v.extra.shape = S.wide ? "W" : "N";
-    const g = tankGeom();
     CONFIG.HOLE_FRACS.forEach((f,i)=>{
       const depth = f * CONFIG.TANK_H;
       /* WHY depth not volume: P = ρgh. The tank's width never appears.
@@ -957,35 +765,33 @@ function corkRect(g){
   return { x: S.corkX - w/2, y: g.waterTop - h + 6, w, h };
 }
 
-function step(dt){
-  S.t += dt;
+/* One fixed physics step of h seconds */
+function step(h){
+  S.t += h;
   const v = compute();
-  const k = 1 - Math.exp(-dt * 5.5);
+  const k = 1 - Math.exp(-h * 5.5);
   if(S.mode===1){
     S.sink += (v.sinkT - S.sink) * k;
   }
   if(S.mode===2){
+    const g = tankGeom();
     for(let i=0;i<3;i++){
       S.jet[i] += (v.jets[i] - S.jet[i]) * k;
-      if(S.holes[i] && S.jet[i] > 0.02 && Math.random() < dt*18){
-        const g = tankGeom();
-        const depth = CONFIG.HOLE_FRACS[i] * CONFIG.TANK_H;
-        const y = g.waterTop + depth * g.pxPerM;
+      if(S.holes[i] && S.jet[i] > 0.02 && Math.random() < h*18){
+        const y = g.waterTop + CONFIG.HOLE_FRACS[i] * CONFIG.TANK_H * g.pxPerM;
         S.drops.push({ x:g.right+4, y, vx: 80+S.jet[i]*420, vy: -10, life:1 });
       }
     }
-    S.drops.forEach(d=>{
-      d.x += d.vx*dt; d.y += d.vy*dt; d.vy += 420*dt; d.life -= dt*0.9;
-    });
-    S.drops = S.drops.filter(d=>d.life>0 && d.y < 510);
-    S.corkX += Math.sin(S.t*1.4)*2*dt*8;
-    S.corkX = clamp(S.corkX, tankGeom().left+40, tankGeom().right-40);
+    for(const d of S.drops){ d.x += d.vx*h; d.y += d.vy*h; d.vy += 420*h; d.life -= h*0.9; }
+    S.drops = S.drops.filter(d=>d.life>0 && d.y < g.bot+12 && d.x < 775);
+    S.corkX += Math.sin(S.t*1.4)*2*h*8;
+    S.corkX = clamp(S.corkX, g.left+40, g.right-40);
     if(probeOnSide()) S.probeHits.side = true;
     if(probeUnderCork()){ S.probeHits.under = true; S.probeHits.up = true; }
   }
   if(S.mode===3){
     /* Pressure pulse travels through the fluid, then pistons move. */
-    S.pulse = Math.min(1, S.pulse + dt*1.6);
+    S.pulse = Math.min(1, S.pulse + h*1.6);
     const wantIn = v.lift ? CONFIG.STROKE : 0;
     /* Volume conservation: A1 Δx1 = A2 Δx2  →  Δx2 = Δx1 × A1/A2 */
     const wantOut = v.lift ? CONFIG.STROKE * (S.a1 / S.a2) : 0;
@@ -1001,48 +807,49 @@ function step(dt){
     S.baroH += (v.baroT - S.baroH) * k;
   }
 }
-
-/* ======================================================================
-   5. RENDER
-   ====================================================================== */
-const canvas = el("board");
-const ctx = canvas.getContext("2d");
-let cssW=900, cssH=520, scaleX=1, scaleY=1;
-function dpr(){ return Math.min(2, devicePixelRatio||1); }
-
-function fitBoard(){
-  const wrap = el("stageInner");
-  const w = Math.max(280, wrap.clientWidth);
-  const h = Math.max(300, Math.min(560, Math.round(w * H/W)));
-  cssW=w; cssH=h;
-  const d=dpr();
-  canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
-  canvas.style.width=w+"px"; canvas.style.height=h+"px";
-  scaleX=w/W; scaleY=h/H;
+const STEP_H = 1/120;
+function advance(dt){
+  S.acc += dt;
+  while(S.acc >= STEP_H){ step(STEP_H); S.acc -= STEP_H; }
 }
-function worldPtr(e){
-  const r = canvas.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) };
-}
-
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
-  else {
-    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+/* Dragged things glide toward the pointer instead of snapping (runs even while paused) */
+function animate(dt){
+  const e = 1 - Math.exp(-dt * 25), t = S.tgt;
+  if(t.blockX != null){
+    S.blockX += (t.blockX - S.blockX) * e;
+    if(drag.kind !== "block" && Math.abs(t.blockX - S.blockX) < 0.3){ S.blockX = t.blockX; t.blockX = null; }
+  }
+  if(t.probe){
+    S.probe.x += (t.probe.x - S.probe.x) * e; S.probe.y += (t.probe.y - S.probe.y) * e;
+    if(drag.kind !== "probe" && Math.hypot(t.probe.x - S.probe.x, t.probe.y - S.probe.y) < 0.3){ S.probe = { ...t.probe }; t.probe = null; }
+  }
+  if(t.corkX != null){
+    S.corkX += (t.corkX - S.corkX) * e;
+    if(drag.kind !== "cork" && Math.abs(t.corkX - S.corkX) < 0.3) t.corkX = null;
   }
 }
 
+/* ======================================================================
+   RENDER
+   ====================================================================== */
+const stage = el("stage"), ctx = stage.getContext("2d");
+let C = {}, K = 1;
+function readTheme(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ["stage","text","text-2","c-muted","field","panel-border","c-accent","c-car","c-chart","c-axis",
+                   "sand","sand-dk","foam","water","water-hi","pressure","metal","glass","cork","good","warn","crit"])
+    C[k] = cs.getPropertyValue("--"+k).trim();
+}
+
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+
 function label(text, x, y, opt){
   opt = opt||{};
-  ctx.save();
-  ctx.font = (opt.size||13)+"px "+css("--font");
-  ctx.fillStyle = opt.color || css("--text");
+  ctx.font = (opt.size||13)+"px Arial, sans-serif";
+  ctx.fillStyle = opt.color || C.text;
   ctx.textAlign = opt.align || "center";
-  ctx.textBaseline = opt.base || "middle";
+  ctx.textBaseline = "middle";
   ctx.fillText(text, x, y);
-  ctx.restore();
 }
 
 function drawArrow(x,y,dx,dy,len,color){
@@ -1065,11 +872,10 @@ function visWidth(A){
 }
 
 function drawFootShape(id, cx, cy, A, yBase){
-  const col = css("--text");
   const w = visWidth(A);
   ctx.save();
-  ctx.fillStyle = css("--metal");
-  ctx.strokeStyle = col; ctx.lineWidth = 2;
+  ctx.fillStyle = C.metal;
+  ctx.strokeStyle = C.text; ctx.lineWidth = 2;
   if(id==="board" || id==="free"){
     roundRect(cx-w/2, cy-18, w, 22, 3); ctx.fill(); ctx.stroke();
   } else if(id==="shoe"){
@@ -1103,51 +909,46 @@ function drawFootShape(id, cx, cy, A, yBase){
 }
 
 function drawMode1(){
-  const sandTop = 310, sandBot = 500;
-  const maxPx = CONFIG.SINK_MAX * CONFIG.PX_PER_M;
   const dent = S.sink * CONFIG.PX_PER_M;
   const A = footArea();
   const vw = visWidth(A);
   const cx = S.blockX;
-  const ySurf = sandTop + dent;
+  const ySurf = SAND.top + dent;
 
-  /* bench */
-  ctx.fillStyle = css("--board");
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = css("--sand");
-  ctx.fillRect(40, sandTop, 820, sandBot-sandTop);
+  /* sand body — the dent is cut out of its surface: width follows contact, DEPTH follows pressure */
+  ctx.fillStyle = C.sand;
+  ctx.beginPath();
+  ctx.moveTo(SAND.l, SAND.top);
+  ctx.lineTo(cx-vw/2-18, SAND.top);
+  ctx.quadraticCurveTo(cx-vw/2, SAND.top, cx-vw/2+4, ySurf);
+  ctx.lineTo(cx+vw/2-4, ySurf);
+  ctx.quadraticCurveTo(cx+vw/2, SAND.top, cx+vw/2+18, SAND.top);
+  ctx.lineTo(SAND.r, SAND.top);
+  ctx.lineTo(SAND.r, SAND.bot);
+  ctx.lineTo(SAND.l, SAND.bot);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = C["sand-dk"]; ctx.lineWidth = 1.5; ctx.stroke();
   /* grain */
-  ctx.fillStyle = css("--sand-dk");
-  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = C["sand-dk"];
+  ctx.globalAlpha = 0.45;
   for(let i=0;i<70;i++){
-    const gx = 50 + (i*97)%800, gy = sandTop+12 + (i*53)%170;
+    const gx = SAND.l + 10 + (i*97)%(SAND.r-SAND.l-20), gy = SAND.top+12 + (i*53)%160;
+    if(Math.abs(gx-cx) < vw/2+6 && gy < ySurf+6) continue;   // no grains floating in the dent
     ctx.fillRect(gx, gy, 3, 2);
   }
   ctx.globalAlpha = 1;
-
-  /* dent — width follows contact, DEPTH follows pressure */
-  ctx.fillStyle = css("--sand-dk");
-  ctx.beginPath();
-  ctx.moveTo(40, sandTop);
-  ctx.lineTo(cx-vw/2-18, sandTop);
-  ctx.quadraticCurveTo(cx-vw/2, sandTop, cx-vw/2+4, ySurf);
-  ctx.lineTo(cx+vw/2-4, ySurf);
-  ctx.quadraticCurveTo(cx+vw/2, sandTop, cx+vw/2+18, sandTop);
-  ctx.lineTo(860, sandTop);
-  ctx.lineTo(860, sandBot);
-  ctx.lineTo(40, sandBot);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = css("--foam");
-  ctx.globalAlpha = 0.35;
+  ctx.fillStyle = C.foam;
+  ctx.globalAlpha = 0.5;
   ctx.fillRect(cx-vw/2, ySurf-2, vw, 8);
   ctx.globalAlpha = 1;
 
   if(S.sink > CONFIG.SINK_MAX*0.92){
-    ctx.strokeStyle = css("--crit"); ctx.lineWidth = 2;
+    ctx.strokeStyle = C.crit; ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(cx-40, ySurf+10); ctx.lineTo(cx-10, ySurf+40);
-    ctx.moveTo(cx+8, ySurf+8); ctx.lineTo(cx+36, ySurf+44);
+    const cy = Math.min(ySurf, SAND.bot-46);   // cracks stay inside the sandbox
+    ctx.moveTo(cx-40, cy+10); ctx.lineTo(cx-10, cy+40);
+    ctx.moveTo(cx+8, cy+8); ctx.lineTo(cx+36, cy+44);
     ctx.stroke();
   }
 
@@ -1156,61 +957,60 @@ function drawMode1(){
   drawFootShape(id, cx, by, A, ySurf);
   /* weight arrow — same force, always. Length does NOT change with footprint. */
   const Fy = by - 70;
-  drawArrow(cx, Fy, 0, 1, 44, css("--pressure"));
+  drawArrow(cx, Fy, 0, 1, 44, C.pressure);
   label(fmtF(S.force), cx+36, Fy+8, { align:"left", size:14 });
-  label("F", cx-18, Fy+8, { size:14, color:css("--pressure") });
+  label("F", cx-18, Fy+8, { size:14, color:C.pressure });
 
   if(S.free){
     const rw = S.freeW * 700, rh = 18;
-    ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+    ctx.strokeStyle = C["c-accent"]; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
     ctx.strokeRect(cx-rw/2, ySurf-rh, rw, rh);
     ctx.setLineDash([]);
-    ctx.fillStyle = css("--accent");
+    ctx.fillStyle = C["c-accent"];
     ctx.fillRect(cx+rw/2-7, ySurf-10, 14, 14);
-    label(T("fpFree"), cx, ySurf-28, { size:12, color:css("--accent") });
+    label(T("fpFree"), cx, ySurf-28, { size:12, color:C["c-accent"] });
   }
 
-  label(T("extra1")+"  "+fmtM(S.sink), 450, 36, { size:14, color:css("--text-2") });
-  label("P = F ÷ A", 450, 58, { size:16 });
+  label(T("extra1")+"  "+fmtM(S.sink), CX, 130, { size:14, color:C["text-2"] });
+  label("P = F ÷ A", CX, 152, { size:16 });
 }
 
 function drawMode2(){
   const g = tankGeom();
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
   /* tray */
-  ctx.fillStyle = css("--panel");
-  ctx.fillRect(g.right+20, g.bot-8, 520, 18);
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1;
-  ctx.strokeRect(g.right+20, g.bot-8, 520, 18);
-  label("jet tray  ·  farther = deeper", g.right+260, g.bot+18, { size:12, color:css("--text-3") });
+  ctx.fillStyle = C.field;
+  ctx.fillRect(g.right+20, g.bot-8, 770-(g.right+20), 18);
+  ctx.strokeStyle = C["panel-border"]; ctx.lineWidth=1;
+  ctx.strokeRect(g.right+20, g.bot-8, 770-(g.right+20), 18);
+  label("jet tray  ·  farther = deeper", (g.right+790)/2, g.bot+20, { size:12, color:C["c-muted"] });
 
   /* tank walls */
-  ctx.strokeStyle = css("--text"); ctx.lineWidth = 4;
+  ctx.strokeStyle = C.text; ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(g.left, g.top); ctx.lineTo(g.left, g.bot);
   ctx.lineTo(g.right, g.bot); ctx.lineTo(g.right, g.top);
   ctx.stroke();
   /* water */
-  ctx.fillStyle = css("--water");
+  ctx.fillStyle = C.water;
   ctx.globalAlpha = 0.38;
   ctx.fillRect(g.left+3, g.waterTop, g.tw-6, g.bot-g.waterTop-2);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = css("--water-hi");
+  ctx.fillStyle = C["water-hi"];
   ctx.fillRect(g.left+3, g.waterTop, g.tw-6, 4);
 
   /* cork / float — probe target only, not a buoyancy lesson */
   const ck = corkRect(g);
-  ctx.fillStyle = "#C47A3A";
+  ctx.fillStyle = C.cork;
   roundRect(ck.x, ck.y, ck.w, ck.h, 4); ctx.fill();
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle = C.text; ctx.lineWidth=1.5; ctx.stroke();
   label("cork", ck.x+ck.w/2, ck.y-10, { size:12 });
 
   /* depth ticks */
-  ctx.strokeStyle = css("--text-3"); ctx.lineWidth=1;
+  ctx.strokeStyle = C["c-muted"]; ctx.lineWidth=1;
   for(let d=0; d<=CONFIG.TANK_H+0.01; d+=0.1){
     const y = g.waterTop + d*g.pxPerM;
     ctx.beginPath(); ctx.moveTo(g.left-8,y); ctx.lineTo(g.left,y); ctx.stroke();
-    label(d.toFixed(1)+" m", g.left-14, y, { align:"right", size:11, color:css("--text-3") });
+    label(d.toFixed(1)+" m", g.left-12, y, { align:"right", size:11, color:C["c-muted"] });
   }
 
   /* holes + jets */
@@ -1218,288 +1018,273 @@ function drawMode2(){
     const depth = f * CONFIG.TANK_H;
     const y = g.waterTop + depth * g.pxPerM;
     const open = S.holes[i];
-    ctx.fillStyle = open ? css("--water") : css("--crit");
+    ctx.fillStyle = open ? C.water : C.crit;
     ctx.beginPath(); ctx.arc(g.right, y, 9, 0, 7); ctx.fill();
-    ctx.strokeStyle = css("--text"); ctx.lineWidth=2; ctx.stroke();
+    ctx.strokeStyle = C.text; ctx.lineWidth=2; ctx.stroke();
     label(["top","mid","bot"][i], g.right+16, y-14, { align:"left", size:12 });
     if(S.jet[i] > 0.01){
-      const len = Math.min(380, S.jet[i] * 720);
-      ctx.strokeStyle = css("--water"); ctx.lineWidth = 7; ctx.lineCap="round";
+      const len = Math.min(240, S.jet[i] * CONFIG.JET_PX);
+      ctx.strokeStyle = C.water; ctx.lineWidth = 7; ctx.lineCap="round";
       ctx.beginPath();
       ctx.moveTo(g.right+8, y);
-      const steps = 12;
-      for(let s=1;s<=steps;s++){
-        const t = s/steps;
-        const x = g.right+8 + len*t;
-        const yy = y + 18*t*t;
-        ctx.lineTo(x, yy);
+      for(let s=1;s<=12;s++){
+        const t = s/12;
+        ctx.lineTo(g.right+8 + len*t, y + 18*t*t);
       }
-      ctx.stroke();
-      label(fmtM(S.jet[i]), g.right+8+len, y-12, { align:"left", size:12, color:css("--water") });
+      ctx.stroke(); ctx.lineCap = "butt";
+      label(fmtM(S.jet[i]), g.right+8+len+6, y-12, { align:"left", size:12, color:C.water });
     }
   });
-  S.drops.forEach(d=>{
+  ctx.fillStyle = C.water;
+  for(const d of S.drops){
     ctx.globalAlpha = Math.max(0,d.life);
-    ctx.fillStyle = css("--water");
     ctx.beginPath(); ctx.arc(d.x,d.y,3.2,0,7); ctx.fill();
-    ctx.globalAlpha = 1;
-  });
+  }
+  ctx.globalAlpha = 1;
 
   /* probe + equal-length arrows in ALL directions */
   const p = S.probe;
-  ctx.fillStyle = css("--panel");
+  ctx.fillStyle = C.field;
   ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, 7); ctx.fill();
-  ctx.strokeStyle = css("--pressure"); ctx.lineWidth=2.4; ctx.stroke();
-  const n = 8, L = 18;
-  for(let i=0;i<n;i++){
-    const a = i*Math.PI*2/n;
-    drawArrow(p.x+Math.cos(a)*12, p.y+Math.sin(a)*12, Math.cos(a), Math.sin(a), L, css("--pressure"));
+  ctx.strokeStyle = C.pressure; ctx.lineWidth=2.4; ctx.stroke();
+  for(let i=0;i<8;i++){
+    const a = i*Math.PI*2/8;
+    drawArrow(p.x+Math.cos(a)*12, p.y+Math.sin(a)*12, Math.cos(a), Math.sin(a), 18, C.pressure);
   }
-  const h = probeDepthM();
-  label(fmtP(liquidP(h)), p.x+28, p.y-22, { align:"left", size:13, color:css("--pressure") });
-  label(S.wide? T("shapeW"): T("shapeN"), 760, 40, { size:14 });
+  label(fmtP(liquidP(probeDepthM())), p.x+28, p.y-22, { align:"left", size:13, color:C.pressure });
+  label(S.wide? T("shapeW"): T("shapeN"), (g.right+790)/2, 140, { size:14 });
 }
 
 function drawMode3(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  const floor = 430;
-  const inX = 160, outX = 620;
+  const { floor, inX, outX, top } = HYD;
   const inW = 36 + S.a1*4200;
   const outW = 50 + S.a2*900;
-  const inH = 210, outH = 210;
-  const inTop = 160, outTop = 160;
+  const cylH = floor - 28 - top;
+  const inRest = top + 10, outRest = top + 100;
   /* Honest Δx is A1 Δx1 = A2 Δx2 (tiny on the big piston). Scale the
      drawing so BOTH pistons still visibly move; the readout keeps the real ratio. */
   const inTravelPx = (S.inDisp / CONFIG.STROKE) * 100;
   const ratio = Math.max(1.2, S.a2 / S.a1);
   const outTravelPx = S.outDisp > 0.0003 ? inTravelPx / Math.sqrt(ratio) : 0;
-  const inY = inTop + inTravelPx;
-  const outY = outTop - outTravelPx;
+  const inY = inRest + inTravelPx;
+  const outY = outRest - outTravelPx;
 
   /* pipe */
-  ctx.fillStyle = css("--water");
+  ctx.fillStyle = C.water;
   ctx.globalAlpha = 0.45;
   ctx.fillRect(inX-8, floor-28, (outX-inX)+16, 28);
   ctx.globalAlpha = 1;
-  ctx.strokeStyle = css("--metal"); ctx.lineWidth=3;
+  ctx.strokeStyle = C.metal; ctx.lineWidth=3;
   ctx.strokeRect(inX-8, floor-28, (outX-inX)+16, 28);
 
-  function cyl(x, top, w, h, pistonY, isIn){
-    ctx.strokeStyle = css("--text"); ctx.lineWidth=3;
-    ctx.strokeRect(x-w/2, top, w, h);
-    ctx.fillStyle = css("--water"); ctx.globalAlpha=0.4;
+  function cyl(x, w, pistonY, isIn){
+    ctx.strokeStyle = C.text; ctx.lineWidth=3;
+    ctx.strokeRect(x-w/2, top, w, cylH);
+    ctx.fillStyle = C.water; ctx.globalAlpha=0.4;
     ctx.fillRect(x-w/2+2, pistonY+14, w-4, floor-28-(pistonY+14));
     ctx.globalAlpha=1;
-    ctx.fillStyle = css("--metal");
+    ctx.fillStyle = C.metal;
     roundRect(x-w/2-4, pistonY, w+8, 16, 3); ctx.fill();
-    ctx.strokeStyle = css("--text"); ctx.lineWidth=2; ctx.stroke();
+    ctx.strokeStyle = C.text; ctx.lineWidth=2; ctx.stroke();
     if(isIn){
-      ctx.fillStyle = css("--pressure");
+      ctx.fillStyle = C.pressure;
       roundRect(x-10, pistonY-48, 20, 48, 4); ctx.fill();
-      drawArrow(x, pistonY-70, 0, 1, 22, css("--pressure"));
+      drawArrow(x, pistonY-70, 0, 1, 22, C.pressure);
       label(fmtF(S.fin), x, pistonY-86, { size:13 });
     } else {
       /* toy car load */
       const cy = pistonY-28;
-      ctx.fillStyle = css("--accent");
+      ctx.fillStyle = C["c-car"];
       roundRect(x-28, cy-16, 56, 22, 4); ctx.fill();
-      ctx.fillStyle = css("--text");
+      ctx.fillStyle = C.text;
       ctx.beginPath(); ctx.arc(x-16, cy+8, 6, 0, 7); ctx.arc(x+16, cy+8, 6, 0, 7); ctx.fill();
       label(fmtF(S.load), x, cy-28, { size:13 });
     }
   }
-  cyl(inX, inTop, inW, inH, inY, true);
-  cyl(outX, outTop, outW, outH, outY, false);
+  cyl(inX, inW, inY, true);
+  cyl(outX, outW, outY, false);
 
   /* three probes — ALL THE SAME VALUE. That equality IS Pascal. */
   const P = hydP();
-  const probes = [
-    { x:inX, y:floor-50, k:"1" },
-    { x:(inX+outX)/2, y:floor-14, k:"2" },
-    { x:outX, y:floor-50, k:"3" }
-  ];
-  probes.forEach(pr=>{
-    ctx.fillStyle = css("--panel");
+  [ { x:inX, y:floor-50, k:"1" }, { x:(inX+outX)/2, y:floor-14, k:"2" }, { x:outX, y:floor-50, k:"3" } ].forEach(pr=>{
+    ctx.fillStyle = C.field;
     ctx.beginPath(); ctx.arc(pr.x, pr.y, 8, 0, 7); ctx.fill();
-    ctx.strokeStyle = css("--good"); ctx.lineWidth=2; ctx.stroke();
-    label("P"+pr.k+" = "+fmtP(P), pr.x, pr.y-16, { size:12, color:css("--good") });
+    ctx.strokeStyle = C.good; ctx.lineWidth=2; ctx.stroke();
+    label("P"+pr.k+" = "+fmtP(P), pr.x, pr.y-16, { size:12, color:C.good });
   });
 
   /* pressure pulse travelling through the fluid */
   if(S.pulse < 1){
-    const pxp = lerp(inX, outX, S.pulse);
-    ctx.fillStyle = css("--pressure");
+    ctx.fillStyle = C.pressure;
     ctx.globalAlpha = 0.55;
-    ctx.beginPath(); ctx.arc(pxp, floor-14, 10, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(lerp(inX, outX, S.pulse), floor-14, 10, 0, 7); ctx.fill();
     ctx.globalAlpha = 1;
   }
 
   const ok = canLift();
   label(ok ? "F₂ = P × A₂ = "+fmtF(hydOutForce())+"  ≥  load" :
              "F₂ = "+fmtF(hydOutForce())+"  <  load  —  no lift",
-        450, 40, { size:15, color: ok? css("--good"): css("--warn") });
-  label("Δx₁ / Δx₂ = A₂ / A₁  =  "+(S.a2/S.a1).toFixed(1), 450, 62, { size:13, color:css("--text-2") });
+        CX, 130, { size:15, color: ok? C.good: C.warn });
+  label("Δx₁ / Δx₂ = A₂ / A₁  =  "+(S.a2/S.a1).toFixed(1), CX, 152, { size:13, color:C["text-2"] });
   /* both pistons must be seen to move */
-  ctx.strokeStyle = css("--accent"); ctx.lineWidth=2; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(inX+inW/2+8, inTop); ctx.lineTo(inX+inW/2+8, inY); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(outX-outW/2-8, outTop); ctx.lineTo(outX-outW/2-8, outY); ctx.stroke();
+  ctx.strokeStyle = C["c-accent"]; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(inX+inW/2+8, inRest); ctx.lineTo(inX+inW/2+8, inY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(outX-outW/2-8, outRest); ctx.lineTo(outX-outW/2-8, outY); ctx.stroke();
   ctx.setLineDash([]);
 }
 
 function drawMode4(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
   /* table */
-  ctx.fillStyle = css("--sand-dk");
-  ctx.fillRect(40, 400, 400, 16);
+  ctx.fillStyle = C["sand-dk"];
+  ctx.fillRect(210, 420, 260, 16);
   /* glass */
-  const gx=140, gy=220, gw=120, gh=180;
-  ctx.strokeStyle = css("--glass"); ctx.lineWidth=5;
+  const gx=260, gy=240, gw=120, gh=180;
+  ctx.strokeStyle = C.glass; ctx.lineWidth=5;
   ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy+gh); ctx.lineTo(gx+gw, gy+gh); ctx.lineTo(gx+gw, gy); ctx.stroke();
   const drinkTop = gy+70;
-  ctx.fillStyle = css("--water"); ctx.globalAlpha=0.4;
+  ctx.fillStyle = C.water; ctx.globalAlpha=0.4;
   ctx.fillRect(gx+4, drinkTop, gw-8, gy+gh-drinkTop-4);
   ctx.globalAlpha=1;
   /* air-pressure arrows on the OPEN surface — the push, not the suck */
-  const nArr = 5;
-  for(let i=0;i<nArr;i++){
-    const ax = gx+18 + i*(gw-36)/(nArr-1);
-    drawArrow(ax, drinkTop-38, 0, 1, 28, css("--pressure"));
+  for(let i=0;i<5;i++){
+    drawArrow(gx+18 + i*(gw-36)/4, drinkTop-38, 0, 1, 28, C.pressure);
   }
-  label("P_atm  PUSHES", gx+gw/2, drinkTop-52, { size:13, color:css("--pressure") });
+  label("P_atm  PUSHES", gx+gw/2, drinkTop-52, { size:13, color:C.pressure });
 
   /* straw */
   const sx = gx+gw/2+10, sw=16;
-  ctx.strokeStyle = css("--text-2"); ctx.lineWidth=3;
+  ctx.strokeStyle = C["text-2"]; ctx.lineWidth=3;
   ctx.strokeRect(sx, gy-90, sw, gh+90);
-  const risePx = clamp(S.strawH * 900, 0, 250);
+  const risePx = clamp(S.strawH * 900, 0, 226);         // liquid never rises past the straw top
   const strawLiquidTop = gy+gh-4 - 40 - risePx;
-  ctx.fillStyle = css("--water"); ctx.globalAlpha=0.7;
+  ctx.fillStyle = C.water; ctx.globalAlpha=0.7;
   ctx.fillRect(sx+2, strawLiquidTop, sw-4, (gy+gh-8) - strawLiquidTop);
   ctx.globalAlpha=1;
-  ctx.fillStyle = css("--panel-2");
+  ctx.fillStyle = C.field;
   ctx.beginPath(); ctx.ellipse(sx+sw/2, gy-96, 14, 8, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=1.5; ctx.stroke();
+  ctx.strokeStyle = C.text; ctx.lineWidth=1.5; ctx.stroke();
   label("sip  −"+Math.round(S.sip)+" Pa", sx+sw/2, gy-118, { size:12 });
-  label(T("nPush").slice(0, 42)+"…", 200, 36, { size:13, color:css("--text-2") });
 
   /* barometer */
-  const bx=620, by=80, bw=28, bh=340;
-  ctx.fillStyle = css("--water"); ctx.globalAlpha=0.25;
-  ctx.fillRect(bx-70, 400, 180, 28);
+  const bx=570, by=140, bw=28, bh=290;
+  ctx.fillStyle = C.water; ctx.globalAlpha=0.25;
+  ctx.fillRect(bx-70, 420, 180, 28);
   ctx.globalAlpha=1;
-  ctx.strokeStyle = css("--text"); ctx.lineWidth=3;
+  ctx.strokeStyle = C.text; ctx.lineWidth=3;
   ctx.strokeRect(bx, by, bw, bh);
   const colH = S.baroH * (bh-24);
-  ctx.fillStyle = css("--water"); ctx.globalAlpha=0.7;
+  ctx.fillStyle = C.water; ctx.globalAlpha=0.7;
   ctx.fillRect(bx+3, by+bh-6-colH, bw-6, colH);
   ctx.globalAlpha=1;
   label("barometer", bx+bw/2, by-16, { size:13 });
-  label("h ∝ P_atm", bx+bw/2+70, by+bh-colH, { align:"left", size:12, color:css("--water") });
+  label("h ∝ P_atm", bx-10, by+bh-6-colH, { align:"right", size:12, color:C.water });
   /* mountain vs sea */
-  ctx.fillStyle = css("--sand");
+  ctx.fillStyle = C.sand;
   ctx.beginPath();
   const mountain = S.alt / CONFIG.ALT_MAX;
-  ctx.moveTo(760, 410);
-  ctx.lineTo(800, 410 - 40 - mountain*160);
-  ctx.lineTo(860, 410);
+  ctx.moveTo(690, 430);
+  ctx.lineTo(730, 430 - 40 - mountain*160);
+  ctx.lineTo(770, 430);
   ctx.closePath(); ctx.fill();
-  label(S.alt<200? "sea level" : Math.round(S.alt)+" m", 820, 428, { size:12 });
+  label(S.alt<200? "sea level" : Math.round(S.alt)+" m", 730, 446, { size:12 });
 }
 
 function draw(){
   if(!S.view) compute();
-  ctx.setTransform(dpr()*scaleX, 0, 0, dpr()*scaleY, 0, 0);
-  ctx.clearRect(0,0,W,H);
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
   if(S.mode===1) drawMode1();
   else if(S.mode===2) drawMode2();
   else if(S.mode===3) drawMode3();
   else drawMode4();
 }
 
+const pc = el("pChart"), pctx = pc.getContext("2d"), CW = 204, CH = 74;
 function drawChart(){
-  const g = el("pChart"), gctx=g.getContext("2d");
-  const d=dpr(), w=g.clientWidth, h=132;
-  if(!w) return;
-  if(g.width!==Math.round(w*d)){ g.width=Math.round(w*d); g.height=Math.round(h*d); }
-  gctx.setTransform(d,0,0,d,0,0); gctx.clearRect(0,0,w,h);
-  const padL=46, padB=22, padT=10, padR=10;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  gctx.strokeStyle=css("--hairline"); gctx.lineWidth=1;
-  gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
-  gctx.fillStyle=css("--text-3"); gctx.font="12.5px "+css("--mono");
+  const ek = Math.min(2, devicePixelRatio||1) * scale;
+  const bw = Math.round(CW*ek), bh = Math.round(CH*ek);
+  if(pc.width !== bw || pc.height !== bh){ pc.width = bw; pc.height = bh; }
+  const g = pctx;
+  g.setTransform(ek,0,0,ek,0,0); g.clearRect(0,0,CW,CH);
+  const padL=46, padB=16, padT=8, padR=8;
+  const pw=CW-padL-padR, ph=CH-padT-padB;
+  g.strokeStyle=C["c-axis"]; g.lineWidth=1;
+  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
+  g.textBaseline="alphabetic";
   const v = S.view; if(!v) return;
   if(S.mode===1){
     /* P for each footprint at the CURRENT force — area, not force, spreads the bars. */
     const maxP = Math.max(v.P, ...FEET.map(f=>S.force/f.A), 1);
-    const items = FEET;
-    const bw = Math.max(6, pw/items.length - 4);
-    items.forEach((f,i)=>{
-      const p = S.force / f.A;
-      const bh = (p/maxP)*ph;
-      const x = padL + i*(pw/items.length) + 2;
-      gctx.fillStyle = f.id===S.foot && !S.free ? css("--pressure") : css("--accent");
-      gctx.globalAlpha = f.id===S.foot && !S.free ? 1 : 0.35;
-      gctx.fillRect(x, padT+ph-bh, bw, bh);
-      gctx.globalAlpha = 1;
+    const bw2 = Math.max(6, pw/FEET.length - 4);
+    FEET.forEach((f,i)=>{
+      const hgt = (S.force/f.A/maxP)*ph;
+      const x = padL + i*(pw/FEET.length) + 2;
+      const on = f.id===S.foot && !S.free;
+      g.fillStyle = on ? C.pressure : C["c-accent"];
+      g.globalAlpha = on ? 1 : 0.35;
+      g.fillRect(x, padT+ph-hgt, bw2, hgt);
+      g.globalAlpha = 1;
     });
-    gctx.fillStyle=css("--text"); gctx.textAlign="center";
-    gctx.font="11px "+css("--font");
-    gctx.fillText("P at this F, each footprint", padL+pw/2, padT+ph+16);
-    gctx.textAlign="right"; gctx.fillStyle=css("--text-3"); gctx.font="12px "+css("--mono");
-    gctx.fillText(fmtP(maxP), padL-4, padT+10);
+    g.fillStyle=C.text; g.textAlign="center"; g.font="10px Arial, sans-serif";
+    g.fillText("P at this F, each footprint", padL+pw/2, padT+ph+12);
+    g.textAlign="right"; g.fillStyle=C["c-muted"];
+    g.fillText(fmtP(maxP), padL-4, padT+8);
   } else if(S.mode===2){
     const maxH = CONFIG.TANK_H, maxP = liquidP(maxH);
-    gctx.strokeStyle=css("--water"); gctx.lineWidth=2.4;
-    gctx.beginPath();
+    g.strokeStyle=C.water; g.lineWidth=2.4;
+    g.beginPath();
     for(let i=0;i<=20;i++){
-      const hh = maxH*i/20, p = liquidP(hh);
-      const x = padL + (hh/maxH)*pw, y = padT+ph - (p/maxP)*ph;
-      if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
+      const hh = maxH*i/20;
+      const x = padL + (hh/maxH)*pw, y = padT+ph - (liquidP(hh)/maxP)*ph;
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
     }
-    gctx.stroke();
-    const hNow = v.extra.h||0;
-    const x = padL + (hNow/maxH)*pw, y = padT+ph - (v.P/maxP)*ph;
-    gctx.fillStyle=css("--pressure");
-    gctx.beginPath(); gctx.arc(x,y,5,0,7); gctx.fill();
-    gctx.fillStyle=css("--text-3"); gctx.textAlign="center";
-    gctx.fillText("depth →", padL+pw/2, padT+ph+16);
-    gctx.textAlign="right"; gctx.fillText("P", padL-6, padT+10);
+    g.stroke();
+    const x = padL + ((v.extra.h||0)/maxH)*pw, y = padT+ph - (v.P/maxP)*ph;
+    g.fillStyle=C.pressure;
+    g.beginPath(); g.arc(x,y,4,0,7); g.fill();
+    g.fillStyle=C["c-muted"]; g.textAlign="center"; g.font="10px Arial, sans-serif";
+    g.fillText("depth →", padL+pw/2, padT+ph+12);
+    g.textAlign="right"; g.fillText("P", padL-6, padT+8);
   } else if(S.mode===3){
-    const p = v.P, max = Math.max(p, 1);
-    const labs = ["P1 in","P2 pipe","P3 out"];
-    labs.forEach((lb,i)=>{
-      const bh = (p/max)*ph*0.92;
-      const x = padL + pw*(0.12+i*0.3);
-      gctx.fillStyle = css("--good");
-      gctx.fillRect(x, padT+ph-bh, 36, bh);
-      gctx.fillStyle=css("--text"); gctx.textAlign="center"; gctx.font="11px "+css("--font");
-      gctx.fillText(lb, x+18, padT+ph+16);
+    const p = v.P;
+    ["P1 in","P2 pipe","P3 out"].forEach((lb,i)=>{
+      const hgt = ph*0.92;
+      const x = padL + pw*(0.06+i*0.33);
+      g.fillStyle = C.good;
+      g.fillRect(x, padT+ph-hgt, 34, hgt);
+      g.fillStyle=C.text; g.textAlign="center"; g.font="10px Arial, sans-serif";
+      g.fillText(lb, x+17, padT+ph+12);
     });
-    gctx.textAlign="right"; gctx.fillStyle=css("--text-3"); gctx.font="12px "+css("--mono");
-    gctx.fillText(fmtP(p), padL-4, padT+10);
+    g.textAlign="right"; g.fillStyle=C["c-muted"];
+    g.fillText(fmtP(p), padL-4, padT+8);
   } else {
     const maxA = CONFIG.ALT_MAX;
-    gctx.strokeStyle=css("--pressure"); gctx.lineWidth=2.4;
-    gctx.beginPath();
+    g.strokeStyle=C.pressure; g.lineWidth=2.4;
+    g.beginPath();
     for(let i=0;i<=20;i++){
       const z = maxA*i/20;
-      const p = CONFIG.PATM * Math.exp(-z/CONFIG.SCALE_H);
       const x = padL + (z/maxA)*pw;
-      const y = padT+ph - (p/CONFIG.PATM)*ph;
-      if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
+      const y = padT+ph - Math.exp(-z/CONFIG.SCALE_H)*ph;
+      if(i===0) g.moveTo(x,y); else g.lineTo(x,y);
     }
-    gctx.stroke();
-    const x = padL + (S.alt/maxA)*pw;
-    const y = padT+ph - (atmP()/CONFIG.PATM)*ph;
-    gctx.fillStyle=css("--accent");
-    gctx.beginPath(); gctx.arc(x,y,5,0,7); gctx.fill();
-    gctx.fillStyle=css("--text-3"); gctx.textAlign="center";
-    gctx.fillText("altitude →", padL+pw/2, padT+ph+16);
+    g.stroke();
+    g.fillStyle=C["c-accent"];
+    g.beginPath(); g.arc(padL + (S.alt/maxA)*pw, padT+ph - (atmP()/CONFIG.PATM)*ph, 4, 0, 7); g.fill();
+    g.fillStyle=C["c-muted"]; g.textAlign="center"; g.font="10px Arial, sans-serif";
+    g.fillText("altitude →", padL+pw/2, padT+ph+12);
   }
 }
 
+function readouts(){
+  el("playBtn").innerHTML = S.running
+    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled = S.running;
+}
+
 /* ======================================================================
-   6. CONTROLS
+   CONTROLS
    ====================================================================== */
 function formulaHTML(F,A,P){
   const aStr = fmtA(A);
@@ -1508,141 +1293,88 @@ function formulaHTML(F,A,P){
   return "P = <b>"+fmtF(F)+"</b> ÷ <b>"+shown+"</b> = <span class='eq'>"+fmtP(P)+"</span>";
 }
 
-function sync(){
-  if(!S.view) compute();
-  const v = S.view;
-  el("rF").textContent = fmtF(v.F);
-  el("rA").textContent = fmtA(v.A);
-  el("rP").textContent = fmtP(v.P);
-  el("rP").style.color = v.P > 2e5 ? "var(--crit)" : "";
-  el("formula").innerHTML = formulaHTML(v.F, v.A, v.P);
-  el("narr").textContent = T(v.note);
-  let extra = "";
-  if(S.mode===1) extra = T("extra1")+"  "+fmtM(S.sink);
-  if(S.mode===2) extra = T("extra2").replace("{h}", (v.extra.h||0).toFixed(2)).replace("{p}", fmtP(v.P));
-  if(S.mode===3) extra = T("extra3").replace("{a1}", fmtA(S.a1)).replace("{a2}", fmtA(S.a2)).replace("{r}", (S.a2/S.a1).toFixed(1));
-  if(S.mode===4) extra = T("extra4").replace("{z}", Math.round(S.alt)).replace("{c}", (S.baroH*100).toFixed(0)+"%");
-  el("extraRead").innerHTML = extra;
-  const notes = ["graph1","graph2","graph3","graph4"];
-  el("tGraphNote").textContent = T(notes[S.mode-1]);
-  drawChart();
-  const fv=el("vForce"); if(fv) fv.textContent = fmtF(S.force);
-  const sip=el("vSip"); if(sip) sip.textContent = Math.round(S.sip)+" Pa";
-  const alt=el("vAlt"); if(alt) alt.textContent = Math.round(S.alt)+" m";
-  const a1=el("vA1"); if(a1) a1.textContent = fmtA(S.a1);
-  const a2=el("vA2"); if(a2) a2.textContent = fmtA(S.a2);
-  const ld=el("vLoad"); if(ld) ld.textContent = fmtF(S.load);
-  const fi=el("vFin"); if(fi) fi.textContent = fmtF(S.fin);
-}
+/* Sliders for each experiment. Areas slide in cm² (whole numbers), the model keeps m². */
+const SL = {
+  force:{ key:"force", min:CONFIG.FORCE_MIN, max:CONFIG.FORCE_MAX, inc:1, cls:"red",
+          get:()=>S.force, set:v=>{ S.force=v; }, fmt:()=>fmtF(S.force) },
+  fin:  { key:"fin", min:CONFIG.FIN_MIN, max:CONFIG.FIN_MAX, inc:5, cls:"red",
+          get:()=>Math.round(S.fin), set:v=>{ S.fin=v; S.pulse=0; }, fmt:()=>fmtF(S.fin) },
+  a1:   { key:"a1", min:Math.round(CONFIG.A1_MIN*1e4), max:Math.round(CONFIG.A1_MAX*1e4), inc:1, cls:"cyan",
+          get:()=>Math.round(S.a1*1e4), set:v=>{ S.a1=clamp(v/1e4, CONFIG.A1_MIN, CONFIG.A1_MAX); S.pulse=0; }, fmt:()=>fmtA(S.a1) },
+  a2:   { key:"a2", min:Math.round(CONFIG.A2_MIN*1e4), max:Math.round(CONFIG.A2_MAX*1e4), inc:10, cls:"cyan",
+          get:()=>Math.round(S.a2*1e4), set:v=>{ S.a2=clamp(v/1e4, CONFIG.A2_MIN, CONFIG.A2_MAX); S.pulse=0; }, fmt:()=>fmtA(S.a2) },
+  load: { key:"load", min:CONFIG.LOAD_MIN, max:CONFIG.LOAD_MAX, inc:20,
+          get:()=>S.load, set:v=>{ S.load=v; }, fmt:()=>fmtF(S.load) },
+  sip:  { key:"sip", min:0, max:CONFIG.SIP_MAX, inc:200, cls:"red",
+          get:()=>Math.round(S.sip), set:v=>{ S.sip=v; }, fmt:()=>Math.round(S.sip)+" Pa" },
+  alt:  { key:"alt", min:0, max:CONFIG.ALT_MAX, inc:100, cls:"cyan",
+          get:()=>Math.round(S.alt), set:v=>{ S.alt=v; }, fmt:()=>Math.round(S.alt)+" m" }
+};
+const MODE_SL = { 1:["force"], 2:[], 3:["fin","a1","a2","load"], 4:["sip","alt"] };
 
-function setMode(m){
-  S.mode=m;
-  S.samples=[];
-  S.pulse=0;
-  buildModeOpts(); buildExtra(); buildWorld(); compute(); sync(); renderGuide();
-  document.querySelectorAll("#modeTray .btn").forEach((b,i)=> b.setAttribute("aria-pressed", String(i+1===m)));
+function sliderCtl(id){
+  const c = SL[id];
+  return `<div class="ctl">
+    <div class="between"><h3 id="h_${id}">${T(c.key)}</h3><span class="vbox" id="o_${id}" dir="ltr"></span></div>
+    <div class="ends arrows" dir="ltr"><span>${c.min}</span><span>${c.max}</span></div>
+    <div class="row" dir="ltr"><button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="− ${T(c.key)}">◀</button>
+      <input type="range" id="s_${id}" class="${c.cls||""}" min="${c.min}" max="${c.max}" step="1" aria-labelledby="h_${id}">
+      <button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+ ${T(c.key)}">▶</button></div></div>`;
 }
+const after = () => { compute(); sync(); checkGuide(); };
 
-function buildModeTray(){
-  const host=el("modeTray"); host.innerHTML="";
-  [["m1",1],["m2",2],["m3",3],["m4",4]].forEach(([k,m])=>{
-    const b=document.createElement("button");
-    b.className="btn btn--ghost btn--sm"; b.type="button";
-    b.textContent=T(k); b.setAttribute("aria-pressed", String(S.mode===m));
-    b.setAttribute("role","tab");
-    b.addEventListener("click", ()=>setMode(m));
-    host.appendChild(b);
+function buildCtl(){
+  const host = el("ctlPanel");
+  let h = MODE_SL[S.mode].map(sliderCtl).join("");
+  if(S.mode===1) h += `<label class="chk ctl"><input type="checkbox" id="cFree"><span>${T("fpFree")}</span></label>`;
+  if(S.mode===2) h += `<div class="ctl" role="radiogroup" aria-labelledby="hShape"><h3 id="hShape">${T("shape")}</h3>
+      <label class="chk"><input type="radio" name="shape" value="0"><span>${T("shapeN")}</span></label>
+      <label class="chk"><input type="radio" name="shape" value="1"><span>${T("shapeW")}</span></label></div>
+    <div class="ctl"><h3 id="hPred">${T("predQ")}</h3><div class="pred" role="group" aria-labelledby="hPred">
+      <button type="button" data-p="t">${T("predT")}</button>
+      <button type="button" data-p="m">${T("predM")}</button>
+      <button type="button" data-p="b">${T("predB")}</button></div></div>
+    <p class="note tx">${T("plugHint")}</p>`;
+  host.innerHTML = h;
+  for(const id of MODE_SL[S.mode]){
+    const s = el("s_"+id);
+    s.addEventListener("input", ()=>{ SL[id].set(Number(s.value)); after(); });
+  }
+  host.querySelectorAll(".arrowbtn[data-for]").forEach(b=>b.addEventListener("click", ()=>{
+    const c = SL[b.dataset.for];
+    c.set(clamp(c.get() + Number(b.dataset.d)*c.inc, c.min, c.max)); after();
+  }));
+  const cf = el("cFree");
+  if(cf) cf.addEventListener("change", ()=>{ S.free = cf.checked; after(); });
+  host.querySelectorAll("input[name=shape]").forEach(r=>r.addEventListener("change", ()=>{
+    S.wide = r.value==="1";
+    const g = tankGeom();
+    S.tgt.probe = null; S.probe.x = clamp(S.probe.x, g.left+6, g.right+10);
+    after();
+  }));
+  host.querySelectorAll(".pred button").forEach(b=>b.addEventListener("click", ()=>{ S.pred = b.dataset.p; after(); }));
+}
+function paintPred(){
+  document.querySelectorAll(".pred button").forEach(b=>{
+    const p = b.dataset.p;
+    b.setAttribute("aria-pressed", String(S.pred===p));
+    b.classList.toggle("ok", !!S.pred && p==="b");
+    b.classList.toggle("no", !!S.pred && p===S.pred && p!=="b");
   });
 }
 
-function buildModeOpts(){
-  const host=el("modeOpts"); host.innerHTML="";
-  const add = (label, pressed, fn)=>{
-    const b=document.createElement("button");
-    b.type="button"; b.textContent=label; b.setAttribute("aria-pressed", String(pressed));
-    b.addEventListener("click", fn); host.appendChild(b);
-  };
-  add(T("unitM"), !S.unitCm, ()=>{ S.unitCm=false; buildModeOpts(); sync(); });
-  add(T("unitCm"), S.unitCm, ()=>{ S.unitCm=true; buildModeOpts(); sync(); });
-  if(S.mode===1){
-    add(T("fpFree"), S.free, ()=>{ S.free=!S.free; buildWorld(); compute(); sync(); checkGuide(); });
-  }
-  if(S.mode===2){
-    add(T("shapeN"), !S.wide, ()=>{ S.wide=false; compute(); sync(); checkGuide(); });
-    add(T("shapeW"), S.wide, ()=>{ S.wide=true; compute(); sync(); checkGuide(); });
-  }
-}
-
-function buildExtra(){
-  const host=el("extraCtrls"); host.innerHTML="";
-  if(S.mode===1){
-    host.innerHTML = `<div class="row"><span>${T("force")}</span>
-      <input type="range" id="rngF" min="${CONFIG.FORCE_MIN}" max="${CONFIG.FORCE_MAX}" step="1" value="${S.force}" style="flex:1" aria-label="${T("force")}">
-      <span class="val" id="vForce">${fmtF(S.force)}</span></div>`;
-    el("rngF").addEventListener("input", e=>{
-      S.force=+e.target.value; compute(); sync(); checkGuide();
-    });
-  }
-  if(S.mode===2){
-    host.innerHTML = `<p class="pred-q" style="font-weight:700;margin:8px 0 4px">${T("predQ")}</p>
-      <div class="pred" id="predBox">
-        <button type="button" data-p="t">${T("predT")}</button>
-        <button type="button" data-p="m">${T("predM")}</button>
-        <button type="button" data-p="b">${T("predB")}</button>
-      </div>
-      <p class="graph-note">${LANG==="en"?"Click a plug on the tank wall to pull it.":"ٹینک کی دیوار پر ڈاٹ دبا کر سوراخ کھولیں۔"}</p>`;
-    host.querySelectorAll("#predBox button").forEach(b=>{
-      if(S.pred===b.dataset.p) b.setAttribute("aria-pressed","true");
-      if(S.pred){ b.classList.toggle("ok", b.dataset.p==="b"); b.classList.toggle("no", S.pred && b.dataset.p===S.pred && S.pred!=="b"); }
-      b.addEventListener("click", ()=>{
-        S.pred=b.dataset.p; buildExtra(); compute(); sync(); checkGuide();
-      });
-    });
-  }
-  if(S.mode===3){
-    host.innerHTML = `
-      <div class="row"><span>${T("fin")}</span>
-        <input type="range" id="rngFin" min="${CONFIG.FIN_MIN}" max="${CONFIG.FIN_MAX}" value="${S.fin}" style="flex:1">
-        <span class="val" id="vFin">${fmtF(S.fin)}</span></div>
-      <div class="row"><span>${T("a1")}</span>
-        <input type="range" id="rngA1" min="4" max="80" value="${Math.round(S.a1*10000)}" style="flex:1">
-        <span class="val" id="vA1">${fmtA(S.a1)}</span></div>
-      <div class="row"><span>${T("a2")}</span>
-        <input type="range" id="rngA2" min="40" max="800" value="${Math.round(S.a2*10000)}" style="flex:1">
-        <span class="val" id="vA2">${fmtA(S.a2)}</span></div>
-      <div class="row"><span>${T("load")}</span>
-        <input type="range" id="rngLoad" min="${CONFIG.LOAD_MIN}" max="${CONFIG.LOAD_MAX}" value="${S.load}" style="flex:1">
-        <span class="val" id="vLoad">${fmtF(S.load)}</span></div>`;
-    el("rngFin").addEventListener("input", e=>{ S.fin=+e.target.value; S.pulse=0; compute(); sync(); checkGuide(); });
-    el("rngA1").addEventListener("input", e=>{ S.a1=clamp(+e.target.value/10000, CONFIG.A1_MIN, CONFIG.A1_MAX); S.pulse=0; compute(); sync(); checkGuide(); });
-    el("rngA2").addEventListener("input", e=>{ S.a2=clamp(+e.target.value/10000, CONFIG.A2_MIN, CONFIG.A2_MAX); S.pulse=0; compute(); sync(); checkGuide(); });
-    el("rngLoad").addEventListener("input", e=>{ S.load=+e.target.value; compute(); sync(); checkGuide(); });
-  }
-  if(S.mode===4){
-    host.innerHTML = `
-      <div class="row"><span>${T("sip")}</span>
-        <input type="range" id="rngSip" min="0" max="${CONFIG.SIP_MAX}" value="${S.sip}" style="flex:1">
-        <span class="val" id="vSip">${Math.round(S.sip)} Pa</span></div>
-      <div class="row"><span>${T("alt")}</span>
-        <input type="range" id="rngAlt" min="0" max="${CONFIG.ALT_MAX}" value="${S.alt}" style="flex:1">
-        <span class="val" id="vAlt">${Math.round(S.alt)} m</span></div>`;
-    el("rngSip").addEventListener("input", e=>{ S.sip=+e.target.value; compute(); sync(); checkGuide(); });
-    el("rngAlt").addEventListener("input", e=>{ S.alt=+e.target.value; compute(); sync(); checkGuide(); });
-  }
-}
-
 const ICONS = {
-  board:'<svg width="28" height="28" viewBox="0 0 28 28"><rect x="3" y="11" width="22" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  shoe:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 16h12c4 0 8 2 8 4H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  stiletto:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 14h10l2 8M16 14l6 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  camel:'<svg width="28" height="28" viewBox="0 0 28 28"><ellipse cx="9" cy="16" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="19" cy="16" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  bknife:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 16h14l6-4v8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  sknife:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 15h12L26 8v4L16 18H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  bnail:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M12 4h4v14l-2 6-2-6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  snail:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M13 4h2v16l-1 6-1-6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  car:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M4 16h20l-2-6H8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="18" r="2" fill="currentColor"/><circle cx="19" cy="18" r="2" fill="currentColor"/></svg>',
-  brakes:'<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 8v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
-  chair:'<svg width="28" height="28" viewBox="0 0 28 28"><path d="M8 6h10v8H8zM10 14v8M16 14v8M7 18h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+  board:'<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="11" width="22" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  shoe:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 16h12c4 0 8 2 8 4H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  stiletto:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 14h10l2 8M16 14l6 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  camel:'<svg viewBox="0 0 28 28" aria-hidden="true"><ellipse cx="9" cy="16" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="19" cy="16" rx="6" ry="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  bknife:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 16h14l6-4v8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  sknife:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 15h12L26 8v4L16 18H4z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  bnail:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M12 4h4v14l-2 6-2-6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  snail:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M13 4h2v16l-1 6-1-6z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  car:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 16h20l-2-6H8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="18" r="2" fill="currentColor"/><circle cx="19" cy="18" r="2" fill="currentColor"/></svg>',
+  brakes:'<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 8v6l4 2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  chair:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M8 6h10v8H8zM10 14v8M16 14v8M7 18h12" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 };
 
 function setFoot(id){
@@ -1653,7 +1385,7 @@ function setFoot(id){
     if(id===widestId()) memo.wide=true;
     if(id===narrowestId()) memo.narrow=true;
   }
-  buildWorld(); buildModeOpts(); compute(); sync(); checkGuide();
+  after();
 }
 
 function loadPreset(id){
@@ -1661,117 +1393,166 @@ function loadPreset(id){
   if(id==="car"){ S.a1=0.0008; S.a2=0.04; S.fin=80; S.load=1200; }
   else if(id==="brakes"){ S.a1=0.0005; S.a2=0.012; S.fin=60; S.load=900; }
   else if(id==="chair"){ S.a1=0.002; S.a2=0.016; S.fin=70; S.load=350; }
-  setMode(3);
+  if(S.mode!==3) setMode(3); else after();
 }
 
 function buildWorld(){
-  const host=el("world"); host.innerHTML="";
-  if(S.mode===1){
-    FEET.forEach(f=>{
-      const b=document.createElement("button");
-      b.className="wbtn"; b.type="button";
-      b.setAttribute("aria-pressed", String(!S.free && S.foot===f.id));
-      b.innerHTML = (ICONS[f.id]||"") + `<span>${T(f.key)}</span>`;
-      b.addEventListener("click", ()=>setFoot(f.id));
-      host.appendChild(b);
-    });
-  } else if(S.mode===3){
-    [["car","car"],["brakes","brakes"],["chair","chair"]].forEach(([id,k])=>{
-      const b=document.createElement("button");
-      b.className="wbtn"; b.type="button";
-      b.setAttribute("aria-pressed", String(S.preset===id));
-      b.innerHTML = ICONS[id] + `<span>${T(k)}</span>`;
-      b.addEventListener("click", ()=>loadPreset(id));
-      host.appendChild(b);
-    });
+  const host = el("worldPanel");
+  if(S.mode===1 || S.mode===3){
+    const items = S.mode===1 ? FEET.map(f=>[f.id, f.key]) : [["car","car"],["brakes","brakes"],["chair","chair"]];
+    host.innerHTML = `<h3 id="hWorld">${T("world")}</h3><div class="wgrid" role="group" aria-labelledby="hWorld">`
+      + items.map(([id,k])=>`<button type="button" class="wbtn" data-w="${id}">${ICONS[id]}<span>${T(k)}</span></button>`).join("") + `</div>`;
+    host.querySelectorAll(".wbtn").forEach(b=>b.addEventListener("click", ()=> S.mode===1 ? setFoot(b.dataset.w) : loadPreset(b.dataset.w)));
   } else {
-    host.innerHTML = `<p class="graph-note" style="grid-column:1/-1">${S.mode===2? (LANG==="en"?"Pull the three plugs. Drag the probe to any wall, including under the cork.":"تینوں ڈاٹ کھولیں۔ پروب کو کسی بھی دیوار پر گھسیٹیں، کارک کے نیچے بھی۔") : (LANG==="en"?"Sip lowers P inside the straw. Altitude lowers the barometer column.":"چوسنے سے نلکی کے اندر P کم۔ اونچائی سے بیرومیٹر کا ستون گرتا ہے۔")}</p>`;
+    host.innerHTML = `<h3>${T("tryThis")}</h3><p class="note tx">${T(S.mode===2 ? "noteTank" : "noteAtm")}</p>`;
   }
+  paintWorld();
+}
+function paintWorld(){
+  document.querySelectorAll("#worldPanel .wbtn").forEach(b=>b.setAttribute("aria-pressed",
+    String(S.mode===1 ? (!S.free && S.foot===b.dataset.w) : S.preset===b.dataset.w)));
 }
 
-/* pointer */
-canvas.addEventListener("pointerdown", e=>{
+function buildTabs(){
+  el("tabs").innerHTML = [1,2,3,4].map(m=>`<button type="button" class="mbtn" data-m="${m}">${T("m"+m)}</button>`).join("");
+  el("tabs").setAttribute("aria-label", T("modes"));
+  paintTabs();
+}
+function paintTabs(){ document.querySelectorAll("#tabs .mbtn").forEach(b=>b.setAttribute("aria-pressed", String(Number(b.dataset.m)===S.mode))); }
+el("tabs").addEventListener("click", e=>{ const b = e.target.closest("[data-m]"); if(b && Number(b.dataset.m)!==S.mode) setMode(Number(b.dataset.m)); });
+
+function fixDir(){
+  const d = LANG==="ur" ? "rtl" : "ltr";
+  document.querySelectorAll(".tx").forEach(n=>{ n.dir = d; });
+}
+
+function setMode(m){
+  S.mode=m;
+  S.samples=[];
+  S.pulse=0;
+  S.tgt={};
+  buildCtl(); buildWorld(); paintTabs(); fixDir(); compute(); sync(); renderGuide();
+}
+
+/* Push state into every control, so Reset and "Show me" never leave a slider lying. */
+function sync(){
+  const v = S.view || compute();
+  setText("rF", fmtF(v.F));
+  setText("rA", fmtA(v.A));
+  setText("rP", fmtP(v.P));
+  el("rP").style.color = v.P > 2e5 ? "var(--crit)" : "";
+  setHTML("formula", formulaHTML(v.F, v.A, v.P));
+  let extra = "";
+  if(S.mode===1) extra = T("extra1")+"  "+iso(fmtM(S.sink));
+  if(S.mode===2) extra = T("extra2", { h:iso((v.extra.h||0).toFixed(2)), p:iso(fmtP(v.P)) });
+  if(S.mode===3) extra = T("extra3", { a1:iso(fmtA(S.a1)), a2:iso(fmtA(S.a2)), r:iso((S.a2/S.a1).toFixed(1)) });
+  if(S.mode===4) extra = T("extra4", { z:iso(Math.round(S.alt)), c:iso((S.baroH*100).toFixed(0)+"%") });
+  setText("extraRead", extra);
+  setText("narr", T(v.note));
+  setText("gNote", T("graph"+S.mode));
+  for(const id of MODE_SL[S.mode]){
+    const c = SL[id], s = el("s_"+id); if(!s) continue;
+    if(Number(s.value) !== c.get()) s.value = c.get();
+    setText("o_"+id, c.fmt());
+  }
+  el("uM").checked = !S.unitCm; el("uCm").checked = S.unitCm;
+  const cf = el("cFree"); if(cf) cf.checked = S.free;
+  document.querySelectorAll("input[name=shape]").forEach(r=>{ r.checked = (r.value==="1")===S.wide; });
+  paintPred(); paintWorld();
+  el("cGraph").checked = S.graph; el("gBody").hidden = !S.graph;
+  if(S.graph) drawChart();
+  el("spdN").checked = !S.slow; el("spdS").checked = S.slow;
+  readouts();
+}
+
+el("uM").addEventListener("change", ()=>{ S.unitCm=false; sync(); });
+el("uCm").addEventListener("change", ()=>{ S.unitCm=true; sync(); });
+el("cGraph").addEventListener("change", e=>{ S.graph=e.target.checked; sync(); });
+el("playBtn").addEventListener("click", ()=>{ S.running=!S.running; readouts(); });
+el("stepBtn").addEventListener("click", ()=>{ advance(0.25); after(); });
+el("spdN").addEventListener("change", ()=>{ S.slow=false; });
+el("spdS").addEventListener("change", ()=>{ S.slow=true; });
+el("resetBtn").addEventListener("click", ()=>{ S = seed(); setMode(1); });
+
+/* Dragging on the stage */
+function worldPtr(e){
+  const r = stage.getBoundingClientRect();
+  return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
+}
+stage.addEventListener("pointerdown", e=>{
   const p = worldPtr(e);
-  canvas.setPointerCapture(e.pointerId);
+  drag.kind = null;
   if(S.mode===1){
-    if(S.free){
-      const rw = S.freeW*700, cx=S.blockX, ySurf=310+S.sink*CONFIG.PX_PER_M;
-      if(Math.hypot(p.x-(cx+rw/2), p.y-(ySurf-3))<22){ drag.kind="corner"; return; }
-    }
-    if(Math.abs(p.x-S.blockX)<80 && p.y>200 && p.y<360){ drag.kind="block"; drag.dx=p.x-S.blockX; return; }
+    const ySurf = SAND.top + S.sink*CONFIG.PX_PER_M;
+    if(S.free && Math.hypot(p.x-(S.blockX+S.freeW*350), p.y-(ySurf-3)) < 22) drag.kind="corner";
+    else if(Math.abs(p.x-S.blockX)<80 && p.y>190 && p.y<ySurf+12){ drag.kind="block"; drag.dx=p.x-S.blockX; }
   }
   if(S.mode===2){
     const g=tankGeom();
-    CONFIG.HOLE_FRACS.forEach((f,i)=>{
-      const y=g.waterTop+f*CONFIG.TANK_H*g.pxPerM;
-      if(Math.hypot(p.x-g.right, p.y-y)<16){ S.holes[i]=!S.holes[i]; compute(); sync(); checkGuide(); }
-    });
-    if(Math.hypot(p.x-S.probe.x, p.y-S.probe.y)<28){ drag.kind="probe"; return; }
+    for(let i=0;i<3;i++){
+      const y=g.waterTop+CONFIG.HOLE_FRACS[i]*CONFIG.TANK_H*g.pxPerM;
+      if(Math.hypot(p.x-g.right, p.y-y)<16){ S.holes[i]=!S.holes[i]; after(); return; }
+    }
     const ck=corkRect(g);
-    if(p.x>ck.x && p.x<ck.x+ck.w && p.y>ck.y-8 && p.y<ck.y+ck.h+8){ drag.kind="cork"; drag.dx=p.x-S.corkX; return; }
-    if(p.x>g.left && p.x<g.right && p.y>g.waterTop && p.y<g.bot){ drag.kind="probe"; S.probe={x:p.x,y:p.y}; }
+    if(Math.hypot(p.x-S.probe.x, p.y-S.probe.y)<28) drag.kind="probe";
+    else if(p.x>ck.x && p.x<ck.x+ck.w && p.y>ck.y-8 && p.y<ck.y+ck.h+8){ drag.kind="cork"; drag.dx=p.x-S.corkX; }
+    else if(p.x>g.left && p.x<g.right && p.y>g.waterTop && p.y<g.bot){ drag.kind="probe"; S.tgt.probe={ x:p.x, y:p.y }; }
   }
-  if(S.mode===3){
-    drag.kind="fin";
-  }
+  if(S.mode===3) drag.kind="fin";
+  if(drag.kind){ stage.setPointerCapture(e.pointerId); stage.style.cursor="grabbing"; }
 });
-canvas.addEventListener("pointermove", e=>{
+stage.addEventListener("pointermove", e=>{
   if(!drag.kind) return;
   const p = worldPtr(e);
-  if(drag.kind==="block"){ S.blockX = clamp(p.x-drag.dx, 120, 780); }
+  if(drag.kind==="block") S.tgt.blockX = clamp(p.x-drag.dx, 330, 650);
   if(drag.kind==="corner"){
     S.freeW = clamp((p.x - S.blockX)*2/700, 0.01, 0.22);
     S.freeH = clamp(S.freeW*0.65, 0.008, 0.16);
   }
   if(drag.kind==="probe"){
     const g=tankGeom();
-    S.probe.x = clamp(p.x, g.left+6, g.right+10);
-    S.probe.y = clamp(p.y, g.waterTop-10, g.bot-6);
+    S.tgt.probe = { x:clamp(p.x, g.left+6, g.right+10), y:clamp(p.y, g.waterTop-10, g.bot-6) };
   }
-  if(drag.kind==="cork"){ S.corkX = clamp(p.x-drag.dx, tankGeom().left+40, tankGeom().right-40); }
+  if(drag.kind==="cork"){ const g=tankGeom(); S.tgt.corkX = clamp(p.x-drag.dx, g.left+40, g.right-40); }
   if(drag.kind==="fin"){
-    S.fin = clamp(CONFIG.FIN_MAX - (p.y-80)*0.7, CONFIG.FIN_MIN, CONFIG.FIN_MAX);
+    S.fin = clamp(CONFIG.FIN_MAX - (p.y-130)*0.7, CONFIG.FIN_MIN, CONFIG.FIN_MAX);
     S.pulse=0;
   }
-  compute(); sync(); checkGuide();
+  after();
 });
-canvas.addEventListener("pointerup", ()=>{ drag.kind=null; });
-canvas.addEventListener("pointercancel", ()=>{ drag.kind=null; });
+function endDrag(){ drag.kind=null; stage.style.cursor=""; }
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
 
-canvas.addEventListener("keydown", e=>{
+stage.addEventListener("keydown", e=>{
   const stepN = e.shiftKey ? 12 : 4;
+  const arrow = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
+  if(e.key===" "){ e.preventDefault(); S.running=!S.running; readouts(); return; }
   if(S.mode===1){
-    if(e.key==="ArrowLeft"){ S.blockX=clamp(S.blockX-stepN,120,780); e.preventDefault(); }
-    if(e.key==="ArrowRight"){ S.blockX=clamp(S.blockX+stepN,120,780); e.preventDefault(); }
-    if(S.free && (e.key==="ArrowUp"||e.key==="ArrowDown")){
-      S.freeW = clamp(S.freeW + (e.key==="ArrowUp"?0.008:-0.008), 0.01, 0.22);
-      e.preventDefault();
-    }
+    if(arrow && arrow[0]){ S.tgt.blockX = clamp((S.tgt.blockX ?? S.blockX) + arrow[0]*stepN, 330, 650); e.preventDefault(); }
+    if(S.free && arrow && arrow[1]){ S.freeW = clamp(S.freeW - arrow[1]*0.008, 0.01, 0.22); e.preventDefault(); }
   }
   if(S.mode===2){
-    if(e.key==="ArrowLeft"){ S.probe.x-=stepN; e.preventDefault(); }
-    if(e.key==="ArrowRight"){ S.probe.x+=stepN; e.preventDefault(); }
-    if(e.key==="ArrowUp"){ S.probe.y-=stepN; e.preventDefault(); }
-    if(e.key==="ArrowDown"){ S.probe.y+=stepN; e.preventDefault(); }
+    if(arrow){
+      const g=tankGeom(), from = S.tgt.probe || S.probe;
+      S.tgt.probe = { x:clamp(from.x+arrow[0]*stepN, g.left+6, g.right+10), y:clamp(from.y+arrow[1]*stepN, g.waterTop-10, g.bot-6) };
+      e.preventDefault();
+    }
     if(e.key==="1") S.holes[0]=!S.holes[0];
     if(e.key==="2") S.holes[1]=!S.holes[1];
     if(e.key==="3") S.holes[2]=!S.holes[2];
   }
-  if(S.mode===3){
-    if(e.key==="ArrowUp"){ S.fin=clamp(S.fin+5, CONFIG.FIN_MIN, CONFIG.FIN_MAX); S.pulse=0; e.preventDefault(); }
-    if(e.key==="ArrowDown"){ S.fin=clamp(S.fin-5, CONFIG.FIN_MIN, CONFIG.FIN_MAX); S.pulse=0; e.preventDefault(); }
+  if(S.mode===3 && arrow && arrow[1]){ S.fin=clamp(S.fin-arrow[1]*5, CONFIG.FIN_MIN, CONFIG.FIN_MAX); S.pulse=0; e.preventDefault(); }
+  if(S.mode===4 && arrow){
+    if(arrow[1]) S.sip=clamp(S.sip-arrow[1]*400, 0, CONFIG.SIP_MAX);
+    if(arrow[0]) S.alt=clamp(S.alt+arrow[0]*100, 0, CONFIG.ALT_MAX);
+    e.preventDefault();
   }
-  if(S.mode===4){
-    if(e.key==="ArrowUp"){ S.sip=clamp(S.sip+400,0,CONFIG.SIP_MAX); e.preventDefault(); }
-    if(e.key==="ArrowDown"){ S.sip=clamp(S.sip-400,0,CONFIG.SIP_MAX); e.preventDefault(); }
-    if(e.key==="ArrowRight"){ S.alt=clamp(S.alt+100,0,CONFIG.ALT_MAX); e.preventDefault(); }
-    if(e.key==="ArrowLeft"){ S.alt=clamp(S.alt-100,0,CONFIG.ALT_MAX); e.preventDefault(); }
-  }
-  compute(); sync(); checkGuide();
+  after();
 });
 
 /* ======================================================================
-   7. GUIDE
+   GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
   { keys:["t1","t1h","t1p"],
@@ -1834,42 +1615,35 @@ const TASKS = [
 ];
 
 function renderGuide(){
-  const t = TASKS[S.guide.i];
-  el("gNum").textContent = (S.guide.i+1)+"/"+TASKS.length;
-  el("tStep").textContent = T("step");
-  el("gDots").innerHTML = TASKS.map((_,i)=>
-    `<span class="guide__dot ${i<S.guide.i?"on":""} ${i===S.guide.i?"now":""}"></span>`).join("");
-  const box = el("guide");
-  if(S.guide.done){
-    box.classList.add("done");
-    el("gTask").innerHTML = `<span class="tick" aria-hidden="true">✓</span> ${T(t.keys[2])}`;
-    el("gHint").textContent = "";
-    el("gShow").hidden = true; el("gNext").hidden = false;
-    el("gNext").textContent = S.guide.i===TASKS.length-1 ? T("finish") : T("next");
-  } else {
-    box.classList.remove("done");
-    el("gTask").textContent = T(t.keys[0]);
-    el("gHint").textContent = T(t.keys[1]);
-    el("gShow").hidden = false; el("gNext").hidden = true;
-    el("gShow").textContent = T("showMe");
-  }
+  const g = S.guide, all = g.i >= TASKS.length, n = g.i + 1;
+  el("tBadge").className = "badge" + (g.done || all ? " done" : "");
+  el("tBadge").textContent = T("task") + " " + iso((all ? TASKS.length : n) + "/" + TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (g.done ? "✓ " : "") + T(TASKS[g.i].keys[0]);
+  el("tHint").textContent = all ? T("allDoneHint") : T(TASKS[g.i].keys[g.done ? 2 : 1]);
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = g.done ? T(n === TASKS.length ? "finish" : "next") : T("showMe");
 }
 function checkGuide(){
-  if(S.guide.done) return;
+  if(S.guide.done || S.guide.i >= TASKS.length) return;
   if(TASKS[S.guide.i].done()){ S.guide.done = true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{ const f=TASKS[S.guide.i].fix; if(f) f(); compute(); sync(); checkGuide(); });
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i===TASKS.length-1){ showScreen("quiz"); return; }
-  S.guide.i++; S.guide.done=false;
-  if(S.guide.i===0) setMode(1);
-  if(S.guide.i===2 || S.guide.i===3) setMode(2);
-  if(S.guide.i===4) setMode(3);
+function showMe(){
+  const t = TASKS[S.guide.i]; if(!t) return;
+  S.tgt = {};
+  t.fix(); compute(); sync(); checkGuide();
+}
+function nextTask(){
+  const g = S.guide;
+  g.i++; g.done = false;
+  if(g.i >= TASKS.length){ renderGuide(); openQuiz(); return; }
+  if(g.i===2 || g.i===3) setMode(2);
+  if(g.i===4) setMode(3);
   renderGuide(); compute(); sync();
-});
+}
+el("gBtn").addEventListener("click", ()=>{ if(S.guide.done) nextTask(); else showMe(); });
 
 /* ======================================================================
-   8. QUIZ
+   QUIZ
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c","q1d"], a:1, why:"q1w" },
@@ -1879,131 +1653,90 @@ const QUESTIONS = [
   { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
 ];
 function buildQuiz(){
-  const host=el("quiz"); host.innerHTML=""; const KEYS=["A","B","C","D"];
-  let answered=0, score=0;
-  QUESTIONS.forEach((Q,qi)=>{
-    const w=document.createElement("div"); w.className="q panel";
-    w.innerHTML = `<div class="q__n">${qi+1} / ${QUESTIONS.length}</div>
-      <p class="q__t">${T(Q.q)}</p><div class="opts"></div><p class="fb" id="fb${qi}"></p>`;
-    const box=w.querySelector(".opts");
-    Q.opts.forEach((ok,oi)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="opt";
-      b.innerHTML = `<span class="opt__k">${KEYS[oi]}</span><span>${T(ok)}</span>`;
-      b.addEventListener("click", ()=>{
-        if(w.dataset.done) return; w.dataset.done="1";
-        const right=oi===Q.a; answered++; if(right) score++;
-        box.querySelectorAll(".opt").forEach((btn,bi)=>{
-          btn.disabled=true;
-          if(bi===Q.a) btn.classList.add("correct");
-          if(bi===oi && !right) btn.classList.add("wrong");
-        });
-        const fb=el("fb"+qi);
-        fb.className="fb show "+(right?"ok":"no");
-        fb.innerHTML = `<b>${right?"✓":"✗"}</b> ${T(Q.why)}`;
-        upd();
-      });
-      box.appendChild(b);
+  const body = el("quizBody"); body.innerHTML = "";
+  const KEYS = "ABCD";
+  let answered = 0, score = 0;
+  const upd = ()=>{
+    el("score").textContent = T("score", { n:iso(score + " / " + QUESTIONS.length) });
+    const left = QUESTIONS.length - answered;
+    el("scoreMsg").textContent = left ? iso(left) + " " + T("left") : (score===5 ? T("scoreAll") : score>=3 ? T("scoreMid") : T("scoreLow"));
+  };
+  QUESTIONS.forEach((Q, qi)=>{
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>`
+      + Q.opts.map((o, oi)=>`<button type="button" data-o="${oi}"><b>${KEYS[oi]}.</b> ${T(o)}</button>`).join("")
+      + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev=>{
+      const b = ev.target.closest("button[data-o]");
+      if(!b || fs.dataset.done) return;
+      fs.dataset.done = "1";
+      const oi = Number(b.dataset.o), right = oi === Q.a;
+      answered++; if(right) score++;
+      const btns = fs.querySelectorAll("button");
+      btns.forEach(x=>{ x.disabled = true; });
+      btns[Q.a].classList.add("right");
+      if(!right) b.classList.add("wrong");
+      fs.querySelector("p").textContent = (right ? "✓ " : "✗ ") + T(Q.why);
+      upd();
     });
-    host.appendChild(w);
+    body.appendChild(fs);
   });
-  const bar=document.createElement("div"); bar.className="panel score";
-  bar.innerHTML = `<span class="score__v" id="sv">0 / ${QUESTIONS.length}</span>
-    <span id="sm" style="color:var(--text-2);font-size:14.5px"></span>
-    <button class="btn btn--ghost" id="sRetry" style="margin-inline-start:auto">${T("tryAgain")}</button>`;
-  host.appendChild(bar);
-  function upd(){
-    el("sv").textContent = score+" / "+QUESTIONS.length;
-    const left=QUESTIONS.length-answered;
-    el("sm").textContent = left? left+" "+T("left") : (score===5?T("scoreAll"): score>=3?T("scoreMid"):T("scoreLow"));
-  }
-  el("sRetry").addEventListener("click", ()=>buildQuiz());
   upd();
 }
+function openQuiz(){ if(!el("quizDlg").open) el("quizDlg").showModal(); }
+el("quizBtn").addEventListener("click", openQuiz);
+el("quizClose").addEventListener("click", ()=>el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
-   9. LOOP
+   LOOP
    ====================================================================== */
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc=0, syncT=0;
-function frame(now){
-  const dt=Math.min(0.1,(now-prev)/1000); prev=now;
-  if(S.running){
-    if(REDUCED){
-      acc+=dt; if(acc>0.5){ acc=0; step(0.5*S.speed); syncT=1; }
-    } else {
-      step(dt*S.speed);
-      syncT+=dt;
-    }
-    if(syncT>0.12){ syncT=0; sync(); checkGuide(); }
-  }
-  draw();
-  requestAnimationFrame(frame);
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  K = scale * Math.min(2, devicePixelRatio || 1);
+  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
+  stage.style.width = W + "px"; stage.style.height = H + "px";
+  if(S.graph) drawChart();
 }
-
-function setRunning(on){
-  S.running=on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on? T("pause"):T("play"));
-}
-
 function applyLang(){
+  const ur = LANG === "ur";
   document.documentElement.lang = LANG;
-  document.documentElement.dir = LANG==="ur" ? "rtl" : "ltr";
-  el("tTitle").textContent=T("title"); el("tSub").textContent=T("sub");
-  el("tNavTitle").textContent=T("navTitle");
-  el("navBench").textContent=T("bench"); el("navQuiz").textContent=T("quiz");
-  el("btnLang").textContent=T("lang");
-  el("btnProfile").textContent = dim? T("bright"):T("dim");
-  el("tReadings").textContent=T("readings");
-  el("tF").textContent=T("fLab"); el("tA").textContent=T("aLab"); el("tP").textContent=T("pLab");
-  el("tSpeed").textContent=T("speed");
-  el("btnStep").textContent=T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tGraph").textContent=T("graph");
-  el("tWorld").textContent=T("world");
-  el("tQuizTitle").textContent=T("quizTitle"); el("tQuizSub").textContent=T("quizSub");
-  el("boardDesc").textContent=T("boardDesc");
-  el("speed").setAttribute("aria-label", T("speed"));
-  setRunning(S.running);
-  buildModeTray(); buildModeOpts(); buildExtra(); buildWorld(); renderGuide(); buildQuiz();
-  compute(); sync();
+  for (const id of ["nav", "quizDlg", "cap"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  el("langBtn").textContent = T("lang");
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  el("unitGrp").setAttribute("aria-label", T("units"));
+  el("pChart").setAttribute("aria-label", T("graph"));
+  stage.setAttribute("aria-label", T("boardDesc"));
+  document.title = T("title");
+  document.querySelector("#nav .title").title = T("sub");
+  buildTabs(); setMode(S.mode); buildQuiz(); themeLabel();
 }
+el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
 
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
-el("btnProfile").addEventListener("click", ()=>{
-  dim=!dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent = dim? T("bright"):T("dim");
-});
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ step(0.25); sync(); checkGuide(); });
-el("speed").addEventListener("input", e=>{ S.speed=+e.target.value; });
-el("btnReset").addEventListener("click", ()=>{
-  const fresh=seed();
-  Object.keys(S).forEach(k=>{ S[k]=fresh[k]; });
-  Object.assign(S, fresh);
-  S.speed=1; el("speed").value=1;
-  setRunning(true);
-  applyLang();
-});
-
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench"){ fitBoard(); compute(); sync(); }
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel(); sync();
 }
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-addEventListener("resize", ()=>{ fitBoard(); drawChart(); });
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
 
 if(!CanvasRenderingContext2D.prototype.roundRect){
   CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
@@ -2012,9 +1745,20 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
   };
 }
 
-fitBoard();
-applyLang();
-requestAnimationFrame(frame);
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0, lastDraw = 0, lastSync = 0;
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
+function frame(now){
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
+  if (S.running) advance(dt * (S.slow ? CONFIG.SLOW : 1));
+  animate(dt);
+  if (!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: still pictures
+  if (now - lastSync > 120){ compute(); sync(); checkGuide(); lastSync = now; }
+  requestAnimationFrame(frame);
+}
+readTheme(); layout(); applyLang();
+addEventListener("resize", layout);
+requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
 </html>
