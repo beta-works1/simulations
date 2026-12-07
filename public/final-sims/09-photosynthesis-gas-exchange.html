@@ -3,12 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<title>Photosynthesis &amp; Gas Exchange in Plants — PCTB Class 8 Science</title>
+<title>Photosynthesis &amp; Gas Exchange in Plants — Class 8 Science</title>
 <!--
 ==========================================================================
- PHOTOSYNTHESIS & GAS EXCHANGE IN PLANTS  ·  Sim 9 of 10
+ PHOTOSYNTHESIS & GAS EXCHANGE IN PLANTS  ·  Sim 9
  PCTB / SNC Class 8 General Science — Nutrition in Plants
+
+ Layout follows the "lab bench" style of the Pendulum Lab: a fixed
+ 1024×618 bench scaled to the window, a white (or dark) stage, floating
+ control panels, and a black task bar along the bottom.
 
  LEARNING OBJECTIVES
    1. Photosynthesis makes glucose from CO2 + water + light (chlorophyll
@@ -37,243 +40,208 @@
    at full light. COMP is the light slider value where they match.
    COMP_BAND is the “balanced” meter zone. If both particle streams vanish
    at the compensation point, that is the send-back bug — they must both
-   stay visible and roughly equal.
+   stay visible and roughly equal. Everything works with no internet:
+   save this one file.
 
  Gas flow is not a single arrow that reverses. Two streams, always.
 ==========================================================================
 -->
 <style>
 :root{
-  --accent:#1F6FD0; --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
-  --panel:#FFFFFF; --panel-2:#F2F4F5; --panel-border:#8A8A8A;
-  --text:#14202A; --text-2:#46565F; --text-3:#71828C;
-  --co2:#C45C12; --o2:#1F6FD0; --leaf:#3D8B4A; --chloro:#7CB342;
-  --board:#EEF2F4; --grid:#D3DBDF; --hairline:#DCE1E4;
-  --shadow:0 2px 8px rgba(20,32,42,.14); --focus:#14202A; --on-accent:#FFFFFF;
-  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
-  --radius:12px;
+  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
+  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
+  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours (read by the drawing code) */
+  --c-chart:#fff; --c-axis:#000; --c-text-3:#5d6d77; --c-ptext:#fff;
+  --co2:#C45C12; --o2:#1F6FD0; --c-leaf:#3D8B4A; --c-leaf-fill:#cfe6c6; --c-chloro:#7CB342; --c-eq:#237A46;
+  --c-water:#d7eaf4; --c-tank:#8A8A8A; --c-bench:#46565F; --c-plant:rgba(80,160,80,.85); --c-night:#0c182c;
+  --c-resp:#71828C; --c-good:#237A46; --c-mark:#1F6FD0;
 }
-:root[data-profile="dim"]{
-  --accent:#4E9BF0; --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
-  --panel:#1A2126; --panel-2:#242D33; --panel-border:#5F6C74;
-  --text:#F1F5F7; --text-2:#C3CFD5; --text-3:#95A4AD;
-  --co2:#F0A040; --o2:#4E9BF0; --leaf:#4FB27A; --chloro:#A7D36A;
-  --board:#131A1F; --grid:#26313A; --hairline:#3B464D;
-  --shadow:0 2px 10px rgba(0,0,0,.5); --focus:#FFFFFF; --on-accent:#0B1220;
+:root[data-theme="dark"]{
+  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
+  --c-chart:#0e141a; --c-axis:#e8eef4; --c-text-3:#95A4AD; --c-ptext:#10161c;
+  --co2:#F0A040; --o2:#5aa6ff; --c-leaf:#4FB27A; --c-leaf-fill:#1f3a26; --c-chloro:#A7D36A; --c-eq:#7fd08f;
+  --c-water:#14303f; --c-tank:#6b7a8b; --c-bench:#5a6878; --c-plant:rgba(90,180,95,.85); --c-night:#000;
+  --c-resp:#95A4AD; --c-good:#4FB27A; --c-mark:#9fb0ff;
 }
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
-html{ -webkit-text-size-adjust:100%; }
-body{ font-family:var(--font); background:var(--panel-2); color:var(--text); font-size:16px; line-height:1.45; overflow-x:hidden; }
-:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
+:root[data-theme="dark"] body{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 80px; }
-:root[dir="rtl"] body{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
-:root[dir="rtl"] .stage__inner{ direction:ltr; }
-.head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; padding:2px 2px 10px; }
-.head__title{ font-size:clamp(19px,2.3vw,25px); font-weight:700; margin:0; letter-spacing:-.02em; }
-.head__sub{ margin:0; font-size:14.5px; color:var(--text-2); }
-.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px 14px; }
-.panel__title{ font-size:15px; font-weight:700; margin:0 0 10px; }
-.guide{
-  background:var(--panel); border:2px solid var(--accent); border-radius:var(--radius);
-  padding:10px 13px; margin-bottom:10px;
-  display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center;
-}
-@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
-.guide.done{ border-color:var(--good); }
-.guide__badge{ min-width:72px; padding:6px 10px; border-radius:9px; text-align:center; background:var(--panel-2); border:1px solid var(--panel-border); }
-.guide__badgeTop{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
-.guide__badgeNum{ font-size:20px; font-weight:700; font-family:var(--mono); font-variant-numeric:tabular-nums; }
-.guide__task{ font-size:17px; font-weight:700; margin:0; }
-.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
-.guide__dots{ display:flex; gap:6px; margin-top:8px; }
-.guide__dot{ width:9px; height:9px; border-radius:50%; background:var(--hairline); }
-.guide__dot.on{ background:var(--good); }
-.guide__dot.now{ background:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent); }
-.guide__acts{ display:flex; gap:8px; flex-wrap:wrap; }
-.btn{
-  font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 16px; border-radius:9px; white-space:nowrap;
-  background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28);
-}
-.btn:hover{ filter:brightness(1.08); }
-.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
-.btn--go{ background:var(--good); color:#fff; }
-.btn--sm{ font-size:13.5px; padding:0 12px; }
-.btn[aria-pressed="true"]{ box-shadow:inset 0 0 0 2px var(--focus); }
-.round{
-  width:48px; height:48px; border-radius:50%; cursor:pointer; padding:0;
-  border:1px solid rgba(0,0,0,.35); display:grid; place-items:center; background:var(--btn,#E2E6E9);
-}
-.round--play{ --btn:var(--good); }
-.round--reset{ --btn:var(--warn); }
-.main{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,340px); gap:10px; align-items:start; }
-@media (max-width:1080px){ .main{ grid-template-columns:1fr; } }
-.tray{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
-.seg{ display:inline-flex; border:1px solid var(--panel-border); border-radius:9px; overflow:hidden; flex-wrap:wrap; }
-.seg button{
-  font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer;
-  min-height:44px; padding:0 12px; border:0; background:var(--panel); color:var(--text-2);
-  border-inline-end:1px solid var(--panel-border);
-}
-.seg button:last-child{ border-inline-end:0; }
-.seg button[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
-.stage{ border:1px solid var(--panel-border); border-radius:var(--radius); overflow:hidden; background:var(--board); }
-.stage__inner{ position:relative; }
-#board{ display:block; width:100%; height:auto; touch-action:none; }
-.stage__bar{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:8px 10px; background:var(--panel); border-top:1px solid var(--hairline); }
-.reads{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-.read{ background:var(--panel-2); border:1px solid var(--hairline); border-radius:9px; padding:8px 10px; }
-.read__k{ font-size:12.5px; color:var(--text-3); font-weight:700; }
-.read__v{ font-family:var(--mono); font-size:18px; font-variant-numeric:tabular-nums; font-weight:700; }
-.narr{ font-size:15px; line-height:1.5; margin:10px 0 0; }
-.row{ display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
-.row label{ font-size:13.5px; font-weight:700; color:var(--text-2); min-width:108px; }
-.val{ font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:14px; min-width:56px; }
-#tGraphCvs{ display:block; width:100%; height:176px; }
-.graph-note{ font-size:13px; color:var(--text-3); margin:6px 0 0; }
-.legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12.5px; color:var(--text-2); }
-.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:5px; vertical-align:middle; }
-.meter{ height:18px; border-radius:9px; border:1px solid var(--panel-border); background:linear-gradient(90deg,var(--co2),var(--hairline),var(--o2)); position:relative; margin-top:6px; }
-.meter__n{ position:absolute; top:-3px; width:10px; height:24px; border-radius:3px; background:var(--text); transform:translateX(-50%); }
-.eq{ font-size:13.5px; font-weight:700; margin:0 0 8px; color:var(--leaf); }
-.screen{ display:none; } .screen.on{ display:block; }
-.q{ margin-bottom:10px; }
-.q__n{ font-size:12.5px; color:var(--text-3); font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
-.q__t{ font-size:17px; font-weight:700; margin:6px 0 12px; }
-.opts{ display:grid; gap:8px; }
-.opt{
-  display:flex; align-items:flex-start; gap:10px; text-align:start; width:100%;
-  min-height:52px; padding:12px 14px; cursor:pointer; border-radius:9px;
-  font-family:inherit; font-size:15.5px; background:var(--panel-2); color:var(--text);
-  border:2px solid var(--panel-border);
-}
-.opt.correct{ border-color:var(--good); background:color-mix(in srgb,var(--good) 14%,var(--panel)); }
-.opt.wrong{ border-color:var(--crit); background:color-mix(in srgb,var(--crit) 12%,var(--panel)); }
-.opt__k{ font-family:var(--mono); font-size:14px; color:var(--text-3); min-width:1.2em; }
-.fb{ display:none; margin:10px 0 0; padding:11px 13px; font-size:14.5px; border-radius:8px; background:var(--panel-2); border-inline-start:5px solid var(--panel-border); }
-.fb.show{ display:block; } .fb.ok{ border-inline-start-color:var(--good); } .fb.no{ border-inline-start-color:var(--crit); }
-.score{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-.score__v{ font-family:var(--mono); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
-.nav{
-  position:sticky; bottom:6px; z-index:40; margin-top:10px; border-radius:10px;
-  background:#101418; color:#fff; display:flex; align-items:center; gap:9px; flex-wrap:wrap; padding:6px 13px;
-}
-.nav__t{ font-size:14.5px; font-weight:700; margin-inline-end:auto; }
-.navbtn{ cursor:pointer; background:transparent; border:2px solid transparent; border-radius:8px; color:#B9C0C5; font-family:inherit; font-size:14px; font-weight:700; padding:5px 11px; min-height:44px; }
-.navbtn[aria-current="page"]{ color:#fff; border-color:#fff; }
-input[type=range]{ -webkit-appearance:none; appearance:none; height:44px; background:transparent; cursor:pointer; flex:1; min-width:80px; }
-input[type=range]::-webkit-slider-runnable-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-moz-range-track{ height:7px; border-radius:4px; background:var(--hairline); border:1px solid var(--panel-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:30px; margin-top:-12px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
-input[type=range]::-moz-range-thumb{ width:26px; height:30px; border-radius:6px; background:var(--accent); border:1px solid rgba(0,0,0,.45); }
-.callout{
-  position:absolute; left:50%; top:10px; transform:translateX(-50%);
-  background:var(--panel); border:2px solid var(--good); color:var(--good);
-  font-weight:700; font-size:13.5px; padding:6px 12px; border-radius:9px;
-  pointer-events:none; max-width:90%; text-align:center;
-}
-.callout[hidden]{ display:none !important; }
-@media (prefers-reduced-motion:reduce){ *{ animation-duration:.001ms !important; transition-duration:.001ms !important; } }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+
+/* Fixed 1024×618 sim, scaled and centred in the window */
+#sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+.abs{ position:absolute; }
+/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
+.col-l{ left:12px; top:12px; width:156px; }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-r{ right:12px; bottom:66px; }
+
+/* Panels */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.panel h3.sm{ font-size:12px; line-height:16px; }
+.row{ display:flex; align-items:center; gap:6px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:64px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.vbox.wide{ display:block; width:100%; height:auto; min-height:20px; line-height:16px; padding:1px 6px; text-align:start; white-space:normal; font-weight:700; }
+/* end labels sit centred over the thumb's two extreme positions */
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
+.ends.arrows{ padding:0 24px; }
+.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
+.ctl .row, .ends{ direction:ltr; }
+.ctl .vbox{ min-width:54px; }   /* "Temperature" + "40 °C" must fit the 146px column */
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.ctl + .ctl, .ctl + #m1Ctl, #m1Ctl + .ctl{ margin-top:10px; }
+.panel + .panel{ margin-top:8px; }
+hr{ border:0; border-top:1px solid var(--panel-border); margin:6px 0 8px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
+.sbtn{ height:26px; padding:0 10px; border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); cursor:pointer; font-size:12.5px; font-weight:700; flex:1; }
+.sbtn[aria-pressed="true"]{ border:2px solid var(--text); }
+
+/* Sliders: thin track, upright thumb with a white centre line */
+input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
+  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input.sun::-webkit-slider-thumb{ background:linear-gradient(90deg,#e0a400 0 42%,#fff 42% 58%,#e0a400 58%); }
+input.sun::-moz-range-thumb{ background:linear-gradient(90deg,#e0a400 0 42%,#fff 42% 58%,#e0a400 58%); }
+input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
+input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
+
+/* Readings */
+.rk{ font-size:11.5px; color:var(--text-2); margin:6px 0 2px; }
+.meter{ height:14px; border-radius:7px; border:1px solid var(--panel-border); background:linear-gradient(90deg,var(--co2),var(--field),var(--o2)); position:relative; margin:10px 0 2px; }
+.meter__n{ position:absolute; top:-4px; left:50%; width:8px; height:20px; border-radius:3px; background:var(--text); border:1px solid var(--field); transform:translateX(-50%); }
+.narr{ font-size:11.5px; line-height:15px; margin:8px 0 0; }
+.note{ font-size:11px; line-height:13px; color:var(--text-2); margin:4px 0 0; }
+.callout{ left:50%; top:58px; transform:translateX(-50%); background:var(--panel); border:2px solid var(--c-good); color:var(--c-good);
+  font-weight:700; font-size:13px; padding:5px 12px; border-radius:8px; pointer-events:none; white-space:nowrap; }
+.callout[hidden]{ display:none; }
+
+/* Bottom bar */
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
+#stepBtn:disabled{ opacity:.45; cursor:default; }
+#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+.speed label.chk{ min-height:20px; }
+
+/* Navigation bar */
+#nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
+#nav .title{ font-size:17px; white-space:nowrap; }
+#task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
+#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
+.nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+#themeBtn{ width:32px; padding:0; }
+[dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+
+/* Quiz dialog */
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.q{ border:0; padding:0; margin:0 0 14px; }
+.q legend{ font-weight:700; margin-bottom:6px; padding:0; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+.q button.right{ border:2px solid #2fa35a; }
+.q button.wrong{ border:2px solid #d0335f; }
+.q p{ margin:4px 0 0; color:var(--dlg-2); }
+@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="screen on" id="scBench">
-  <header class="head">
-    <h1 class="head__title" id="tTitle">Photosynthesis</h1>
-    <p class="head__sub" id="tSub">Two processes in the same leaf. Light decides which gas wins — and at one point they cancel.</p>
-    <span class="head__spacer">
-      <button class="btn btn--ghost btn--sm" id="btnLang" type="button">اردو</button>
-      <button class="btn btn--ghost btn--sm" id="btnProfile" type="button">Dim room</button>
-    </span>
-  </header>
-  <section class="guide" id="guide" aria-live="polite">
-    <div class="guide__badge">
-      <div class="guide__badgeTop" id="tStep">TASK</div>
-      <div class="guide__badgeNum" id="gNum">1/5</div>
-    </div>
-    <div>
-      <p class="guide__task" id="gTask">—</p>
-      <p class="guide__hint" id="gHint">—</p>
-      <div class="guide__dots" id="gDots" aria-hidden="true"></div>
-    </div>
-    <div class="guide__acts">
-      <button class="btn btn--ghost" id="gShow" type="button">Show me</button>
-      <button class="btn btn--go" id="gNext" type="button" hidden>Next</button>
-    </div>
-  </section>
-  <div class="main">
-    <div>
-      <div class="tray" id="modeTray"></div>
-      <div class="stage">
-        <div class="stage__inner" id="stageInner">
-          <canvas id="board" role="img" aria-label="Leaf cross-section with CO2 and O2 streams" aria-describedby="boardDesc" tabindex="0"></canvas>
-          <p class="sr" id="boardDesc">Orange CO2 and blue O2 particles move through stomata. Photosynthesis and respiration run at the same time. At the compensation point both streams are still there and they cancel.</p>
-          <div class="callout" id="compNote" hidden>Compensation point — both still running, net zero</div>
-        </div>
-        <div class="stage__bar">
-          <button class="round round--play" id="btnPlay" type="button" aria-pressed="true" aria-label="Pause">
-            <svg width="20" height="20" viewBox="0 0 24 24" id="icPlay" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/></svg>
-          </button>
-          <button class="btn btn--ghost btn--sm" id="btnStep" type="button">Step</button>
-          <label style="display:flex;align-items:center;gap:6px;font-size:13.5px">
-            <span id="tSpeed">Speed</span>
-            <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1" style="width:96px" aria-label="Speed" />
-          </label>
-          <button class="round round--reset" id="btnReset" type="button" aria-label="Reset">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 0 6.5 4.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.5V8.5L6.5 5z" fill="#fff"/></svg>
-          </button>
-        </div>
+<div id="sim">
+  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
+  <p class="sr" id="boardDesc"></p>
+  <div class="abs callout" id="compNote" hidden></div>
+
+  <!-- top left: live readings -->
+  <div class="abs col-l" id="colL">
+    <div class="panel">
+      <h3 data-t="readings"></h3>
+      <div aria-live="polite">
+        <div class="rk" id="kA"></div><div class="vbox wide" id="rA"></div>
+        <div class="rk" id="kB"></div><div class="vbox wide" id="rB"></div>
+        <div class="rk" id="kC"></div><div class="vbox wide" id="rC"></div>
+        <div class="rk" id="kD"></div><div class="vbox wide" id="rD"></div>
       </div>
-      <div class="panel" style="margin-top:10px" id="modeOpts"></div>
-    </div>
-    <div>
-      <div class="panel">
-        <h2 class="panel__title" id="tReadings">Live readings</h2>
-        <p class="eq" id="wordEq">carbon dioxide + water + light → glucose + oxygen</p>
-        <div class="reads" aria-live="polite">
-          <div class="read"><div class="read__k" id="kA">Photosynthesis</div><div class="read__v" id="rA">—</div></div>
-          <div class="read"><div class="read__k" id="kB">Respiration</div><div class="read__v" id="rB">—</div></div>
-          <div class="read"><div class="read__k" id="kC">Net gas</div><div class="read__v" id="rC">—</div></div>
-          <div class="read"><div class="read__k" id="kD">Limiting</div><div class="read__v" id="rD">—</div></div>
-        </div>
-        <div class="meter" id="netMeter" role="meter" aria-label="Net gas exchange" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="meter__n" id="netNeedle"></span></div>
-        <p class="narr" id="narr" aria-live="polite">—</p>
-        <div class="legend">
-          <span><i class="sw" style="background:var(--co2)"></i><span id="legC">CO2</span></span>
-          <span><i class="sw" style="background:var(--o2)"></i><span id="legO">O2</span></span>
-        </div>
-      </div>
-      <div class="panel" style="margin-top:10px">
-        <h2 class="panel__title" id="tGraph">Rates</h2>
-        <canvas id="tGraphCvs" role="img" aria-label="Photosynthesis and respiration rates, or bubble rate graph"></canvas>
-        <p class="graph-note" id="tGraphNote">Two lines. They cross where the leaf is balanced.</p>
-      </div>
+      <div class="meter" id="netMeter" role="meter" aria-label="Net gas exchange" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="meter__n" id="netNeedle"></span></div>
+      <p class="narr" id="narr" aria-live="polite"></p>
     </div>
   </div>
+
+  <!-- top right: mode + controls, then the rates graph -->
+  <div class="abs col-r" id="colR">
+    <div class="panel" id="cPanel">
+      <div role="radiogroup" id="modeGroup">
+        <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
+        <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
+      </div>
+      <hr>
+      <div id="ctls"></div>
+    </div>
+    <div class="panel">
+      <h3 class="sm" id="tGraph"></h3>
+      <canvas id="gCvs" role="img" style="display:block; width:146px; height:64px; margin-top:4px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px"></canvas>
+      <p class="note" id="tGraphNote"></p>
+    </div>
+  </div>
+
+  <!-- bottom centre: play/step, speed -->
+  <div class="abs row dock-c" style="gap:8px">
+    <button type="button" class="round" id="playBtn"></button>
+    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <span class="sep"></span>
+    <div class="speed" role="radiogroup" id="speedGroup">
+      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="spdNormal"></span></label>
+      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="spdSlow"></span></label>
+    </div>
+  </div>
+
+  <button type="button" class="round abs dock-r" id="resetBtn">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+
+  <nav id="nav">
+    <span class="title" data-t="navTitle"></span>
+    <div id="task" aria-live="polite">
+      <span class="badge" id="tBadge"></span>
+      <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
+    </div>
+    <button type="button" class="nbtn primary" id="gBtn"></button>
+    <button type="button" class="nbtn" id="quizBtn" data-t="quiz"></button>
+    <button type="button" class="nbtn" id="themeBtn"></button>
+    <button type="button" class="nbtn" id="langBtn"></button>
+  </nav>
 </div>
-<div class="screen" id="scQuiz">
-  <header class="head">
-    <h1 class="head__title" id="tQuizTitle">Check what you have learned</h1>
-    <p class="head__sub" id="tQuizSub">Five questions, with the answer explained straight away.</p>
-  </header>
-  <div id="quiz" style="max-width:840px;margin:0 auto"></div>
-</div>
-<nav class="nav" aria-label="Screens">
-  <span class="nav__t" id="tNavTitle">Photosynthesis</span>
-  <button class="navbtn" id="navBench" type="button" aria-current="page">Bench</button>
-  <button class="navbtn" id="navQuiz" type="button">Quiz</button>
-</nav>
-</div>
+
+<dialog id="quizDlg">
+  <div class="between"><h2 data-t="quizTitle" style="margin:0; font-size:19px"></h2>
+    <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
+  <p data-t="quizSub" style="margin:6px 0 12px; color:var(--dlg-2)"></p>
+  <div id="quizBody"></div>
+  <div class="between"><b id="score"></b><button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
+</dialog>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG
+   CONFIG — teachers may edit these numbers
    Respiration never turns off. Photosynthesis scales with light.
    At light = COMP they are equal. Both particle streams stay alive.
    ====================================================================== */
@@ -287,7 +255,9 @@ const CONFIG = {
   SPAWN: 14,           // particles per second at rate = 1
   MAX_P: 90,
   DARK_S: 0.7,         // seconds near-zero light to count task 1
-  SAMPLE_DT: 0.12
+  SAMPLE_DT: 0.12,
+  SLOW: 0.25,          // "Slow" speed factor
+  NUDGE: 0.05          // ◀ ▶ buttons and arrow keys move a slider this much
 };
 
 const CHLORO = [
@@ -297,11 +267,18 @@ const CHLORO = [
 ];
 const STOMA = [{x:300,y:378},{x:450,y:382},{x:600,y:376}];
 
+/* ======================================================================
+   STRINGS — every word the student sees
+   ====================================================================== */
 const STRINGS = {
   en: {
     title:"Photosynthesis & Gas Exchange in Plants",
     sub:"Two processes in the same leaf, often at the same time. Light decides which gas wins — and at one point they cancel.",
-    navTitle:"Photosynthesis", bench:"Bench", quiz:"Quiz", lang:"اردو", dim:"Dim room", bright:"Bright room",
+    navTitle:"Photosynthesis", quiz:"Quiz", lang:"اردو", themeDark:"Dark mode", themeLight:"Light mode", close:"Close",
+    finish:"Finish", allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
+    air:"air", bpm:"bubbles / min", spdNormal:"Normal", spdSlow:"Slow", modeLabel:"Experiment",
+    graphLabel:"Graph of photosynthesis and respiration rates, or of bubble rate",
+    stageLabel:"Leaf and gas exchange scene. Left and right arrow keys change the light; space plays or pauses.",
     play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset",
     readings:"Live readings", graph:"Rates over the light slider",
     graph2:"Bubbles / min vs the slider you last moved",
@@ -309,7 +286,7 @@ const STRINGS = {
     graphNote2:"The curve levels off when another factor is holding the rate back — that is the limiting factor.",
     boardDesc:"Orange particles are CO2, blue are O2. Photosynthesis sends CO2 in and O2 out. Respiration does the reverse, all the time. At the compensation point both streams are still there.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next", show:"Show me", task:"TASK",
+    tryAgain:"Try again", score:"Score", next:"Next task", show:"Show me", task:"Task",
     m1:"Inside the leaf", m2:"Bubble-counter lab",
     photo:"Photosynthesis", resp:"Respiration", net:"Net gas", limit:"Limiting factor",
     light:"Light", co2:"CO2", temp:"Temperature", stoma:"Stomata",
@@ -372,7 +349,11 @@ const STRINGS = {
   ur: {
     title:"فوتوسنتھیسس اور پودوں میں گیس کا تبادلہ",
     sub:"ایک ہی پتے میں دو عمل، اکثر ایک ساتھ۔ روشنی فیصلہ کرتی ہے کون سی گیس جیتے — اور ایک نقطے پر دونوں کٹ جاتی ہیں۔",
-    navTitle:"فوتوسنتھیسس", bench:"بینچ", quiz:"سوالات", lang:"English", dim:"مدھم کمرہ", bright:"روشن کمرہ",
+    navTitle:"فوتوسنتھیسس", quiz:"سوالات", lang:"English", themeDark:"تاریک موڈ", themeLight:"روشن موڈ", close:"بند کریں",
+    finish:"مکمل", allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    air:"ہوا", bpm:"بلبلے / منٹ", spdNormal:"عام", spdSlow:"آہستہ", modeLabel:"تجربہ",
+    graphLabel:"فوتوسنتھیسس اور تنفس کی شرحوں، یا بلبلوں کی شرح کا گراف",
+    stageLabel:"پتے اور گیس کے تبادلے کا منظر۔ دائیں بائیں تیر روشنی بدلتے ہیں؛ اسپیس چلاتا یا روکتا ہے۔",
     play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"ری سیٹ",
     readings:"لائیو ریڈنگز", graph:"روشنی کے سلائیڈر پر شرحیں",
     graph2:"بلبلے / منٹ بمقابلہ آخری سلائیڈر",
@@ -442,12 +423,44 @@ const STRINGS = {
   }
 };
 let LANG = "en";
-function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
-function el(id){ return document.getElementById(id); }
-function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function lerp(a,b,t){ return a+(b-a)*t; }
+function T(k){ return (STRINGS[LANG] && STRINGS[LANG][k]) || STRINGS.en[k] || k; }
+const el = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const ltr = s => "⁦" + s + "⁩";   // keeps numbers left-to-right inside Urdu text
+function setTxt(id, s){ const n = el(id); if (n.textContent !== s) n.textContent = s; }   // no repeat screen-reader chatter
 
+/* ======================================================================
+   STATE
+   ====================================================================== */
+function initial(){
+  return {
+    mode: 1,
+    running: true,
+    slow: false,
+    light: 0.55,
+    co2: 0.42,
+    temp: 0.55,
+    stoma: true,
+    particles: [],
+    bubbles: [],
+    bubbleAcc: 0,
+    bpmShow: 0,
+    samples: [],
+    lastVar: "light",
+    darkT: 0,
+    tSim: 0,
+    origin: { light:0.55, co2:0.42, temp:0.55 },
+    seen: { dark:false, low:false, high:false, flip:false, comp:false, sliders:{light:false,co2:false,temp:false}, cap:false },
+    guide: { i:0, done:false }
+  };
+}
+let S = initial();
+const V = { light:S.light, stoma:1, needle:0.5 };   // eased copies, used only for drawing
+
+/* ======================================================================
+   MODEL
+   ====================================================================== */
 function fTemp(t){
   const C = 8 + t*32; /* 8–40 °C */
   if(C < 12) return lerp(0.10, 0.35, (C-8)/4);
@@ -475,53 +488,8 @@ function rates2(){
   return { fL, fC, fT, lim, which, bpm };
 }
 
-function initial(){
-  return {
-    mode: 1,
-    running: true,
-    speed: 1,
-    light: 0.55,
-    co2: 0.42,
-    temp: 0.55,
-    stoma: true,
-    particles: [],
-    bubbles: [],
-    bubbleAcc: 0,
-    bpmShow: 0,
-    samples: [],
-    lastVar: "light",
-    darkT: 0,
-    tSim: 0,
-    origin: { light:0.55, co2:0.42, temp:0.55 },
-    seen: { dark:false, low:false, high:false, flip:false, comp:false, sliders:{light:false,co2:false,temp:false}, cap:false },
-    guide: { i:0, done:false }
-  };
-}
-let S = initial();
-let dim = false;
-
-const W = 900, H = 500;
-const canvas = el("board");
-const ctx = canvas.getContext("2d");
-const gcv = el("tGraphCvs");
-const gctx = gcv.getContext("2d");
-let cssW=900, cssH=500;
-function dpr(){ return Math.min(2, window.devicePixelRatio||1); }
-function fitBoard(){
-  const wrap = el("stageInner");
-  const w = Math.max(280, wrap.clientWidth);
-  const h = Math.max(300, Math.min(540, Math.round(w * H/W)));
-  cssW=w; cssH=h;
-  const d=dpr();
-  canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
-  canvas.style.width=w+"px"; canvas.style.height=h+"px";
-}
-
 function lerp2(a,b,t){ return { x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t }; }
-function bezier(a,b,c,t){
-  const p=lerp2(a,b,t), q=lerp2(b,c,t);
-  return lerp2(p,q,t);
-}
+function bezier(a,b,c,t){ return lerp2(lerp2(a,b,t), lerp2(b,c,t), t); }
 function spawnGas(kind){
   const st = STOMA[Math.floor(Math.random()*STOMA.length)];
   const ch = CHLORO[Math.floor(Math.random()*CHLORO.length)];
@@ -546,10 +514,8 @@ function step(dt){
     if(r.comp) S.seen.comp = true;
 
     /* Spawn BOTH streams independently. At compensation P≈R so both keep appearing. */
-    const wantP = r.P * CONFIG.SPAWN * dt;
-    const wantR = r.R * CONFIG.SPAWN * dt;
-    S._accP = (S._accP||0) + wantP;
-    S._accR = (S._accR||0) + wantR;
+    S._accP = (S._accP||0) + r.P * CONFIG.SPAWN * dt;
+    S._accR = (S._accR||0) + r.R * CONFIG.SPAWN * dt;
     while(S._accP>=1){ S._accP--; S.particles.push(spawnGas("pCO2")); S.particles.push(spawnGas("pO2")); }
     while(S._accR>=1){ S._accR--; S.particles.push(spawnGas("rO2")); S.particles.push(spawnGas("rCO2")); }
     S.particles.forEach(p=>{ p.t += p.speed*dt; });
@@ -577,11 +543,53 @@ function step(dt){
     if(S.samples.length>80) S.samples.shift();
   }
 }
+/* A slider moved by the student: remember which, and whether it moved far enough for task 4. */
+function touch(key, v){
+  S.lastVar = key;
+  if(Math.abs(v - S.origin[key]) > 0.08) S.seen.sliders[key] = true;
+}
+function setMode(m){
+  if(S.mode===m) return;
+  S.mode=m; S.particles=[]; S.bubbles=[]; S.samples=[];
+  sync();
+}
+function needleTarget(){
+  if(S.mode===1) return clamp(0.5 + rates1().net/CONFIG.P_MAX*0.48, 0.04, 0.96);
+  return 0.5 + (rates2().bpm/CONFIG.BUBBLE_MAX-0.5)*0.8;
+}
+/* Things that glide even while paused: sun brightness, stomata opening, the meter needle. */
+function animate(dt){
+  const k = REDUCED ? 1 : 1 - Math.exp(-dt*8);
+  V.light += (S.light - V.light) * k;
+  V.stoma += ((S.stoma ? 1 : 0) - V.stoma) * k;
+  V.needle += (needleTarget() - V.needle) * k;
+  el("netNeedle").style.left = (V.needle*100).toFixed(2) + "%";
+}
+
+/* ======================================================================
+   RENDER
+   The leaf and tank are drawn in their original 900×500 picture space,
+   placed in the middle of the 1024×564 stage between the side panels.
+   ====================================================================== */
+const W = 1024, H = 564, OX = 69, OY = 16, SC = 0.95;
+const sx = x => OX + x*SC, sy = y => OY + y*SC;
+const stage = el("stage"), ctx = stage.getContext("2d");
+const gCan = el("gCvs"), gctx = gCan.getContext("2d"), GW = 146, GH = 64;
+const FONT = "Arial,Helvetica,sans-serif";
+let C = {}, K = 1;
+const CVARS = ["stage","panel","panel-border","text","text-2","c-text-3","c-ptext","co2","o2","c-leaf","c-leaf-fill","c-chloro","c-eq",
+  "c-water","c-tank","c-bench","c-plant","c-night","c-chart","c-axis","c-resp","c-good","c-mark"];
+function readTheme(){
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of CVARS) C[k] = cs.getPropertyValue("--"+k).trim();
+}
+function scene(){ ctx.setTransform(K*SC, 0, 0, K*SC, K*OX, K*OY); }
+function flat(){ ctx.setTransform(K, 0, 0, K, 0, 0); }
 
 function label(text,x,y,opt){
   opt=opt||{};
-  ctx.font=(opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+css("--font");
-  ctx.fillStyle=opt.fill||css("--text");
+  ctx.font=(opt.bold?"700 ":"")+(opt.size||13)+"px "+FONT;
+  ctx.fillStyle=opt.fill||C.text;
   ctx.textAlign=opt.align||"center";
   ctx.textBaseline=opt.base||"middle";
   ctx.fillText(text,x,y);
@@ -591,16 +599,25 @@ function roundRect(x,y,w,h,r){
   ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
+function lerpCol(u){
+  const a=[255,214,90], b=[255,244,170], t=clamp(u,0,1);
+  return "rgb("+Math.round(lerp(a[0],b[0],t))+","+Math.round(lerp(a[1],b[1],t))+","+Math.round(lerp(a[2],b[2],t))+")";
+}
+/* Word equation(s) on a small panel-coloured card at the top of the stage */
+function eqCard(lines){
+  flat();
+  let w = 0;
+  for (const [s, f] of lines){ ctx.font = f; w = Math.max(w, ctx.measureText(s).width); }
+  w += 24; const h = 10 + lines.length*18;
+  roundRect(W/2 - w/2, 6, w, h, 8);
+  ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C["panel-border"]; ctx.lineWidth = 1; ctx.stroke();
+  lines.forEach(([s, f, col], i) => { ctx.font = f; ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, W/2, 20 + i*18); });
+}
+function dot(x, y, r, fill){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fillStyle = fill; ctx.fill(); }
 
 function drawLeaf(){
-  const night = S.light < 0.08;
-  ctx.fillStyle = night ? "#1a2430" : css("--board");
-  ctx.fillRect(0,0,W,H);
-  /* sun / moon */
-  ctx.beginPath();
-  ctx.arc(80, 64, 28, 0, Math.PI*2);
-  ctx.fillStyle = night ? "#d9e2ea" : lerpCol(S.light);
-  ctx.fill();
+  flat(); ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
+  scene();
   /* leaf body */
   ctx.beginPath();
   ctx.moveTo(160, 90);
@@ -608,121 +625,96 @@ function drawLeaf(){
   ctx.lineTo(780, 360);
   ctx.bezierCurveTo(700, 410, 200, 410, 140, 360);
   ctx.closePath();
-  ctx.fillStyle = night ? "#24382a" : "#cfe6c6";
-  ctx.fill();
-  ctx.strokeStyle = css("--leaf"); ctx.lineWidth=3; ctx.stroke();
-  /* palisade */
-  ctx.fillStyle = "rgba(61,139,74,0.18)";
-  ctx.fillRect(180, 120, 560, 80);
-  /* spongy */
-  ctx.fillStyle = "rgba(61,139,74,0.10)";
-  ctx.fillRect(180, 200, 560, 140);
-  /* lower epidermis */
-  ctx.fillStyle = "rgba(80,110,70,0.25)";
-  ctx.fillRect(180, 340, 560, 42);
-  CHLORO.forEach(c=>{
-    ctx.beginPath(); ctx.arc(c.x, c.y, 7, 0, Math.PI*2);
-    ctx.fillStyle = css("--chloro");
-    ctx.globalAlpha = 0.45 + 0.55*S.light;
-    ctx.fill(); ctx.globalAlpha=1;
-  });
+  ctx.fillStyle = C["c-leaf-fill"]; ctx.fill();
+  ctx.strokeStyle = C["c-leaf"]; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle = "rgba(61,139,74,0.18)"; ctx.fillRect(180, 120, 560, 80);    /* palisade */
+  ctx.fillStyle = "rgba(61,139,74,0.10)"; ctx.fillRect(180, 200, 560, 140);   /* spongy */
+  ctx.fillStyle = "rgba(80,110,70,0.25)"; ctx.fillRect(180, 340, 560, 42);    /* lower epidermis */
+  ctx.globalAlpha = 0.45 + 0.55*V.light;
+  CHLORO.forEach(c=> dot(c.x, c.y, 7, C["c-chloro"]));
+  ctx.globalAlpha = 1;
   STOMA.forEach(s=>{
     ctx.beginPath();
-    if(S.stoma) ctx.ellipse(s.x, s.y, 16, 7, 0, 0, Math.PI*2);
-    else ctx.ellipse(s.x, s.y, 4, 8, 0, 0, Math.PI*2);
-    ctx.fillStyle = night ? "#1a2430" : css("--board");
-    ctx.fill();
-    ctx.strokeStyle = css("--text"); ctx.lineWidth=2; ctx.stroke();
+    ctx.ellipse(s.x, s.y, lerp(4,16,V.stoma), lerp(8,7,V.stoma), 0, 0, Math.PI*2);
+    ctx.fillStyle = C.stage; ctx.fill();
+    ctx.strokeStyle = C.text; ctx.lineWidth=2; ctx.stroke();
   });
-  label(T("eq"), W/2, 28, { size:13, bold:true, fill:css("--leaf") });
+  /* darkness falls over the scene as the light slider goes to zero */
+  flat();
+  const night = clamp(1 - V.light/0.15, 0, 1);
+  if (night > 0){ ctx.globalAlpha = 0.5*night; ctx.fillStyle = C["c-night"]; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1; }
+  /* sun, or moon in darkness */
+  if (V.light < 0.08) dot(232, 52, 16, "#d9e2ea");
+  else dot(232, 52, 14 + 12*V.light, lerpCol(V.light));
+  /* gas particles */
+  scene();
+  ctx.font = "700 8px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle";
   S.particles.forEach(p=>{
     const pos = bezier(p.a, p.b, p.c, clamp(p.t,0,1));
-    ctx.beginPath(); ctx.arc(pos.x, pos.y, 6.5, 0, Math.PI*2);
-    ctx.fillStyle = p.gas==="CO2" ? css("--co2") : css("--o2");
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 8px "+css("--font");
-    ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText(p.gas==="CO2"?"C":"O", pos.x, pos.y);
+    dot(pos.x, pos.y, 6.5, p.gas==="CO2" ? C.co2 : C.o2);
+    ctx.fillStyle = C["c-ptext"]; ctx.fillText(p.gas==="CO2"?"C":"O", pos.x, pos.y);
   });
-  label("air", 80, 460, { size:12, fill:css("--text-3") });
-  label(T("stoma"), 80, 378, { size:12, fill:css("--text-3") });
-}
-function lerpCol(u){
-  const a=[255,214,90], b=[255,244,170];
-  const t=clamp(u,0,1);
-  return "rgb("+Math.round(lerp(a[0],b[0],t))+","+Math.round(lerp(a[1],b[1],t))+","+Math.round(lerp(a[2],b[2],t))+")";
+  flat();
+  label(T("stoma"), sx(215), sy(420), { size:12, align:"left", fill:C["c-text-3"] });
+  label(T("air"), sx(215), sy(470), { size:12, align:"left", fill:C["c-text-3"] });
+  /* particle key, clear of the stomata streams */
+  dot(706, sy(470), 6, C.co2); label("CO2", 716, sy(470), { size:12, align:"left", fill:C["c-text-3"] });
+  dot(764, sy(470), 6, C.o2);  label("O2", 774, sy(470), { size:12, align:"left", fill:C["c-text-3"] });
+  eqCard([[T("eq"), "700 13px "+FONT, C["c-eq"]], [T("eqResp"), "12px "+FONT, C["text-2"]]]);
 }
 function drawLab(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  /* tank */
-  roundRect(220, 80, 460, 360, 18);
-  ctx.fillStyle = "#d7eaf4"; ctx.fill();
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle = "rgba(80,160,80,0.85)";
+  flat(); ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
+  scene();
+  roundRect(220, 80, 460, 360, 18);   /* tank */
+  ctx.fillStyle = C["c-water"]; ctx.fill();
+  ctx.strokeStyle = C["c-tank"]; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle = C["c-plant"];       /* pondweed */
   ctx.beginPath();
   ctx.moveTo(390, 340); ctx.lineTo(410, 200); ctx.lineTo(430, 250); ctx.lineTo(455, 170);
   ctx.lineTo(470, 240); ctx.lineTo(500, 190); ctx.lineTo(515, 340);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = css("--leaf");
-  ctx.fillRect(430, 340, 24, 70);
-  ctx.fillStyle = css("--text-2");
-  ctx.fillRect(200, 430, 500, 18);
+  ctx.fillStyle = C["c-leaf"]; ctx.fillRect(430, 340, 24, 70);
+  ctx.fillStyle = C["c-bench"]; ctx.fillRect(200, 430, 500, 18);
   S.bubbles.forEach(b=>{
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
-    ctx.strokeStyle = css("--o2"); ctx.lineWidth=2; ctx.stroke();
-    ctx.fillStyle = "rgba(31,111,208,0.15)"; ctx.fill();
+    ctx.globalAlpha = 0.18; ctx.fillStyle = C.o2; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.o2; ctx.lineWidth=2; ctx.stroke();
   });
-  label(T("m2"), 20, 24, { size:14, align:"left", bold:true, fill:css("--text-2") });
-  label(Math.round(rates2().bpm)+" "+T("bpm"), W/2, 54, { size:18, bold:true, fill:css("--o2") });
+  flat();
+  label(Math.round(rates2().bpm)+" "+T("bpm"), sx(450), 68, { size:18, bold:true, fill:C.o2 });
+  eqCard([[T("eq"), "700 13px "+FONT, C["c-eq"]]]);
 }
 function draw(){
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const d=dpr();
-  ctx.setTransform(d*cssW/W, 0, 0, d*cssH/H, 0, 0);
   if(S.mode===1) drawLeaf(); else drawLab();
 }
 
 function drawGraph(){
-  const d=dpr(), w=gcv.clientWidth||300, h=176;
-  if(gcv.width!==Math.round(w*d)){ gcv.width=Math.round(w*d); gcv.height=Math.round(h*d); }
-  gctx.setTransform(d,0,0,d,0,0);
-  gctx.clearRect(0,0,w,h);
-  gctx.fillStyle = css("--panel-2"); gctx.fillRect(0,0,w,h);
-  const padL=36, padB=22, padT=10, padR=10;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  gctx.strokeStyle=css("--hairline"); gctx.lineWidth=1;
-  gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
+  const c = gctx;
+  c.clearRect(0,0,GW,GH);
+  const padL=8, padB=8, padT=6, padR=6, pw=GW-padL-padR, ph=GH-padT-padB;
+  c.strokeStyle=C["c-axis"]; c.lineWidth=1;
+  c.beginPath(); c.moveTo(padL,padT); c.lineTo(padL,padT+ph); c.lineTo(padL+pw,padT+ph); c.stroke();
   if(S.mode===1){
     const gate = S.stoma ? 1 : CONFIG.STOMA_SHUT;
-    gctx.beginPath(); gctx.strokeStyle = css("--leaf"); gctx.lineWidth=2;
-    for(let i=0;i<=40;i++){
-      const L=i/40, P=CONFIG.P_MAX*L*gate;
-      const x=padL+L*pw, y=padT+ph - (P/CONFIG.P_MAX)*ph;
-      if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
-    }
-    gctx.stroke();
+    c.beginPath(); c.strokeStyle = C["c-leaf"]; c.lineWidth=2;
+    c.moveTo(padL, padT+ph); c.lineTo(padL+pw, padT+ph - gate*ph); c.stroke();      /* photosynthesis: straight line with light */
     const Ry = padT+ph - (CONFIG.R_RATE*gate/CONFIG.P_MAX)*ph;
-    gctx.beginPath(); gctx.strokeStyle = css("--text-3"); gctx.lineWidth=2;
-    gctx.moveTo(padL, Ry); gctx.lineTo(padL+pw, Ry); gctx.stroke();
+    c.beginPath(); c.strokeStyle = C["c-resp"]; c.moveTo(padL, Ry); c.lineTo(padL+pw, Ry); c.stroke();   /* respiration: flat */
     const cx = padL + CONFIG.COMP*pw;
-    gctx.setLineDash([4,4]); gctx.strokeStyle = css("--good");
-    gctx.beginPath(); gctx.moveTo(cx, padT); gctx.lineTo(cx, padT+ph); gctx.stroke();
-    gctx.setLineDash([]);
-    const lx = padL + S.light*pw;
-    gctx.beginPath(); gctx.fillStyle = css("--accent");
-    gctx.arc(lx, padT+ph - (CONFIG.P_MAX*S.light*gate/CONFIG.P_MAX)*ph, 5, 0, Math.PI*2); gctx.fill();
+    c.setLineDash([3,3]); c.strokeStyle = C["c-good"]; c.lineWidth=1;
+    c.beginPath(); c.moveTo(cx, padT); c.lineTo(cx, padT+ph); c.stroke();
+    c.setLineDash([]);
+    c.beginPath(); c.fillStyle = C["c-mark"];
+    c.arc(padL + S.light*pw, padT+ph - S.light*gate*ph, 4, 0, Math.PI*2); c.fill();
   } else {
     const pts=S.samples;
     if(pts.length<2) return;
-    const xmax=1, ymax=CONFIG.BUBBLE_MAX;
-    gctx.beginPath(); gctx.strokeStyle=css("--o2"); gctx.lineWidth=2;
+    c.beginPath(); c.strokeStyle=C.o2; c.lineWidth=2;
     pts.forEach((p,i)=>{
-      const x=padL+p.x/xmax*pw, y=padT+ph-(p.bpm/ymax)*ph;
-      if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
+      const x=padL+p.x*pw, y=padT+ph-(p.bpm/CONFIG.BUBBLE_MAX)*ph;
+      if(i===0) c.moveTo(x,y); else c.lineTo(x,y);
     });
-    gctx.stroke();
+    c.stroke();
   }
 }
 
@@ -746,135 +738,150 @@ function narrFor(){
   if(r.net<0) return T("nLow");
   return T("nHigh");
 }
+let playShown = null;
+function playIcon(){
+  if (playShown === S.running) return; playShown = S.running;
+  el("playBtn").innerHTML = S.running
+    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled = S.running;
+}
 
+/* ======================================================================
+   CONTROLS
+   ====================================================================== */
+const pct = v => Math.round(v*100) + "%";
+const CTLS = [
+  { id:"L", key:"light", cls:"sun", lo:"0%", hi:"100%", get:()=>S.light, set:v=>{ S.light=v; touch("light", v); },
+    fmt:v=> S.mode===1 && v<0.06 ? T("night") : pct(v) },
+  { id:"C", key:"co2", m2:1, lo:"0%", hi:"100%", get:()=>S.co2, set:v=>{ S.co2=v; touch("co2", v); }, fmt:pct },
+  { id:"T", key:"temp", m2:1, cls:"red", lo:"8 °C", hi:"40 °C", get:()=>S.temp, set:v=>{ S.temp=v; touch("temp", v); }, fmt:()=>tempC()+" °C" },
+];
+function sliderCtl(c){
+  return `<div class="ctl" id="row_${c.id}">
+    <div class="between"><h3 id="h_${c.id}"></h3><span class="vbox" id="o_${c.id}"></span></div>
+    <div class="ends arrows"><span id="lo_${c.id}"></span><span id="hi_${c.id}"></span></div>
+    <div class="row"><button type="button" class="arrowbtn" data-d="-1" data-for="${c.id}" aria-label="−">◀</button>
+      <input type="range" id="s_${c.id}" class="${c.cls||""}" min="0" max="1" step="0.01" aria-labelledby="h_${c.id}">
+      <button type="button" class="arrowbtn" data-d="1" data-for="${c.id}" aria-label="+">▶</button></div></div>`;
+}
+function buildControls(){
+  el("ctls").innerHTML = sliderCtl(CTLS[0]) +
+    `<div id="m1Ctl">
+      <div class="row"><button type="button" class="sbtn" id="dayBtn"></button><button type="button" class="sbtn" id="nightBtn"></button></div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="cStoma"><span id="lStoma"></span></label>
+    </div>` + sliderCtl(CTLS[1]) + sliderCtl(CTLS[2]);
+  for (const c of CTLS){
+    const s = el("s_"+c.id);
+    s.addEventListener("input", () => { c.set(Number(s.value)); sync(); });
+    c.row = el("row_"+c.id);
+  }
+  document.querySelectorAll(".arrowbtn[data-for]").forEach(b => b.addEventListener("click", () => {
+    const c = CTLS.find(x => x.id === b.dataset.for);
+    c.set(clamp(+(c.get() + Number(b.dataset.d) * CONFIG.NUDGE).toFixed(4), 0, 1)); sync();
+  }));
+  el("dayBtn").addEventListener("click", ()=>{ S.light=0.85; S.seen.high=true; if(S.seen.low) S.seen.flip=true; sync(); });
+  el("nightBtn").addEventListener("click", ()=>{ S.light=0; sync(); });
+  el("cStoma").addEventListener("change", e=>{ S.stoma = e.target.checked; sync(); });
+}
+/* Push state into every control and readout, so Reset and "Show me" never leave a slider lying. */
 function sync(){
+  for (const c of CTLS){
+    el("s_"+c.id).value = c.get();
+    setTxt("o_"+c.id, ltr(c.fmt(c.get())));
+    c.row.hidden = !!c.m2 && S.mode!==2;
+  }
+  el("m1Ctl").hidden = S.mode!==1;
+  document.querySelector(`input[name=mode][value="${S.mode}"]`).checked = true;
+  el("cStoma").checked = S.stoma;
+  setTxt("lStoma", T("stoma") + ": " + T(S.stoma ? "open" : "shut"));
+  el("dayBtn").setAttribute("aria-pressed", String(S.light>0.5));
+  el("nightBtn").setAttribute("aria-pressed", String(S.light<0.1));
+  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
   if(S.mode===1){
     const r=rates1();
-    el("kA").textContent=T("photo"); el("kB").textContent=T("resp");
-    el("kC").textContent=T("net"); el("kD").textContent=T("stoma");
-    el("rA").textContent = S.light<=0.02 ? T("off") : (S.light<0.4 ? T("slow") : T("fast"));
-    el("rB").textContent = T("alwaysOn");
-    el("rC").textContent = netWord(r);
-    el("rD").textContent = S.stoma ? T("open") : T("shut");
-    const u = clamp(0.5 + r.net/(CONFIG.P_MAX)*0.48, 0.04, 0.96);
-    el("netNeedle").style.left = (u*100)+"%";
+    setTxt("kA", T("photo")); setTxt("kB", T("resp")); setTxt("kC", T("net")); setTxt("kD", T("stoma"));
+    setTxt("rA", S.light<=0.02 ? T("off") : (S.light<0.4 ? T("slow") : T("fast")));
+    setTxt("rB", T("alwaysOn"));
+    setTxt("rC", netWord(r));
+    setTxt("rD", S.stoma ? T("open") : T("shut"));
     el("netMeter").setAttribute("aria-valuenow", String(r.net.toFixed(2)));
     el("compNote").hidden = !r.comp;
-    el("compNote").textContent = T("compTag");
-    el("tGraph").textContent = T("graph");
-    el("tGraphNote").textContent = T("graphNote");
+    setTxt("tGraph", T("graph")); setTxt("tGraphNote", T("graphNote"));
   } else {
     const r=rates2();
-    el("kA").textContent=T("bpm"); el("kB").textContent=T("limit");
-    el("kC").textContent=T("light"); el("kD").textContent=T("temp");
-    el("rA").textContent = Math.round(r.bpm)+"";
-    el("rB").textContent = r.which==="L"?T("limL"): r.which==="C"?T("limC"):T("limT");
-    el("rC").textContent = Math.round(S.light*100)+"%";
-    el("rD").textContent = tempC()+" °C";
-    el("netNeedle").style.left = (0.5 + (r.bpm/CONFIG.BUBBLE_MAX-0.5)*0.8)*100+"%";
+    setTxt("kA", T("bpm")); setTxt("kB", T("limit")); setTxt("kC", T("light")); setTxt("kD", T("temp"));
+    setTxt("rA", ltr(String(Math.round(r.bpm))));
+    setTxt("rB", r.which==="L"?T("limL"): r.which==="C"?T("limC"):T("limT"));
+    setTxt("rC", ltr(pct(S.light)));
+    setTxt("rD", ltr(tempC()+" °C"));
+    el("netMeter").setAttribute("aria-valuenow", String((r.bpm/CONFIG.BUBBLE_MAX).toFixed(2)));
     el("compNote").hidden = true;
-    el("tGraph").textContent = T("graph2");
-    el("tGraphNote").textContent = T("graphNote2");
+    setTxt("tGraph", T("graph2")); setTxt("tGraphNote", T("graphNote2"));
   }
-  el("wordEq").textContent = T("eq");
-  el("narr").textContent = narrFor();
-  drawGraph();
+  setTxt("narr", narrFor());
+  playIcon();
   checkGuide();
 }
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
+el("playBtn").addEventListener("click", () => { S.running = !S.running; playIcon(); });
+el("stepBtn").addEventListener("click", () => { step(0.25); sync(); draw(); drawGraph(); });
+el("spdN").addEventListener("change", () => { S.slow = false; });
+el("spdS").addEventListener("change", () => { S.slow = true; });
+el("resetBtn").addEventListener("click", () => {
+  const mode=S.mode, guide=S.guide, seen=S.seen;   // reset the bench, not the student's progress
+  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
+  sync();
+});
+/* Keyboard on the stage: arrows change the light, space plays or pauses */
+stage.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    e.preventDefault();
+    CTLS[0].set(clamp(+(S.light + (e.key === "ArrowRight" ? 1 : -1) * CONFIG.NUDGE).toFixed(4), 0, 1));
+  } else if (e.key === " "){ e.preventDefault(); S.running = !S.running; }
+  sync();
+});
 
-function setMode(m){
-  S.mode=m; S.particles=[]; S.bubbles=[]; S.samples=[];
-  el("compNote").hidden = true;
-  buildModeTray(); buildOpts(); sync();
-}
-function buildModeTray(){
-  const host=el("modeTray"); host.innerHTML="";
-  const seg=document.createElement("div"); seg.className="seg";
-  [[1,"m1"],[2,"m2"]].forEach(([m,k])=>{
-    const b=document.createElement("button"); b.type="button";
-    b.textContent=T(k); b.setAttribute("aria-pressed", String(S.mode===m));
-    b.addEventListener("click", ()=>setMode(m));
-    seg.appendChild(b);
-  });
-  host.appendChild(seg);
-}
-function togBtn(label, pressed, fn){
-  const b=document.createElement("button"); b.type="button"; b.className="btn btn--ghost btn--sm";
-  b.textContent=label; b.setAttribute("aria-pressed", String(pressed));
-  b.addEventListener("click", fn); return b;
-}
-function sliderRow(key, val, display, onInput){
-  const r=document.createElement("div"); r.className="row";
-  const lab=document.createElement("label"); lab.textContent=T(key);
-  const sl=document.createElement("input"); sl.type="range"; sl.min="0"; sl.max="1"; sl.step="0.01"; sl.value=String(val);
-  sl.setAttribute("aria-label", T(key));
-  const v=document.createElement("span"); v.className="val"; v.textContent=display(val);
-  sl.addEventListener("input", ()=>{
-    const n=+sl.value;
-    onInput(n);
-    v.textContent=display(n);
-    S.lastVar = key==="light"?"light": key==="co2"?"co2":"temp";
-    if(key==="light" && Math.abs(n-S.origin.light)>0.08) S.seen.sliders.light=true;
-    if(key==="co2" && Math.abs(n-S.origin.co2)>0.08) S.seen.sliders.co2=true;
-    if(key==="temp" && Math.abs(n-S.origin.temp)>0.08) S.seen.sliders.temp=true;
-    sync();
-  });
-  r.appendChild(lab); r.appendChild(sl); r.appendChild(v);
-  return r;
-}
-function buildOpts(){
-  const host=el("modeOpts"); host.innerHTML="";
-  if(S.mode===1){
-    host.appendChild(sliderRow("light", S.light, n=> n<0.06?T("night"): Math.round(n*100)+"%", n=>{ S.light=n; }));
-    const row=document.createElement("div"); row.className="row";
-    row.appendChild(togBtn(T("day"), S.light>0.5, ()=>{ S.light=0.85; S.seen.high=true; if(S.seen.low) S.seen.flip=true; buildOpts(); sync(); }));
-    row.appendChild(togBtn(T("night"), S.light<0.1, ()=>{ S.light=0; buildOpts(); sync(); }));
-    row.appendChild(togBtn(S.stoma?T("open"):T("shut"), S.stoma, ()=>{ S.stoma=!S.stoma; buildOpts(); sync(); }));
-    host.appendChild(row);
-  } else {
-    host.appendChild(sliderRow("light", S.light, n=>Math.round(n*100)+"%", n=>{ S.light=n; }));
-    host.appendChild(sliderRow("co2", S.co2, n=>Math.round(n*100)+"%", n=>{ S.co2=n; }));
-    host.appendChild(sliderRow("temp", S.temp, ()=>tempC()+" °C", n=>{ S.temp=n; }));
-  }
-}
-
+/* ======================================================================
+   GUIDE — five tasks that notice by themselves when they are done
+   ====================================================================== */
 const TASKS = [
-  { t:"t1", h:"h1", p:"p1", done:()=> S.seen.dark, show:()=>{ S.mode=1; S.light=0; S.stoma=true; S.seen.dark=true; S.darkT=CONFIG.DARK_S; } },
-  { t:"t2", h:"h2", p:"p2", done:()=> S.seen.flip, show:()=>{ S.mode=1; S.light=0.9; S.seen.low=true; S.seen.high=true; S.seen.flip=true; } },
-  { t:"t3", h:"h3", p:"p3", done:()=> S.seen.comp, show:()=>{ S.mode=1; S.light=CONFIG.COMP; S.stoma=true; S.seen.comp=true; } },
-  { t:"t4", h:"h4", p:"p4", done:()=> S.seen.sliders.light && S.seen.sliders.co2 && S.seen.sliders.temp,
+  { done:()=> S.seen.dark, show:()=>{ S.mode=1; S.light=0; S.stoma=true; S.seen.dark=true; S.darkT=CONFIG.DARK_S; } },
+  { done:()=> S.seen.flip, show:()=>{ S.mode=1; S.light=0.9; S.seen.low=true; S.seen.high=true; S.seen.flip=true; } },
+  { done:()=> S.seen.comp, show:()=>{ S.mode=1; S.light=CONFIG.COMP; S.stoma=true; S.seen.comp=true; } },
+  { done:()=> S.seen.sliders.light && S.seen.sliders.co2 && S.seen.sliders.temp,
     show:()=>{ S.mode=2; S.light=0.9; S.co2=0.9; S.temp=0.8; S.seen.sliders={light:true,co2:true,temp:true}; } },
-  { t:"t5", h:"h5", p:"p5", done:()=> S.seen.cap, show:()=>{ S.mode=2; S.light=0.9; S.co2=0.9; S.temp=0.12; S.seen.cap=true; } }
+  { done:()=> S.seen.cap, show:()=>{ S.mode=2; S.light=0.9; S.co2=0.9; S.temp=0.12; S.seen.cap=true; } }
 ];
 function renderGuide(){
-  const i=S.guide.i, task=TASKS[i];
-  el("gNum").textContent=(i+1)+"/5";
-  el("gTask").textContent=T(task.t);
-  el("gHint").textContent = S.guide.done ? T(task.p) : T(task.h);
-  el("gShow").textContent=T("show");
-  el("gNext").textContent=T("next");
-  el("tStep").textContent=T("task");
-  el("gNext").hidden = !S.guide.done || i>=4;
-  el("guide").classList.toggle("done", S.guide.done);
-  const dots=el("gDots"); dots.innerHTML="";
-  TASKS.forEach((_,k)=>{
-    const d=document.createElement("span"); d.className="guide__dot";
-    if(k<i) d.classList.add("on"); if(k===i) d.classList.add("now");
-    dots.appendChild(d);
-  });
+  const g = S.guide, all = g.i >= TASKS.length, n = g.i + 1;
+  el("tBadge").className = "badge" + (g.done || all ? " done" : "");
+  el("tBadge").textContent = T("task") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (g.done ? "✓ " : "") + T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((g.done ? "p" : "h") + n);
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(g.done ? (n === TASKS.length ? "finish" : "next") : "show");
 }
 function checkGuide(){
-  const task=TASKS[S.guide.i];
-  if(!S.guide.done && task.done()){ S.guide.done=true; renderGuide(); }
+  const g = S.guide;
+  if (g.i < TASKS.length && !g.done && TASKS[g.i].done()){ g.done = true; renderGuide(); }
 }
-el("gShow").addEventListener("click", ()=>{
+function showMe(){
+  const m = S.mode;
   TASKS[S.guide.i].show();
-  buildModeTray(); buildOpts(); renderGuide(); sync();
-});
-el("gNext").addEventListener("click", ()=>{
-  if(S.guide.i<4){ S.guide.i++; S.guide.done=false; renderGuide(); }
+  if (S.mode !== m){ S.particles=[]; S.bubbles=[]; S.samples=[]; }
+  sync();
+}
+el("gBtn").addEventListener("click", () => {
+  if (S.guide.done){ S.guide.i++; S.guide.done = false; }
+  else showMe();
+  renderGuide(); sync();
 });
 
+/* ======================================================================
+   QUIZ
+   ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
   { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
@@ -882,111 +889,102 @@ const QUESTIONS = [
   { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
   { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
 ];
+let score = 0;
+function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + QUESTIONS.length); }
 function buildQuiz(){
-  const host=el("quiz"); host.innerHTML="";
-  let score=0, answered=0;
-  QUESTIONS.forEach((Q, qi)=>{
-    const box=document.createElement("div"); box.className="panel q"; box.style.marginBottom="12px";
-    box.innerHTML = '<div class="q__n">Q '+(qi+1)+'</div><p class="q__t">'+T(Q.q)+'</p><div class="opts"></div><div class="fb"></div>';
-    const opts=box.querySelector(".opts"), fb=box.querySelector(".fb");
-    Q.opts.forEach((ok, oi)=>{
-      const b=document.createElement("button"); b.type="button"; b.className="opt";
-      b.innerHTML='<span class="opt__k">'+"ABC"[oi]+'</span><span>'+T(ok)+'</span>';
-      b.addEventListener("click", ()=>{
-        if(b.disabled) return;
-        opts.querySelectorAll(".opt").forEach(o=>o.disabled=true);
-        const good = oi===Q.ans;
-        b.classList.add(good?"correct":"wrong");
-        opts.children[Q.ans].classList.add("correct");
-        fb.className="fb show "+(good?"ok":"no");
-        fb.textContent=T(Q.why);
-        answered++; if(good) score++;
-        if(answered===QUESTIONS.length){
-          const s=document.createElement("div"); s.className="panel score"; s.style.marginTop="12px";
-          s.innerHTML='<span>'+T("score")+'</span><span class="score__v">'+score+' / '+QUESTIONS.length+'</span>';
-          const again=document.createElement("button"); again.className="btn"; again.textContent=T("tryAgain");
-          again.addEventListener("click", buildQuiz); s.appendChild(again);
-          host.appendChild(s);
-        }
-      });
-      opts.appendChild(b);
+  score = 0; const body = el("quizBody"); body.innerHTML = "";
+  QUESTIONS.forEach((Q, qi) => {
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${T(o)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev => {
+      const o = ev.target.closest("button")?.dataset.o; if (o === undefined || fs.dataset.done) return;
+      fs.dataset.done = "1"; const ok = Number(o) === Q.ans; if (ok) score++;
+      const btns = fs.querySelectorAll("button");
+      btns[o].classList.add(ok ? "right" : "wrong"); btns[Q.ans].classList.add("right");
+      btns.forEach(b => b.disabled = true);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
+      showScore();
     });
-    host.appendChild(box);
+    body.appendChild(fs);
   });
+  showScore();
 }
+el("quizBtn").addEventListener("click", () => el("quizDlg").showModal());
+el("quizClose").addEventListener("click", () => el("quizDlg").close());
+el("againBtn").addEventListener("click", buildQuiz);
 
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let prev = performance.now(), acc=0, syncT=0;
-function frame(now){
-  const dt=Math.min(0.1,(now-prev)/1000); prev=now;
-  if(S.running){
-    if(REDUCED){ acc+=dt; if(acc>0.5){ acc=0; step(0.5*S.speed); syncT=1; } }
-    else { step(dt*S.speed); syncT+=dt; }
-    if(syncT>CONFIG.SAMPLE_DT){ syncT=0; sync(); }
-  }
-  draw();
-  requestAnimationFrame(frame);
-}
-function setRunning(on){
-  S.running=on;
-  el("icPlay").innerHTML = on
-    ? '<rect x="6" y="4" width="4.5" height="16" fill="#fff"/><rect x="13.5" y="4" width="4.5" height="16" fill="#fff"/>'
-    : '<path d="M7 4 L19 12 L7 20 Z" fill="#fff"/>';
-  el("btnPlay").setAttribute("aria-pressed", String(on));
-  el("btnPlay").setAttribute("aria-label", on ? T("pause") : T("play"));
+/* ======================================================================
+   LOOP
+   ====================================================================== */
+let scale = 1;
+function layout(){
+  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
+  K = scale * Math.min(2, devicePixelRatio || 1);
+  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
+  stage.style.width = W + "px"; stage.style.height = H + "px";
+  gCan.width = Math.round(GW * K); gCan.height = Math.round(GH * K); gctx.setTransform(K,0,0,K,0,0);
 }
 function applyLang(){
-  document.documentElement.lang=LANG;
-  document.documentElement.dir=LANG==="ur"?"rtl":"ltr";
-  el("tTitle").textContent=T("title"); el("tSub").textContent=T("sub");
-  el("tNavTitle").textContent=T("navTitle");
-  el("navBench").textContent=T("bench"); el("navQuiz").textContent=T("quiz");
-  el("btnLang").textContent=T("lang");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-  el("tReadings").textContent=T("readings");
-  el("tSpeed").textContent=T("speed"); el("btnStep").textContent=T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset"));
-  el("tQuizTitle").textContent=T("quizTitle"); el("tQuizSub").textContent=T("quizSub");
-  el("boardDesc").textContent=T("boardDesc");
-  el("legC").textContent="CO2"; el("legO").textContent="O2";
-  el("gShow").textContent=T("show"); el("gNext").textContent=T("next");
-  setRunning(S.running);
-  buildModeTray(); buildOpts(); renderGuide(); buildQuiz(); sync();
+  const ur = LANG === "ur";
+  document.documentElement.lang = LANG;
+  for (const id of ["nav", "quizDlg", "colL", "colR", "compNote"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  for (const c of CTLS){
+    el("h_"+c.id).textContent = T(c.key);
+    el("lo_"+c.id).textContent = c.lo; el("hi_"+c.id).textContent = c.hi;
+  }
+  el("dayBtn").textContent = T("day"); el("nightBtn").textContent = T("night");
+  el("compNote").textContent = T("compTag");
+  el("langBtn").textContent = T("lang");
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  el("speedGroup").setAttribute("aria-label", T("speed")); el("modeGroup").setAttribute("aria-label", T("modeLabel"));
+  el("gCvs").setAttribute("aria-label", T("graphLabel"));
+  stage.setAttribute("aria-label", T("stageLabel"));
+  el("boardDesc").textContent = T("sub") + " " + T("boardDesc");
+  document.title = T("title");
+  playShown = null;
+  renderGuide(); buildQuiz(); sync(); themeLabel();
 }
-el("btnLang").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
-el("btnProfile").addEventListener("click", ()=>{
-  dim=!dim;
-  if(dim) document.documentElement.setAttribute("data-profile","dim");
-  else document.documentElement.removeAttribute("data-profile");
-  el("btnProfile").textContent=dim?T("bright"):T("dim");
-});
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ step(0.25); sync(); });
-el("speed").addEventListener("input", e=>{ S.speed=+e.target.value; });
-el("btnReset").addEventListener("click", ()=>{
-  const mode=S.mode, guide=S.guide, seen=S.seen;
-  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
-  el("speed").value=1;
-  setRunning(true);
-  buildModeTray(); buildOpts(); renderGuide(); sync();
-});
-function showScreen(which){
-  el("scBench").classList.toggle("on", which==="bench");
-  el("scQuiz").classList.toggle("on", which==="quiz");
-  el("navBench").setAttribute("aria-current", which==="bench"?"page":"false");
-  el("navQuiz").setAttribute("aria-current", which==="quiz"?"page":"false");
-  scrollTo({top:0});
-  if(which==="bench") fitBoard();
-}
-el("navBench").addEventListener("click", ()=>showScreen("bench"));
-el("navQuiz").addEventListener("click", ()=>showScreen("quiz"));
-addEventListener("resize", ()=>{ fitBoard(); drawGraph(); });
+el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
 
-fitBoard();
-applyLang();
-requestAnimationFrame(frame);
+/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
+const THEME_KEY = "simlab-theme";
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch {}
+  readTheme(); themeLabel();
+}
+function themeLabel(){
+  const dark = document.documentElement.dataset.theme === "dark";
+  el("themeBtn").innerHTML = dark
+    ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
+    : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
+  const label = T(dark ? "themeLight" : "themeDark");
+  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+}
+el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+{
+  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+}
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0, lastDraw = 0, syncT = 0;
+document.addEventListener("visibilitychange", () => { last = performance.now(); });
+function frame(now){
+  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
+  if (S.running){
+    step(dt * (S.slow ? CONFIG.SLOW : 1));
+    syncT += dt; if (syncT > CONFIG.SAMPLE_DT){ syncT = 0; sync(); }
+  }
+  animate(dt);
+  if (!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
+  requestAnimationFrame(frame);
+}
+readTheme(); buildControls(); layout(); applyLang();
+addEventListener("resize", layout);
+requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
 </html>
