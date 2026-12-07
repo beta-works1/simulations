@@ -251,6 +251,25 @@ export const simulations: Simulation[] = [
     sceneryHtml: '/final-sims/12-moon-phases-eclipses.html',
     offlineHtml: '/final-sims/12-moon-phases-eclipses.html',
   },
+  {
+    id: 'final-pendulum-lab',
+    title: 'Pendulum Lab',
+    grade: 8,
+    chapter: 'Final PCTB Labs',
+    description:
+      'Pull the bob and let go. Change length, mass and gravity to find what really sets the time of a swing.',
+    learningGoals: [
+      'Measure the period of a pendulum',
+      'Show that period depends on length and gravity, not mass',
+      'Describe how energy swaps between stored and motion energy',
+    ],
+    keywords: ['pendulum', 'period', 'oscillation', 'gravity', 'energy', 'final'],
+    color: '#1a5276',
+    accent: '#f4d03f',
+    image: '/covers/pendulum-lab.svg',
+    sceneryHtml: '/final-sims/13-pendulum-lab.html',
+    offlineHtml: '/final-sims/13-pendulum-lab.html',
+  },
 ]
 
 export function getSimulationById(id: string): Simulation | undefined {

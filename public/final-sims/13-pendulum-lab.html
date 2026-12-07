@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Pendulum Lab — Class 8 Science</title>
+<!--
+==========================================================================
+ PENDULUM LAB  ·  Sim 13
+ Class 8 General Science — Force, motion and energy
+
+ LEARNING OBJECTIVES
+   1. One full swing (there and back) is one oscillation; its time is the period.
+   2. The period depends on string length and gravity.
+   3. The period does NOT depend on the mass of the bob.
+   4. Energy swaps between stored (height) and motion (speed) on every swing.
+   5. Friction slowly removes energy, so a real pendulum stops.
+
+ MISCONCEPTIONS (quiz)
+   - A heavier bob swings slower (or faster).
+   - A bigger swing always takes the same time (true only for small swings).
+   - The bob is fastest at the ends of the swing.
+   - Gravity has nothing to do with the swing time.
+
+ SIMPLIFICATIONS
+   - String has no mass and does not stretch. Bob is a point.
+   - Air friction is a simple drag that does not depend on mass.
+
+ TEACHER: edit CONFIG below. LENGTH_M / MASS_KG / GRAVITY / FRICTION / START_DEG
+   set what students see first. PLANETS sets the gravity buttons. The *_MIN and
+   *_MAX values set the slider ranges.
+
+ No network, no libraries. Save this one file and double-click it.
+==========================================================================
+-->
+<style>
+:root{
+  --accent:#1F6FD0; --good:#237A46; --warn:#8C5A05; --crit:#A0173F;
+  --panel:#FFFFFF; --panel-2:#F2F4F5; --panel-border:#8A8A8A;
+  --text:#14202A; --text-2:#46565F; --text-3:#71828C;
+  --bobA:#1F6FD0; --bobB:#C45C12; --vel:#237A46;
+  --board:#EEF2F4; --grid:#D3DBDF; --hairline:#DCE1E4;
+  --shadow:0 2px 8px rgba(20,32,42,.14); --focus:#14202A; --on-accent:#FFFFFF;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+}
+:root[data-profile="dim"]{
+  --accent:#4E9BF0; --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F;
+  --panel:#1A2126; --panel-2:#242D33; --panel-border:#5F6C74;
+  --text:#F1F5F7; --text-2:#C3CFD5; --text-3:#95A4AD;
+  --bobA:#4E9BF0; --bobB:#F0A040; --vel:#4FB27A;
+  --board:#131A1F; --grid:#26313A; --hairline:#3B464D;
+  --shadow:0 2px 10px rgba(0,0,0,.5); --focus:#FFFFFF; --on-accent:#0B1220;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{ font-family:var(--font); background:var(--panel-2); color:var(--text); font-size:16px; line-height:1.45; overflow-x:hidden; }
+:root[dir="rtl"] body{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+.wrap{ max-width:1400px; margin:0 auto; padding:10px 10px 40px; }
+.head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; padding:2px 2px 10px; }
+.head h1{ font-size:clamp(19px,2.3vw,25px); margin:0; letter-spacing:-.02em; }
+.head p{ margin:0; font-size:14.5px; color:var(--text-2); }
+.head__spacer{ margin-inline-start:auto; display:flex; gap:8px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; box-shadow:var(--shadow); padding:12px 14px; }
+.panel h2{ font-size:15px; margin:0 0 10px; }
+.guide{ background:var(--panel); border:2px solid var(--accent); border-radius:12px; padding:10px 13px; margin-bottom:10px;
+  display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; }
+.guide.done{ border-color:var(--good); }
+.guide__badge{ min-width:72px; padding:6px 10px; border-radius:9px; text-align:center; background:var(--panel-2); border:1px solid var(--panel-border); }
+.guide__badge div:first-child{ font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--text-3); }
+.guide__badge div:last-child{ font-size:20px; font-weight:700; font-family:var(--mono); }
+.guide__task{ font-size:17px; font-weight:700; margin:0; }
+.guide__hint{ font-size:14px; margin:4px 0 0; color:var(--text-2); }
+.btn{ font-family:inherit; font-size:14.5px; font-weight:700; cursor:pointer; min-height:44px; padding:0 16px; border-radius:9px;
+  white-space:nowrap; background:var(--accent); color:var(--on-accent); border:1px solid rgba(0,0,0,.28); }
+.btn:hover{ filter:brightness(1.08); }
+.btn--ghost{ background:var(--panel); color:var(--text); border-color:var(--panel-border); }
+.btn--ghost[aria-pressed="true"]{ background:var(--accent); color:var(--on-accent); }
+.main{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:10px; align-items:start; }
+canvas{ display:block; width:100%; background:var(--board); border:1px solid var(--hairline); border-radius:9px; }
+#stage{ touch-action:none; cursor:grab; }
+.stage, .side canvas{ direction:ltr; }
+#narr{ margin:8px 2px; font-size:14.5px; color:var(--text-2); min-height:1.45em; }
+:root[dir="rtl"] #narr{ direction:rtl; }
+.row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+select{ font:inherit; min-height:44px; padding:0 10px; border-radius:9px; border:1px solid var(--panel-border); background:var(--panel); color:var(--text); }
+.reads{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.read{ background:var(--panel-2); border:1px solid var(--hairline); border-radius:9px; padding:6px 9px; }
+.read span{ display:block; font-size:12.5px; color:var(--text-2); }
+.read b{ font-family:var(--mono); font-size:19px; font-variant-numeric:tabular-nums; }
+.ctl{ margin-bottom:8px; }
+.ctl label{ display:flex; justify-content:space-between; font-size:14px; font-weight:700; }
+.read b, .ctl output{ direction:ltr; unicode-bidi:isolate; }
+.ctl output{ font-family:var(--mono); font-variant-numeric:tabular-nums; font-weight:400; }
+input[type=range]{ width:100%; height:36px; margin:0; accent-color:var(--accent); }
+.check{ display:flex; gap:10px; align-items:center; min-height:44px; font-weight:700; font-size:14.5px; }
+.check input{ width:22px; height:22px; accent-color:var(--accent); }
+.quiz{ margin-top:10px; }
+.q{ border:0; padding:0; margin:0 0 16px; }
+.q legend{ font-weight:700; padding:0; margin-bottom:6px; }
+.q .btn{ display:block; width:100%; text-align:start; white-space:normal; margin-bottom:6px; padding:8px 14px; font-weight:400; }
+.q .btn.right{ border:2px solid var(--good); }
+.q .btn.wrong{ border:2px solid var(--crit); }
+.q p{ margin:4px 0 0; font-size:14.5px; color:var(--text-2); }
+@media (max-width:900px){ .main{ grid-template-columns:1fr; } }
+@media (max-width:760px){ .guide{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1 data-t="title"></h1><p data-t="sub"></p>
+    <div class="head__spacer">
+      <button id="langBtn" class="btn btn--ghost" type="button"></button>
+      <button id="dimBtn" class="btn btn--ghost" type="button"></button>
+    </div>
+  </header>
+
+  <section class="guide" id="guide" aria-live="polite">
+    <div class="guide__badge"><div data-t="task"></div><div id="gNum"></div></div>
+    <div><p class="guide__task" id="gTask"></p><p class="guide__hint" id="gHint"></p></div>
+    <button id="gBtn" class="btn" type="button"></button>
+  </section>
+
+  <div class="main">
+    <section class="panel stage">
+      <canvas id="stage" tabindex="0" role="img"></canvas>
+      <p id="narr" aria-live="polite"></p>
+      <div class="row">
+        <button id="playBtn" class="btn" type="button"></button>
+        <button id="stepBtn" class="btn btn--ghost" type="button" data-t="step"></button>
+        <button id="resetBtn" class="btn btn--ghost" type="button" data-t="reset"></button>
+        <label class="row"><span data-t="speed"></span>
+          <select id="speedSel"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+      </div>
+    </section>
+
+    <aside class="panel side">
+      <div class="reads" aria-live="off">
+        <div class="read"><span data-t="periodA"></span><b id="rTA">—</b></div>
+        <div class="read"><span data-t="formulaA"></span><b id="rFA">—</b></div>
+        <div class="read"><span data-t="speedA"></span><b id="rVA">—</b></div>
+        <div class="read"><span data-t="swings"></span><b id="rN">0</b></div>
+        <div class="read" id="rTBbox" hidden><span data-t="periodB"></span><b id="rTB">—</b></div>
+      </div>
+      <h2 data-t="ctl"></h2>
+      <div id="ctls"></div>
+      <h2 data-t="chartTitle" style="margin-top:14px"></h2>
+      <canvas id="chart" role="img"></canvas>
+    </aside>
+  </div>
+
+  <section class="panel quiz">
+    <h2 data-t="quizTitle"></h2>
+    <div id="quizBody"></div>
+    <div class="row"><b id="score"></b><button id="againBtn" class="btn btn--ghost" type="button" data-t="again"></button></div>
+  </section>
+</div>
+
+<script>
+/* ======================================================================
+   CONFIG — teachers may edit these numbers
+   ====================================================================== */
+const CONFIG = {
+  LENGTH_M: 0.6,        // string length students see first (metres)
+  MASS_KG: 0.5,         // bob mass students see first (kilograms)
+  GRAVITY: 9.81,        // starting gravity (m/s²)
+  FRICTION: 0.02,       // air friction; 0 = swings forever
+  START_DEG: 20,        // the bob is already swinging from this angle on load
+  L_MIN: 0.2, L_MAX: 2.0,
+  M_MIN: 0.1, M_MAX: 2.0,
+  G_MIN: 1,   G_MAX: 25,
+  FRICTION_MAX: 0.5,
+  MAX_DEG: 85,          // furthest the bob can be pulled aside
+  PLANETS: [ {id:"moon", g:1.62}, {id:"mars", g:3.71}, {id:"earth", g:9.81}, {id:"jupiter", g:24.8} ],
+  CHART_SECONDS: 10,    // how much history the graph shows
+};
+
+/* ======================================================================
+   STRINGS — every word the student sees
+   ====================================================================== */
+const STRINGS = {
+en: {
+  title:"Pendulum Lab", sub:"Pull the bob, let it go, and find out what really changes the time of a swing.",
+  task:"TASK", showMe:"Show me", next:"Next task", finish:"Finish",
+  allDone:"All 5 tasks done. Now try the quiz below.",
+  t1:"Pull the bob to one side and let it go.",
+  h1:"Drag the bob with your finger or mouse. Watch one full swing — there and back.",
+  p1:"One full swing, there and back, is one oscillation. The time it takes is called the period.",
+  t2:"Make the bob much heavier or lighter. Does the swing take longer?",
+  h2:"Predict first. Then move the Bob mass slider by at least 0.5 kg and watch the timer.",
+  p2:"The period did not change. A heavy bob and a light bob swing in the same time.",
+  t3:"Build a pendulum whose period is about 2.0 seconds.",
+  h3:"On Earth, only one slider can do this. Which one?",
+  p3:"A longer string gives a longer period. A pendulum about 1 m long takes 2 s — clock makers used exactly this.",
+  t4:"Release the bob from more than 70°.",
+  h4:"Compare the timer with the formula value. Do they still agree?",
+  p4:"For big swings the real period is longer than the formula says. The simple formula only works for small swings.",
+  t5:"Take your pendulum to the Moon and time one swing.",
+  h5:"Press Moon under Gravity.",
+  p5:"Weaker gravity pulls the bob back more gently, so every swing is slower. A pendulum clock would lose time on the Moon.",
+  play:"Play", pause:"Pause", step:"Step", reset:"Reset", speed:"Speed",
+  periodA:"Period A (timer)", formulaA:"Period A (formula)", speedA:"Speed of A", swings:"Swings counted", periodB:"Period B (timer)",
+  ctl:"Change the experiment", length:"String length", mass:"Bob mass", gravity:"Gravity", friction:"Air friction",
+  two:"Add a second pendulum (B)", lengthB:"String length B", massB:"Bob mass B",
+  moon:"Moon", mars:"Mars", earth:"Earth", jupiter:"Jupiter", custom:"Your planet",
+  chartTitle:"Angle against time", angle:"angle (°)", time:"time (s)",
+  ke:"Motion energy", pe:"Stored energy",
+  narrStart:"The bob is swinging. Drag it to start your own swing.",
+  narrPeriod:"Pendulum {who}: one full swing took {T} s.",
+  narrDrag:"Holding bob {who} at {deg}°. Let go to start.",
+  stageLabel:"Pendulum scene. Drag a bob to pull it aside and let go. Arrow keys move bob A by 5 degrees. Space plays or pauses.",
+  chartLabel:"Graph of swing angle against time for the last 10 seconds.",
+  quizTitle:"Check your understanding", score:"Score: {n} / 5", again:"Try again",
+  lang:"اردو", dim:"Dim room", bright:"Bright room",
+  quiz:[
+    {q:"You double the mass of the bob. What happens to the period?", o:["It doubles","It halves","It stays the same"], a:2,
+     why:"Gravity pulls harder on a heavier bob, but a heavier bob is also harder to move. The two effects cancel."},
+    {q:"You want a slower swing (longer period). What should you do?", o:["Use a longer string","Use a heavier bob","Use a shorter string"], a:0,
+     why:"A longer string means a longer path for each swing, so the period is longer."},
+    {q:"The same pendulum is taken to the Moon. It will…", o:["swing faster","swing slower","not swing at all"], a:1,
+     why:"The Moon's gravity is weaker, so the bob is pulled back more gently and each swing takes longer."},
+    {q:"Where is the bob moving fastest?", o:["At the ends of the swing","At the lowest point","It is the same everywhere"], a:1,
+     why:"At the lowest point all the stored energy has become motion energy. At the ends the bob stops for a moment."},
+    {q:"Why does a real pendulum slowly stop?", o:["Gravity gets tired","The bob loses mass","Friction turns its energy into heat"], a:2,
+     why:"Air friction and friction at the pivot take a little energy away on every swing."},
+  ],
+},
+ur: {
+  title:"پینڈولم لیب", sub:"گولے کو کھینچیں، چھوڑیں، اور معلوم کریں کہ جھولنے کا وقت اصل میں کس چیز سے بدلتا ہے۔",
+  task:"کام", showMe:"دکھائیں", next:"اگلا کام", finish:"مکمل",
+  allDone:"پانچوں کام مکمل۔ اب نیچے کوئز حل کریں۔",
+  t1:"گولے کو ایک طرف کھینچیں اور چھوڑ دیں۔",
+  h1:"گولے کو انگلی یا ماؤس سے کھینچیں۔ ایک پورا جھولا دیکھیں — جانا اور واپس آنا۔",
+  p1:"ایک پورا جھولا، جانا اور واپس آنا، ایک ارتعاش ہے۔ اس میں لگنے والے وقت کو دورانیہ کہتے ہیں۔",
+  t2:"گولے کو بہت بھاری یا ہلکا کریں۔ کیا جھولے میں زیادہ وقت لگتا ہے؟",
+  h2:"پہلے اندازہ لگائیں۔ پھر گولے کی کمیت کم از کم 0.5 کلوگرام بدلیں اور ٹائمر دیکھیں۔",
+  p2:"دورانیہ نہیں بدلا۔ بھاری اور ہلکا گولا ایک ہی وقت میں جھولتے ہیں۔",
+  t3:"ایسا پینڈولم بنائیں جس کا دورانیہ تقریباً 2.0 سیکنڈ ہو۔",
+  h3:"زمین پر صرف ایک سلائیڈر یہ کر سکتا ہے۔ کون سا؟",
+  p3:"لمبا دھاگا، لمبا دورانیہ۔ تقریباً 1 میٹر لمبا پینڈولم 2 سیکنڈ لیتا ہے — گھڑی ساز یہی استعمال کرتے تھے۔",
+  t4:"گولے کو 70° سے زیادہ زاویے سے چھوڑیں۔",
+  h4:"ٹائمر کا فارمولے کی قدر سے موازنہ کریں۔ کیا دونوں اب بھی برابر ہیں؟",
+  p4:"بڑے جھولوں میں اصل دورانیہ فارمولے سے زیادہ ہوتا ہے۔ سادہ فارمولا صرف چھوٹے جھولوں کے لیے درست ہے۔",
+  t5:"اپنا پینڈولم چاند پر لے جائیں اور ایک جھولے کا وقت ناپیں۔",
+  h5:"کششِ ثقل کے نیچے چاند دبائیں۔",
+  p5:"کمزور کششِ ثقل گولے کو آہستہ واپس کھینچتی ہے، اس لیے ہر جھولا سست ہوتا ہے۔ پینڈولم والی گھڑی چاند پر پیچھے رہ جائے گی۔",
+  play:"چلائیں", pause:"روکیں", step:"ایک قدم", reset:"دوبارہ شروع", speed:"رفتار",
+  periodA:"دورانیہ A (ٹائمر)", formulaA:"دورانیہ A (فارمولا)", speedA:"A کی رفتار", swings:"جھولوں کی گنتی", periodB:"دورانیہ B (ٹائمر)",
+  ctl:"تجربہ بدلیں", length:"دھاگے کی لمبائی", mass:"گولے کی کمیت", gravity:"کششِ ثقل", friction:"ہوا کی رگڑ",
+  two:"دوسرا پینڈولم (B) شامل کریں", lengthB:"دھاگے کی لمبائی B", massB:"گولے کی کمیت B",
+  moon:"چاند", mars:"مریخ", earth:"زمین", jupiter:"مشتری", custom:"آپ کا سیارہ",
+  chartTitle:"زاویہ بمقابلہ وقت", angle:"زاویہ (°)", time:"وقت (s)",
+  ke:"حرکی توانائی", pe:"ذخیرہ شدہ توانائی",
+  narrStart:"گولا جھول رہا ہے۔ اپنا جھولا شروع کرنے کے لیے اسے کھینچیں۔",
+  narrPeriod:"پینڈولم {who}: ایک پورے جھولے میں {T} سیکنڈ لگے۔",
+  narrDrag:"گولا {who} {deg}° پر تھاما ہوا ہے۔ شروع کرنے کے لیے چھوڑ دیں۔",
+  stageLabel:"پینڈولم کا منظر۔ گولے کو کھینچ کر چھوڑیں۔ تیر والے بٹن گولا A کو 5 درجے ہلاتے ہیں۔ اسپیس چلاتا یا روکتا ہے۔",
+  chartLabel:"پچھلے 10 سیکنڈ کے لیے جھولے کے زاویے کا گراف۔",
+  quizTitle:"اپنی سمجھ جانچیں", score:"اسکور: {n} / 5", again:"دوبارہ کوشش کریں",
+  lang:"English", dim:"مدھم کمرہ", bright:"روشن کمرہ",
+  quiz:[
+    {q:"آپ گولے کی کمیت دگنی کر دیتے ہیں۔ دورانیے کا کیا ہوتا ہے؟", o:["دگنا ہو جاتا ہے","آدھا ہو جاتا ہے","وہی رہتا ہے"], a:2,
+     why:"کششِ ثقل بھاری گولے کو زیادہ کھینچتی ہے، مگر بھاری گولے کو ہلانا بھی مشکل ہے۔ دونوں اثر ایک دوسرے کو ختم کر دیتے ہیں۔"},
+    {q:"آپ سست جھولا (لمبا دورانیہ) چاہتے ہیں۔ کیا کریں گے؟", o:["دھاگا لمبا کریں","گولا بھاری کریں","دھاگا چھوٹا کریں"], a:0,
+     why:"لمبے دھاگے کا مطلب ہر جھولے کا لمبا راستہ ہے، اس لیے دورانیہ بڑھ جاتا ہے۔"},
+    {q:"وہی پینڈولم چاند پر لے جایا جائے تو وہ…", o:["تیز جھولے گا","سست جھولے گا","بالکل نہیں جھولے گا"], a:1,
+     why:"چاند کی کششِ ثقل کمزور ہے، اس لیے گولا آہستہ واپس آتا ہے اور ہر جھولے میں زیادہ وقت لگتا ہے۔"},
+    {q:"گولا سب سے تیز کہاں حرکت کرتا ہے؟", o:["جھولے کے کناروں پر","سب سے نچلے مقام پر","ہر جگہ برابر"], a:1,
+     why:"سب سے نچلے مقام پر تمام ذخیرہ شدہ توانائی حرکی توانائی بن چکی ہوتی ہے۔ کناروں پر گولا لمحہ بھر رک جاتا ہے۔"},
+    {q:"اصل پینڈولم آہستہ آہستہ کیوں رک جاتا ہے؟", o:["کششِ ثقل تھک جاتی ہے","گولے کی کمیت کم ہو جاتی ہے","رگڑ اس کی توانائی کو حرارت میں بدل دیتی ہے"], a:2,
+     why:"ہوا کی رگڑ اور محور کی رگڑ ہر جھولے میں تھوڑی سی توانائی لے لیتی ہیں۔"},
+  ],
+},
+};
+let LANG = "en";
+function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
+function el(id){ return document.getElementById(id); }
+function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
+const WHO = ["A","B"];
+
+/* ======================================================================
+   STATE
+   ====================================================================== */
+function pend(L, m, startDeg){
+  return { L, m, th:rad(startDeg), om:0, lastCross:null, cycMax:0, period:null, swings:0, eMax:0 };
+}
+function initial(){
+  return {
+    t:0, running:true, speed:1, g:CONFIG.GRAVITY, fr:CONFIG.FRICTION, two:false, drag:-1, hist:[],
+    p:[ pend(CONFIG.LENGTH_M, CONFIG.MASS_KG, CONFIG.START_DEG), pend(1.2, 1.0, CONFIG.START_DEG) ],
+  };
+}
+let S = initial();
+const G = { i:0, done:false, released:false, base:{} };   // guide progress survives Reset
+let narrKey = "narrStart", narrMap = null;
+
+/* ======================================================================
+   MODEL
+   ====================================================================== */
+/* A timed swing is only fair if nothing changed during it, so any change restarts the timer. */
+function invalidate(i){
+  const p = S.p[i]; p.lastCross = null; p.cycMax = 0; p.period = null; p.swings = 0; p.eMax = 0;
+}
+function release(i, d){
+  const p = S.p[i]; p.th = rad(d); p.om = 0; invalidate(i);
+  G.released = true; S.running = true;
+}
+function energy(p){
+  const pe = p.m * S.g * p.L * (1 - Math.cos(p.th));   // stored: height above the lowest point
+  const v = p.L * p.om;
+  return { pe, ke: 0.5 * p.m * v * v, v };            // motion: half m v squared
+}
+function step(dt){
+  const n = Math.ceil(dt / 0.004), h = dt / n;
+  for (let i = 0; i < (S.two ? 2 : 1); i++){
+    const p = S.p[i];
+    if (S.drag === i) continue;
+    for (let k = 0; k < n; k++){
+      /* Gravity pulls the bob back toward the middle; a longer string makes that pull act more slowly.
+         Mass is not in this line — that is why mass does not change the period. */
+      p.om += (-(S.g / p.L) * Math.sin(p.th) - S.fr * p.om) * h;
+      const before = p.th;
+      p.th += p.om * h;
+      p.cycMax = Math.max(p.cycMax, Math.abs(p.th));
+      if (before < 0 && p.th >= 0){                    // passed the middle, moving the same way as last time
+        const tc = S.t + (k + 1) * h;
+        if (p.lastCross !== null && p.cycMax > 0.01){
+          p.period = tc - p.lastCross; p.swings++;
+          onPeriod(i, p.period, p.cycMax);
+        }
+        p.lastCross = tc; p.cycMax = 0;
+      }
+    }
+    const e = energy(p); p.eMax = Math.max(p.eMax, e.pe + e.ke);
+  }
+  S.t += dt;
+  S.hist.push({ t:S.t, a:S.p[0].th, b:S.two ? S.p[1].th : null });
+  while (S.hist.length && S.hist[0].t < S.t - CONFIG.CHART_SECONDS) S.hist.shift();
+}
+function onPeriod(i, period, amp){
+  narrKey = "narrPeriod"; narrMap = { who:WHO[i], T:period.toFixed(2) }; sayNarr();
+  if (!G.done && G.i < TASKS.length && TASKS[G.i].check({ i, T:period, amp })){ G.done = true; renderGuide(); }
+}
+
+/* ======================================================================
+   RENDER
+   ====================================================================== */
+const W = 900, H = 520, PY = 56;
+const stage = el("stage"), ctx = stage.getContext("2d");
+const chart = el("chart"), cctx = chart.getContext("2d");
+const CW = 600, CH = 220;
+let COL = {};
+function readColours(){
+  for (const k of ["text","text-2","text-3","grid","hairline","bobA","bobB","vel","panel","good","warn"]) COL[k] = css("--"+k);
+}
+function fit(c, w, h){
+  const k = Math.min(2, window.devicePixelRatio || 1), cw = c.clientWidth || w;
+  c.width = Math.round(cw * k); c.height = Math.round(cw * h / w * k);
+  return c.width / w;
+}
+let kS = 1, kC = 1;
+function resize(){ kS = fit(stage, W, H); kC = fit(chart, CW, CH); }
+function ppm(){ return S.two ? 140 : 200; }             // pixels per metre
+function pivX(i){ return S.two ? (i === 0 ? 300 : 600) : 450; }
+function bobPos(i){
+  const p = S.p[i], L = p.L * ppm();
+  return { x: pivX(i) + L * Math.sin(p.th), y: PY + L * Math.cos(p.th), r: 10 + 12 * Math.cbrt(p.m) };
+}
+function planetName(){
+  const hit = CONFIG.PLANETS.find(pl => Math.abs(pl.g - S.g) < 0.05);
+  return T(hit ? hit.id : "custom");
+}
+function draw(){
+  ctx.setTransform(kS,0,0,kS,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.direction = "ltr"; ctx.font = "14px system-ui, sans-serif"; ctx.textBaseline = "middle";
+
+  /* ground and planet label */
+  ctx.fillStyle = COL.grid; ctx.fillRect(0, H-26, W, 26);
+  ctx.fillStyle = COL["text-2"]; ctx.textAlign = "center";
+  ctx.fillText(planetName() + " · g = " + S.g.toFixed(1) + " m/s²", W/2, H-13);
+  /* support beam */
+  ctx.fillStyle = COL["text-3"]; ctx.fillRect(220, PY-14, W-440, 10);
+
+  for (let i = (S.two ? 1 : 0); i >= 0; i--){
+    const p = S.p[i], b = bobPos(i), x0 = pivX(i), col = COL[i ? "bobB" : "bobA"];
+    /* protractor */
+    ctx.strokeStyle = COL["text-3"]; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x0, PY, 64, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = COL["text-3"]; ctx.font = "12.5px system-ui, sans-serif";
+    for (let d = -90; d <= 90; d += 10){
+      const a = rad(d), big = d % 30 === 0, r1 = 64, r2 = big ? 74 : 69;
+      ctx.beginPath(); ctx.moveTo(x0 + r1*Math.sin(a), PY + r1*Math.cos(a)); ctx.lineTo(x0 + r2*Math.sin(a), PY + r2*Math.cos(a)); ctx.stroke();
+      if (big && Math.abs(d) !== 90){ ctx.textAlign = "center"; ctx.fillText(Math.abs(d)+"°", x0 + 86*Math.sin(a), PY + 86*Math.cos(a)); }
+    }
+    /* rest line */
+    ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(x0, PY); ctx.lineTo(x0, H-30); ctx.stroke(); ctx.setLineDash([]);
+    /* string + pivot */
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, PY); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(x0, PY, 5, 0, 7); ctx.fill();
+    /* bob */
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill();
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 1.5; ctx.stroke();
+    /* speed arrow — makes the invisible speed visible */
+    const v = p.L * p.om;
+    if (Math.abs(v) > 0.05 && S.drag !== i){
+      const len = clamp(v * 28, -150, 150), tx = b.x + len*Math.cos(p.th), ty = b.y - len*Math.sin(p.th), s = Math.sign(len);
+      ctx.strokeStyle = COL.vel; ctx.fillStyle = COL.vel; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(tx, ty); ctx.stroke();
+      const ax = Math.cos(p.th)*s, ay = -Math.sin(p.th)*s;
+      ctx.beginPath(); ctx.moveTo(tx + ax*10, ty + ay*10); ctx.lineTo(tx - ay*6, ty + ax*6); ctx.lineTo(tx + ay*6, ty - ax*6); ctx.fill();
+    }
+    ctx.fillStyle = COL.panel; ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.fillText(WHO[i], b.x, b.y);
+    /* angle readout by the pivot */
+    ctx.fillStyle = COL.text; ctx.font = "700 14px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(WHO[i] + ": " + Math.round(deg(p.th)) + "°", x0, PY - 30);
+  }
+
+  /* energy bars for A: the same energy, swapping between two forms */
+  const e = energy(S.p[0]), max = S.p[0].eMax || 1;
+  [["ke", e.ke, COL.vel], ["pe", e.pe, COL.warn]].forEach(([k, val, c], j) => {
+    const y = 20 + j*30;
+    ctx.fillStyle = COL["text-2"]; ctx.font = "12.5px system-ui, sans-serif"; ctx.textAlign = "left"; ctx.fillText(T(k) + " (A)", 14, y);
+    ctx.strokeStyle = COL["text-3"]; ctx.lineWidth = 1; ctx.strokeRect(14, y+8, 150, 10);
+    ctx.fillStyle = c; ctx.fillRect(14, y+8, 150 * clamp(val/max, 0, 1), 10);
+  });
+}
+function drawChart(){
+  const c = cctx; c.setTransform(kC,0,0,kC,0,0); c.clearRect(0,0,CW,CH);
+  const L = 50, R = 12, Tp = 12, B = 34, pw = CW-L-R, ph = CH-Tp-B;
+  let m = 10; for (const h of S.hist) m = Math.max(m, Math.abs(deg(h.a)), h.b === null ? 0 : Math.abs(deg(h.b)));
+  m = Math.ceil(m/10)*10;
+  const t1 = Math.max(S.t, CONFIG.CHART_SECONDS), t0 = t1 - CONFIG.CHART_SECONDS;
+  const X = t => L + (t - t0)/CONFIG.CHART_SECONDS*pw, Y = d => Tp + ph/2 - d/m*ph/2;
+  c.direction = "ltr"; c.font = "12.5px system-ui, sans-serif"; c.textBaseline = "middle";
+  c.strokeStyle = COL.grid; c.lineWidth = 1; c.fillStyle = COL["text-2"]; c.textAlign = "right";
+  for (const d of [-m, 0, m]){ c.beginPath(); c.moveTo(L, Y(d)); c.lineTo(L+pw, Y(d)); c.stroke(); c.fillText(d+"°", L-6, Y(d)); }
+  c.textAlign = "center";
+  for (let s = Math.ceil(t0/2)*2; s <= t1; s += 2) c.fillText(s, X(s), Tp+ph+10);
+  c.fillText(T("time"), L+pw/2, CH-8);
+  c.save(); c.translate(11, Tp+ph/2); c.rotate(-Math.PI/2); c.fillText(T("angle"), 0, 0); c.restore();
+  const line = (key, col, dash) => {
+    c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(dash); c.beginPath();
+    let on = false;
+    for (const h of S.hist){ if (h[key] === null){ on = false; continue; } const x = X(h.t), y = Y(deg(h[key])); on ? c.lineTo(x,y) : c.moveTo(x,y); on = true; }
+    c.stroke(); c.setLineDash([]);
+  };
+  line("a", COL.bobA, []);
+  if (S.two) line("b", COL.bobB, [6,4]);       // B is dashed as well as a different colour
+  c.textAlign = "left"; c.fillStyle = COL.bobA; c.fillText("A ——", L+6, Tp+8);
+  if (S.two){ c.fillStyle = COL.bobB; c.fillText("B – –", L+60, Tp+8); }
+}
+function readouts(){
+  const a = S.p[0], b = S.p[1];
+  el("rTA").textContent = a.period ? a.period.toFixed(2) + " s" : "—";
+  el("rFA").textContent = (2*Math.PI*Math.sqrt(a.L/S.g)).toFixed(2) + " s";   // T = 2π√(L/g), small swings only
+  el("rVA").textContent = Math.abs(a.L*a.om).toFixed(2) + " m/s";
+  el("rN").textContent = a.swings;
+  el("rTBbox").hidden = !S.two;
+  el("rTB").textContent = b.period ? b.period.toFixed(2) + " s" : "—";
+  el("playBtn").textContent = T(S.running ? "pause" : "play");
+}
+function sayNarr(){ el("narr").textContent = T(narrKey, narrMap); }
+
+/* ======================================================================
+   CONTROLS
+   ====================================================================== */
+const both = () => { invalidate(0); invalidate(1); };
+const SLIDERS = [
+  { id:"L",  key:"length",   unit:" m",    min:CONFIG.L_MIN, max:CONFIG.L_MAX, step:0.05, d:2, get:()=>S.p[0].L, set:v=>{ S.p[0].L = v; invalidate(0); } },
+  { id:"m",  key:"mass",     unit:" kg",   min:CONFIG.M_MIN, max:CONFIG.M_MAX, step:0.1,  d:1, get:()=>S.p[0].m, set:v=>{ S.p[0].m = v; invalidate(0); } },
+  { id:"g",  key:"gravity",  unit:" m/s²", min:CONFIG.G_MIN, max:CONFIG.G_MAX, step:0.1,  d:1, get:()=>S.g,      set:v=>{ S.g = v; both(); } },
+  { id:"fr", key:"friction", unit:"",      min:0, max:CONFIG.FRICTION_MAX,     step:0.01, d:2, get:()=>S.fr,     set:v=>{ S.fr = v; both(); } },
+  { id:"LB", key:"lengthB",  unit:" m",    min:CONFIG.L_MIN, max:CONFIG.L_MAX, step:0.05, d:2, B:true, get:()=>S.p[1].L, set:v=>{ S.p[1].L = v; invalidate(1); } },
+  { id:"mB", key:"massB",    unit:" kg",   min:CONFIG.M_MIN, max:CONFIG.M_MAX, step:0.1,  d:1, B:true, get:()=>S.p[1].m, set:v=>{ S.p[1].m = v; invalidate(1); } },
+];
+function buildControls(){
+  const box = el("ctls"); box.innerHTML = "";
+  for (const s of SLIDERS){
+    if (s.B && !box.querySelector("#two")){
+      box.insertAdjacentHTML("beforeend", `<label class="check"><input type="checkbox" id="two"><span data-t="two"></span></label>`);
+    }
+    box.insertAdjacentHTML("beforeend",
+      `<div class="ctl" id="row_${s.id}"><label for="s_${s.id}"><span data-t="${s.key}"></span><output id="o_${s.id}"></output></label>
+       <input type="range" id="s_${s.id}" min="${s.min}" max="${s.max}" step="${s.step}"></div>`);
+    if (s.id === "g"){
+      box.insertAdjacentHTML("beforeend", `<div class="row" id="planets" style="margin-bottom:10px">` +
+        CONFIG.PLANETS.map(p => `<button type="button" class="btn btn--ghost" data-g="${p.g}" data-t="${p.id}"></button>`).join("") + `</div>`);
+    }
+    el("s_"+s.id).addEventListener("input", ev => { s.set(Number(ev.target.value)); sync(); });
+  }
+  el("planets").addEventListener("click", ev => {
+    const g = ev.target.dataset.g; if (!g) return;
+    S.g = Number(g); both(); sync();
+  });
+  el("two").addEventListener("change", ev => { S.two = ev.target.checked; both(); S.hist = []; sync(); });
+}
+/* Push the state into every control, so Reset and "Show me" never leave a slider lying. */
+function sync(){
+  for (const s of SLIDERS){
+    el("s_"+s.id).value = s.get();
+    el("o_"+s.id).textContent = s.get().toFixed(s.d) + s.unit;
+    if (s.B) el("row_"+s.id).hidden = !S.two;
+  }
+  el("two").checked = S.two;
+  for (const b of el("planets").children) b.setAttribute("aria-pressed", Math.abs(Number(b.dataset.g) - S.g) < 0.05);
+  el("speedSel").value = S.speed;
+  readouts();
+}
+function worldPtr(e){
+  const r = stage.getBoundingClientRect();
+  return { x:(e.clientX - r.left)/r.width*W, y:(e.clientY - r.top)/r.height*H };
+}
+function dragTo(e){
+  const q = worldPtr(e), i = S.drag, p = S.p[i];
+  p.th = clamp(Math.atan2(q.x - pivX(i), Math.max(1, q.y - PY)), -rad(CONFIG.MAX_DEG), rad(CONFIG.MAX_DEG));
+  p.om = 0;
+  narrKey = "narrDrag"; narrMap = { who:WHO[i], deg:Math.round(deg(p.th)) }; sayNarr();
+}
+stage.addEventListener("pointerdown", e => {
+  const q = worldPtr(e); let best = -1, bd = 70;
+  for (let i = 0; i < (S.two ? 2 : 1); i++){ const b = bobPos(i), d = Math.hypot(q.x-b.x, q.y-b.y); if (d < bd){ bd = d; best = i; } }
+  if (best < 0) return;
+  S.drag = best; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragTo(e);
+});
+stage.addEventListener("pointermove", e => { if (S.drag >= 0) dragTo(e); });
+function endDrag(){
+  if (S.drag < 0) return;
+  release(S.drag, deg(S.p[S.drag].th)); S.drag = -1; stage.style.cursor = "grab"; readouts();
+}
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
+    e.preventDefault();
+    release(0, clamp(Math.round(deg(S.p[0].th)/5)*5 + (e.key === "ArrowRight" ? 5 : -5), -CONFIG.MAX_DEG, CONFIG.MAX_DEG));
+  } else if (e.key === " "){ e.preventDefault(); S.running = !S.running; }
+  readouts();
+});
+el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
+el("stepBtn").addEventListener("click", () => { S.running = false; step(0.05); readouts(); });
+el("resetBtn").addEventListener("click", () => { S = initial(); narrKey = "narrStart"; narrMap = null; sayNarr(); sync(); });
+el("speedSel").addEventListener("change", e => { S.speed = Number(e.target.value); });
+el("dimBtn").addEventListener("click", () => {
+  const r = document.documentElement; r.dataset.profile = r.dataset.profile === "dim" ? "" : "dim";
+  readColours(); applyLang();
+});
+el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
+
+/* ======================================================================
+   GUIDE — five tasks; each one notices by itself when the student has done it
+   ====================================================================== */
+const TASKS = [
+  { show(){ release(0, 30); },
+    check: e => G.released && e.amp > rad(10) },
+  { start(){ G.base.m = S.p[0].m; },
+    show(){ S.p[0].m = G.base.m >= 1.2 ? G.base.m - 0.8 : G.base.m + 1.0; release(0, 25); },
+    check: e => e.i === 0 && Math.abs(S.p[0].m - G.base.m) >= 0.45 },
+  { show(){ S.p[0].L = 1.0; S.g = 9.81; both(); release(0, 15); },
+    check: e => e.T >= 1.9 && e.T <= 2.1 },
+  { show(){ S.fr = Math.min(S.fr, 0.02); both(); release(0, 80); },
+    check: e => e.amp > rad(60) },                    // a little slack: friction shrinks the swing before it is timed
+  { show(){ S.g = 1.62; both(); release(0, 20); },
+    check: () => S.g <= 2 },
+];
+function renderGuide(){
+  const all = G.i >= TASKS.length, n = G.i + 1;
+  el("guide").classList.toggle("done", G.done || all);
+  el("gNum").textContent = (all ? TASKS.length : n) + "/" + TASKS.length;
+  el("gTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
+  el("gHint").textContent = all ? "" : T((G.done ? "p" : "h") + n);
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "showMe");
+}
+el("gBtn").addEventListener("click", () => {
+  if (G.done){ G.i++; G.done = false; TASKS[G.i]?.start?.(); }
+  else TASKS[G.i].show();
+  renderGuide(); sync();
+});
+
+/* ======================================================================
+   QUIZ
+   ====================================================================== */
+let score = 0;
+function buildQuiz(){
+  score = 0;
+  const body = el("quizBody"); body.innerHTML = "";
+  T("quiz").forEach((q, qi) => {
+    const fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${q.q}</legend>` + q.o.map((o, oi) => `<button type="button" class="btn btn--ghost" data-o="${oi}">${o}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.addEventListener("click", ev => {
+      const o = ev.target.dataset.o; if (o === undefined || fs.dataset.done) return;
+      fs.dataset.done = "1";
+      const ok = Number(o) === q.a; if (ok) score++;
+      ev.target.classList.add(ok ? "right" : "wrong");
+      fs.querySelectorAll("button")[q.a].classList.add("right");
+      fs.querySelectorAll("button").forEach(b => b.disabled = true);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + q.why;   // mark is a symbol, not only a colour
+      el("score").textContent = T("score", { n:score });
+    });
+    body.appendChild(fs);
+  });
+  el("score").textContent = T("score", { n:0 });
+}
+el("againBtn").addEventListener("click", buildQuiz);
+
+/* ======================================================================
+   LOOP
+   ====================================================================== */
+function applyLang(){
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ur" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
+  el("langBtn").textContent = T("lang");
+  el("dimBtn").textContent = T(document.documentElement.dataset.profile === "dim" ? "bright" : "dim");
+  stage.setAttribute("aria-label", T("stageLabel")); chart.setAttribute("aria-label", T("chartLabel"));
+  document.title = T("title");
+  renderGuide(); buildQuiz(); sayNarr(); sync(); resize();
+}
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last = 0, lastDraw = 0, lastRead = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (S.running) step(dt * S.speed);
+  if (!REDUCED || now - lastDraw > 250){ draw(); drawChart(); lastDraw = now; }   // reduced motion: still pictures, 4 a second
+  if (now - lastRead > 200){ readouts(); lastRead = now; }
+  requestAnimationFrame(frame);
+}
+buildControls(); readColours(); applyLang();
+window.addEventListener("resize", resize);
+requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ export function HomePage() {
     <div className="home-page">
       <PageMeta
         title="SimLab: Class 8 PCTB science labs"
-        description="Twelve free interactive Class 8 science labs for students and teachers."
+        description="Free interactive Class 8 science labs for students and teachers."
         path="/"
       />
 

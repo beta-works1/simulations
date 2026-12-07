@@ -2,7 +2,7 @@
 
 Powered by Beta Works.
 
-Twelve Class 8 science labs, each a single-file HTML page in [`public/final-sims/`](public/final-sims/).
+Class 8 science labs, each a single-file HTML page in [`public/final-sims/`](public/final-sims/).
 
 ## Run
 

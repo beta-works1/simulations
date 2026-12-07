@@ -25,7 +25,7 @@ export function AboutPage() {
         <p className="about-kicker">About</p>
         <h1>About SimLab</h1>
         <p>
-          SimLab is a free platform with twelve interactive Class 8 PCTB science labs.
+          SimLab is a free platform with interactive Class 8 PCTB science labs.
         </p>
         <p>Powered by Beta Works.</p>
       </motion.header>
@@ -40,7 +40,7 @@ export function AboutPage() {
         <h2>How it works</h2>
         <ol className="workflow-steps">
           <li>
-            <strong>Open Final Labs</strong> — all twelve are on one page.
+            <strong>Open Final Labs</strong> — they are all on one page.
           </li>
           <li>
             <strong>Open a lab</strong> — run the experiment and change one thing at a time.

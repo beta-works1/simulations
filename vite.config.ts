@@ -73,7 +73,6 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/final-sims/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/final-sims\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
