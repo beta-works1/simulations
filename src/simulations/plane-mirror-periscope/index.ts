@@ -1,1 +1,0 @@
-export { PlaneMirrorPeriscopeSim } from './PlaneMirrorPeriscopeSim'

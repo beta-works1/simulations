@@ -4,7 +4,6 @@ import { PageMeta } from '../components/PageMeta'
 import { SimulationGrid } from '../components/SimulationGrid'
 import { ViewerSkeleton } from '../components/Skeleton'
 import {
-  chapterIdFromTitle,
   getRelatedSimulations,
   getSimulationById,
   gradeLabel,
@@ -55,10 +54,6 @@ export function SimulationDetailPage() {
   }
 
   const related = getRelatedSimulations(sim)
-  const gradePath = `/simulations?grade=${sim.grade}`
-  const chapterPath = sim.chapter
-    ? `/simulations?grade=${sim.grade}&chapter=${encodeURIComponent(chapterIdFromTitle(sim.chapter))}`
-    : gradePath
 
   return (
     <div className="simulation-detail page-content">
@@ -70,27 +65,13 @@ export function SimulationDetailPage() {
           <span aria-hidden="true">/</span>
           <Link to="/simulations">Simulations</Link>
           <span aria-hidden="true">/</span>
-          <Link to={gradePath}>{gradeLabel(sim.grade)}</Link>
-          {sim.chapter ? (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link to={chapterPath}>{sim.chapter}</Link>
-            </>
-          ) : null}
-          <span aria-hidden="true">/</span>
           <span aria-current="page">{sim.title}</span>
         </nav>
 
         <h1>{sim.title}</h1>
         <div className="detail-tags">
-          <Link to={gradePath} className="tag tag-grade">
-            {gradeLabel(sim.grade)}
-          </Link>
-          {sim.chapter ? (
-            <Link to={chapterPath} className="tag">
-              {sim.chapter}
-            </Link>
-          ) : null}
+          <span className="tag tag-grade">{gradeLabel(sim.grade)}</span>
+          {sim.chapter ? <span className="tag">{sim.chapter}</span> : null}
         </div>
       </div>
 
@@ -149,18 +130,14 @@ export function SimulationDetailPage() {
                   : '↓ Download offline HTML'}
           </button>
         ) : null}
-        <Link to={gradePath} className="btn btn-secondary">
-          More {gradeLabel(sim.grade)}
-        </Link>
         <Link to="/simulations" className="btn btn-secondary">
-          All Grades
+          All labs
         </Link>
       </div>
 
       {sim.offlineHtml ? (
         <p className="offline-download-note">
-          PhET-style offline file: open the downloaded HTML in any browser with no install (built
-          with <a href="https://scenerystack.org/">SceneryStack</a>).
+          Open the downloaded HTML file in any browser — no install needed.
         </p>
       ) : null}
 
@@ -181,7 +158,7 @@ export function SimulationDetailPage() {
 
       {related.length > 0 && (
         <section className="related-sims" aria-labelledby="related-heading">
-          <h2 id="related-heading">Related {gradeLabel(sim.grade)} simulations</h2>
+          <h2 id="related-heading">More labs</h2>
           <SimulationGrid items={related} />
         </section>
       )}

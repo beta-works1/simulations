@@ -6,11 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 
 /**
- * Ensure standalone HTML under /downloads and /final-sims comes from public/,
+ * Ensure standalone HTML under /final-sims comes from public/,
  * never SPA index fallback (dev server).
  */
 function serveStandaloneHtml(): Plugin {
-  const prefixes = ['/downloads/', '/final-sims/']
+  const prefixes = ['/final-sims/']
   return {
     name: 'serve-standalone-html',
     configureServer(server) {
@@ -25,9 +25,7 @@ function serveStandaloneHtml(): Plugin {
         }
         const rel = url === '/final-sims' || url === '/final-sims/'
           ? 'final-sims/index.html'
-          : url === '/downloads' || url === '/downloads/'
-            ? 'downloads/index.html'
-            : url.slice(1)
+          : url.slice(1)
         const filePath = path.join(server.config.root, 'public', rel)
         if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
           next()
@@ -57,13 +55,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
       manifest: {
-        name: 'General Science 8 Simulations',
-        short_name: 'GS8 Sims',
-        description: 'SNC 2022 Grade 8 interactive simulations (offline-capable)',
+        name: 'SimLab Class 8 Labs',
+        short_name: 'SimLab',
+        description: 'Class 8 PCTB science labs (offline-capable)',
         theme_color: '#0ea5e9',
         background_color: '#f7f4ef',
         display: 'standalone',
-        start_url: '/gs8',
+        start_url: '/',
         icons: [
           {
             src: '/favicon.svg',
@@ -75,16 +73,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/downloads/**', '**/final-sims/**'],
+        globIgnores: ['**/final-sims/**'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/downloads\//, /^\/final-sims\//],
+        navigateFallbackDenylist: [/^\/final-sims\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
     }),
   ],
-  server: {
-    watch: {
-      ignored: ['**/.phet-src/**', '**/nervous-scenery/**', '**/ecology-scenery/**', '**/ph-*-scenery/**'],
-    },
-  },
 })

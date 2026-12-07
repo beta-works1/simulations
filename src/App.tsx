@@ -1,11 +1,10 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Outlet, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Routes, Route, Outlet, useNavigate } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
 import { SimulationsPage } from './pages/SimulationsPage'
 import { AboutPage } from './pages/AboutPage'
-import { Gs8LocaleEffect } from './i18n/Gs8LocaleEffect'
 import './App.css'
 
 const SimulationDetailPage = lazy(() =>
@@ -14,19 +13,6 @@ const SimulationDetailPage = lazy(() =>
 
 const SimulationRunPage = lazy(() =>
   import('./pages/SimulationRunPage').then((m) => ({ default: m.SimulationRunPage })),
-)
-
-const Gs8LibraryPage = lazy(() =>
-  import('./app/Gs8LibraryPage').then((m) => ({ default: m.Gs8LibraryPage })),
-)
-const Gs8RunPage = lazy(() => import('./app/Gs8RunPage').then((m) => ({ default: m.Gs8RunPage })))
-const Gs8UiPlaygroundPage = lazy(() =>
-  import('./ui/__playground__/Gs8UiPlaygroundPage').then((m) => ({
-    default: m.Gs8UiPlaygroundPage,
-  })),
-)
-const Gs8TeacherPage = lazy(() =>
-  import('./app/Gs8TeacherPage').then((m) => ({ default: m.Gs8TeacherPage })),
 )
 
 function CatalogLayout() {
@@ -54,7 +40,6 @@ function CatalogLayout() {
 function App() {
   return (
     <BrowserRouter>
-      <Gs8LocaleEffect />
       <Routes>
         <Route
           path="/run/:id"
@@ -67,38 +52,6 @@ function App() {
               }
             >
               <SimulationRunPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/gs8"
-          element={
-            <Suspense fallback={<div className="route-fallback">Loading GS8…</div>}>
-              <Gs8LibraryPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/gs8/teacher"
-          element={
-            <Suspense fallback={<div className="route-fallback">Loading teacher view…</div>}>
-              <Gs8TeacherPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/gs8/run/:id"
-          element={
-            <Suspense fallback={<div className="route-fallback">Loading GS8 simulation…</div>}>
-              <Gs8RunPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/gs8/ui"
-          element={
-            <Suspense fallback={<div className="route-fallback">Loading UI playground…</div>}>
-              <Gs8UiPlaygroundPage />
             </Suspense>
           }
         />
@@ -121,6 +74,8 @@ function App() {
             }
           />
         </Route>
+        {/* Old links and installed PWAs still point at /gs8. */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

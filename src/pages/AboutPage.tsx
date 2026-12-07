@@ -12,7 +12,7 @@ export function AboutPage() {
     <div className="about-page page-content">
       <PageMeta
         title="About SimLab"
-        description="Learn about SimLab interactive science experiment simulations for Grades 1–8."
+        description="Learn about SimLab interactive science experiment simulations for Class 8."
         path="/about"
       />
 
@@ -25,8 +25,7 @@ export function AboutPage() {
         <p className="about-kicker">About</p>
         <h1>About SimLab</h1>
         <p>
-          SimLab is a free platform for interactive science experiment simulations organized by
-          grade level from Grade 1 to Grade 8.
+          SimLab is a free platform with twelve interactive Class 8 PCTB science labs.
         </p>
         <p>Powered by Beta Works.</p>
       </motion.header>
@@ -41,13 +40,10 @@ export function AboutPage() {
         <h2>How it works</h2>
         <ol className="workflow-steps">
           <li>
-            <strong>Open Simulations</strong> — use the Grade 1–8 panel on the left.
+            <strong>Open Final Labs</strong> — all twelve are on one page.
           </li>
           <li>
-            <strong>Pick a grade</strong> — see experiments for that grade.
-          </li>
-          <li>
-            <strong>Open a simulation</strong> — run the experiment and review learning goals.
+            <strong>Open a lab</strong> — run the experiment and change one thing at a time.
           </li>
         </ol>
       </motion.section>
@@ -59,14 +55,10 @@ export function AboutPage() {
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.55, delay: 0.08, ease }}
       >
-        <h2>What’s next</h2>
-        <p>
-          More interactive experiments will be added under each grade over time. The grade panel is
-          ready for that content.
-        </p>
+        <h2>Start here</h2>
         <div className="about-actions">
           <Link to="/simulations" className="btn btn-primary">
-            Open Grade Panel
+            Open Final Labs
           </Link>
           <Link to="/" className="btn btn-secondary">
             Back to Home

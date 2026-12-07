@@ -1,1 +1,0 @@
-export { RainbowDispersionSim } from './RainbowDispersionSim'

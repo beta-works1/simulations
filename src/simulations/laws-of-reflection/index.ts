@@ -1,1 +1,0 @@
-export { LawsOfReflectionSim } from './LawsOfReflectionSim'

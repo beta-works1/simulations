@@ -1,1 +1,0 @@
-export { RegularVsDiffuseSim } from './RegularVsDiffuseSim'

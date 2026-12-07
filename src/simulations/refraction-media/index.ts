@@ -1,1 +1,0 @@
-export { RefractionMediaSim } from './RefractionMediaSim'

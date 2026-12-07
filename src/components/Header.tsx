@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Logo } from './Logo'
-import { GRADES, gradeLabel } from '../data/simulations'
 import './Header.css'
 
 function SearchIcon() {
@@ -37,14 +36,12 @@ interface HeaderProps {
 
 export function Header({ onSearch }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [simsOpen, setSimsOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [isWide, setIsWide] = useState(true)
   const [scrolled, setScrolled] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchWrapRef = useRef<HTMLDivElement>(null)
-  const simsRef = useRef<HTMLDivElement>(null)
   const searchInputId = useId()
   const location = useLocation()
   const reduce = useReducedMotion()
@@ -76,7 +73,6 @@ export function Header({ onSearch }: HeaderProps) {
 
   useEffect(() => {
     setMenuOpen(false)
-    setSimsOpen(false)
     setSearchOpen(false)
     setSearchQuery('')
   }, [location.pathname, location.search])
@@ -104,26 +100,7 @@ export function Header({ onSearch }: HeaderProps) {
     }
   }, [searchOpen])
 
-  useEffect(() => {
-    if (!simsOpen || !isWide) return
-    const onPointer = (e: MouseEvent) => {
-      if (!simsRef.current?.contains(e.target as Node)) setSimsOpen(false)
-    }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSimsOpen(false)
-    }
-    window.addEventListener('mousedown', onPointer)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('mousedown', onPointer)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [simsOpen, isWide])
-
-  const closeAll = () => {
-    setMenuOpen(false)
-    setSimsOpen(false)
-  }
+  const closeAll = () => setMenuOpen(false)
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -131,21 +108,19 @@ export function Header({ onSearch }: HeaderProps) {
     setSearchOpen(false)
   }
 
-  const simsLinks = (
-    <>
-      <NavLink to="/simulations" end onClick={closeAll}>
-        All Grades
-      </NavLink>
-      {GRADES.map((grade) => (
-        <NavLink key={grade} to={`/simulations?grade=${grade}`} onClick={closeAll}>
-          {gradeLabel(grade)}
-        </NavLink>
-      ))}
-      <NavLink to="/simulations?grade=8&chapter=final-pctb-labs" onClick={closeAll}>
-        Final simulations
-      </NavLink>
-    </>
-  )
+  const navLinks = [
+    ['/simulations', 'Final Labs'],
+    ['/about', 'About'],
+  ].map(([to, label]) => (
+    <NavLink
+      key={to}
+      to={to}
+      className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
+      onClick={closeAll}
+    >
+      {label}
+    </NavLink>
+  ))
 
   return (
     <>
@@ -174,43 +149,7 @@ export function Header({ onSearch }: HeaderProps) {
           <div className="header-actions">
             {isWide && !searchOpen && (
               <nav className="primary-nav" aria-label="Primary">
-                <div className="nav-dropdown" ref={simsRef}>
-                  <button
-                    type="button"
-                    className={`nav-link dropdown-trigger${simsOpen || location.pathname.startsWith('/simulations') ? ' is-active' : ''}`}
-                    aria-expanded={simsOpen}
-                    aria-haspopup="true"
-                    onClick={() => setSimsOpen((o) => !o)}
-                  >
-                    Simulations
-                    <span className="caret" aria-hidden="true" />
-                  </button>
-                  <AnimatePresence>
-                    {simsOpen && (
-                      <motion.div
-                        className="dropdown-menu"
-                        initial={reduce ? false : { opacity: 0, y: 8, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        {simsLinks}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-                <NavLink
-                  to="/about"
-                  className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-                >
-                  About
-                </NavLink>
-                <NavLink
-                  to="/simulations?grade=8&chapter=final-pctb-labs"
-                  className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-                >
-                  Final Labs
-                </NavLink>
+                {navLinks}
               </nav>
             )}
 
@@ -255,7 +194,6 @@ export function Header({ onSearch }: HeaderProps) {
                   onClick={() => {
                     setSearchOpen(true)
                     setMenuOpen(false)
-                    setSimsOpen(false)
                   }}
                 >
                   <SearchIcon />
@@ -292,15 +230,7 @@ export function Header({ onSearch }: HeaderProps) {
               exit={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             >
-              <p className="mobile-nav-label">Simulations</p>
-              <div className="mobile-sims-links">{simsLinks}</div>
-              <NavLink
-                to="/about"
-                className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}
-                onClick={closeAll}
-              >
-                About
-              </NavLink>
+              {navLinks}
             </motion.nav>
           )}
         </AnimatePresence>

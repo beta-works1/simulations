@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
-import { GRADES, gradeLabel } from '../data/simulations'
 import './Footer.css'
 
 export function Footer() {
@@ -18,8 +17,7 @@ export function Footer() {
       <div className="footer-band">
         <p className="footer-brand">SimLab</p>
         <p className="footer-tagline">
-          Free science experiment simulations for Grades 1–8 — pick a grade, open a sim, and learn
-          through exploration.
+          Free Class 8 PCTB science labs — open one and learn through exploration.
         </p>
       </div>
 
@@ -27,12 +25,7 @@ export function Footer() {
         <div className="footer-content">
           <nav className="footer-links" aria-label="Footer">
             <Link to="/">Home</Link>
-            <Link to="/simulations">Simulations</Link>
-            {GRADES.map((grade) => (
-              <Link key={grade} to={`/simulations?grade=${grade}`}>
-                {gradeLabel(grade)}
-              </Link>
-            ))}
+            <Link to="/simulations">Final Labs</Link>
             <Link to="/about">About</Link>
           </nav>
 

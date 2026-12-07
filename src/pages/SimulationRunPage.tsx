@@ -39,15 +39,10 @@ export function SimulationRunPage() {
     )
   }
 
-  const backHref =
-    sim.grade === 8
-      ? `/simulations?grade=8`
-      : `/simulations?grade=${sim.grade}`
-
   return (
     <div className="sim-run-page sim-run-phet">
       <PageMeta title={sim.title} description={sim.description} path={`/run/${sim.id}`} />
-      <a className="sim-run-exit" href={backHref}>
+      <a className="sim-run-exit" href="/simulations">
         ← Catalog
       </a>
       <div className="sim-run-stage">

@@ -1,1 +1,0 @@
-export { ElectricMotorSim } from './ElectricMotorSim'

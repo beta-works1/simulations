@@ -1,1 +1,0 @@
-export { OhmLawCircuitSim } from './OhmLawCircuitSim'
