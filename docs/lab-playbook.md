@@ -123,3 +123,8 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 ### Wave 4 (circulation)
 - Part names as real HTML buttons beside the object give tap, keyboard and Urdu support.
 - Clear "student did this" flags when the next task starts, so earlier exploring cannot complete it.
+
+### Wave 4 (pendulum)
+- A scrolling "one block = one cycle" strip shows "same time or not" without a graph.
+- In a two-object comparison, require the fair-start button, or a later slider change can pass the task.
+- Word labels at slider ends need auto width and a taller row in Urdu.
