@@ -14,7 +14,8 @@
  shows the squares.
    Press  — a tool on soft sand. Same push, smaller patch, deeper dent.
    Water  — a tank on a stand with a pressure gauge and three plugs.
-   Fluids — a car lift (trapped liquid) and a drinking straw (open air).
+   Fluids — a car lift (trapped liquid), a drinking straw and a mercury
+            barometer carried up a mountain (open air).
 
  LEARNING OBJECTIVES
    1. Pressure = force ÷ area (Pa). Same force, smaller area, more pressure.
@@ -22,6 +23,7 @@
    3. At one depth a liquid pushes equally in every direction.
    4. A trapped liquid passes pressure on equally (Pascal): hydraulic lift.
    5. Air pushes. It pushes a drink up a straw; the mouth does not pull it.
+   6. A barometer measures air pressure; it falls as you go up.
 
  MISCONCEPTIONS (quiz)
    - More force always means more pressure.
@@ -38,6 +40,8 @@
    - Lift: piston widths are drawn in proportion to area, so A1·d1 = A2·d2 is
      visible. Friction and the liquid's own weight are ignored.
    - Sand dent depth rises with pressure and levels off. Not to scale.
+   - Barometer: P = P0·e^(−height/SCALE_H); mercury column h = P/(ρg), with
+     empty space above it. The mountain is not to scale.
    - Air dots are not to scale: a sip lowers the pressure only about 2%.
 
  TEACHER: every tunable is in CONFIG. One file, works with no internet.
@@ -216,7 +220,10 @@ const CONFIG = {
   STROKE: 0.12,           // m, small piston travel
   STRAW_H: 0.25,          // m from drink surface to mouth
   SIP_MAX: 3000,          // Pa drop inside the straw
-  SEALED: 0.15            // sealed glass: trapped air thins out, rise is about this fraction
+  SEALED: 0.15,            // sealed glass: trapped air thins out, rise is about this fraction
+  ALT_MAX: 4000,          // m, top of the mountain
+  SCALE_H: 8500,          // m, air pressure falls by e every this many metres
+  RHO_HG: 13600           // kg/m³, mercury
 };
 /* contact areas in m² */
 const TOOLS = { camel:0.06, shoe:0.016, heel:0.0005, nail:0.00002 };
@@ -231,11 +238,14 @@ en:{
   allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.", score:"Score: {n}",
   quizTitle:"Check what you have learned", quizSub:"Five questions. Each answer is explained straight away.",
   mode:"Explore", mPress:"Press on sand", mWater:"Under water", mFluid:"Fluids at work",
-  keys:"Press scene: up and down arrows change the push. Water: arrows move the gauge, T turns it, 1 2 3 open plugs. Fluids: up and down arrows change the push or the sip.",
+  keys:"Press scene: up and down arrows change the push. Water: arrows move the gauge, T turns it, 1 2 3 open plugs. Fluids: up and down arrows change the push, the sip or the height.",
   stageDesc:"The experiment scene. Drag things on it directly.",
   camel:"Camel foot", shoe:"Shoe", heel:"Heel", nail:"Nail", force:"Push",
   narrow:"Narrow", wide:"Wide", turn:"Turn gauge", which:"Which jet goes farthest?", h0:"Top", h1:"Middle", h2:"Bottom",
-  plug:"Plug", lift:"Car lift", straw:"Straw", big:"Big piston", sip:"Sip", seal:"Seal the glass",
+  plug:"Plug", baro:"Barometer", alt:"Height", mercury:"mercury", vacuum:"empty space", mtnNote:"mountain not to scale",
+  baroShare:"Air pushes {x}. The mercury above weighs the same.",
+  nSea:"Air pushes on the mercury in the dish and holds up a 76 cm column. Now climb.",
+  nHigh:"Higher up there is less air above you. It pushes less, so the column falls.", lift:"Car lift", straw:"Straw", big:"Big piston", sip:"Sip", seal:"Seal the glass",
   sqTitle:"Look at 1 cm²", sqLift:"Count the squares", area:"Area", pressure:"Pressure", depth:"Depth", upforce:"Push up", rise:"Drink rises",
   pressShare:"Each cm² gets {x}", waterShare:"The water above this square weighs {x}", liftShare:"Every square gets {x}. Big piston: {n} squares.",
   strawShare:"Air on the drink: {o}. Inside straw: {i}.",
@@ -300,7 +310,7 @@ en:{
   q5d:"Straws only work in a vacuum",
   q3w:"Water pushes on the walls and upward too. The gauge reads the same whichever way it faces.",
   q4w:"Keep the gauge at one depth and switch between the narrow and wide tank. The reading does not change.",
-  q5w:"There is no pulling force on the drink. Lower the pressure in the straw and the air on the open drink pushes it up."
+  q5w:"There is no pulling force on the drink. Lower the pressure in the straw and the air on the open drink pushes it up. A barometer uses the same push."
 },
 ur:{
   title:"قوت، دباؤ اور سیال", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", reset:"ری سیٹ",
@@ -308,11 +318,14 @@ ur:{
   allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔", score:"اسکور: {n}",
   quizTitle:"دیکھیں آپ نے کیا سیکھا", quizSub:"پانچ سوال، ہر جواب کی وضاحت فوراً۔",
   mode:"دیکھیں", mPress:"ریت پر دباؤ", mWater:"پانی کے اندر", mFluid:"سیال کے کام",
-  keys:"دباؤ: اوپر نیچے والے تیر دھکا بدلتے ہیں۔ پانی: تیر گیج ہلاتے ہیں، T اسے گھماتا ہے، 1 2 3 ڈاٹ کھولتے ہیں۔ سیال: تیر دھکا یا چوسنا بدلتے ہیں۔",
+  keys:"دباؤ: اوپر نیچے والے تیر دھکا بدلتے ہیں۔ پانی: تیر گیج ہلاتے ہیں، T اسے گھماتا ہے، 1 2 3 ڈاٹ کھولتے ہیں۔ سیال: تیر دھکا، چوسنا یا اونچائی بدلتے ہیں۔",
   stageDesc:"تجربے کا منظر۔ چیزوں کو براہِ راست گھسیٹیں۔",
   camel:"اونٹ کا پاؤں", shoe:"جوتا", heel:"ایڑی", nail:"کیل", force:"دھکا",
   narrow:"تنگ", wide:"چوڑا", turn:"گیج گھمائیں", which:"کون سی دھار سب سے دور جائے گی؟", h0:"اوپر", h1:"درمیان", h2:"نیچے",
-  plug:"ڈاٹ", lift:"کار لفٹ", straw:"نلکی", big:"بڑا پسٹن", sip:"چوسنا", seal:"گلاس بند کریں",
+  plug:"ڈاٹ", baro:"بیرومیٹر", alt:"اونچائی", mercury:"پارہ", vacuum:"خالی جگہ", mtnNote:"پہاڑ پیمانے پر نہیں",
+  baroShare:"ہوا کا دھکا {x}۔ اوپر والے پارے کا وزن بھی اتنا ہی ہے۔",
+  nSea:"ہوا برتن کے پارے کو دباتی ہے اور ⁦76 cm⁩ کا ستون تھامے رکھتی ہے۔ اب اوپر چڑھیں۔",
+  nHigh:"اوپر جائیں تو سر پر ہوا کم ہوتی ہے۔ دھکا کم، اس لیے ستون گر جاتا ہے۔", lift:"کار لفٹ", straw:"نلکی", big:"بڑا پسٹن", sip:"چوسنا", seal:"گلاس بند کریں",
   sqTitle:"ایک cm² دیکھیں", sqLift:"خانے گنیں", area:"رقبہ", pressure:"دباؤ", depth:"گہرائی", upforce:"اوپر دھکا", rise:"مشروب چڑھا",
   pressShare:"ہر cm² پر {x}", waterShare:"اس خانے کے اوپر والے پانی کا وزن {x}", liftShare:"ہر خانے پر {x}۔ بڑے پسٹن میں {n} خانے۔",
   strawShare:"مشروب پر ہوا: {o}۔ نلکی کے اندر: {i}۔",
@@ -339,13 +352,13 @@ ur:{
   nSeal:"باہر کی ہوا اندر نہیں آ سکتی، اس لیے مشروب پر دھکا کمزور پڑتا ہے۔ وہ بہت کم چڑھتا ہے۔",
   t1:"ایک ہی دھکا: پہلے اونٹ کا پاؤں، پھر کیل۔", t1h:"دھکے کا سلائیڈر نہ ہلائیں۔ دونوں تصویریں دبائیں اور گڑھے دیکھیں۔",
   t1p:"قوت وہی، رقبہ ننھا: دباؤ بہت بڑا۔ اسی لیے نوکیلی چیزیں گھستی ہیں۔",
-  t2:"کیا چھوٹا دھکا بڑے سے جیت سکتا ہے؟", t2h:"اونٹ کا پاؤں 150 N یا زیادہ، پھر کیل 10 N یا کم۔",
+  t2:"کیا چھوٹا دھکا بڑے سے جیت سکتا ہے؟", t2h:"اونٹ کا پاؤں ⁦150 N⁩ یا زیادہ، پھر کیل ⁦10 N⁩ یا کم۔",
   t2p:"کیل پر چھوٹا دھکا جیت گیا۔ زیادہ قوت ہمیشہ زیادہ دباؤ نہیں۔",
   t3:"سب سے دور دھار کا اندازہ لگائیں، پھر تینوں ڈاٹ کھولیں۔", t3h:"اوپر، درمیان یا نیچے چنیں۔ پھر تینوں سرخ ڈاٹ دبائیں۔",
   t3p:"گہرا پانی زیادہ دباتا ہے، اس لیے نیچے والی دھار دور جاتی ہے۔",
   t4:"گہرائی میں گیج کا رخ اوپر کریں، پھر دونوں ٹینک دیکھیں۔", t4h:"گیج تہہ کے پاس لے جائیں، رخ اوپر ہونے تک گھمائیں، پھر چوڑا اور تنگ دبائیں۔",
   t4p:"صرف گہرائی اہم ہے۔ پانی ہر طرف دباتا ہے، ٹینک تنگ ہو یا چوڑا۔",
-  t5:"اپنے بہت چھوٹے دھکے سے 1200 N کی کار اٹھائیں۔", t5h:"بڑا پسٹن چوڑا کریں، ضرورت ہو تو زیادہ زور لگائیں۔",
+  t5:"اپنے بہت چھوٹے دھکے سے ⁦1200 N⁩ کی کار اٹھائیں۔", t5h:"بڑا پسٹن چوڑا کریں، ضرورت ہو تو زیادہ زور لگائیں۔",
   t5p:"وہی دباؤ زیادہ خانوں پر، زیادہ قوت۔ یہی ہائیڈرولک لفٹ ہے۔",
 
   q1:"زیادہ قوت کا مطلب ہمیشہ زیادہ دباؤ ہے۔",
@@ -377,7 +390,7 @@ ur:{
   q5d:"نلکیاں صرف خلا میں چلتی ہیں",
   q3w:"پانی دیواروں پر اور اوپر کی طرف بھی دباتا ہے۔ گیج کا رخ کوئی بھی ہو، پڑھائی ایک ہے۔",
   q4w:"گیج کو ایک گہرائی پر رکھ کر تنگ اور چوڑا ٹینک بدلیں۔ پڑھائی نہیں بدلتی۔",
-  q5w:"مشروب کو کوئی کھینچنے والی قوت نہیں۔ نلکی میں دباؤ گھٹائیں تو کھلے مشروب پر ہوا اسے اوپر دھکیلتی ہے۔"
+  q5w:"مشروب کو کوئی کھینچنے والی قوت نہیں۔ نلکی میں دباؤ گھٹائیں تو کھلے مشروب پر ہوا اسے اوپر دھکیلتی ہے۔ بیرومیٹر بھی اسی دھکے سے چلتا ہے۔"
 }
 };
 let LANG = "en";
@@ -393,7 +406,7 @@ const seed = () => ({
   mode:"press",
   tool:"shoe", force:CONFIG.FORCE0, drop:1, sink:0, last:null, puff:9,
   wide:false, tankW:110, gauge:{ x:372, y:170 }, tgt:null, dir:1, ang:90, pred:null, holes:[false,false,false], jet:[0,0,0],
-  fluid:"lift", fin:CONFIG.FIN0, a2:CONFIG.A2_0, a2s:CONFIG.A2_0, stroke:0, wave:1, sip:0, sealed:false, rise:0,
+  fluid:"lift", fin:CONFIG.FIN0, a2:CONFIG.A2_0, a2s:CONFIG.A2_0, stroke:0, wave:1, sip:0, sealed:false, rise:0, alt:0, altS:0,
   guide:{ i:0, done:false, memo:{} }, demo:[]
 });
 let S = seed(), TT = 0, drag = null;
@@ -412,6 +425,8 @@ const jetRange = h => Math.sqrt(2 * CONFIG.G * h) * jetTime(h);
 const toolP = () => pressure(S.force, TOOLS[S.tool]);
 const liftP = () => pressure(S.fin, CONFIG.A1);
 const liftForce = () => liftP() * S.a2;
+const airP = z => CONFIG.PATM * Math.exp(-z / CONFIG.SCALE_H);
+const mercuryH = p => p / (CONFIG.RHO_HG * CONFIG.G);          // m
 const canLift = () => liftForce() >= CONFIG.LOAD - 1e-6;
 const strawRise = () => Math.min(CONFIG.STRAW_H, S.sip / (CONFIG.RHO * CONFIG.G)) * (S.sealed ? CONFIG.SEALED : 1);
 
@@ -436,6 +451,7 @@ function toggleHole(i){ S.holes[i] = !S.holes[i]; }
 function setFin(f){ S.fin = clamp(Math.round(f/5)*5, CONFIG.FIN_MIN, CONFIG.FIN_MAX); S.wave = 0; }
 function setA2(a){ S.a2 = clamp(a, CONFIG.A2_MIN, CONFIG.A2_MAX); S.wave = 0; }
 function setSip(p){ S.sip = clamp(Math.round(p/100)*100, 0, CONFIG.SIP_MAX); }
+function setAlt(z){ S.alt = clamp(Math.round(z/100)*100, 0, CONFIG.ALT_MAX); }
 
 /* everything that moves */
 function tick(dt){
@@ -453,6 +469,7 @@ function tick(dt){
   S.stroke += ((canLift() ? 1 : 0) - S.stroke) * e(1.8);
   S.wave = Math.min(1, S.wave + dt * 1.4);
   S.rise += (strawRise() - S.rise) * e(3.5);
+  S.altS += (S.alt - S.altS) * e(5);
   checkGuide();
 }
 
@@ -715,6 +732,40 @@ function drawStraw(){
   text(ctx, T("airNote"), 810, bot-10, { align:"right", size:11, color:C["text-2"] });
 }
 
+function drawBaro(){
+  const z = S.altS, p = airP(z), k = p / CONFIG.PATM, up = z / CONFIG.ALT_MAX;
+  const base = 444, dish = 408, cm = 3.8, top = dish - mercuryH(p)*100*cm, tx = 640, merc = "#8d99a6";
+  /* mountain: the little barometer climbs its left slope */
+  ctx.fillStyle = C.floor; ctx.beginPath(); ctx.moveTo(210, base); ctx.lineTo(410, 150); ctx.lineTo(520, base); ctx.fill();
+  ctx.fillStyle = "#f4f8fc"; ctx.beginPath(); ctx.moveTo(410, 150); ctx.lineTo(383, 190); ctx.lineTo(402, 183); ctx.lineTo(414, 194); ctx.lineTo(427, 192); ctx.fill();
+  const mx = 225 + up*170, my = base - 22 - up*250;
+  box(ctx, mx-7, my-22, 14, 34, 4, "#fff", "#14202a"); box(ctx, mx-3, my+8 - 24*k, 6, 24*k, 1, "#566270");
+  text(ctx, Math.round(z) + " m", mx-14, my-6, { align:"right", bold:true });
+  text(ctx, T("mtnNote"), 214, base+10, { align:"left", size:11, color:C["text-2"] });
+  /* the air around the barometer thins with height */
+  for (let i = 0; i < Math.round(110 * k**3); i++){           // thinning exaggerated
+    const x = 545 + tri(rnd(i)*2 + TT*(.3+rnd(i+1))*.4)*250, y = 130 + tri(rnd(i+2)*2 + TT*(.3+rnd(i+3))*.4)*255;
+    if (x < tx-18 || x > tx+44) dot(ctx, x, y, 3, C.air);
+  }
+  /* dish, tube, column */
+  box(ctx, tx-95, dish, 190, 32, 4, merc, C.ink);
+  box(ctx, tx-13, 82, 26, dish+20-82, 12, "rgba(255,255,255,.35)");
+  ctx.fillStyle = merc; ctx.fillRect(tx-11, top, 22, dish+18-top);
+  box(ctx, tx-13, 82, 26, dish+20-82, 12, null, C.ink);
+  for (let i = 0; i < 3; i++){
+    const w = Math.sin(TT*4 + i)*2;
+    for (const x of [tx-80+i*19, tx+48+i*19]) arrow(ctx, x, dish-4-52*k+w, x, dish-4+w, C.push, 5);
+  }
+  for (let c = 0; c <= 80; c += 10){
+    ctx.fillStyle = C["text-2"]; ctx.fillRect(tx+15, dish-c*cm, 7, 1);
+    text(ctx, String(c), tx+26, dish-c*cm, { align:"left", size:11, color:C["text-2"] });
+  }
+  ctx.fillStyle = C.push; ctx.fillRect(tx-46, top-1, 33, 2);
+  text(ctx, (mercuryH(p)*100).toFixed(0) + " cm", tx-50, top, { align:"right", size:18, bold:true });
+  text(ctx, T("vacuum"), tx+48, 96, { align:"left", size:12 });
+  text(ctx, T("mercury"), tx, base+10, { size:12 });
+}
+
 /* right panel: the push on squares of 1 cm² */
 function figure(){
   const g = fx, W = 158, H = 170;
@@ -747,6 +798,14 @@ function figure(){
     grid(44, 8, CONFIG.A1*1e4); grid(44, 26, n); g.globalAlpha = 1;
     share = T("liftShare", { x:iso(+per.toFixed(1) + " N"), n:iso(n) });
     l1 = "pressure"; v1 = Math.round(liftP()).toLocaleString("en-US") + " Pa"; l2 = "upforce"; v2 = Math.round(liftForce()) + " N";
+  } else if (S.fluid === "baro"){
+    const p = airP(S.altS), f = p*1e-4, colH = mercuryH(p)*150;
+    box(g, 24, 136, 110, 10, 3, C.metal);
+    box(g, 84, 136-colH, 30, colH, 2, "#8d99a6", C.ink, 1);
+    arrow(g, 48, 136-colH, 48, 134, C.push, 9);
+    text(g, f.toFixed(1) + " N", 48, 158, { bold:true }); text(g, f.toFixed(1) + " N", 100, 158, { bold:true });
+    share = T("baroShare", { x:iso(f.toFixed(1) + " N") });
+    l1 = "alt"; v1 = Math.round(S.altS) + " m"; l2 = "pressure"; v2 = Math.round(p).toLocaleString("en-US") + " Pa";
   } else {
     const inside = (CONFIG.PATM - S.sip)*1e-4;
     /* sealed: the trapped air has thinned, so it only just beats the straw side plus the raised drink */
@@ -770,7 +829,8 @@ function draw(){
   if (S.mode === "press") drawPress();
   else if (S.mode === "water") drawWater();
   else if (S.fluid === "lift") drawLift();
-  else drawStraw();
+  else if (S.fluid === "straw") drawStraw();
+  else drawBaro();
 }
 
 /* ======================================================================
@@ -787,6 +847,7 @@ function note(){
     return S.wide ? "nWide" : "nGauge";
   }
   if (S.fluid === "lift") return canLift() ? "nLifts" : "nStuck";
+  if (S.fluid === "baro") return S.alt < 200 ? "nSea" : "nHigh";
   return S.sealed ? "nSeal" : !S.sip ? "nRest" : strawRise() >= CONFIG.STRAW_H ? "nDrink" : "nSip";
 }
 
@@ -805,6 +866,8 @@ function paintCard(cv, kind){
   } else if (kind === "lift"){
     g.fillStyle = C.water; g.fillRect(8,22,6,12); g.fillRect(8,28,40,8); g.fillRect(28,22,20,12);
     box(g, 6,18,10,4,1,C.metal); box(g, 27,18,22,4,1,C.metal); box(g, 30,9,16,9,3,"#d63f3f");
+  } else if (kind === "baro"){
+    box(g, 14,28,28,8,2,"#8d99a6", C.ink, 1); box(g, 25,3,6,30,3,"#fff", C.ink, 1); box(g, 26,12,4,22,1,"#566270");
   } else {
     box(g, 16,18,24,18,2,"rgba(235,128,40,.9)", C.ink, 1.5); box(g, 29,2,5,32,1,"#d63f3f");
   }
@@ -818,7 +881,8 @@ function buildDock(){
     h = card('data-wide="0"',"narrow") + card('data-wide="1"',"wide") + `<span class="sep"></span><button type="button" class="sbtn" id="turnBtn">⟲ ${T("turn")}</button><span class="sep"></span>
       <div class="group" role="group" aria-labelledby="hWhich"><span id="hWhich">${T("which")}</span><div class="row">${[0,1,2].map(i=>`<button type="button" class="sbtn" data-pred="${i}">${T("h"+i)}</button>`).join("")}</div></div>`;
   } else {
-    h = card('data-fluid="lift"',"lift") + card('data-fluid="straw"',"straw") + `<span class="sep"></span>` + (S.fluid === "lift"
+    h = card('data-fluid="lift"',"lift") + card('data-fluid="straw"',"straw") + card('data-fluid="baro"',"baro") + `<span class="sep"></span>` + (S.fluid === "baro"
+      ? slider("sAlt","alt",0,CONFIG.ALT_MAX,100) : S.fluid === "lift"
       ? slider("sFin","force",CONFIG.FIN_MIN,CONFIG.FIN_MAX,5) + slider("sA2","big",CONFIG.A2_MIN*1e4,CONFIG.A2_MAX*1e4,10)
       : slider("sSip","sip",0,CONFIG.SIP_MAX,100) + `<label class="chk"><input type="checkbox" id="cSeal"><span>${T("seal")}</span></label>`);
   }
@@ -847,6 +911,7 @@ function sync(){
   val("sFin", S.fin, S.fin + " N");
   val("sA2", Math.round(S.a2*1e4), Math.round(S.a2*1e4) + " cm²");
   val("sSip", S.sip, S.sip + " Pa");
+  val("sAlt", S.alt, S.alt + " m");
   if (el("cSeal")) el("cSeal").checked = S.sealed;
   setText("narr", T(note()));
   figure();
@@ -872,6 +937,7 @@ el("dock").addEventListener("input", e => {
   else if (id === "sFin") setFin(v);
   else if (id === "sA2") setA2(v/1e4);
   else if (id === "sSip") setSip(v);
+  else if (id === "sAlt") setAlt(v);
   else if (id === "cSeal") S.sealed = e.target.checked;
   act();
 });
@@ -889,6 +955,7 @@ stage.addEventListener("pointerdown", e => {
   }
   if (S.mode === "fluid" && S.fluid === "lift" && Math.abs(p.x - LIFT.x1) < 50) drag = { y:p.y, v:S.fin };
   if (S.mode === "fluid" && S.fluid === "straw" && Math.abs(p.x - STRAW.x) < 70) drag = { y:p.y, v:S.sip };
+  if (S.mode === "fluid" && S.fluid === "baro" && p.x > 200 && p.x < 824 && p.y < 460) drag = { y:p.y, v:S.alt };
   if (drag){ stage.setPointerCapture(e.pointerId); act(); }
 });
 stage.addEventListener("pointermove", e => {
@@ -897,7 +964,8 @@ stage.addEventListener("pointermove", e => {
   if (S.mode === "water") S.tgt = clampGauge(p);
   else if (S.mode === "press") setForce(Math.round((drag.v + (p.y - drag.y))/5)*5);
   else if (S.fluid === "lift") setFin(drag.v + (p.y - drag.y));
-  else setSip(drag.v + (drag.y - p.y)*20);
+  else if (S.fluid === "straw") setSip(drag.v + (drag.y - p.y)*20);
+  else setAlt(drag.v + (drag.y - p.y)*16);
   act();
 });
 for (const n of ["pointerup","pointercancel"]) stage.addEventListener(n, () => { drag = null; });
@@ -912,7 +980,8 @@ stage.addEventListener("keydown", e => {
     if (!a || !a[1]) return;
     if (S.mode === "press") setForce(S.force - a[1]*5);
     else if (S.fluid === "lift") setFin(S.fin - a[1]*5);
-    else setSip(S.sip - a[1]*100);
+    else if (S.fluid === "straw") setSip(S.sip - a[1]*100);
+    else setAlt(S.alt - a[1]*100);
   }
   e.preventDefault(); act();
 });
@@ -1068,6 +1137,7 @@ requestAnimationFrame(frame);
 console.assert(pressure(40, TOOLS.nail) > pressure(CONFIG.FORCE_MAX, TOOLS.camel), "small force on a nail beats big force on a pad");
 console.assert([0,1].every(i => jetRange(CONFIG.HOLE_FRACS[i]*CONFIG.TANK_H) < jetRange(CONFIG.HOLE_FRACS[i+1]*CONFIG.TANK_H)), "deeper jet goes farther");
 console.assert(Math.abs(liquidP(.5) - 4900) < 1e-6, "rho g h");
+console.assert(Math.abs(mercuryH(airP(0)) - .76) < .001 && airP(CONFIG.ALT_MAX) < airP(0), "76 cm of mercury at sea level, less higher up");
 console.assert(Math.abs(pressure(80, CONFIG.A1)*CONFIG.A2_MAX - 80*CONFIG.A2_MAX/CONFIG.A1) < 1e-6, "Pascal");
 </script>
 </body>
