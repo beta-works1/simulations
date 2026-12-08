@@ -9,103 +9,114 @@
  SOUND: VIBRATION, PITCH & LOUDNESS  ·  Sim 8
  PCTB / SNC Class 8 General Science — Sound
 
- Layout follows the "lab bench" style of Sim 13 (Pendulum Lab): a fixed
- 1024×618 bench scaled to the window, floating panels, a black task bar.
+ One scene: a drum, a glass tube of air, an ear. Under it, a graph of the
+ push at the ear. A fixed 1024×618 sim scaled to the window.
 
  LEARNING OBJECTIVES
-   1. Sound is produced by a vibrating object. No vibration, no sound.
-   2. Sound is a longitudinal pressure wave: particles bunch (compression)
-      and spread (rarefaction) along the SAME direction the sound travels.
-   3. Sound needs a medium. Vacuum = no particles = no travelling sound.
-   4. Pitch = frequency (how many vibrations per second).
-   5. Loudness = amplitude (how large the swing is).
-   6. Pitch and loudness are independent — any combination is possible.
-   7. Sound is generally fastest in solids, slower in liquids, slowest in gases.
+   1. Sound is made by a vibrating object.
+   2. The vibration travels; each air particle only moves to and fro.
+   3. Sound needs particles. No air (vacuum) = no sound.
+   4. Pitch = how often it vibrates. Loudness = how far. Independent.
+   5. Sound is fastest in solids, slower in liquids, slowest in gases.
 
  MISCONCEPTIONS (quiz)
-   - The textbook sine curve is a picture of air wiggling up and down.
-   - Louder always means higher-pitched.
-   - Sound can travel through empty space, just more quietly.
-   - Sound is fastest in air because air is "light".
-   - If something vibrates, you will always hear it.
+   - Air flies from the source to the ear.
+   - Louder means higher.
+   - Sound crosses empty space, just more quietly.
+   - Sound is fastest in air because air is light.
+   - The wavy graph is a picture of the air moving up and down.
 
- SIMPLIFICATIONS
-   - No dB formulas, no interference, echo, Doppler, or ear anatomy.
-   - Hz labels are flavour, not for calculation.
-   - Web Audio tone is optional and muted by default.
+ SIMPLIFICATIONS (labelled on the board)
+   - Slowed down hugely; sizes and swings not to scale.
+   - No echoes, decibels, interference or ear anatomy.
+   - The race uses true speed RATIOS (about 340 : 1500 : 5000 m/s).
 
- TEACHER: CONFIG. FMIN/FMAX set visual pulse rate. AMIN/AMAX set how far
-   particles swing. V_SOLID/V_LIQUID/V_AIR set the medium race. Frequency
-   must never change oscilloscope height; amplitude must never change
-   wave spacing — those two sliders are the point of Mode 2.
-   Everything works with no internet: save this one file.
-
- No error dialogs. Strike into a vacuum: the drum still shakes, nothing
- travels. That is the lesson.
+ TEACHER: CONFIG. Everything works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-chart:#fff; --text-3:#5d6b75; --hairline:#c9d0d5; --board:#fff; --lane:#f1f3f5;
-  --comp:#C45C12; --rare:#2B6CB0; --pulse:#1F6FD0; --good:#237A46;
-  --font:Arial,Helvetica,sans-serif;
+  --bg:#e9eef5; --stage:#eef3f9; --panel:rgb(250,251,253); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas colours */
+  --c-ink:#14223a; --c-ink2:#4a5a74; --c-tube:#fbfdff; --c-glass:#7d93b5; --c-dot:#4a6fa8; --c-comp:#e0701a; --c-tag:#d3145a; --c-good:#1d7a45; --c-line:#cdd7e6;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --bg:#070b18; --stage:#0c1322; --panel:#161d2b; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --track:#3a4756; --track-border:#8f9eae; --btn:#222c3c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-chart:#0e141a; --text-3:#95a4ad; --hairline:#3b464d; --board:#11171e; --lane:#18202a;
-  --comp:#F0A040; --rare:#6BA3E8; --pulse:#6fb0ff; --good:#4FB27A;
+  --c-ink:#e8eef8; --c-ink2:#9fb2cc; --c-tube:#111b30; --c-glass:#5b7199; --c-dot:#8fb4ee; --c-comp:#ffab45; --c-tag:#ff5c97; --c-good:#5fd18a; --c-line:#2a3752;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
 /* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
-#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; background:var(--stage); }
 .abs{ position:absolute; }
 /* one grid for every edge: 12px inset, bottom row 66px above the sim edge */
-.col-l{ left:12px; top:12px; width:156px; }
+.col-l{ left:12px; top:12px; width:176px; }
 .col-r{ right:12px; top:12px; width:168px; }
-.dock-l{ left:12px; bottom:66px; width:156px; }
 .dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
 .dock-r{ right:12px; bottom:66px; }
-/* scene sits between the columns (x 180–832); caption under it */
-.cap{ left:180px; top:404px; width:652px; text-align:center; }
-.cap p{ margin:0; font-size:13px; line-height:17px; }
+.dock-o{ left:50%; bottom:118px; transform:translateX(-50%); }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+/* Panels float over the space scene */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.between.wrap{ flex-wrap:wrap; row-gap:2px; }
-.between.wrap .vbox{ margin-inline-start:auto; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; height:20px; line-height:18px; padding:0 6px; text-align:right; font-size:12px; white-space:nowrap; }
+.status{ background:var(--field); border:1px solid var(--field-border); border-radius:6px; padding:5px 8px; margin-top:6px; font-size:12px; line-height:16px; font-weight:700; text-align:center; }
+.status.solar{ border-color:#e0a020; color:#a86a00; }
+.status.lunar{ border-color:#c2503a; color:#b0402c; }
+:root[data-theme="dark"] .status.solar{ color:#ffcf5a; }
+:root[data-theme="dark"] .status.lunar{ color:#ff9278; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; }
+#opts:not(:empty){ margin-bottom:8px; }
+.note{ margin:5px 0 0; font-size:11px; line-height:1.3; color:var(--text-2); }
+.legend{ display:grid; gap:3px; font-size:11.5px; line-height:16px; }
+.sw{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-inline-end:6px; vertical-align:-1px; border:1px solid var(--panel-border); }
+.sw.arc{ background:transparent; border:2.5px solid #2aa9e0; border-inline-start-color:transparent; border-bottom-color:transparent; }
+.panel canvas.fig{ display:block; margin:4px auto 4px; border-radius:10px; }
+.pname{ text-align:center; font-weight:700; font-size:14px; line-height:20px; min-height:20px; }
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+.stats div{ background:var(--field); border:1px solid var(--field-border); border-radius:6px; padding:3px 4px 4px; text-align:center; }
+.stats span{ display:block; font-size:10.5px; line-height:14px; color:var(--text-2); }
+.stats b{ font-size:14px; line-height:17px; font-variant-numeric:tabular-nums; }
 .ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
 .ends.arrows{ padding:0 24px; }
 .ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
 .arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-.ctl + .ctl{ margin-top:10px; }
 .panel + .panel{ margin-top:8px; }
 label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.pbtn{ width:100%; height:30px; margin-bottom:6px; border:1px solid #f7a11a; border-radius:6px; background:#f7a11a; color:#000; font-size:13px; font-weight:700; cursor:pointer; }
-.rd + .rd{ margin-top:4px; }
-.rd .k{ font-size:11.5px; line-height:14px; color:var(--text-2); }
-.rd .vbox{ text-align:start; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.note{ margin:5px 0 0; font-size:11px; line-height:13px; color:var(--text-2); }
-.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; flex:none; }
-.dock-l .row{ font-size:12px; line-height:15px; min-height:20px; }
+.pbtn{ height:28px; width:100%; padding:0 10px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+
+[hidden]{ display:none !important; }
+.panel .pbtn + .pbtn{ margin-top:6px; }
+.pbtn.main{ background:#f7a11a; border-color:#f7a11a; color:#000; }
+.pbtn.cur{ border:2px solid #f7a11a; }
+.pbtn:disabled{ opacity:.55; cursor:default; }
+.ctl{ margin-bottom:8px; }
+.big{ margin:6px 0; min-height:40px; display:grid; place-items:center; text-align:center; font-weight:700; font-size:15px; line-height:1.3; background:var(--field); border:2px solid var(--field-border); border-radius:8px; padding:4px 6px; }
+.big.on{ border-color:#2fa35a; }
+.dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:6px; }
+.cards{ display:flex; gap:8px; }
+.cards button{ width:112px; height:64px; grid-template-rows:26px auto; gap:2px; padding:4px; border:1px solid var(--field-border); border-radius:8px; background:var(--field); color:var(--text); font-size:11.5px; line-height:1.2; text-align:center; cursor:pointer; transition:transform .15s; }
+.cards button:hover{ transform:translateY(-2px); }
+.cards button.cur{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.25); }
+.cards b{ display:block; }
+.cards small{ color:var(--text-2); font-size:10.5px; }
+[dir="rtl"] .big{ line-height:1.9; }
+[dir="rtl"] .cards button{ height:70px; grid-template-rows:16px auto; line-height:1.55; padding:3px; }
+[dir="rtl"] .cards svg{ height:16px; }
+@media (prefers-reduced-motion: reduce){ .cards button{ transition:none; } }
 
 /* Sliders: thin track, upright thumb with a white centre line */
 input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
@@ -115,61 +126,35 @@ input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; he
   background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
 input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
   background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
-input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 
 /* Bottom controls */
 .sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; box-shadow:0 4px 12px rgba(0,0,0,.45); }
 #playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
 #stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
 #stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
-
-/* Everyday sort (Mode 4) — sits over the scene area */
-.sort{ left:180px; top:12px; width:652px; height:380px; display:flex; flex-direction:column; gap:8px; }
-.sort[hidden]{ display:none; }
-.sort__deck{ display:grid; gap:6px; grid-template-columns:repeat(4,1fr); }
-.scard{ display:inline-grid; place-items:center; min-width:0; width:100%; min-height:38px; margin:0; padding:6px;
-  border:2px solid var(--btn-border); border-radius:8px; background:var(--btn); color:var(--text);
-  cursor:grab; touch-action:none; text-align:center; user-select:none; -webkit-user-select:none; }
-.scard:hover{ border-color:#1F6FD0; }
-.scard.is-ok{ border-color:var(--good); }
-.scard.is-sel{ box-shadow:0 0 0 3px #1F6FD0; }
-.scard.is-drag{ opacity:.42; cursor:grabbing; pointer-events:none; }
-.scard__label{ font-size:12.5px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; pointer-events:none; }
-.sort__map{ flex:1; display:grid; gap:8px; min-height:0;
-  grid-template-columns:22px 1fr 1fr; grid-template-rows:1fr 1fr auto;
-  grid-template-areas:"ylab ll hl" "ylab lq hq" ". xlab xlab"; }
-.sort__ylab{ writing-mode:vertical-rl; transform:rotate(180deg); font-size:12px; font-weight:700; color:var(--text-2); text-align:center; grid-area:ylab; }
-.sort__bin[data-bin="LL"]{ grid-area:ll; } .sort__bin[data-bin="HL"]{ grid-area:hl; }
-.sort__bin[data-bin="LQ"]{ grid-area:lq; } .sort__bin[data-bin="HQ"]{ grid-area:hq; }
-.sort__x{ grid-area:xlab; display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--text-2); }
-.sort__bin{ min-width:0; padding:6px; border-radius:8px; border:2px dashed var(--panel-border); background:var(--field); display:flex; flex-direction:column; gap:6px; }
-.sort__binTitle{ font-size:12px; font-weight:700; color:var(--text-2); text-align:center; }
-.sort__binDeck{ display:grid; gap:6px; grid-template-columns:repeat(2,1fr); }
-#ghost{ position:fixed; left:0; top:0; z-index:80; pointer-events:none; max-width:160px; padding:8px 10px;
-  border:2px solid #1F6FD0; border-radius:8px; background:var(--field); color:var(--text);
-  font:700 12.5px Arial,sans-serif; display:none; }
-#ghost.on{ display:block; }
+.speed{ gap:12px; height:34px; padding:0 12px; border-radius:17px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
-#tTask{ font-weight:700; font-size:12.5px; line-height:15px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-#tHint{ font-size:12px; line-height:15px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
-dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog::backdrop{ background:rgba(0,0,0,.6); }
 dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
 .q{ border:0; padding:0; margin:0 0 14px; }
 .q legend{ font-weight:700; margin-bottom:6px; padding:0; }
@@ -177,73 +162,54 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .phases button{ transition:none; } }
 </style>
 </head>
 <body>
 <div id="sim">
-  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
-  <p class="sr" id="boardDesc" data-t="boardDesc"></p>
+  <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: experiment + its controls -->
-  <div class="abs col-l" id="colL">
+  <div class="abs col-l">
     <div class="panel" role="radiogroup" aria-labelledby="hMode">
-      <h3 id="hMode" data-t="modeT"></h3>
-      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
-    </div>
-    <div class="panel" id="opts"></div>
-  </div>
-
-  <!-- top right: readings + pressure graph -->
-  <div class="abs col-r" id="colR">
-    <div class="panel" aria-live="polite">
-      <h3 data-t="readings"></h3>
-      <div class="rd"><div class="k" id="kA"></div><div class="vbox" id="rA"></div></div>
-      <div class="rd"><div class="k" id="kB"></div><div class="vbox" id="rB"></div></div>
-      <div class="rd"><div class="k" id="kC"></div><div class="vbox" id="rC"></div></div>
-      <div class="rd"><div class="k" id="kD"></div><div class="vbox" id="rD"></div></div>
+      <h3 id="hMode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="travel"><span data-t="mTr"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="pitch"><span data-t="mPi"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="race"><span data-t="mRa"></span></label>
     </div>
     <div class="panel">
-      <h3 data-t="graph" style="line-height:16px"></h3>
-      <canvas id="gCvs" role="img" aria-label="Oscilloscope: frequency is spacing of peaks, amplitude is height of peaks"
-        style="width:148px; height:110px; margin-top:4px; display:block; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px"></canvas>
-      <p class="note" data-t="graphNote"></p>
+      <div id="opts"></div>
+      <p class="narr" id="narr" aria-live="polite"></p>
     </div>
   </div>
 
-  <!-- bottom left: legend -->
-  <div class="panel abs dock-l" id="dockL">
-    <div class="row"><i class="sw" style="background:var(--comp)"></i><span data-t="legC"></span></div>
-    <div class="row"><i class="sw" style="background:var(--rare)"></i><span data-t="legR"></span></div>
-  </div>
-
-  <!-- what is happening, in words -->
-  <div class="panel abs cap" id="cap"><p id="narr" aria-live="polite"></p></div>
-
-  <!-- Mode 4: everyday sort, over the scene -->
-  <div class="panel abs sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort everyday sounds by pitch and loudness. Arrow keys pick a card; keys 1 to 4 drop it.">
-    <div class="sort__deck" id="sortDeck"></div>
-    <div class="sort__map">
-      <div class="sort__ylab" data-t="yLoud"></div>
-      <div class="sort__bin" data-bin="LL"><div class="sort__binTitle" data-t="binLL"></div><div class="sort__binDeck" id="deckLL"></div></div>
-      <div class="sort__bin" data-bin="HL"><div class="sort__binTitle" data-t="binHL"></div><div class="sort__binDeck" id="deckHL"></div></div>
-      <div class="sort__bin" data-bin="LQ"><div class="sort__binTitle" data-t="binLQ"></div><div class="sort__binDeck" id="deckLQ"></div></div>
-      <div class="sort__bin" data-bin="HQ"><div class="sort__binTitle" data-t="binHQ"></div><div class="sort__binDeck" id="deckHQ"></div></div>
-      <div class="sort__x"><span data-t="xLow"></span><span data-t="xHigh"></span></div>
+  <div class="abs col-r">
+    <div class="panel" id="earPanel">
+      <h3 data-t="atEar"></h3>
+      <div class="big" id="rEar" aria-live="polite"></div>
+      <div class="stats" id="rStats">
+        <div><span data-t="pitch"></span><b id="rPitch"></b></div>
+        <div><span data-t="loudness"></span><b id="rLoud"></b></div>
+      </div>
+      <label class="chk" id="hearRow" style="margin-top:6px"><input type="checkbox" id="cHear"><span data-t="hear"></span></label>
+    </div>
+    <div class="panel">
+      <div class="legend">
+        <span><i class="dot" style="background:var(--c-dot)"></i><span id="legDot"></span></span>
+        <span><i class="dot" style="background:var(--c-comp)"></i><span data-t="legComp"></span></span>
+        <span id="legTag"><i class="dot" style="background:var(--c-tag)"></i><span data-t="legTag"></span></span>
+      </div>
+      <p class="note" data-t="scale"></p>
     </div>
   </div>
 
-  <!-- bottom centre: play/step, speed -->
+  <div class="panel abs dock-o" id="strip"></div>
+
   <div class="abs row dock-c" style="gap:8px">
     <button type="button" class="round" id="playBtn"></button>
     <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    <div class="row speed panel" role="radiogroup" id="spdGroup">
+      <label class="chk"><input type="radio" name="spd" value="slow"><span data-t="slow"></span></label>
+      <label class="chk"><input type="radio" name="spd" value="normal"><span data-t="normal"></span></label>
     </div>
   </div>
 
@@ -251,7 +217,7 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
     <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
 
   <nav id="nav">
-    <span class="title" data-t="navTitle"></span>
+    <span class="title" id="navTitle" data-t="title"></span>
     <div id="task" aria-live="polite">
       <span class="badge" id="tBadge"></span>
       <div style="min-width:0"><div id="tTask"></div><div id="tHint"></div></div>
@@ -262,7 +228,6 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
     <button type="button" class="nbtn" id="langBtn"></button>
   </nav>
 </div>
-<div id="ghost"></div>
 
 <dialog id="quizDlg">
   <div class="between"><h2 data-t="quizTitle" style="margin:0 0 4px; font-size:19px"></h2>
@@ -276,37 +241,27 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 "use strict";
 /* ======================================================================
    CONFIG — teachers may edit these numbers
-   Frequency sets HOW OFTEN pulses arrive (spacing). Amplitude sets HOW
-   FAR each particle swings (height / bunching). They must not bleed.
+   Pitch changes only how often (and so the spacing). Loudness changes only
+   how far each particle swings. Keep them separate.
    ====================================================================== */
 const CONFIG = {
-  FMIN: 1.8,          // visual cycles / s at low pitch
-  FMAX: 6.2,          // visual cycles / s at high pitch
-  AMIN: 3,            // px particle / cone excursion at quiet
-  AMAX: 16,           // px excursion at loud — oscilloscope y-range is always ±AMAX
-  LMIN: 72,           // px wavelength at high pitch
-  LMAX: 210,          // px wavelength at low pitch (from freq only)
-  SRC_F: 4.2,         // Mode 1 strike frequency
-  DECAY: 1.35,        // Mode 1 ring-down time (s)
-  V_SOLID: 320,       // race speed px/s
-  V_LIQUID: 175,
-  V_AIR: 95,
-  RACE_LEN: 620,
-  AUDIO_LO: 220,      // flavour Hz at freq=0
-  AUDIO_HI: 880,      // flavour Hz at freq=1
-  SAMPLE_DT: 0.12,    // how often readings refresh (s)
-  SLOW: 0.3           // "Slow" speed factor
+  FMIN: 0.9, FMAX: 2.2,   // drawn vibrations per second, low … high pitch
+  AMIN: 3, AMAX: 12,      // px each particle swings, quiet … loud
+  V: 170,                 // drawn speed of sound in the tube, px/s
+  STRIKE_F: 1.6,          // drum vibrations per second (drawn)
+  DECAY: 0.55,            // how fast a struck drum dies away (s)
+  PUMP_S: 1.8,            // seconds to empty or refill the tube
+  AUDIO_LO: 220, AUDIO_HI: 880,
+  SPEED: { air:340, water:1500, steel:5000 },   // real, m/s
+  RACE_AIR_S: 8,          // seconds the air lane takes on screen
+  SLOW: 0.35
 };
-
+/* four everyday sounds, one in each corner of pitch × loudness */
 const CARDS = [
-  { id:"mosquito", pitch:"high", loud:"quiet" },
-  { id:"thunder",  pitch:"low",  loud:"loud"  },
-  { id:"whisper",  pitch:"low",  loud:"quiet" },
-  { id:"siren",    pitch:"high", loud:"loud"  },
-  { id:"bass",     pitch:"low",  loud:"loud"  },
-  { id:"bird",     pitch:"high", loud:"quiet" },
-  { id:"jet",      pitch:"high", loud:"loud"  },
-  { id:"drip",     pitch:"low",  loud:"quiet" }
+  { id:"mosquito", f:0.92, a:0.12 },
+  { id:"whistle",  f:0.85, a:0.9 },
+  { id:"purr",     f:0.1,  a:0.15 },
+  { id:"thunder",  f:0.06, a:0.95 }
 ];
 
 /* ======================================================================
@@ -314,852 +269,701 @@ const CARDS = [
    ====================================================================== */
 const STRINGS = {
   en: {
-    title:"Sound: Vibration, Pitch & Loudness",
-    navTitle:"Sound", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
-    play:"Play", pause:"Pause", stepBtn:"Step", reset:"Reset all", normal:"Normal", slow:"Slow",
-    modeT:"Experiment", readings:"Live readings", graph:"Pressure graph (not a picture of the air)",
-    graphNote:"Peak spacing = pitch. Peak height = loudness. The squiggle is a graph — particles move left and right, not up and down.",
-    boardDesc:"Particles bunch (compression) and spread (rarefaction) along the direction sound travels. Vacuum has no particles, so nothing travels.",
-    stageLabel:"Sound scene. In Vibrating source, click the drum or press Space to strike it. In other experiments Space plays or pauses.",
+    title:"Sound", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode", close:"Close",
+    play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset", slow:"Slow", normal:"Normal",
+    mode:"Experiment", mTr:"How sound travels", mPi:"Pitch & loudness", mRa:"Race",
+    strike:"Strike the drum", pumpOut:"Pump out the air", pumpIn:"Let the air back",
+    freq:"Pitch", amp:"Loudness",
+    atEar:"At the ear", pitch:"Pitch", loudness:"Loudness", hear:"Play real sound",
+    eQuiet:"Quiet. Nothing yet.", eWay:"On its way…", eHear:"The ear hears it!", eNone:"Silence. Nothing arrives.",
+    low:"low", mid:"middle", high:"high", quiet:"quiet", loud:"loud",
+    legDot:"air particle", legComp:"squeezed together", legTag:"one particle you follow",
+    scale:"Slowed down a lot. Not to scale.",
+    drum:"drum", speaker:"speaker", ear:"ear", tube:"glass tube of air", vacuum:"vacuum: no air",
+    tapDrum:"tap the drum", home:"it only moves to and fro", squeeze:"squeezed", spread:"spread out",
+    graphT:"Graph of the push at the ear (not a picture of the air)", dragG:"drag me: up = louder, right = higher",
+    now:"now",
+    steel:"Steel (solid)", water:"Water (liquid)", air:"Air (gas)", about:"about {v} m/s",
+    winQ:"Which carries sound fastest? Pick one to start the race.", again:"Race again",
+    yourPick:"your pick",
+    mosquito:"Mosquito", whistle:"Whistle", purr:"Cat purring", thunder:"Thunder",
+    nTr0:"Tap the drum. Tap any dot first if you want to follow it.",
+    nTr1:"Each particle pushes the next one. The squeeze moves along the tube.",
+    nTr2:"Watch the pink particle: it shakes and stays near home. Only the vibration reaches the ear.",
+    nVac:"The drum still shakes, but there are no particles to push. No sound reaches the ear.",
+    nPump:"Air is being pumped out. Fewer particles carry a weaker sound.",
+    nPi:"Pitch is how OFTEN it vibrates. Loudness is how FAR it swings.",
+    nFreq:"More vibrations each second: the squeezes come closer together. Higher, not louder.",
+    nAmp:"A bigger swing: stronger squeezes and a taller graph. Louder, not higher.",
+    nFreqDn:"Fewer vibrations each second: the squeezes are farther apart. Lower, not quieter.",
+    nAmpDn:"A smaller swing: weaker squeezes and a flatter graph. Quieter, not lower.",
+    legP:"particle",
+    nRa0:"One hammer hits all three at the same moment. Make your guess.",
+    nRa1:"The same push is travelling. Watch who passes it on fastest.",
+    nRaOk:"Right! Steel first, then water, air last. Particles that are close and tightly held pass a push on sooner.",
+    nRaNo:"Steel wins, then water, air last. Particles that are close and tightly held pass a push on sooner.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", close:"Close",
-    task:"Task", show:"Show me", next:"Next task", finish:"Finish",
+    tryAgain:"Try again", score:"Score", next:"Next task", finish:"Finish", show:"Show me", task:"Task",
     allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    m1:"Vibrating source", m2:"Pitch & loudness", m3:"Medium race", m4:"Everyday sort",
-    strike:"Strike", mediumOn:"Medium on", mediumOff:"No medium (vacuum)",
-    hear:"Hear the tone",
-    freq:"Frequency (pitch)", amp:"Amplitude (loudness)",
-    pitch:"Pitch", loudness:"Loudness", medium:"Medium", race:"Who arrived",
-    low:"low", mid:"medium", high:"high", quiet:"quiet", mediumL:"medium", loud:"loud",
-    hz:"Hz (flavour)",
-    solid:"Solid", liquid:"Liquid", air:"Air", finishLine:"finish",
-    sendPulse:"Send the same pulse", racing:"Racing…", finished:"Finished",
-    waiting:"—", none:"no medium", airMed:"air / particles",
-    still:"still", ringing:"vibrating",
-    legC:"compression (bunched)", legR:"rarefaction (spread)",
-    yLoud:"Loud ↑ Quiet", xLow:"Low pitch", xHigh:"High pitch",
-    binLL:"Loud · low pitch", binHL:"Loud · high pitch", binLQ:"Quiet · low pitch", binHQ:"Quiet · high pitch",
-    nStrike:"The skin shakes. Nearby particles bunch, then spread, then bunch again — a longitudinal wave leaving the drum.",
-    nVac:"The drum still shakes. There are no particles to pass that shake along. No medium, no travelling sound.",
-    nPitch:"Frequency up — compressions arrive closer together. That is a higher pitch, not a louder one. Wave height did not change.",
-    nLoud:"A bigger swing. Particles bunch more tightly. That is louder, not a higher pitch. The spacing of the pulses stayed the same.",
-    nRace:"Solid first, then liquid, then air. Tight packing hands the vibration on faster — air is slowest, not fastest.",
-    nSort:"Pitch is high↔low. Loudness is quiet↔loud. Thunder can be loud and low. A mosquito can be high and quiet.",
-    nPlay:"Tap the drum — or Strike. Watch the cause (vibration) and the effect (particle pulses) at the same time.",
-    nPlay2:"Two sliders, two properties. Change frequency and only the spacing should change. Change amplitude and only the height / bunching should change.",
-    t1:"Strike the drum with a medium present and watch the wave ripple out.",
-    h1:"Leave Medium on. You do not press “I’m done” — one strike is enough.",
-    p1:"Vibration is the cause. The bunched-and-spread particles are the sound leaving.",
-    t2:"Toggle to no medium and strike again. Nothing should travel outward.",
-    h2:"Empty the space, then strike. The drum still moves. The wave does not.",
-    p2:"No particles means nothing to pass the vibration along. Vacuum is silent, not quieter.",
-    t3:"In Pitch & loudness, raise pitch without changing loudness, then raise loudness without changing pitch.",
-    h3:"Use one slider at a time. Watch spacing change, then height change — not both from one dial.",
-    p3:"Pitch and loudness are independent. High can be quiet. Low can be loud.",
-    t4:"Run the medium race and note the finishing order.",
-    h4:"Send the same pulse down solid, liquid, and air at once.",
-    p4:"Solid wins, air last. Tight particles pass a vibration faster than spread-out air.",
-    t5:"Sort at least 6 everyday sounds onto the pitch × loudness grid.",
-    h5:"Drag a card onto the square that matches both axes. A miss tells you which axis was wrong.",
-    p5:"A sound can sit anywhere on that grid. Loud is not the same property as high.",
-    mosquito:"Mosquito buzz", thunder:"Thunder", whisper:"Whisper", siren:"Ambulance siren",
-    bass:"Bass drum", bird:"Bird chirp", jet:"Jet engine", drip:"Dripping tap",
-    whyMosquito:"Mosquito: high pitch, quiet — tiny wings, tiny swing.",
-    whyThunder:"Thunder: low pitch, loud — a huge, slow vibration.",
-    whyWhisper:"Whisper: low-ish pitch, quiet — small amplitude, not a scream.",
-    whySiren:"Siren: high pitch, loud — fast and strong.",
-    whyBass:"Bass drum: low pitch, loud — big skin, big swing.",
-    whyBird:"Bird chirp: high pitch, quiet-to-medium — fast and not huge.",
-    whyJet:"Jet engine: high roar, very loud — fast and enormous amplitude.",
-    whyDrip:"Drip: low-ish pitch, quiet — small splashes, not a storm.",
-    noPitch:"Pitch was the miss: {name} is {want}, not {got}. Loudness was right.",
-    noLoud:"Loudness was the miss: {name} is {want}, not {got}. Pitch was right.",
-    noBoth:"Both axes: {name} is {p} pitch and {l}. Try the opposite square.",
-    q1:"The textbook often draws sound as an up-and-down squiggle. What is that squiggle actually showing?",
-    q1a:"Air particles flying up and down like a wave on water.",
-    q1b:"A graph of pressure (or displacement) — the air particles themselves move back and forth along the travel direction.",
-    q1c:"The shape the sound makes in empty space.",
-    q1w:"The sine curve is a graph. In the air, particles bunch and spread along the direction the sound is going — a longitudinal wave, not a jump-rope.",
-    q2:"A louder sound is always a higher-pitched sound. True or false?",
-    q2a:"True — more energy always means a higher note.",
-    q2b:"False — loudness is amplitude (size of the swing); pitch is frequency (how often). Thunder is loud and low.",
-    q2c:"True for drums, false for strings.",
-    q2w:"You can have any mix: high and quiet (mosquito), low and loud (thunder). The two sliders in this sim are separate on purpose.",
-    q3:"Can sound travel through empty space, just more quietly?",
-    q3a:"Yes — it gets weaker with distance, even in a vacuum.",
-    q3b:"No. With no particles there is no medium to carry the vibration. It does not travel at all.",
-    q3c:"Only if the vibration is very large.",
-    q3w:"Vacuum is not a quieter path. It is no path. Strike the drum with Medium off: the skin moves, nothing leaves.",
-    q4:"Why does sound generally travel fastest through solids, not through air?",
-    q4a:"Air is lighter, so sound should zip through it fastest.",
-    q4b:"Solid particles are packed tightly and pass the vibration along quickly. Gases are spread out, so they are slowest.",
-    q4c:"Solids are louder, so the sound arrives sooner.",
-    q4w:"The race is about packing, not 'lightness'. Solid finishes first; air last.",
-    q5:"If something is vibrating, will you always hear it?",
-    q5a:"Yes — vibration is sound, so you must hear it.",
-    q5b:"No. You need a medium, and the vibration has to be in the range ears can detect. A vacuum, or an extremely slow/fast shake, can be silent.",
-    q5c:"Only if it is a musical instrument.",
-    q5w:"Vibration can exist without audible sound. This sim’s vacuum strike is the clean example: motion, no travelling sound."
+    t1:"Strike the drum and wait for the sound to reach the ear.",
+    h1:"Tap the drum, or use the orange button.",
+    p1:"A vibrating drum pushes the air, and the push travels to the ear.",
+    t2:"Tap one air particle, then strike. Does it travel to the ear?",
+    h2:"Pick a dot in the middle of the tube.",
+    p2:"No. It moves to and fro near home. The vibration travels, not the air.",
+    t3:"Pump out the air, then strike the drum again.",
+    h3:"Wait until the tube is empty before you strike.",
+    p3:"No particles, no sound. Sound cannot cross a vacuum.",
+    t4:"With the sliders, make a high quiet sound, then a low loud one.",
+    h4:"Sliders or drag the graph. The picture cards do not count.",
+    p4:"Pitch and loudness are separate. Any mix is possible.",
+    t5:"Race: guess which carries sound fastest, then watch.",
+    h5:"Choose Race, then pick a material.",
+    p5:"Solids are fastest, then liquids, then gases.",
+    q1:"A drum is hit across the room. What travels from the drum to your ear?",
+    q1a:"The air that was next to the drum flies across to you.",
+    q1b:"The vibration. Each air particle only moves to and fro and passes the push on.",
+    q1c:"Small pieces of the drum skin.",
+    q1w:"The followed particle stayed near home. The squeeze moved along the whole tube.",
+    q2:"You make a drum sound much louder by hitting it harder. What changes most?",
+    q2a:"The pitch becomes much higher.",
+    q2b:"The drum vibrates many more times each second.",
+    q2c:"The size of each vibration grows. The pitch stays about the same.",
+    q2w:"Loudness is how far it swings. Pitch is how often it vibrates.",
+    q3:"Two astronauts float in space, not touching and with no radio. One shouts. What does the other hear?",
+    q3a:"Nothing, because there are no particles between them to carry the sound.",
+    q3b:"A very faint shout.",
+    q3c:"The shout, a little later than usual.",
+    q3w:"Empty space is not a quieter path. It is no path at all.",
+    q4:"In which does sound travel fastest?",
+    q4a:"Air, because it is the lightest.",
+    q4b:"It is the same speed in everything.",
+    q4c:"Steel, because its particles are close and tightly held.",
+    q4w:"Race result: steel about 5000, water about 1500, air about 340 metres each second.",
+    q5:"The wavy line drawn for a sound shows…",
+    q5a:"a graph of how the push (pressure) changes with time.",
+    q5b:"the path the air particles fly along, up and down.",
+    q5c:"the shape of the sound in the room.",
+    q5w:"It is a graph. In the tube the particles moved left and right, never up and down in a wave."
   },
   ur: {
-    title:"آواز: کمپن، زیر و بم اور بلندی",
-    navTitle:"آواز", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", reset:"سب دوبارہ", normal:"عام", slow:"آہستہ",
-    modeT:"تجربہ", readings:"لائیو ریڈنگز", graph:"دباؤ کا گراف (ہوا کی تصویر نہیں)",
-    graphNote:"چوٹیوں کا فاصلہ = زیر و بم۔ اونچائی = بلندی۔ یہ لہر گراف ہے — ذرات بائیں دائیں ہلتے ہیں، اوپر نیچے نہیں۔",
-    boardDesc:"ذرات سفر کی سمت میں جم جاتے ہیں اور پھیل جاتے ہیں۔ خلا میں ذرات نہیں، اس لیے کچھ سفر نہیں کرتا۔",
-    stageLabel:"آواز کا منظر۔ کانپتا منبع میں ڈھول پر کلک کریں یا اسپیس دبائیں۔ دوسرے تجربوں میں اسپیس چلاتا یا روکتا ہے۔",
+    title:"آواز", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", close:"بند کریں",
+    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"دوبارہ", slow:"آہستہ", normal:"عام",
+    mode:"تجربہ", mTr:"آواز کیسے چلتی ہے", mPi:"زیر و بم اور بلندی", mRa:"دوڑ",
+    strike:"ڈھول بجائیں", pumpOut:"ہوا نکالیں", pumpIn:"ہوا واپس بھریں",
+    freq:"زیر و بم", amp:"بلندی",
+    atEar:"کان پر", pitch:"زیر و بم", loudness:"بلندی", hear:"اصل آواز سنیں",
+    eQuiet:"خاموشی۔ ابھی کچھ نہیں۔", eWay:"راستے میں ہے…", eHear:"کان نے سن لیا!", eNone:"خاموشی۔ کچھ نہیں پہنچتا۔",
+    low:"بم", mid:"درمیانہ", high:"زیر", quiet:"ہلکی", loud:"اونچی",
+    legDot:"ہوا کا ذرہ", legComp:"دبے ہوئے ذرات", legTag:"وہ ذرہ جسے آپ دیکھ رہے ہیں",
+    scale:"بہت آہستہ دکھایا گیا۔ پیمانے کے مطابق نہیں۔",
+    drum:"ڈھول", speaker:"اسپیکر", ear:"کان", tube:"ہوا بھری شیشے کی نلی", vacuum:"خلا: ہوا نہیں",
+    tapDrum:"ڈھول کو چھوئیں", home:"یہ صرف آگے پیچھے ہلتا ہے", squeeze:"دبے ہوئے", spread:"پھیلے ہوئے",
+    graphT:"کان پر دباؤ کا گراف (ہوا کی تصویر نہیں)", dragG:"کھینچیں: اوپر = اونچی، دائیں = زیر",
+    now:"اب",
+    steel:"فولاد (ٹھوس)", water:"پانی (مائع)", air:"ہوا (گیس)", about:"تقریباً {v} میٹر فی سیکنڈ",
+    winQ:"آواز سب سے تیز کس میں چلتی ہے؟ ایک چنیں، دوڑ شروع ہوگی۔", again:"دوبارہ دوڑ",
+    yourPick:"آپ کا اندازہ",
+    mosquito:"مچھر", whistle:"سیٹی", purr:"بلی کی خرخر", thunder:"بادل کی گرج",
+    nTr0:"ڈھول کو چھوئیں۔ کسی ذرے پر نظر رکھنی ہو تو پہلے اسے چھوئیں۔",
+    nTr1:"ہر ذرہ اگلے کو دھکیلتا ہے۔ دباؤ نلی میں آگے بڑھتا ہے۔",
+    nTr2:"گلابی ذرہ دیکھیں: ہلتا ہے مگر اپنی جگہ کے پاس رہتا ہے۔ کان تک صرف کمپن پہنچتی ہے۔",
+    nVac:"ڈھول اب بھی کانپتا ہے، مگر دھکیلنے کو ذرات نہیں۔ کان تک آواز نہیں پہنچتی۔",
+    nPump:"ہوا نکالی جا رہی ہے۔ کم ذرات کمزور آواز لے جاتے ہیں۔",
+    nPi:"زیر و بم: کمپن کتنی بار ہوتی ہے۔ بلندی: جھولا کتنا بڑا ہے۔",
+    nFreq:"ہر سیکنڈ زیادہ کمپن: دباؤ قریب قریب آتے ہیں۔ آواز زیر ہوئی، اونچی نہیں۔",
+    nAmp:"بڑا جھولا: زیادہ دباؤ اور اونچا گراف۔ آواز اونچی ہوئی، زیر نہیں۔",
+    nFreqDn:"ہر سیکنڈ کم کمپن: دباؤ دور دور ہو گئے۔ آواز بم ہوئی، ہلکی نہیں۔",
+    nAmpDn:"چھوٹا جھولا: کمزور دباؤ اور نیچا گراف۔ آواز ہلکی ہوئی، بم نہیں۔",
+    legP:"ذرہ",
+    nRa0:"ایک ہتھوڑا تینوں پر ایک ساتھ پڑتا ہے۔ اپنا اندازہ لگائیں۔",
+    nRa1:"ایک ہی دھکا چل رہا ہے۔ دیکھیں کون اسے سب سے تیز آگے دیتا ہے۔",
+    nRaOk:"درست! پہلے فولاد، پھر پانی، آخر میں ہوا۔ قریب اور مضبوطی سے جڑے ذرات دھکا جلد آگے دیتے ہیں۔",
+    nRaNo:"فولاد جیتا، پھر پانی، آخر میں ہوا۔ قریب اور مضبوطی سے جڑے ذرات دھکا جلد آگے دیتے ہیں۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
-    tryAgain:"دوبارہ کوشش", score:"اسکور", close:"بند کریں",
-    task:"کام", show:"دکھاؤ", next:"اگلا کام", finish:"مکمل",
+    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", finish:"مکمل", show:"دکھاؤ", task:"کام",
     allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    m1:"کانپتا منبع", m2:"زیر و بم اور بلندی", m3:"واسطوں کی دوڑ", m4:"روزمرہ ترتیب",
-    strike:"ضرب", mediumOn:"واسطہ موجود", mediumOff:"واسطہ نہیں (خلا)",
-    hear:"سر سنیں",
-    freq:"تعدد (زیر و بم)", amp:"وسعت (بلندی)",
-    pitch:"زیر و بم", loudness:"بلندی", medium:"واسطہ", race:"کون پہنچا",
-    low:"بم", mid:"درمیانہ", high:"زیر", quiet:"ہلکی", mediumL:"درمیانہ", loud:"اونچی",
-    hz:"Hz (ذوق)",
-    solid:"ٹھوس", liquid:"مائع", air:"ہوا", finishLine:"اختتام",
-    sendPulse:"ایک ہی نبض بھیجیں", racing:"دوڑ…", finished:"ختم",
-    waiting:"—", none:"کوئی واسطہ نہیں", airMed:"ہوا / ذرات",
-    still:"ساکن", ringing:"کانپ رہا",
-    legC:"دباؤ (جمے ہوئے)", legR:"پھیلاؤ (کھلے)",
-    yLoud:"اونچی ↑ ہلکی", xLow:"بم", xHigh:"زیر",
-    binLL:"اونچی · بم", binHL:"اونچی · زیر", binLQ:"ہلکی · بم", binHQ:"ہلکی · زیر",
-    nStrike:"پوست کانپتی ہے۔ قریبی ذرات جمتے، پھیلتے، پھر جمتے ہیں — طولی لہر ڈھول سے نکل رہی ہے۔",
-    nVac:"ڈھول پھر بھی کانپتا ہے۔ کوئی ذرہ نہیں جو وہ کانپنا آگے دےے۔ واسطہ نہیں، سفر کرتی آواز نہیں۔",
-    nPitch:"تعدد بڑھائی — دباؤ قریب قریب آ رہے ہیں۔ یہ اونچی پچ ہے، اونچی آواز نہیں۔ لہر کی اونچائی نہیں بدلی۔",
-    nLoud:"بڑا جھولا۔ ذرات زیادہ جم رہے ہیں۔ یہ اونچی آواز ہے، اونچی پچ نہیں۔ نبضوں کا فاصلہ ویسا ہی رہا۔",
-    nRace:"پہلے ٹھوس، پھر مائع، پھر ہوا۔ گھنے ذرات کمپن تیزی سے دیتے ہیں — ہوا سب سے سست، تیز نہیں۔",
-    nSort:"پچ زیر↔بم ہے۔ بلندی ہلکی↔اونچی ہے۔ گرج اونچی اور بم ہو سکتی ہے۔ مچھر زیر اور ہلکا۔",
-    nPlay:"ڈھول پر تھپکی — یا ضرب۔ سبب (کمپن) اور اثر (ذرے کی نبض) ایک ساتھ دیکھیں۔",
-    nPlay2:"دو سلائیڈر، دو خاصیتیں۔ تعدد بدلیں تو صرف فاصلہ بدلے۔ وسعت بدلیں تو صرف اونچائی / جم جانا بدلے۔",
-    t1:"واسطہ موجود ہو تو ڈھول پر ضرب لگائیں اور لہر باہر نکلتے دیکھیں۔",
-    h1:"واسطہ آن رہے۔ 'میں ہو گیا' دبانے کی ضرورت نہیں — ایک ضرب کافی ہے۔",
-    p1:"کمپن سبب ہے۔ جمے اور پھیلے ذرات وہ آواز ہے جو نکل رہی ہے۔",
-    t2:"واسطہ بند کریں اور پھر ضرب لگائیں۔ باہر کچھ نہیں جانا چاہیے۔",
-    h2:"جگہ خالی کریں، پھر ضرب۔ ڈھول ہلتا ہے۔ لہر نہیں۔",
-    p2:"ذرات نہ ہوں تو کمپن آگے نہیں جاتی۔ خلا خاموش ہے، ہلکی آواز نہیں۔",
-    t3:"زیر و بم میں پچ بڑھائیں بغیر بلندی بدلے، پھر بلندی بڑھائیں بغیر پچ بدلے۔",
-    h3:"ایک وقت میں ایک سلائیڈر۔ پہلے فاصلہ بدلے، پھر اونچائی — ایک ڈائل سے دونوں نہیں۔",
-    p3:"پچ اور بلندی الگ ہیں۔ زیر ہلکی ہو سکتی ہے۔ بم اونچی ہو سکتی ہے۔",
-    t4:"واسطوں کی دوڑ چلائیں اور ترتیب نوٹ کریں۔",
-    h4:"ایک ہی نبض ٹھوس، مائع اور ہوا میں ایک ساتھ بھیجیں۔",
-    p4:"ٹھوس جیتتا ہے، ہوا آخر میں۔ گھنے ذرات پھیلی ہوا سے تیز کمپن دیتے ہیں۔",
-    t5:"کم از کم 6 روزمرہ آوازیں پچ × بلندی کی جالی پر رکھیں۔",
-    h5:"کارڈ اس خانے پر کھینچیں جو دونوں محوروں سے ملے۔ غلطی بتائے گی کون سا محور غلط تھا۔",
-    p5:"آواز اس جالی کے کسی بھی خانے میں ہو سکتی ہے۔ اونچی ہونا زیر ہونے کے برابر نہیں۔",
-    mosquito:"مچھر کی بھنبھناہٹ", thunder:"گرج", whisper:"سرگوشی", siren:"ایمبولینس سائرن",
-    bass:"بم ڈھول", bird:"پرندے کی چہچہاہٹ", jet:"جہاز کا انجن", drip:"ٹپکتی نل",
-    whyMosquito:"مچھر: زیر پچ، ہلکی — چھوٹے پر، چھوٹا جھولا۔",
-    whyThunder:"گرج: بم پچ، اونچی — بڑی، سست کمپن۔",
-    whyWhisper:"سرگوشی: بم پچ، ہلکی — چھوٹی وسعت، چیخ نہیں۔",
-    whySiren:"سائرن: زیر پچ، اونچی — تیز اور مضبوط۔",
-    whyBass:"بم ڈھول: بم پچ، اونچی — بڑی پوست، بڑا جھولا۔",
-    whyBird:"چہچہاہٹ: زیر پچ، ہلکی — تیز مگر چھوٹی۔",
-    whyJet:"جہاز: زیر گرج، بہت اونچی — تیز اور بہت بڑی وسعت۔",
-    whyDrip:"ٹپک: بم پچ، ہلکی — چھوٹے چھینٹے، طوفان نہیں۔",
-    noPitch:"پچ غلط تھی: {name} {want} ہے، {got} نہیں۔ بلندی ٹھیک تھی۔",
-    noLoud:"بلندی غلط تھی: {name} {want} ہے، {got} نہیں۔ پچ ٹھیک تھی۔",
-    noBoth:"دونوں محور: {name} {p} پچ اور {l} ہے۔ الٹا خانہ آزمائیں۔",
-    q1:"کتاب میں آواز اکثر اوپر نیچے کی لہر کی طرح کھینچی جاتی ہے۔ وہ لہر اصل میں کیا دکھاتی ہے؟",
-    q1a:"ہوا کے ذرات پانی کی لہر کی طرح اوپر نیچے اڑ رہے ہیں۔",
-    q1b:"دباؤ (یا ہلنے) کا گراف — خود ذرات سفر کی سمت میں آگے پیچھے ہلتے ہیں۔",
-    q1c:"خالی جگہ میں آواز کی شکل۔",
-    q1w:"سائن وکر گراف ہے۔ ہوا میں ذرات آواز کی سمت میں جمتے اور پھیلتے ہیں — طولی لہر، رسی کی لہر نہیں۔",
-    q2:"اونچی آواز ہمیشہ زیر پچ ہوتی ہے۔ درست یا غلط؟",
-    q2a:"درست — زیادہ توانائی ہمیشہ اونچا سر ہے۔",
-    q2b:"غلط — بلندی وسعت ہے (جھولے کا سائز)؛ پچ تعدد ہے۔ گرج اونچی اور بم ہے۔",
-    q2c:"ڈھول کے لیے درست، تار کے لیے غلط۔",
-    q2w:"کوئی بھی میل ہو سکتا ہے: زیر اور ہلکی (مچھر)، بم اور اونچی (گرج)۔ اس سیم کے دو سلائیڈر الگ ہیں۔",
-    q3:"کیا آواز خالی جگہ میں صرف ہلکی ہو کر سفر کر سکتی ہے؟",
-    q3a:"ہاں — فاصلے سے کمزور ہو جاتی ہے، خلا میں بھی۔",
-    q3b:"نہیں۔ ذرات نہ ہوں تو کمپن اٹھانے والا واسطہ نہیں۔ سفر بالکل نہیں ہوتا۔",
-    q3c:"صرف اگر کمپن بہت بڑی ہو۔",
-    q3w:"خلا ہلکا راستہ نہیں، کوئی راستہ نہیں۔ واسطہ بند کر کے ضرب لگائیں: پوست ہلتی ہے، کچھ نہیں نکلتا۔",
-    q4:"آواز عموماً ہوا میں نہیں، ٹھوس میں تیز کیوں سفر کرتی ہے؟",
-    q4a:"ہوا ہلکی ہے اس لیے آواز اس میں سب سے تیز ہونی چاہیے۔",
-    q4b:"ٹھوس کے ذرات گھرے ہوتے ہیں اور کمپن جلدی دے دیتے ہیں۔ گیسیں پھیلی ہوتی ہیں اس لیے سب سے سست۔",
-    q4c:"ٹھوس اونچی آواز دیتے ہیں اس لیے جلد پہنچتی ہے۔",
-    q4w:"دوڑ ہلکے پن کی نہیں، گھرے پن کی ہے۔ ٹھوس پہلے؛ ہوا آخر میں۔",
-    q5:"اگر کوئی چیز کانپ رہی ہو تو کیا آپ ہمیشہ سنیں گے؟",
-    q5a:"ہاں — کمپن ہی آواز ہے، سننا ضروری ہے۔",
-    q5b:"نہیں۔ واسطہ چاہیے، اور کمپن کان کی حد میں ہونی چاہیے۔ خلا، یا بہت سست/تیز ہلنا، خاموش ہو سکتا ہے۔",
-    q5c:"صرف اگر یہ ساز ہو۔",
-    q5w:"کمپن سمعی آواز کے بغیر ہو سکتی ہے۔ اس سیم کی خلا میں ضرب صاف مثال ہے: حرکت، سفر کرتی آواز نہیں۔"
+    t1:"ڈھول بجائیں اور آواز کے کان تک پہنچنے کا انتظار کریں۔",
+    h1:"ڈھول کو چھوئیں، یا نارنجی بٹن دبائیں۔",
+    p1:"کانپتا ڈھول ہوا کو دھکیلتا ہے، اور دھکا کان تک جاتا ہے۔",
+    t2:"ہوا کا ایک ذرہ چنیں، پھر بجائیں۔ کیا وہ کان تک جاتا ہے؟",
+    h2:"نلی کے درمیان سے ایک نقطہ چنیں۔",
+    p2:"نہیں۔ وہ اپنی جگہ آگے پیچھے ہلتا ہے۔ کمپن سفر کرتی ہے، ہوا نہیں۔",
+    t3:"ہوا نکالیں، پھر ڈھول دوبارہ بجائیں۔",
+    h3:"نلی خالی ہونے کے بعد بجائیں۔",
+    p3:"ذرات نہیں تو آواز نہیں۔ آواز خلا پار نہیں کر سکتی۔",
+    t4:"سلائیڈر سے پہلے زیر اور ہلکی، پھر بم اور اونچی آواز بنائیں۔",
+    h4:"سلائیڈر یا گراف کھینچیں۔ تصویری کارڈ شمار نہیں ہوتے۔",
+    p4:"زیر و بم اور بلندی الگ ہیں۔ ہر میل ممکن ہے۔",
+    t5:"دوڑ: اندازہ لگائیں آواز کس میں سب سے تیز ہے، پھر دیکھیں۔",
+    h5:"دوڑ چنیں، پھر ایک مادہ چنیں۔",
+    p5:"ٹھوس سب سے تیز، پھر مائع، پھر گیس۔",
+    q1:"کمرے کے دوسرے کونے میں ڈھول بجتا ہے۔ ڈھول سے آپ کے کان تک کیا سفر کرتا ہے؟",
+    q1a:"ڈھول کے پاس والی ہوا اڑ کر آپ تک آتی ہے۔",
+    q1b:"کمپن۔ ہوا کا ہر ذرہ صرف آگے پیچھے ہل کر دھکا آگے دیتا ہے۔",
+    q1c:"ڈھول کی کھال کے چھوٹے ٹکڑے۔",
+    q1w:"چنا ہوا ذرہ اپنی جگہ کے پاس رہا۔ دباؤ پوری نلی میں آگے بڑھا۔",
+    q2:"ڈھول زور سے مار کر آواز بہت اونچی کی۔ سب سے زیادہ کیا بدلا؟",
+    q2a:"آواز بہت زیر ہو گئی۔",
+    q2b:"ڈھول ہر سیکنڈ بہت زیادہ بار کانپنے لگا۔",
+    q2c:"ہر کمپن بڑی ہو گئی۔ زیر و بم تقریباً وہی رہا۔",
+    q2w:"بلندی: جھولا کتنا بڑا۔ زیر و بم: کتنی بار۔",
+    q3:"دو خلا باز خلا میں ہیں، ایک دوسرے کو چھو نہیں رہے اور ریڈیو بھی نہیں۔ ایک چیختا ہے۔ دوسرا کیا سنتا ہے؟",
+    q3a:"کچھ نہیں، کیونکہ آواز لے جانے کو درمیان میں ذرات نہیں۔",
+    q3b:"بہت ہلکی چیخ۔",
+    q3c:"چیخ، ذرا دیر سے۔",
+    q3w:"خلا ہلکا راستہ نہیں، کوئی راستہ ہی نہیں۔",
+    q4:"آواز کس میں سب سے تیز چلتی ہے؟",
+    q4a:"ہوا میں، کیونکہ وہ سب سے ہلکی ہے۔",
+    q4b:"ہر چیز میں رفتار ایک ہے۔",
+    q4c:"فولاد میں، کیونکہ اس کے ذرات قریب اور مضبوطی سے جڑے ہیں۔",
+    q4w:"دوڑ کا نتیجہ: فولاد تقریباً 5000، پانی 1500، ہوا 340 میٹر فی سیکنڈ۔",
+    q5:"آواز کے لیے بنائی گئی لہر دار لکیر کیا دکھاتی ہے؟",
+    q5a:"وقت کے ساتھ دباؤ کے بدلنے کا گراف۔",
+    q5b:"ہوا کے ذرات کا اوپر نیچے اڑنے کا راستہ۔",
+    q5c:"کمرے میں آواز کی شکل۔",
+    q5w:"یہ گراف ہے۔ نلی میں ذرات دائیں بائیں ہلے، لہر کی طرح اوپر نیچے نہیں۔"
   }
 };
 let LANG = "en";
-function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
-function fillTpl(s, map){ return s.replace(/\{(\w+)\}/g, (_,k)=> map[k] ?? ""); }
-const num = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu text
-const el = id => document.getElementById(id);
-const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-const lerp = (a,b,t) => a+(b-a)*t;
-function put(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }   // no repeat screen-reader announcements
+function T(k){ return (STRINGS[LANG] && STRINGS[LANG][k]) || STRINGS.en[k] || k; }
+function el(id){ return document.getElementById(id); }
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+/* numbers inside Urdu text stay left-to-right */
+function num(s){ return '<bdi dir="ltr">'+s+'</bdi>'; }
 
 /* ======================================================================
    STATE
    ====================================================================== */
-function freshPlaced(){
-  const o={};
-  CARDS.forEach(c=>{ o[c.id]={ bin:null, ok:false }; });
-  return o;
-}
 function initial(){
   return {
-    mode: 1,
-    running: true,
-    slow: false,
-    medium: true,
-    freq: 0.35, amp: 0.45,      // slider values
-    fv: 0.35, av: 0.45,         // values on screen, eased toward the sliders
-    ph: 0,                      // Mode 2 wave phase, integrated each step
-    src: { t: 8, A0: 0 },
-    race: { on:false, t:0, order:[], done:false },
-    placed: freshPlaced(),
-    sortSel: null,
-    sortMsg: "",
-    heard: false,
-    tSim: 0,
-    lastCtrl: "idle",
-    seen: { strikeMed:false, strikeVac:false, pitchSolo:false, ampSolo:false, raceDone:false }
+    mode:"travel", running:true, speed:1,
+    t:0,                      // experiment clock (s)
+    strikes:[],               // {t, air, seenEar, seenTag}
+    pumped:false, air:1,      // air eases toward 0 when pumped
+    tag:null, tagT:0,         // followed particle {i,j} and when it was picked
+    freq:0.4, amp:0.5, fv:0.4, av:0.5, ph:0, last:null, manual:false, holdHQ:0, holdLL:0,
+    race:{ on:false, t:0, pick:null },
+    seen:{ heard:false, followed:false, vac:false, highQuiet:false, lowLoud:false, race:false }
   };
 }
 let S = initial();
-const G = { i:0, done:false };   // guide progress survives Reset all
-const drag = { kind:null, id:null, x:0, y:0, tx:0, ty:0 };
+const G = { i:0, done:false };
+let TT = 0;                   // scenery clock: air jiggle, hints
+let HEAR = false;
 
 /* ======================================================================
    MODEL
    ====================================================================== */
-/* Pitch/loudness: frequency → λ and f only. Amplitude → A only. */
-function visF(){ return lerp(CONFIG.FMIN, CONFIG.FMAX, S.fv); }
-function visA(){ return lerp(CONFIG.AMIN, CONFIG.AMAX, S.av); }
-function visL(){ return lerp(CONFIG.LMAX, CONFIG.LMIN, S.fv); }
-function flavourHz(){ return Math.round(lerp(CONFIG.AUDIO_LO, CONFIG.AUDIO_HI, S.freq)); }
-function pitchWord(u){ return u<0.34?T("low"): u<0.67?T("mid"):T("high"); }
-function loudWord(u){ return u<0.34?T("quiet"): u<0.67?T("mediumL"):T("loud"); }
-function env1(){ return Math.exp(-S.src.t / CONFIG.DECAY) * S.src.A0; }
+const TUBE = { x0:268, x1:750, y0:80, y1:256 };
+const LEN = TUBE.x1 - TUBE.x0;
+const COLS = 40, ROWS = 8;
+/* the same air every load (fixed seed) */
+function seeded(seed){ let s=seed; return ()=> (s = (s*1664525 + 1013904223) >>> 0) / 4294967296; }
+const DOTS = [];
+{
+  const r = seeded(20261208);
+  for(let j=0;j<ROWS;j++) for(let i=0;i<COLS;i++)
+    DOTS.push({ i, j, x:14 + i*(LEN-28)/(COLS-1) + (r()-0.5)*3, y:TUBE.y0 + 16 + j*(TUBE.y1-TUBE.y0-32)/(ROWS-1) + (r()-0.5)*9, p:r()*6.28, q:r() });
+}
+function dotAt(i,j){ return DOTS[j*COLS+i]; }
+
+const travelTime = d => d / CONFIG.V;
+/* what the drum skin does, tau seconds after a hit (−1 … 1) */
+function ring(tau){ return tau<=0 ? 0 : (1-Math.exp(-tau*14)) * Math.exp(-tau/CONFIG.DECAY) * Math.sin(2*Math.PI*CONFIG.STRIKE_F*tau); }
+const visF = () => lerp(CONFIG.FMIN, CONFIG.FMAX, S.fv);
+const visA = () => lerp(CONFIG.AMIN, CONFIG.AMAX, S.av);
+const wavelength = () => CONFIG.V / visF();
+/* How far (px, along the tube) the air at distance d from the source is pushed, `back` seconds ago. */
+function disp(d, back){
+  back = back || 0;
+  if(S.mode==="pitch") return visA() * Math.sin(S.ph - 2*Math.PI*visF()*(back + travelTime(d)));
+  let s = 0;
+  for(const k of S.strikes) s += k.air * ring(S.t - back - k.t - travelTime(d));
+  return CONFIG.AMAX * clamp(s, -1, 1);
+}
+/* How squeezed the air is there: +1 strongest squeeze at full loudness, −1 most spread. */
+function squeeze(d, back){
+  const f = S.mode==="pitch" ? visF() : CONFIG.STRIKE_F;
+  return clamp(-(disp(d+3,back)-disp(d-3,back))/6 / (CONFIG.AMAX*2*Math.PI*f/CONFIG.V), -1, 1);
+}
 
 function strike(){
-  S.src.t = 0;
-  S.src.A0 = S.mode===1 ? 1 : S.amp;
-  if(S.mode===1){
-    if(S.medium) S.seen.strikeMed = true;
-    else S.seen.strikeVac = true;
-    S.lastCtrl = S.medium ? "strike" : "vac";
-  }
+  if(S.mode!=="travel") return;
+  const air = S.air<0.04 ? 0 : S.air;
+  S.strikes.push({ t:S.t, air });
+  if(S.strikes.length>4) S.strikes.shift();
+  if(!S.running){ S.running=true; }
+  playStrike(air);
+  sync();
 }
-function startRace(){
-  S.race = { on:true, t:0, order:[], done:false };
-  S.lastCtrl = "race";
+function startRace(pick){
+  S.race = { on:true, t:0, pick: pick ?? S.race.pick };
+  S.running = true;
+  sync();
 }
-function stepRace(dt){
-  if(!S.race.on || S.race.done) return;
-  S.race.t += dt;
-  const lanes = [
-    { id:"solid", v:CONFIG.V_SOLID },
-    { id:"liquid", v:CONFIG.V_LIQUID },
-    { id:"air", v:CONFIG.V_AIR }
-  ];
-  lanes.forEach(L=>{
-    if(S.race.order.indexOf(L.id)>=0) return;
-    if(S.race.t * L.v >= CONFIG.RACE_LEN) S.race.order.push(L.id);
-  });
-  if(S.race.order.length===3){
-    S.race.done = true;
-    S.seen.raceDone = true;
-  }
-}
-const STEP_H = 1/240;   // fixed physics step (s)
-function step(dt){
-  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
-  for(let k=0;k<n;k++){
-    S.tSim += h;
-    S.src.t += h;
-    S.ph += 2*Math.PI*visF()*h;   // integrating phase keeps the wave continuous while frequency glides
-    if(S.mode===3) stepRace(h);
-  }
-  syncAudio();
-}
-/* Things that glide even while paused: slider changes, the dragged card. */
-function animate(dt){
-  const ease = r => REDUCED ? 1 : 1 - Math.exp(-dt * r);
-  S.fv += (S.freq - S.fv) * ease(8);
-  S.av += (S.amp - S.av) * ease(8);
-  if(drag.kind==="card"){
-    drag.x += (drag.tx - drag.x) * ease(30); drag.y += (drag.ty - drag.y) * ease(30);
-    el("ghost").style.transform = `translate(${drag.x+10}px, ${drag.y+10}px)`;
-  }
+const raceTime = id => CONFIG.RACE_AIR_S * CONFIG.SPEED.air / CONFIG.SPEED[id];
+const raceDone = () => S.race.on && S.race.t >= raceTime("air");
+
+/* Notice what the student has actually seen happen. */
+function observe(dt){
+  if(S.mode==="travel"){
+    for(const k of S.strikes){
+      const age = S.t - k.t;
+      if(age > travelTime(LEN) + 0.4){
+        if(k.air>0.9) S.seen.heard = true;
+        if(k.air===0 && S.pumped) S.seen.vac = true;
+      }
+      if(S.tag && k.air>0.9){
+        const at = travelTime(dotAt(S.tag.i,S.tag.j).x);
+        if(S.tagT <= k.t + at + 0.2 && age > at + 1.2) S.seen.followed = true;
+      }
+    }
+  } else if(S.mode==="pitch" && S.manual){
+    S.holdHQ = S.freq>=0.7 && S.amp<=0.3 ? S.holdHQ+dt : 0;
+    S.holdLL = S.freq<=0.3 && S.amp>=0.7 ? S.holdLL+dt : 0;
+    if(S.holdHQ>0.5) S.seen.highQuiet = true;
+    if(S.holdLL>0.5) S.seen.lowLoud = true;
+  } else if(S.mode==="race" && raceDone() && S.race.pick) S.seen.race = true;
 }
 
-/* Optional Web Audio — visual sim is complete without it. */
+/* Optional real sound. The picture is complete without it. */
+const AC = window.AudioContext || window.webkitAudioContext;
 const audio = { ctx:null, osc:null, gain:null };
-function canAudio(){ return !!(window.AudioContext || window.webkitAudioContext); }
 function ensureAudio(){
-  if(!canAudio() || audio.ctx) return;
-  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC || audio.ctx) return;
   audio.ctx = new AC();
-  audio.osc = audio.ctx.createOscillator();
-  audio.gain = audio.ctx.createGain();
-  audio.osc.type = "sine";
+  audio.osc = audio.ctx.createOscillator(); audio.gain = audio.ctx.createGain();
   audio.gain.gain.value = 0;
-  audio.osc.connect(audio.gain);
-  audio.gain.connect(audio.ctx.destination);
-  audio.osc.start();
+  audio.osc.connect(audio.gain); audio.gain.connect(audio.ctx.destination); audio.osc.start();
 }
+const hz = () => lerp(CONFIG.AUDIO_LO, CONFIG.AUDIO_HI, S.freq);
 function syncAudio(){
-  if(!audio.ctx || !S.heard) return;
-  if(audio.ctx.state==="suspended") audio.ctx.resume();
-  const f = flavourHz();
-  const g = (S.mode===2 && S.running) ? S.amp * 0.12 : 0;
-  try{
-    audio.osc.frequency.setTargetAtTime(f, audio.ctx.currentTime, 0.03);
-    audio.gain.gain.setTargetAtTime(g, audio.ctx.currentTime, 0.03);
-  }catch(_){}
+  if(!audio.ctx) return;
+  if(HEAR && audio.ctx.state==="suspended") audio.ctx.resume();
+  const now = audio.ctx.currentTime;
+  if(!HEAR || S.mode==="race" || (S.mode==="pitch" && (!S.running || el("quizDlg").open))){ audio.gain.gain.cancelScheduledValues(now); audio.gain.gain.setTargetAtTime(0, now, 0.03); }
+  else if(S.mode==="pitch"){ audio.osc.frequency.setTargetAtTime(hz(), now, 0.03); audio.gain.gain.setTargetAtTime(0.02+S.amp*S.amp*0.22, now, 0.03); }
 }
-function setHeard(on){
-  S.heard = on && canAudio();
-  if(S.heard){ ensureAudio(); syncAudio(); }
-  else if(audio.gain){ audio.gain.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.02); }
+/* heard only when the drawn wave reaches the ear */
+function playStrike(air){
+  if(!HEAR || !audio.ctx || !air) return;
+  const t = audio.ctx.currentTime + travelTime(LEN)/S.speed, g = audio.gain.gain;
+  g.cancelScheduledValues(audio.ctx.currentTime); g.setValueAtTime(0, audio.ctx.currentTime);
+  audio.osc.frequency.setValueAtTime(180, audio.ctx.currentTime);
+  g.setValueAtTime(0, t); g.linearRampToValueAtTime(0.3*air, t+0.02); g.setTargetAtTime(0, t+0.05, 0.3);
 }
 
 /* ======================================================================
-   RENDER  (read-only)
+   RENDER
    ====================================================================== */
-const SW = 1024, SH = 564;                 // stage canvas
-const W = 900, H = 500;                    // scene world units
-const SC = { x:180, y:24, s:652/900 };     // scene box on the stage: x 180–832, y 24–386 (12px from each column)
-const GW = 148, GH = 110;                  // pressure graph
+const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
 const stage = el("stage"), ctx = stage.getContext("2d");
-const gcv = el("gCvs"), gctx = gcv.getContext("2d");
-let C = {}, K = 1;
-function css(n){ return C[n] ?? (C[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
-function readTheme(){ C = {}; }
-
-function label(text, x, y, opt){
-  opt = opt || {};
-  ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||14)+"px "+css("--font");
-  ctx.fillStyle = opt.fill || css("--text");
-  ctx.textAlign = opt.align || "center";
-  ctx.textBaseline = opt.base || "middle";
-  ctx.fillText(text, x, y);
+let K = 1, C = {};
+const GRAPH = { x:TUBE.x0, y:304, w:LEN, h:90, span:3.2 };
+function readColours(){
+  const cs = getComputedStyle(document.documentElement);
+  for(const n of ["stage","ink","ink2","tube","glass","dot","comp","tag","good","line"])
+    C[n] = cs.getPropertyValue(n==="stage" ? "--stage" : "--c-"+n).trim();
 }
-function drumXY(){ return { x:108, y:H/2 }; }
-
-function drawDrum(x, y, disp){
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = css("--text-2");
-  ctx.fillRect(-8, 78, 16, 36);
+function label(text,x,y,opt){
+  opt=opt||{};
+  ctx.font=(opt.bold?"700 ":"600 ")+(opt.size||12)+"px "+FONT;
+  ctx.fillStyle=opt.fill||C.ink2;
+  ctx.textAlign=opt.align||"center";
+  ctx.textBaseline="middle";
+  ctx.direction=LANG==="ur" ? "rtl" : "ltr";
+  ctx.fillText(text,x,y);
+}
+function box(x,y,w,h,r,fill,stroke,lw){
   ctx.beginPath();
-  ctx.ellipse(disp*0.35, 0, 52, 70, 0, 0, Math.PI*2);
-  ctx.fillStyle = "#C4A574";
-  ctx.fill();
-  ctx.strokeStyle = css("--text");
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
+  if(fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=lw||1; ctx.stroke(); }
+}
+function circle(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); }
+
+/* side view of a drum (or speaker): its skin faces the tube and moves with the wave's start */
+function drawSource(s){
+  const x=TUBE.x0, cy=(TUBE.y0+TUBE.y1)/2, h=62, bulge=s*1.6;
+  if(S.mode==="pitch"){
+    box(x-58, cy-24, 22, 48, 5, "#38465e");
+    ctx.beginPath(); ctx.moveTo(x-37,cy-18); ctx.lineTo(x-8+bulge,cy-h); ctx.lineTo(x-8+bulge,cy+h); ctx.lineTo(x-37,cy+18); ctx.closePath();
+    const g=ctx.createLinearGradient(x-37,0,x,0); g.addColorStop(0,"#23416f"); g.addColorStop(1,"#4f86d6");
+    ctx.fillStyle=g; ctx.fill();
+    box(x-12+bulge, cy-h, 6, h*2, 3, "#1c2f52");
+  } else {
+    const g=ctx.createLinearGradient(0,cy-h,0,cy+h);
+    g.addColorStop(0,"#7c1f1f"); g.addColorStop(0.45,"#d9483b"); g.addColorStop(1,"#6d1a1a");
+    box(x-56, cy-h, 44, h*2, 8, g);
+    box(x-58, cy-h-3, 8, h*2+6, 3, "#d8a23c"); box(x-18, cy-h-3, 8, h*2+6, 3, "#d8a23c");
+    ctx.beginPath(); ctx.moveTo(x-11,cy-h); ctx.quadraticCurveTo(x-11+bulge*2, cy, x-11, cy+h);
+    ctx.lineWidth=5; ctx.strokeStyle="#f0dcb4"; ctx.lineCap="round"; ctx.stroke(); ctx.lineCap="butt";
+    /* the beater: waits above, swings down at each hit */
+    const last=S.strikes[S.strikes.length-1], age=last ? S.t-last.t : 9;
+    const a = age<0.45 ? -0.9*Math.sin(Math.min(1,age/0.45)*Math.PI/2) : -0.9;
+    ctx.save(); ctx.translate(x-52, cy-h-42); ctx.rotate(0.9+a);
+    ctx.fillStyle="#9a7b52"; ctx.fillRect(0,-3,44,6); circle(46,0,9,"#e9e2d2"); ctx.restore();
+    if(!S.strikes.length){
+      const p=(TT*0.9)%1;
+      ctx.beginPath(); ctx.arc(x-34, cy, 34+p*20, 0, Math.PI*2); ctx.strokeStyle="rgba(247,161,26,"+(1-p)+")"; ctx.lineWidth=3; ctx.stroke();
+    }
+  }
+  label(T(S.mode==="pitch" ? "speaker" : "drum"), x-34, cy+h+20, { bold:true });
+  if(S.mode==="travel" && !S.strikes.length) label(T("tapDrum"), x-34, cy+h+36, { size:11, fill:C.comp, bold:true });
+}
+function drawEar(s){
+  const x=TUBE.x1, cy=(TUBE.y0+TUBE.y1)/2, loud=Math.min(1, Math.abs(s)/6);
+  /* eardrum at the end of the tube */
+  ctx.beginPath(); ctx.moveTo(x+3,cy-40); ctx.quadraticCurveTo(x+3+s*2.4, cy, x+3, cy+40);
+  ctx.strokeStyle="#c9567a"; ctx.lineWidth=4; ctx.stroke();
+  ctx.save(); ctx.translate(x+46, cy);
   ctx.beginPath();
-  ctx.ellipse(disp, 0, 38, 54, 0, 0, Math.PI*2);
-  ctx.fillStyle = colorMix(css("--comp"), css("--panel"), 0.35 + 0.25*Math.max(0, disp)/16);
-  ctx.fill();
+  ctx.moveTo(-24,-26); ctx.bezierCurveTo(-18,-66, 36,-60, 36,-14); ctx.bezierCurveTo(36,16, 12,22, 8,42); ctx.bezierCurveTo(2,66, -24,56, -20,36);
+  ctx.bezierCurveTo(-30,24,-34,4,-24,-26); ctx.closePath();
+  ctx.fillStyle="#e9b48c"; ctx.fill(); ctx.strokeStyle="#a8704c"; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-10,-22); ctx.bezierCurveTo(2,-46,30,-34,20,-8); ctx.bezierCurveTo(14,6,0,6,2,24); ctx.stroke();
+  circle(-12,4,7,"#7a4a31");
   ctx.restore();
+  if(loud>0.15){
+    ctx.strokeStyle=C.good; ctx.lineWidth=2.5; ctx.globalAlpha=loud;
+    for(let i=0;i<2;i++){ ctx.beginPath(); ctx.arc(x+46, cy-4, 50+i*9, -2.2, -0.9); ctx.stroke(); }
+    ctx.globalAlpha=1;
+  }
+  label(T("ear"), x+46, cy+82, { bold:true });
 }
-function colorMix(a,b,t){ return t>0.55?a:b; }
-function drawVacuumHatch(){
-  ctx.fillStyle = css("--board");
-  ctx.fillRect(0,0,W,H);
+function drawTube(){
+  const {x0,x1,y0,y1}=TUBE, h=y1-y0, air=S.mode==="pitch" ? 1 : S.air;
+  box(x0, y0, LEN, h, 10, C.tube);
+  /* soft bands where the air is squeezed */
+  ctx.fillStyle=C.comp;
+  for(let d=0; d<LEN; d+=6){
+    const p=squeeze(d+3)*air;
+    if(p>0.03){ ctx.globalAlpha=p*0.32; ctx.fillRect(x0+d, y0+2, 6, h-4); }
+  }
+  ctx.globalAlpha=1;
+  /* the air: always jiggling a little; the wave pushes it along the tube only */
+  const pumping = S.mode==="travel" && air<0.999;
+  for(const p of DOTS){
+    const tagged = S.mode!=="race" && S.tag && S.tag.i===p.i && S.tag.j===p.j;
+    let x=x0+p.x+disp(p.x)+Math.sin(TT*3.1+p.p)*0.8, y=p.y+Math.cos(TT*2.7+p.p*2)*0.8, alpha=1;
+    if(pumping){
+      /* each particle has its moment to be sucked out through the valve */
+      const gone=clamp((p.q - air)*5 + (air<0.001 ? 1 : 0), 0, 1);
+      if(gone>=1) continue;
+      x=lerp(x, x0+LEN/2, gone*gone); y=lerp(y, y1+12, gone*gone); alpha=1-gone*0.5;
+    }
+    ctx.globalAlpha=alpha;
+    const sq=squeeze(p.x);
+    circle(x, y, 3.3, sq>0.25 ? C.comp : C.dot);
+    ctx.globalAlpha=1;
+    if(tagged && !pumping) drawTag(p, x, y);
+  }
+  box(x0, y0, LEN, h, 10, null, C.glass, 2.5);
+  ctx.fillStyle="rgba(255,255,255,.18)"; ctx.fillRect(x0+10, y0+5, LEN-20, 4);
+  box(x0+LEN/2-12, y1, 24, 10, 3, C.glass);
+  label(T(air<0.04 ? "vacuum" : "tube"), x0+LEN/2, y1+22, { bold:air<0.04, fill: air<0.04 ? C.tag : C.ink2 });
+}
+function drawTag(p, x, y){
+  const hx=TUBE.x0+p.x, R=CONFIG.AMAX+5;
   ctx.save();
-  ctx.strokeStyle = css("--hairline");
-  ctx.lineWidth = 1;
-  ctx.globalAlpha = 0.7;
-  for(let i=-H;i<W+H;i+=18){
-    ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i+H,H); ctx.stroke();
-  }
+  ctx.strokeStyle=C.tag; ctx.lineWidth=1.5;
+  ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(hx, y-20); ctx.lineTo(hx, y+16); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(hx-R, y+11); ctx.lineTo(hx-R, y+19); ctx.moveTo(hx-R, y+15); ctx.lineTo(hx+R, y+15); ctx.moveTo(hx+R, y+11); ctx.lineTo(hx+R, y+19); ctx.stroke();
   ctx.restore();
-  label(T("mediumOff"), W*0.58, 40, { size:16, bold:true, fill:css("--text-3") });
+  circle(x, y, 7.5, "rgba(255,255,255,.9)"); circle(x, y, 5.5, C.tag);
+  const lx=clamp(hx, TUBE.x0+90, TUBE.x1-90);
+  const ly=y+48<TUBE.y1 ? y+23 : y-46;
+  box(lx-88, ly, 176, 20, 10, C.tube, C.tag, 1.5);
+  label(T("home"), lx, ly+10, { size:11, bold:true, fill:C.tag });
 }
-function drawMode1(){
-  const d = drumXY();
-  const env = env1();
-  const phase = 2*Math.PI*CONFIG.SRC_F*S.src.t;
-  const disp = env * 10 * Math.sin(phase);
-  if(!S.medium){
-    drawVacuumHatch();
-    drawDrum(d.x, d.y, disp);
-    return;
+/* Which way the energy goes, and the names of the two states of the air. */
+function drawWaveNames(){
+  if(S.mode!=="pitch") return;
+  const L=wavelength(), shift=((S.ph/(2*Math.PI))*L) % L;
+  /* disp = A sin(ph − 2πd/L): squeeze is strongest where ph − 2πd/L = 0 */
+  let c=shift; while(c<50) c+=L;
+  label("▼ "+T("squeeze"), TUBE.x0+c, TUBE.y0-14, { bold:true, fill:C.comp });
+  const r=c+L/2 < LEN-40 ? c+L/2 : c-L/2;
+  if(r>30 && Math.abs(r-c)>=40) label("▽ "+T("spread"), TUBE.x0+r, TUBE.y0-34, { fill:C.ink2 });
+}
+function drawGraph(){
+  const {x,y,w,h,span}=GRAPH, mid=y+h/2, k=h/2-10;
+  box(x, y, w, h, 8, C.tube, S.mode==="pitch" ? C.comp : C.line, S.mode==="pitch" ? 1.8 : 1);
+  ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x+6,mid); ctx.lineTo(x+w-6,mid); ctx.stroke();
+  ctx.beginPath();
+  for(let i=0;i<=240;i++){
+    const u=i/240, v=squeeze(LEN, (1-u)*span);
+    const px=x+8+u*(w-16), py=mid-v*k;
+    if(i) ctx.lineTo(px,py); else ctx.moveTo(px,py);
   }
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  /* compression rings — spacing from source frequency only */
-  const k = 0.045;
-  if(env>0.04){
-    for(let r=40;r<520;r+=28){
-      const wave = Math.sin(k*r - phase);
-      const a = env * 0.22 * (0.55 + 0.45*wave) * Math.exp(-r*0.0022);
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, r, -0.95, 0.95);
-      ctx.strokeStyle = wave>0 ? css("--comp") : css("--rare");
-      ctx.globalAlpha = a;
-      ctx.lineWidth = 6;
+  ctx.strokeStyle=C.good; ctx.lineWidth=2.5; ctx.lineJoin="round"; ctx.stroke();
+  circle(x+w-8, mid-squeeze(LEN)*k, 4.5, C.good);
+  label(T("graphT"), x+w/2, y-11, { size:11.5, bold:true });
+  label(T("now")+" ▸", x+w-26, y+h-9, { size:10.5 });
+  if(S.mode==="pitch") label("✥ "+T("dragG"), x+w/2, y+h+11, { size:11, fill:C.comp, bold:true });
+}
+
+/* three materials, one hammer */
+const LANES = [
+  { id:"steel", y:128, gx:13, rows:4, jig:0.5, r:4.6, col:"#8c9bb0" },
+  { id:"water", y:244, gx:17, rows:3, jig:2.0, r:4.2, col:"#3f8fd8" },
+  { id:"air",   y:360, gx:34, rows:2, jig:4.0, r:3.4, col:"#7fa3d8" }
+];
+const LX0=268, LX1=750;
+{
+  const r=seeded(5);
+  for(const L of LANES){
+    L.dots=[];
+    const loose=L.id==="steel" ? 0 : L.id==="water" ? 6 : 16;
+    for(let j=0;j<L.rows;j++) for(let x=LX0+12;x<LX1-8;x+=L.gx)
+      L.dots.push({ x:x+(r()-0.5)*loose, y:(j-(L.rows-1)/2)*(L.id==="air" ? 28 : 15)+(r()-0.5)*loose, p:r()*6.28, j });
+  }
+}
+function drawRace(){
+  const order=["steel","water","air"];
+  for(const L of LANES){
+    const cy=L.y, t=S.race.on ? S.race.t : 0, front=LX0 + (LX1-LX0) * t/raceTime(L.id), arrived=S.race.on && t>=raceTime(L.id);
+    box(LX0, cy-42, LX1-LX0, 84, 10, C.tube, arrived ? C.good : C.glass, arrived ? 2.5 : 1.5);
+    label(T(L.id), LX0+4, cy-52, { bold:true, align:"left", fill:C.ink });
+    label(T("about").replace("{v}", CONFIG.SPEED[L.id]), LX1-4, cy-52, { size:11, align:"right" });
+    const push = x => S.race.on && !arrived ? 9*Math.exp(-Math.pow((x-front)/20, 2)) : 0;
+    const pos = p => ({ x:p.x + push(p.x) + Math.sin(TT*5+p.p)*L.jig*0.6, y:cy + p.y + Math.cos(TT*4+p.p*3)*L.jig*0.6 });
+    if(L.id==="steel"){                    /* bonds between neighbours */
+      ctx.strokeStyle=C.line; ctx.lineWidth=2.5; ctx.beginPath();
+      const n=L.dots.length/L.rows;
+      L.dots.forEach((p,i)=>{
+        const a=pos(p);
+        if((i%n)<n-1){ const b=pos(L.dots[i+1]); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+        if(p.j<L.rows-1){ const b=pos(L.dots[i+n]); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); }
+      });
       ctx.stroke();
-      ctx.globalAlpha = 1;
     }
+    for(const p of L.dots){ const q=pos(p); circle(q.x, q.y, L.r, push(p.x)>2.5 ? C.comp : L.col); }
+    if(S.race.on && !arrived){ ctx.fillStyle=C.comp; ctx.globalAlpha=0.22; ctx.fillRect(front-14, cy-40, Math.min(28, LX1-front+14), 80); ctx.globalAlpha=1; }
+    /* hammer */
+    const a = !S.race.on ? -0.8 : t<0.15 ? -0.8*(1-t/0.15) : -0.8*Math.min(1,(t-0.15)*1.5);
+    ctx.save(); ctx.translate(LX0-40, cy+26); ctx.rotate(-Math.PI/2+0.75+a);
+    ctx.fillStyle="#9a7b52"; ctx.fillRect(0,-3,36,6); box(30,-10,14,20,3,"#5b6b85"); ctx.restore();
+    /* finish lamp with the place number */
+    const place=order.indexOf(L.id)+1;
+    circle(LX1+30, cy, 19, arrived ? C.good : C.tube);
+    ctx.beginPath(); ctx.arc(LX1+30, cy, 19, 0, Math.PI*2); ctx.strokeStyle=arrived ? C.good : C.glass; ctx.lineWidth=2; ctx.stroke();
+    label(arrived ? String(place) : "?", LX1+30, cy+1, { size:18, bold:true, fill:arrived ? C.stage : C.ink2 });
+    if(S.race.pick===L.id) label("★ "+T("yourPick"), LX0+LEN/2, cy-52, { size:11.5, bold:true, fill:C.comp });
   }
-  /* particles: displace ALONG the radius (longitudinal) */
-  const cols=15, rows=11;
-  for(let j=0;j<rows;j++){
-    for(let i=0;i<cols;i++){
-      const x0 = 175 + i*46;
-      const y0 = 48 + j*38;
-      const dx = x0-d.x, dy = y0-d.y;
-      const r = Math.hypot(dx,dy) || 1;
-      const wave = Math.sin(k*r - phase);
-      const ur = env * 11 * wave * Math.exp(-r*0.0018);
-      const x = x0 + ur * dx/r;
-      const y = y0 + ur * dy/r;
-      const bunch = 0.5 + 0.5 * env * wave;
-      ctx.beginPath();
-      ctx.arc(x, y, 4.2, 0, Math.PI*2);
-      ctx.fillStyle = bunch>0.55 ? css("--comp") : css("--rare");
-      ctx.globalAlpha = 0.55 + 0.45*env;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-  }
-  drawDrum(d.x, d.y, disp);
-  label(T("m1"), 20, 24, { size:14, align:"left", bold:true, fill:css("--text-2") });
-}
-function drawSpeaker(x, y, disp){
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = css("--text");
-  ctx.fillRect(-36, -28, 22, 56);
-  ctx.beginPath();
-  ctx.moveTo(-14, -22);
-  ctx.lineTo(18+disp, -48);
-  ctx.lineTo(18+disp, 48);
-  ctx.lineTo(-14, 22);
-  ctx.closePath();
-  ctx.fillStyle = css("--pulse");
-  ctx.fill();
-  ctx.restore();
-}
-function drawMode2(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  const A = visA(), L = visL();
-  const cone = A * Math.sin(S.ph);
-  drawSpeaker(70, H/2, cone);
-  /* faint compression bands: spacing from L (freq) only; opacity from amp only */
-  const origin = 120;
-  for(let bx=origin; bx<W; bx+=L){
-    const phase = 2*Math.PI*((bx-origin)/L) - S.ph;
-    const band = 0.5 + 0.5*Math.cos(phase);
-    ctx.fillStyle = css("--comp");
-    ctx.globalAlpha = 0.08 + 0.22 * S.av * band;
-    ctx.fillRect(bx - 10, 40, 20, H-80);
-    ctx.globalAlpha = 1;
-  }
-  const rows = 5, n = 32, x0 = 150, span = 700, y0 = 90, dy = 64;
-  for(let r=0;r<rows;r++){
-    for(let i=0;i<n;i++){
-      const rest = x0 + (i/(n-1))*span;
-      const phase = 2*Math.PI*((rest-x0)/L) - S.ph;
-      /* excursion uses A only; phase uses L (freq) only */
-      const x = rest + A * Math.sin(phase);
-      const y = y0 + r*dy;
-      const bunch = 0.5 + 0.5 * S.av * Math.cos(phase);
-      ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI*2);
-      ctx.fillStyle = bunch>0.55 ? css("--comp") : css("--rare");
-      ctx.fill();
-    }
-  }
-  label(T("freq")+" → "+pitchWord(S.freq), 20, 24, { size:13, align:"left", fill:css("--text-2") });
-  label(T("amp")+" → "+loudWord(S.amp), 20, 44, { size:13, align:"left", fill:css("--text-2") });
-}
-function drawMode3(){
-  ctx.fillStyle = css("--board"); ctx.fillRect(0,0,W,H);
-  const lanes = [
-    { id:"solid", y:95, v:CONFIG.V_SOLID, gap:14, r:5, label:T("solid") },
-    { id:"liquid", y:230, v:CONFIG.V_LIQUID, gap:24, r:5, label:T("liquid") },
-    { id:"air", y:365, v:CONFIG.V_AIR, gap:38, r:4.2, label:T("air") }
-  ];
-  const x0 = 70, finish = x0 + CONFIG.RACE_LEN;
-  ctx.strokeStyle = css("--good");
-  ctx.setLineDash([6,6]);
-  ctx.beginPath(); ctx.moveTo(finish, 50); ctx.lineTo(finish, 450); ctx.stroke();
-  ctx.setLineDash([]);
-  label(T("finishLine"), finish, 36, { size:12, fill:css("--good") });
-  lanes.forEach(L=>{
-    ctx.fillStyle = css("--lane");
-    roundRect(40, L.y-48, 820, 96, 12); ctx.fill();
-    ctx.strokeStyle = css("--hairline"); ctx.lineWidth=1; ctx.stroke();
-    label(L.label, 52, L.y-30, { size:13, align:"left", bold:true });
-    const pulseX = S.race.on ? x0 + S.race.t * L.v : x0;
-    const px = Math.min(finish, pulseX);
-    const place = S.race.order.indexOf(L.id);
-    for(let x=x0; x<finish; x+=L.gap){
-      const u = S.race.on ? 10 * Math.exp(-Math.pow((x-px)/28, 2)) : 0;
-      ctx.beginPath();
-      ctx.arc(x + u, L.y+8, L.r, 0, Math.PI*2);
-      ctx.fillStyle = u>2 ? css("--comp") : css("--rare");
-      ctx.fill();
-    }
-    if(place>=0) label((place+1)+"", finish+28, L.y+8, { size:20, bold:true, fill:css("--good") });
-  });
-}
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
 }
 function draw(){
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = css("--stage"); ctx.fillRect(0,0,SW,SH);
-  if(S.mode===4) return;   // the sort grid (HTML) covers the scene
-  ctx.save();
-  ctx.translate(SC.x, SC.y); ctx.scale(SC.s, SC.s);
-  ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
-  if(S.mode===1) drawMode1();
-  else if(S.mode===2) drawMode2();
-  else drawMode3();
-  ctx.restore();
+  ctx.fillStyle=C.stage; ctx.fillRect(0,0,W,H);
+  if(S.mode==="race"){ drawRace(); return; }
+  drawTube();
+  drawSource(disp(0)); drawEar(disp(LEN)*(S.mode==="travel" ? 1 : S.av*0.6+0.4));
+  drawWaveNames();
+  drawGraph();
 }
 
-function drawGraph(){
-  const w=GW, h=GH;
-  gctx.setTransform(K,0,0,K,0,0);
-  gctx.fillStyle = css("--c-chart");
-  gctx.fillRect(0,0,w,h);
-  const padL=28, padB=10, padT=8, padR=6;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  gctx.strokeStyle=css("--hairline"); gctx.lineWidth=1;
-  gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
-
-  if(S.mode===3){
-    const names = ["solid","liquid","air"];
-    const cols = [css("--comp"), css("--pulse"), css("--rare")];
-    names.forEach((id,i)=>{
-      const y = padT + 18 + i*30;
-      const v = id==="solid"?CONFIG.V_SOLID:id==="liquid"?CONFIG.V_LIQUID:CONFIG.V_AIR;
-      const p = S.race.on ? clamp((S.race.t * v)/CONFIG.RACE_LEN, 0, 1) : 0;
-      gctx.fillStyle = css("--hairline");
-      gctx.fillRect(padL, y, pw, 12);
-      gctx.fillStyle = cols[i];
-      gctx.fillRect(padL, y, pw*p, 12);
-      gctx.fillStyle = css("--text");
-      gctx.font = "11px "+css("--font");
-      gctx.textAlign = "left";
-      const place = S.race.order.indexOf(id);
-      gctx.fillText(T(id)+(place>=0?"  #"+(place+1):""), padL, y-3);
-    });
-    return;
-  }
-  if(S.mode===4){
-    gctx.fillStyle = css("--text-2");
-    gctx.font = "bold 16px "+css("--font");
-    gctx.textAlign = "center";
-    gctx.fillText(sortOkCount()+" / "+CARDS.length, padL+pw/2, padT+ph/2+5);
-    return;
-  }
-  /* dashed ± amplitude guides at current A; the y-axis is always ±AMAX so height can't fake-scale with frequency */
-  const Y = v => padT + ph/2 - (v / CONFIG.AMAX) * (ph/2 - 4);
-  gctx.strokeStyle = css("--hairline");
-  gctx.setLineDash([3,4]);
-  gctx.beginPath(); gctx.moveTo(padL, Y(visA())); gctx.lineTo(padL+pw, Y(visA())); gctx.stroke();
-  gctx.beginPath(); gctx.moveTo(padL, Y(-visA())); gctx.lineTo(padL+pw, Y(-visA())); gctx.stroke();
-  gctx.setLineDash([]);
-  gctx.fillStyle = css("--text-3");
-  gctx.font = "11px "+css("--font");
-  gctx.textAlign = "right";
-  gctx.fillText("+A", padL-5, Y(CONFIG.AMAX)+4);
-  gctx.fillText("0", padL-5, Y(0)+4);
-
-  /* Oscilloscope: y = A sin(phase). Frequency changes only the spacing, amplitude only the height. */
-  const win = 1.15; /* seconds of graph, constant */
-  const f = S.mode===1 ? CONFIG.SRC_F : visF();
-  const A = S.mode===1 ? env1()*CONFIG.AMAX : visA();
-  gctx.beginPath();
-  gctx.strokeStyle = css("--pulse");
-  gctx.lineWidth = 2;
-  const N = 160;
-  for(let i=0;i<=N;i++){
-    const u = i/N, back = (1-u)*win;
-    let yv;
-    if(S.mode===1){ const tt = S.src.t - back; yv = tt<0 ? 0 : A * Math.sin(2*Math.PI*f*tt); }
-    else yv = A * Math.sin(S.ph - 2*Math.PI*f*back);
-    const x = padL + u*pw, y = Y(yv);
-    if(i===0) gctx.moveTo(x,y); else gctx.lineTo(x,y);
-  }
-  gctx.stroke();
+const pitchWord = u => T(u<0.34 ? "low" : u<0.67 ? "mid" : "high");
+const loudWord  = u => T(u<0.34 ? "quiet" : u<0.67 ? "mid" : "loud");
+function earState(){
+  if(S.mode==="pitch") return "eHear";
+  const arrive=travelTime(LEN);
+  if(S.strikes.some(k=> k.air>0 && S.t-k.t>arrive && S.t-k.t<arrive+1.6)) return "eHear";
+  const k=S.strikes[S.strikes.length-1];
+  if(!k) return "eQuiet";
+  if(S.t-k.t<=arrive) return k.air ? "eWay" : "eQuiet";
+  return k.air ? "eQuiet" : "eNone";
 }
-
-function sortOkCount(){ return CARDS.filter(c=>S.placed[c.id].ok).length; }
-
-/* Push state into every reading and control. */
+function narrFor(){
+  if(S.mode==="pitch") return T(S.last==="freq" ? (S.down ? "nFreqDn" : "nFreq") : S.last==="amp" ? (S.down ? "nAmpDn" : "nAmp") : "nPi");
+  if(S.mode==="race") return T(!S.race.on ? "nRa0" : !raceDone() ? "nRa1" : S.race.pick==="steel" ? "nRaOk" : "nRaNo");
+  if(S.pumped && S.air<0.04) return T("nVac");
+  if(S.air<0.96) return T("nPump");
+  const k=S.strikes[S.strikes.length-1];
+  if(!k || S.t-k.t>6) return T("nTr0");
+  return T(S.tag ? "nTr2" : "nTr1");
+}
+function setText(id,s){ const n=el(id); if(n.textContent!==s) n.textContent=s; }
 function sync(){
-  let narr;
-  if(S.mode===1){
-    put("kA", T("medium")); put("kB", T("m1")); put("kC", T("pitch")); put("kD", T("loudness"));
-    put("rA", S.medium ? T("airMed") : T("none"));
-    put("rB", env1()>0.08 ? T("ringing") : T("still"));
-    put("rC", "—"); put("rD", "—");
-    narr = S.medium ? (env1()>0.08 ? T("nStrike") : T("nPlay")) : T("nVac");
-  } else if(S.mode===2){
-    put("kA", T("pitch")); put("kB", T("loudness")); put("kC", T("hz")); put("kD", T("medium"));
-    put("rA", pitchWord(S.freq)); put("rB", loudWord(S.amp));
-    put("rC", num(flavourHz()+" Hz")); put("rD", T("airMed"));
-    narr = S.lastCtrl==="amp" ? T("nLoud") : S.lastCtrl==="freq" ? T("nPitch") : T("nPlay2");
-  } else if(S.mode===3){
-    put("kA", T("solid")); put("kB", T("liquid")); put("kC", T("air")); put("kD", T("race"));
-    const ord = S.race.order;
-    const tag = id => { const i=ord.indexOf(id); return i<0 ? T("waiting") : num("#"+(i+1)); };
-    put("rA", tag("solid")); put("rB", tag("liquid")); put("rC", tag("air"));
-    put("rD", S.race.done ? T("finished") : (S.race.on ? T("racing") : T("waiting")));
-    narr = T("nRace");
-  } else {
-    put("kA", T("pitch")); put("kB", T("loudness")); put("kC", T("m4")); put("kD", T("score"));
-    put("rA", T("low")+" ↔ "+T("high"));
-    put("rB", T("quiet")+" ↔ "+T("loud"));
-    put("rC", num(sortOkCount()+" / "+CARDS.length));
-    put("rD", sortOkCount()>=6 ? T("finished") : T("waiting"));
-    narr = S.sortMsg || T("nSort");
+  const race=S.mode==="race";
+  el("earPanel").hidden=race;
+  el("legTag").hidden=race;
+  setText("legDot", T(race ? "legP" : "legDot"));
+  if(!race){
+    const e=earState();
+    setText("rEar", T(e));
+    el("rEar").className="big"+(e==="eHear" ? " on" : "");
+    el("rStats").hidden=S.mode!=="pitch";
+    setText("rPitch", pitchWord(S.freq)); setText("rLoud", loudWord(S.amp));
   }
-  put("narr", narr);
-  if(S.mode===2){
-    for(const [k, v, w] of [["freq", S.freq, pitchWord], ["amp", S.amp, loudWord]]){
-      const s = el("s_"+k); if(s && +s.value !== v) s.value = v;
-      if(el("o_"+k)) put("o_"+k, w(v));
-    }
+  el("hearRow").hidden=!AC;
+  el("cHear").checked=HEAR;
+  setText("narr", narrFor());
+  if(el("pumpBtn")) setText("pumpBtn", T(S.pumped ? "pumpIn" : "pumpOut"));
+  for(const k of ["freq","amp"]){
+    const s=el("s_"+k);
+    if(s){ s.value=S[k]; setText("o_"+k, (k==="freq" ? pitchWord : loudWord)(S[k])); }
   }
+  document.querySelectorAll("[data-pick]").forEach(b=>{ b.classList.toggle("cur", b.dataset.pick===S.race.pick); b.disabled=S.race.on && !raceDone(); });
+  document.querySelectorAll("[data-card]").forEach(b=>{
+    const c=CARDS.find(x=>x.id===b.dataset.card), on=Math.abs(c.f-S.freq)<0.02 && Math.abs(c.a-S.amp)<0.02;
+    b.classList.toggle("cur", on); b.setAttribute("aria-pressed", String(on));
+  });
+  document.querySelectorAll("input[name=mode]").forEach(r=> r.checked=r.value===S.mode);
+  document.querySelectorAll("input[name=spd]").forEach(r=> r.checked=(r.value==="slow")===(S.speed===CONFIG.SLOW));
+  readouts();
   checkGuide();
 }
 function readouts(){
-  el("playBtn").innerHTML = S.running
+  const icon = S.running
     ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
     : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
+  const b=el("playBtn");
+  if(b.dataset.on!==String(S.running)){ b.innerHTML=icon; b.dataset.on=String(S.running); }
+  b.setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled=S.running;
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
-function refresh(){
-  document.querySelectorAll("input[name=mode]").forEach(r=>{ r.checked = +r.value===S.mode; });
-  buildOpts(); syncSortUI(); sync(); readouts();
-}
 function setMode(m){
-  S.mode = m;
-  if(m!==2) setHeard(false);
-  refresh();
+  S.mode=m; S.strikes=[]; S.manual=false; S.last=null; S.race={ on:false, t:0, pick:null };
+  buildOpts(); syncAudio(); sync();
 }
-document.querySelectorAll("input[name=mode]").forEach(r=>r.addEventListener("change", ()=>setMode(+r.value)));
-
-function sliderCtl(key, lo, hi, cls){
-  return `<div class="ctl" data-k="${key}">
-    <div class="between wrap"><h3 id="h_${key}">${T(key)}</h3><span class="vbox" id="o_${key}"></span></div>
-    <div class="ends arrows"><span>${lo}</span><span>${hi}</span></div>
-    <div class="row"><button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
-      <input type="range" id="s_${key}" class="${cls}" min="0" max="1" step="0.01" aria-labelledby="h_${key}">
-      <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button></div></div>`;
+/* manual = the student moved a slider or the graph (picture cards do not count for the task) */
+function setSound(key, v, manual){
+  S.down=v<S[key]; S[key]=clamp(v,0,1); S.last=key; S.manual=manual;
+  syncAudio(); sync();
 }
-/* "Solo" = one gesture moved this slider by more than 0.08. Compare with the value
-   at the start of the gesture, not the previous tick (steps are 0.01). */
-function bindSlider(key, get, set){
-  const c = document.querySelector(`.ctl[data-k="${key}"]`), s = el("s_"+key);
-  let origin = get();
-  s.addEventListener("pointerdown", ()=>{ origin = get(); });
-  c.addEventListener("focusin", ()=>{ origin = get(); });
-  const apply = v => { set(clamp(v,0,1), origin); syncAudio(); sync(); };
-  s.addEventListener("input", ()=>apply(+s.value));
-  c.querySelectorAll(".arrowbtn").forEach(b=>b.addEventListener("click", ()=>apply(+(get() + Number(b.dataset.d)*0.05).toFixed(2))));
+function sliderCtl(key){
+  return '<div class="ctl" dir="ltr"><div class="between"><h3 id="h_'+key+'">'+T(key)+'</h3><span class="vbox" id="o_'+key+'"></span></div>'
+    +'<div class="row"><button type="button" class="arrowbtn" data-k="'+key+'" data-d="-1" aria-label="'+T(key)+' −">◀</button>'
+    +'<input type="range" id="s_'+key+'" min="0" max="1" step="0.01" aria-labelledby="h_'+key+'">'
+    +'<button type="button" class="arrowbtn" data-k="'+key+'" data-d="1" aria-label="'+T(key)+' +">▶</button></div></div>';
 }
 function buildOpts(){
-  const host = el("opts");
-  host.hidden = S.mode===4;
-  if(S.mode===1){
-    host.innerHTML = `<button type="button" class="pbtn" id="strikeBtn">${T("strike")}</button>
-      <div role="radiogroup" aria-label="${T("medium")}">
-      <label class="chk"><input type="radio" name="med" value="1"${S.medium?" checked":""}><span>${T("mediumOn")}</span></label>
-      <label class="chk"><input type="radio" name="med" value="0"${S.medium?"":" checked"}><span>${T("mediumOff")}</span></label></div>`;
-    el("strikeBtn").addEventListener("click", ()=>{ strike(); sync(); });
-    host.querySelectorAll("input[name=med]").forEach(r=>r.addEventListener("change", ()=>{
-      S.medium = r.value==="1"; S.lastCtrl = S.medium?"strike":"vac"; sync();
-    }));
-  } else if(S.mode===2){
-    host.innerHTML = sliderCtl("freq", T("low"), T("high"), "") + sliderCtl("amp", T("quiet"), T("loud"), "red")
-      + (canAudio() ? `<label class="chk" style="margin-top:8px"><input type="checkbox" id="cHear"${S.heard?" checked":""}><span>${T("hear")}</span></label>` : "");
-    bindSlider("freq", ()=>S.freq, (v, origin)=>{ if(Math.abs(v-origin)>0.08) S.seen.pitchSolo = true; S.freq=v; S.lastCtrl="freq"; });
-    bindSlider("amp",  ()=>S.amp,  (v, origin)=>{ if(Math.abs(v-origin)>0.08) S.seen.ampSolo = true;   S.amp=v;  S.lastCtrl="amp"; });
-    if(el("cHear")) el("cHear").addEventListener("change", e=>{ setHeard(e.target.checked); sync(); });
-  } else if(S.mode===3){
-    host.innerHTML = `<button type="button" class="pbtn" id="raceBtn" style="margin:0">${T("sendPulse")}</button>`;
-    el("raceBtn").addEventListener("click", ()=>{ startRace(); sync(); });
-  } else host.innerHTML = "";
-}
-
-el("playBtn").addEventListener("click", ()=>{ S.running = !S.running; syncAudio(); readouts(); });
-el("stepBtn").addEventListener("click", ()=>{ step(1/20); sync(); });
-el("spdN").addEventListener("change", ()=>{ S.slow = false; });
-el("spdS").addEventListener("change", ()=>{ S.slow = true; });
-el("resetBtn").addEventListener("click", ()=>{
-  const mode = S.mode;
-  setHeard(false);
-  S = initial(); S.mode = mode;
-  refresh();
-});
-
-/* Stage: click the drum (Mode 1) */
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  const sx = (e.clientX-r.left)/r.width*SW, sy = (e.clientY-r.top)/r.height*SH;
-  return { x:(sx-SC.x)/SC.s, y:(sy-SC.y)/SC.s };
-}
-function overDrum(e){ const p=worldPtr(e), d=drumXY(); return S.mode===1 && Math.hypot(p.x-d.x, p.y-d.y)<90; }
-stage.addEventListener("pointerdown", e=>{ if(overDrum(e)){ strike(); sync(); } });
-stage.addEventListener("pointermove", e=>{ stage.style.cursor = overDrum(e) ? "pointer" : "default"; });
-stage.addEventListener("keydown", e=>{
-  if(e.key!==" ") return;
-  e.preventDefault();
-  if(S.mode===1) strike(); else { S.running = !S.running; syncAudio(); readouts(); }
-  sync();
-});
-
-/* Mode 4 sort */
-function binOf(pitch, loud){ return (pitch==="high"?"H":"L") + (loud==="loud"?"L":"Q"); }
-function buildSortUI(){
-  const deck = el("sortDeck");
-  if(!deck.dataset.ready){
-    CARDS.forEach(sc=>{
-      const b=document.createElement("button");
-      b.type="button"; b.className="scard"; b.dataset.id=sc.id;
-      b.innerHTML='<span class="scard__label"></span>';
-      b.addEventListener("pointerdown", e=>{
-        if(e.button && e.button!==0) return;
-        e.preventDefault();
-        S.sortSel = sc.id;
-        drag.kind="card"; drag.id=sc.id; drag.x=drag.tx=e.clientX; drag.y=drag.ty=e.clientY;
-        const g=el("ghost"); g.classList.add("on"); g.textContent=T(sc.id);
-        g.style.transform=`translate(${e.clientX+10}px, ${e.clientY+10}px)`;
-        try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
-        syncSortUI();
-      });
-      deck.appendChild(b);
-    });
-    deck.dataset.ready="1";
-  }
-  CARDS.forEach(sc=>{
-    const b=document.querySelector('.scard[data-id="'+sc.id+'"]');
-    if(b) b.querySelector(".scard__label").textContent = T(sc.id);
-  });
-  syncSortUI();
-}
-function syncSortUI(){
-  const on = S.mode===4;
-  el("sortUI").hidden = !on;
-  if(!on) return;
-  const homes = { LL:el("deckLL"), HL:el("deckHL"), LQ:el("deckLQ"), HQ:el("deckHQ") };
-  const deck = el("sortDeck");
-  CARDS.forEach(sc=>{
-    const b=document.querySelector('.scard[data-id="'+sc.id+'"]');
-    if(!b) return;
-    const p=S.placed[sc.id];
-    b.classList.toggle("is-ok", p.ok===true);
-    b.classList.toggle("is-sel", S.sortSel===sc.id);
-    b.classList.toggle("is-drag", drag.kind==="card" && drag.id===sc.id);
-    const home = (p.ok && p.bin) ? homes[p.bin] : deck;
-    if(b.parentNode!==home) home.appendChild(b);
-  });
-}
-function hitBin(e){
-  const node=document.elementFromPoint(e.clientX, e.clientY);
-  const binEl=node && node.closest("[data-bin]");
-  const bin=binEl && binEl.getAttribute("data-bin");
-  return (bin==="LL"||bin==="HL"||bin==="LQ"||bin==="HQ") ? bin : null;
-}
-function dropCard(id, bin){
-  const sc=CARDS.find(c=>c.id===id);
-  const p=S.placed[id];
-  if(!bin){ p.bin=null; return; }
-  const want = binOf(sc.pitch, sc.loud);
-  const gotP = bin[0]==="H"?"high":"low";
-  const gotL = bin[1]==="L"?"loud":"quiet";
-  if(bin===want){
-    p.bin=bin; p.ok=true;
-    S.sortMsg = T("why"+id.charAt(0).toUpperCase()+id.slice(1));
+  const host=el("opts"), strip=el("strip");
+  strip.hidden=S.mode!=="pitch";
+  if(S.mode==="travel"){
+    host.innerHTML='<button type="button" class="pbtn main" id="strikeBtn">'+T("strike")+'</button><button type="button" class="pbtn" id="pumpBtn"></button>';
+    el("strikeBtn").addEventListener("click", strike);
+    el("pumpBtn").addEventListener("click", ()=>{ S.pumped=!S.pumped; S.running=true; sync(); });
+  } else if(S.mode==="pitch"){
+    host.innerHTML=sliderCtl("freq")+sliderCtl("amp");
+    for(const k of ["freq","amp"]) el("s_"+k).addEventListener("input", e=> setSound(k, +e.target.value, true));
+    host.querySelectorAll(".arrowbtn").forEach(b=> b.addEventListener("click", ()=> setSound(b.dataset.k, +(S[b.dataset.k] + b.dataset.d*0.1).toFixed(2), true)));
   } else {
-    p.bin=null; p.ok=false;
-    if(gotP===sc.pitch && gotL!==sc.loud){
-      S.sortMsg = fillTpl(T("noLoud"), { name:T(id), want:T(sc.loud), got:T(gotL) });
-    } else if(gotL===sc.loud && gotP!==sc.pitch){
-      S.sortMsg = fillTpl(T("noPitch"), { name:T(id), want:T(sc.pitch), got:T(gotP) });
-    } else {
-      S.sortMsg = fillTpl(T("noBoth"), { name:T(id), p:T(sc.pitch), l:T(sc.loud) });
-    }
+    host.innerHTML='<p class="narr" style="font-weight:700; margin-bottom:6px">'+T("winQ")+'</p>'
+      + LANES.slice().reverse().map(L=>'<button type="button" class="pbtn" data-pick="'+L.id+'">'+T(L.id)+'</button>').join("")
+      + '<button type="button" class="pbtn main" id="againRace" style="margin-top:8px">'+T("again")+'</button><div style="height:8px"></div>';
+    host.querySelectorAll("[data-pick]").forEach(b=> b.addEventListener("click", ()=> startRace(b.dataset.pick)));
+    el("againRace").addEventListener("click", ()=> startRace());
   }
 }
-addEventListener("pointermove", e=>{
-  if(drag.kind!=="card") return;
-  drag.tx=e.clientX; drag.ty=e.clientY;   // the ghost eases toward the pointer in animate()
+/* the visual picker: each card shows its own little wave */
+function buildStrip(){
+  const host=el("strip"); host.innerHTML='<div class="cards"></div>';
+  for(const c of CARDS){
+    const b=document.createElement("button"); b.type="button"; b.dataset.card=c.id;
+    let d="";
+    for(let x=0;x<=96;x+=2) d+=(x ? "L" : "M")+x+" "+(13-(2+c.a*10)*Math.sin(x/96*2*Math.PI*lerp(1.5,7,c.f))).toFixed(1);
+    b.innerHTML='<svg width="96" height="26" viewBox="0 0 96 26" aria-hidden="true"><path d="'+d+'" fill="none" stroke="#2f9e5f" stroke-width="2"/></svg>'
+      +'<span><b>'+T(c.id)+'</b><small>'+T(c.f>0.5 ? "high" : "low")+' · '+T(c.a>0.5 ? "loud" : "quiet")+'</small></span>';
+    b.addEventListener("click", ()=>{ S.freq=c.f; S.amp=c.a; S.last=null; S.manual=false; syncAudio(); sync(); });
+    host.firstChild.appendChild(b);
+  }
+}
+document.querySelectorAll("input[name=mode]").forEach(r=> r.addEventListener("change", ()=> setMode(r.value)));
+document.querySelectorAll("input[name=spd]").forEach(r=> r.addEventListener("change", ()=>{ S.speed=r.value==="slow" ? CONFIG.SLOW : 1; }));
+el("cHear").addEventListener("change", e=>{ HEAR=e.target.checked; if(HEAR) ensureAudio(); syncAudio(); });
+el("playBtn").addEventListener("click", ()=>{ S.running=!S.running; syncAudio(); readouts(); });
+el("stepBtn").addEventListener("click", ()=>{ advance(0.1); sync(); });
+el("resetBtn").addEventListener("click", ()=>{
+  const mode=S.mode, seen=S.seen;
+  S=initial(); S.seen=seen;
+  setMode(mode);
 });
-addEventListener("pointerup", e=>{
-  if(drag.kind!=="card") return;
-  el("ghost").classList.remove("on");
-  dropCard(drag.id, hitBin(e));
-  drag.kind=null; drag.id=null;
-  syncSortUI(); sync();
+
+/* direct action on the scene: hit the drum, pick a particle, drag the graph */
+function worldPtr(e){
+  const r=stage.getBoundingClientRect();
+  return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H };
+}
+const cyT=(TUBE.y0+TUBE.y1)/2;
+function overDrum(p){ return S.mode==="travel" && p.x>TUBE.x0-84 && p.x<TUBE.x0-4 && Math.abs(p.y-cyT)<96; }
+function overTube(p){ return S.mode!=="race" && p.x>TUBE.x0 && p.x<TUBE.x1 && p.y>TUBE.y0 && p.y<TUBE.y1; }
+function overGraph(p){ return S.mode==="pitch" && p.x>GRAPH.x && p.x<GRAPH.x+GRAPH.w && p.y>GRAPH.y && p.y<GRAPH.y+GRAPH.h; }
+function tagNear(x,y){
+  let best=null, bd=1e9;
+  for(const p of DOTS){ const d=Math.hypot(TUBE.x0+p.x-x, p.y-y); if(d<bd){ bd=d; best=p; } }
+  S.tag={ i:best.i, j:best.j }; S.tagT=S.t; sync();
+}
+let dragging=null;
+function graphDrag(p){
+  const f=+clamp((p.x-GRAPH.x-30)/(GRAPH.w-60),0,1).toFixed(2), a=+clamp((GRAPH.y+GRAPH.h-14-p.y)/(GRAPH.h-28),0,1).toFixed(2);
+  const df=Math.abs(f-S.freq), da=Math.abs(a-S.amp);
+  S.down=df>da ? f<S.freq : a<S.amp; S.freq=f; S.amp=a; S.last=df>da ? "freq" : "amp"; S.manual=true;
+  syncAudio(); sync();
+}
+stage.addEventListener("pointerdown", e=>{
+  const p=worldPtr(e);
+  if(overDrum(p)) strike();
+  else if(overTube(p)) tagNear(p.x,p.y);
+  else if(overGraph(p)){ dragging=e.pointerId; stage.setPointerCapture(e.pointerId); graphDrag(p); }
 });
-el("sortUI").addEventListener("keydown", e=>{
-  if(S.mode!==4) return;
-  const ids=CARDS.map(c=>c.id);
-  const i=Math.max(0, ids.indexOf(S.sortSel));
-  if(e.key==="ArrowRight"){ S.sortSel=ids[Math.min(ids.length-1,i+1)]; e.preventDefault(); }
-  if(e.key==="ArrowLeft"){ S.sortSel=ids[Math.max(0,i-1)]; e.preventDefault(); }
-  const map={ "1":"LQ", "2":"HQ", "3":"LL", "4":"HL" };
-  if(map[e.key] && S.sortSel){ dropCard(S.sortSel, map[e.key]); e.preventDefault(); syncSortUI(); sync(); }
-  else syncSortUI();
+stage.addEventListener("pointermove", e=>{
+  const p=worldPtr(e);
+  if(dragging!==null){ graphDrag(p); return; }
+  stage.style.cursor = overDrum(p)||overTube(p) ? "pointer" : overGraph(p) ? "move" : "default";
+});
+for(const ev of ["pointerup","pointercancel"]) stage.addEventListener(ev, ()=>{ dragging=null; });
+/* Keyboard — travel: Enter strikes, arrows pick a particle. Pitch: arrows set pitch and loudness. Space: play/pause. */
+stage.addEventListener("keydown", e=>{
+  const dx={ ArrowRight:1, ArrowLeft:-1 }[e.key]||0, dy={ ArrowUp:1, ArrowDown:-1 }[e.key]||0;
+  if(e.key===" "){ e.preventDefault(); el("playBtn").click(); return; }
+  if(S.mode==="travel" && e.key==="Enter"){ e.preventDefault(); strike(); return; }
+  if(!dx && !dy) return;
+  e.preventDefault();
+  if(S.mode==="pitch") setSound(dx ? "freq" : "amp", +(S[dx ? "freq" : "amp"] + (dx||dy)*0.1).toFixed(2), true);
+  else if(S.mode==="travel"){
+    const t=S.tag || { i:Math.floor(COLS/2), j:3 };
+    const p=dotAt(clamp(t.i+(S.tag ? dx : 0),0,COLS-1), clamp(t.j-(S.tag ? dy : 0),0,ROWS-1));
+    S.tag={ i:p.i, j:p.j }; S.tagT=S.t; sync();
+  }
 });
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
+function showTravel(pumped){
+  setMode("travel"); S.pumped=pumped; S.air=pumped ? 0 : 1; strike();
+}
 const TASKS = [
-  { check:()=> S.seen.strikeMed,
-    show(){ S.mode=1; S.medium=true; S.running=true; strike(); } },
-  { check:()=> S.seen.strikeVac,
-    show(){ S.mode=1; S.medium=false; S.running=true; strike(); } },
-  { check:()=> S.seen.pitchSolo && S.seen.ampSolo,
-    show(){ S.mode=2; S.running=true; S.freq=0.85; S.seen.pitchSolo=true; S.amp=0.85; S.seen.ampSolo=true; S.lastCtrl="amp"; } },
-  { check:()=> S.seen.raceDone,
-    show(){ S.mode=3; S.running=true; startRace(); } },
-  { check:()=> sortOkCount()>=6,
-    show(){
-      S.mode=4;
-      CARDS.slice(0,6).forEach(c=>{ S.placed[c.id]={ bin:binOf(c.pitch,c.loud), ok:true }; });
-      S.sortMsg = T("nSort");
-    } }
+  { check:()=>S.seen.heard,    show(){ showTravel(false); } },
+  { check:()=>S.seen.followed, show(){ setMode("travel"); S.tag={ i:20, j:3 }; S.tagT=S.t; S.pumped=false; S.air=1; strike(); } },
+  { check:()=>S.seen.vac,      show(){ showTravel(true); } },
+  { check:()=>S.seen.highQuiet && S.seen.lowLoud, show(){ setMode("pitch"); S.freq=CARDS[0].f; S.amp=CARDS[0].a; S.seen.highQuiet=S.seen.lowLoud=true; } },
+  { check:()=>S.seen.race,     show(){ setMode("race"); startRace("steel"); } }
 ];
 function checkGuide(){
   if(!G.done && G.i<TASKS.length && TASKS[G.i].check()){ G.done=true; renderGuide(); }
 }
 function renderGuide(){
-  const all = G.i >= TASKS.length, n = G.i + 1;
-  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
-  el("tBadge").textContent = T("task") + " " + num((all ? TASKS.length : n) + "/" + TASKS.length);
-  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
-  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h") + n);
-  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
-  el("gBtn").hidden = all;
-  el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "show");
+  const all=G.i>=TASKS.length, n=G.i+1;
+  el("tBadge").className="badge"+(G.done || all ? " done" : "");
+  el("tBadge").innerHTML=T("task")+" "+num((all ? TASKS.length : n)+"/"+TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "")+T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h")+n);
+  el("tTask").title=el("tTask").textContent; el("tHint").title=el("tHint").textContent;
+  el("gBtn").hidden=all;
+  el("gBtn").textContent=T(G.done ? (n===TASKS.length ? "finish" : "next") : "show");
 }
-function showMe(){ TASKS[G.i].show(); refresh(); }
 el("gBtn").addEventListener("click", ()=>{
-  if(G.done){ G.i++; G.done=false; renderGuide(); sync(); }
-  else showMe();
+  if(G.done){ G.i++; G.done=false; }
+  else TASKS[G.i].show();
+  renderGuide(); sync();
 });
 
 /* ======================================================================
@@ -1167,94 +971,121 @@ el("gBtn").addEventListener("click", ()=>{
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c"], ans:1, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
+  { q:"q2", opts:["q2a","q2b","q2c"], ans:2, why:"q2w" },
+  { q:"q3", opts:["q3a","q3b","q3c"], ans:0, why:"q3w" },
+  { q:"q4", opts:["q4a","q4b","q4c"], ans:2, why:"q4w" },
+  { q:"q5", opts:["q5a","q5b","q5c"], ans:0, why:"q5w" }
 ];
-let score = 0;
-const scoreText = n => T("score") + ": " + num(n + " / " + QUESTIONS.length);
+let score=0;
+function showScore(){ el("score").innerHTML=T("score")+": "+num(score+" / "+QUESTIONS.length); }
 function buildQuiz(){
-  score = 0; const body = el("quizBody"); body.innerHTML = "";
+  score=0; const body=el("quizBody"); body.innerHTML="";
   QUESTIONS.forEach((Q, qi)=>{
-    const fs = document.createElement("fieldset"); fs.className = "q";
-    fs.innerHTML = `<legend>${num(qi+1)}. ${T(Q.q)}</legend>` + Q.opts.map((k, oi)=>`<button type="button" data-o="${oi}">${T(k)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    const fs=document.createElement("fieldset"); fs.className="q";
+    fs.innerHTML='<legend>'+num(qi+1+".")+" "+T(Q.q)+'</legend>'
+      + Q.opts.map((o,oi)=>'<button type="button" data-o="'+oi+'">'+T(o)+'</button>').join("")
+      + '<p aria-live="polite"></p>';
     fs.addEventListener("click", ev=>{
-      const o = ev.target.closest("button")?.dataset.o; if(o === undefined || fs.dataset.done) return;
-      fs.dataset.done = "1"; const ok = Number(o) === Q.ans; if(ok) score++;
-      ev.target.closest("button").classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.ans].classList.add("right");
-      fs.querySelectorAll("button").forEach(b=>b.disabled = true);
-      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
-      el("score").textContent = scoreText(score);
+      const o=ev.target.closest("button")?.dataset.o; if(o===undefined || fs.dataset.done) return;
+      fs.dataset.done="1"; const ok=Number(o)===Q.ans; if(ok) score++;
+      ev.target.closest("button").classList.add(ok ? "right" : "wrong");
+      const bs=fs.querySelectorAll("button"); bs[Q.ans].classList.add("right");
+      bs.forEach(b=> b.disabled=true);
+      fs.querySelector("p").textContent=(ok ? "✓ " : "✗ ")+T(Q.why);
+      showScore();
     });
     body.appendChild(fs);
   });
-  el("score").textContent = scoreText(0);
+  showScore();
 }
-el("quizBtn").addEventListener("click", ()=>{ setHeard(false); if(el("cHear")) el("cHear").checked = false; el("quizDlg").showModal(); });
-el("quizClose").addEventListener("click", ()=>el("quizDlg").close());
+el("quizBtn").addEventListener("click", ()=> el("quizDlg").showModal());
+el("quizClose").addEventListener("click", ()=> el("quizDlg").close());
 el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
-  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
-  stage.style.width = SW + "px"; stage.style.height = SH + "px";
-  gcv.width = Math.round(GW * K); gcv.height = Math.round(GH * K);
+  const scale=Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform=`translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
+  K=scale*Math.min(2, devicePixelRatio||1);
+  stage.width=Math.round(W*K); stage.height=Math.round(H*K);
+  draw();
 }
+const STAGE_HELP = { en:"Sound scene. Enter strikes the drum, arrow keys pick a particle or change pitch and loudness, space plays or pauses.",
+  ur:"آواز کا منظر۔ اینٹر سے ڈھول بجائیں، تیر کے بٹنوں سے ذرہ چنیں یا زیر و بم اور بلندی بدلیں، اسپیس سے چلائیں یا روکیں۔" };
 function applyLang(){
-  const ur = LANG === "ur";
-  document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "cap", "sortUI", "colR", "dockL"]) el(id).dir = ur ? "rtl" : "ltr";
-  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  stage.setAttribute("aria-label", T("stageLabel"));
-  document.title = T("title");
-  buildSortUI(); renderGuide(); buildQuiz(); refresh(); themeLabel();
+  const ur=LANG==="ur";
+  document.documentElement.lang=LANG;
+  document.querySelectorAll(".panel, #nav, #quizDlg").forEach(n=> n.dir = ur ? "rtl" : "ltr");
+  document.querySelectorAll("[data-t]").forEach(n=> n.textContent=T(n.dataset.t));
+  el("langBtn").textContent=T("lang");
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  el("spdGroup").setAttribute("aria-label", T("speed"));
+  stage.setAttribute("aria-label", STAGE_HELP[LANG]);
+  document.title=T("title");
+  buildStrip(); buildOpts(); renderGuide(); buildQuiz(); sync(); themeLabel();
 }
-el("langBtn").addEventListener("click", ()=>{ LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
+el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
 
 /* Dark mode: follows the computer's setting until the student picks one, then remembers it */
-const THEME_KEY = "simlab-theme";
+const THEME_KEY="simlab-theme";
 function setTheme(t){
-  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.theme=t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel();
+  themeLabel();
 }
 function themeLabel(){
-  const dark = document.documentElement.dataset.theme === "dark";
+  const dark=document.documentElement.dataset.theme==="dark";
   el("themeBtn").innerHTML = dark
     ? '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
     : '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
-  const label = T(dark ? "light" : "dark");
-  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+  const lbl=T(dark ? "light" : "dark");
+  el("themeBtn").setAttribute("aria-label", lbl); el("themeBtn").title=lbl;
 }
-el("themeBtn").addEventListener("click", ()=>setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+el("themeBtn").addEventListener("click", ()=> setTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
 {
-  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  let saved=null; try { saved=localStorage.getItem(THEME_KEY); } catch {}
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let last = 0, lastDraw = 0, syncT = 0;
-document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
+new MutationObserver(()=>{ readColours(); draw(); }).observe(document.documentElement, { attributes:true, attributeFilter:["data-theme"] });
+const mqReduce=matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED=mqReduce.matches;
+mqReduce.addEventListener("change", ()=>{ REDUCED=mqReduce.matches; });
+/* experiment time */
+function advance(dt){
+  S.t+=dt;
+  S.ph=(S.ph + 2*Math.PI*visF()*dt) % (2*Math.PI*1000);
+  if(S.race.on) S.race.t=Math.min(S.race.t+dt, raceTime("air"));
+}
+/* One tick of everything that moves. Split out so it can be driven by hand in tests. */
+function tick(dt){
+  if(!REDUCED) TT+=dt;
+  const ease = REDUCED ? 1 : 1-Math.exp(-dt*8);
+  S.fv+=(S.freq-S.fv)*ease; S.av+=(S.amp-S.av)*ease;
+  const step=dt/CONFIG.PUMP_S, to=S.pumped ? 0 : 1;
+  S.air = to>S.air ? Math.min(to, S.air+step) : Math.max(to, S.air-step);
+  if(S.running) advance(dt*S.speed);
+  observe(dt);
+}
+let last=0, lastDraw=0, lastSync=0;
+document.addEventListener("visibilitychange", ()=>{ last=performance.now(); });
 function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if(S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt);
-  syncT += dt; if(syncT > CONFIG.SAMPLE_DT){ syncT = 0; sync(); }
-  if(!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
+  const dt=Math.min(1/30, Math.max(0, (now-last)/1000)); last=now;
+  tick(dt);
+  if(!REDUCED || now-lastDraw>250){ draw(); lastDraw=now; }
+  if(now-lastSync>100){ sync(); lastSync=now; }
   requestAnimationFrame(frame);
 }
-readTheme(); layout(); applyLang();
+/* self-check: the science the lesson rests on */
+console.assert(ring(0)===0 && ring(-1)===0, "nothing moves before the hit");
+console.assert(CONFIG.AMAX*2*Math.PI*CONFIG.FMAX/CONFIG.V < 1, "particles never pass through each other");
+console.assert(raceTime("steel")<raceTime("water") && raceTime("water")<raceTime("air"), "solid, liquid, gas");
+readColours(); applyLang(); layout();
 addEventListener("resize", layout);
-requestAnimationFrame(t=>{ last = t; frame(t); });
+requestAnimationFrame(t=>{ last=t; frame(t); });
 </script>
 </body>
 </html>
