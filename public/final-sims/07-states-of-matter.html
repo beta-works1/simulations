@@ -9,57 +9,42 @@
  STATES OF MATTER & CHANGE OF STATE  ·  Sim 7
  PCTB / SNC Class 8 General Science — Matter and Its States
 
- Layout follows the "lab bench" style shared with the Pendulum Lab: a fixed
- 1024×618 bench scaled to the window, floating control panels, and a black
- task bar along the bottom.
+ Two linked views: what you see in the jar, and the same matter as particles.
+ Under them, temperature against heat added; drag the dot along it.
+ A fixed 1024×618 sim scaled to the window, floating panels and a task bar.
 
- LEARNING OBJECTIVES
-   1. Particles are always in motion; heat speeds them up, cooling slows them.
-   2. Solid: tight lattice, vibrate in place — holds its own shape.
-   3. Liquid: close but sliding — takes container shape, keeps volume.
-   4. Gas: far apart, fast, independent — fills shape AND volume.
-   5. Melting, freezing, boiling, condensation, sublimation = same particles
-      rearranging. None created or destroyed.
-   6. During a change of state, temperature stays FLAT. Energy goes into
-      breaking/forming arrangements, not into raising T, until the change
-      finishes. That plateau is this sim's reason to exist.
-   7. Evaporation happens below boiling, from the surface only.
+ CENTRAL IDEA
+   The same particles all the time. Only their arrangement and motion change.
+   During a change of state the temperature stays flat: the heat is pulling
+   particles apart (or they give it out as they join), not warming them.
 
- MISCONCEPTIONS (quiz)
-   - More heat during melting/boiling raises T right away (it does not).
-   - Melting = dissolving (dissolving needs a solvent; this sim is heat only).
-   - Evaporation only at boiling point.
-   - Gas is just "more heated" liquid (spacing and freedom change too).
-   - Sublimation is just fast evaporation (no liquid stage at all).
+ MISCONCEPTIONS
+   - Heating always raises the temperature.
+   - Bubbles in boiling water are air (they are water in the gas state).
+   - Particles melt, grow or vanish (they do not).
+   - Evaporation only happens at the boiling point.
+   - Sublimation is just fast evaporation (there is no liquid at all).
 
  SIMPLIFICATIONS
-   - No latent-heat joules, no c values shown, no plasma, no H-bonds.
-   - Water 0°C / 100°C; wax and iron for contrast; camphor-style sublimation.
-   - Uniform coloured dots, not molecule art.
+   - 72 equal dots stand for billions of particles; sizes and the gas volume
+     are not to scale (real steam takes about 1600× the room of water).
+   - The jar has a sliding lid, so no particle is lost and pressure stays normal.
+   - Plateau lengths are qualitative, not latent heat in joules.
 
- TEACHER: CONFIG. Lm/Lb set how LONG the plateau lasts. Tm/Tb are the
-   temperatures of those flats. HEAT_RATE controls how fast the graph runs.
-   The graph T is computed from energy bands — it cannot creep during a
-   mixed-state plateau. Everything works with no internet: save this one file.
-
- Same particles the whole time. Heat and cool freely. No error dialogs.
+ TEACHER: CONFIG and SUBS. Lm/Lb set how LONG each flat lasts, Tm/Tb its
+   temperature. Everything works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-ink:#14202A; --c-muted:#71828C; --c-solid:#2B6CB0; --c-liquid:#1A8FD6; --c-gas:#E07A12; --c-hot:#C4320A;
-  --c-chip:rgba(255,255,255,.94); --c-track:#DCE1E4; --c-line:#1F6FD0; --c-axis:#8A8A8A; --c-warn:#8C5A05;
+  --bg:#eef3f7; --panel:rgb(236,239,243); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --bg:#0c121c; --panel:#161d2b; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --btn:#222c3c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-ink:#e8eef4; --c-muted:#95A4AD; --c-solid:#6BA3E8; --c-liquid:#4FC3F7; --c-gas:#F0A040; --c-hot:#F2572A;
-  --c-chip:rgba(16,20,24,.9); --c-track:#3B464D; --c-line:#7fb2ff; --c-axis:#5a6878; --c-warn:#D0A03A;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 [hidden]{ display:none !important; }
@@ -76,57 +61,39 @@ button{ display:inline-grid; place-items:center; font-family:inherit; color:inhe
 .abs{ position:absolute; }
 /* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
 .col-l{ left:12px; top:12px; width:176px; }
-.col-r{ right:12px; top:12px; width:236px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-c{ left:516px; bottom:66px; height:44px; transform:translateX(-50%); }
 .dock-r{ right:12px; bottom:66px; }
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 4px; }
 
 /* Panels */
 .panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:48px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-#sPanel{ display:grid; gap:10px; }
 .panel + .panel{ margin-top:8px; }
 label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; line-height:15px; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.rd{ margin-top:6px; font-size:12.5px; }
-.narr{ margin:6px 0 0; font-size:12px; line-height:15px; min-height:60px; color:var(--text-2); }
-.note{ margin:5px 0 0; font-size:11px; line-height:13px; color:var(--text-2); }
-#gCvs{ display:block; width:214px; height:130px; margin-top:4px; background:var(--field); border:1px solid var(--panel-border); border-radius:4px; cursor:crosshair; touch-action:none; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; }
+.note{ margin:0; font-size:11px; line-height:1.35; color:var(--text-2); }
+.big{ font-size:30px; font-weight:700; line-height:38px; text-align:center; font-variant-numeric:tabular-nums; }
+.pname{ text-align:center; font-weight:700; font-size:14px; line-height:20px; min-height:20px; }
+.sw{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-inline-end:6px; vertical-align:-1px; border:1px solid var(--panel-border); }
+.sw.ring{ border:2.5px solid #ffc21a; }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input.cyan::-webkit-slider-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
-input.cyan::-moz-range-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
-input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
-input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
-
-/* Bottom bar */
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+/* Bottom controls */
+.tog{ height:40px; min-width:84px; padding:0 14px; grid-auto-flow:column; gap:6px; border:1px solid var(--btn-border); border-radius:20px; background:var(--btn); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; transition:background .2s, transform .15s; }
+.tog:hover{ transform:translateY(-2px); }
+.tog[aria-pressed="true"]{ background:#f7a11a; border-color:#a35b00; color:#000; }
+.tog.cool[aria-pressed="true"]{ background:#6cc7ff; border-color:#1c6ea8; }
 .round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
 #tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -134,6 +101,12 @@ input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+
+[dir="rtl"] h3{ line-height:30px; }
+[dir="rtl"] label.chk{ line-height:24px; min-height:25px; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
@@ -145,56 +118,52 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ body, .tog{ transition:none; } }
 </style>
 </head>
 <body>
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: view, substance, heat sliders -->
   <div class="abs col-l">
-    <div class="panel" role="radiogroup" aria-labelledby="hView">
-      <h3 id="hView" data-t="view"></h3>
-      <label class="chk"><input type="radio" name="view" value="main"><span data-t="vMain"></span></label>
-      <label class="chk"><input type="radio" name="view" value="evap"><span data-t="vEvap"></span></label>
-      <label class="chk"><input type="radio" name="view" value="subl"><span data-t="vSubl"></span></label>
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="main"><span data-t="vMain"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="evap"><span data-t="vEvap"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="subl"><span data-t="vSubl"></span></label>
     </div>
     <div class="panel" id="subPanel" role="radiogroup" aria-labelledby="hSub">
       <h3 id="hSub" data-t="substance"></h3>
       <label class="chk"><input type="radio" name="sub" value="water"><span data-t="water"></span></label>
-      <label class="chk"><input type="radio" name="sub" value="wax"><span data-t="wax"></span></label>
+      <label class="chk"><input type="radio" name="sub" value="lead"><span data-t="lead"></span></label>
       <label class="chk"><input type="radio" name="sub" value="iron"><span data-t="iron"></span></label>
     </div>
-    <div class="panel" id="sPanel"></div>
+    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
   </div>
 
-  <!-- top right: live readings + temperature graph -->
   <div class="abs col-r">
     <div class="panel">
-      <h3 data-t="readings"></h3>
-      <div class="between rd"><span data-t="temp"></span><span class="vbox" id="rT"></span></div>
-      <div class="between rd"><span data-t="state"></span><span class="vbox" id="rS" aria-live="polite"></span></div>
-      <p class="narr" id="narr" aria-live="polite"></p>
+      <h3 id="hTemp" data-t="temp"></h3>
+      <div class="big" id="rT" dir="ltr"></div>
+      <div class="pname" id="rS" aria-live="polite"></div>
     </div>
     <div class="panel">
-      <h3 data-t="graph"></h3>
-      <canvas id="gCvs" role="img"></canvas>
-      <p class="note" id="gNote" data-t="graphNote"></p>
+      <p class="note" id="legRing"><i class="sw ring"></i><span data-t="legRing"></span></p>
+      <p class="note" data-t="legNote"></p>
     </div>
   </div>
 
-  <!-- bottom centre: play/step, speed -->
   <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <button type="button" class="tog cool m-heat" id="coolBtn"><span aria-hidden="true">❄</span><span data-t="cool"></span></button>
+    <button type="button" class="tog m-heat" id="offBtn" data-t="off"></button>
+    <button type="button" class="tog m-heat" id="heatBtn"><span aria-hidden="true">▲</span><span data-t="heat"></span></button>
+    <button type="button" class="tog m-evap" id="warmBtn" data-t="warm"></button>
+    <button type="button" class="tog m-evap" id="wideBtn" data-t="wide"></button>
+    <button type="button" class="tog m-evap" id="fanBtn" data-t="fan"></button>
+    <button type="button" class="tog m-evap" id="fillBtn" data-t="refill"></button>
     <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
-    </div>
+    <button type="button" class="tog" id="slowBtn" data-t="slow"></button>
   </div>
-
   <button type="button" class="round abs dock-r" id="resetBtn">
     <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
 
@@ -222,25 +191,22 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <script>
 "use strict";
 /* ======================================================================
-   CONFIG
-   Temperature is a FUNCTION of stored energy. During latent bands, T is
-   pinned to Tm or Tb — it cannot creep while two states coexist.
-   Lm / Lb are qualitative "how long the plateau lasts", not joules.
+   CONFIG — teachers may edit these numbers
    ====================================================================== */
 const CONFIG = {
-  N: 72,
-  HEAT_RATE: 22,
-  COOL_RATE: 22,
-  SAMPLE_DT: 0.12,
-  SLOW: 0.25          // "Slow" speed factor
+  N: 72,              // particles; the same ones in every state
+  HEAT_RATE: 22,      // energy units per second, heating or cooling
+  SLOW: 0.3,
+  HOLD: 0.8,          // seconds with the heat off in the mix, for task 1
+  DRY_RATE: 0.06      // how fast the dish empties
 };
+/* Lm / Lb / Ls = how long the temperature stays flat (qualitative). */
 const SUBS = {
-  /* Lm / Lb = how long the T-flat lasts (qualitative). T is pinned to Tm/Tb for the whole band. */
-  water: { id:"water", Tm:0, Tb:100, T0:-18, Tmax:140, cS:1, cL:1, cG:0.55, Lm:55, Lb:95, heatScale:1 },
-  wax:   { id:"wax",   Tm:62, Tb:250, T0:20, Tmax:320, cS:1, cL:1, cG:0.55, Lm:48, Lb:80, heatScale:1.1 },
-  iron:  { id:"iron",  Tm:1538, Tb:2862, T0:20, Tmax:3100, cS:0.09, cL:0.09, cG:0.05, Lm:14, Lb:22, heatScale:1.15 }
+  water:  { Tm:0,    Tb:100,  T0:-18, Tmax:140,  cS:1,    cL:1,    cG:0.55, Lm:55, Lb:95, rate:1,    col:"#3aa0ff" },
+  lead:   { Tm:327,  Tb:1749, T0:20,  Tmax:1950, cS:0.18, cL:0.09, cG:0.09, Lm:30, Lb:70, rate:1.1,  col:"#8f8be0" },
+  iron:   { Tm:1538, Tb:2862, T0:20,  Tmax:3100, cS:0.09, cL:0.09, cG:0.05, Lm:34, Lb:60, rate:1.15, col:"#a9b4c4" },
+  dryice: { Ts:-78,  T0:-90,  Tmax:20, cS:3,     cG:0.6,           Ls:90,          rate:0.8,  col:"#c58cff" }
 };
-const SUBL = { T0:-90, Ts:-78, Tmax:20, cS:1, cG:0.6, Ls:45, heatScale:1 };
 
 /* ======================================================================
    STRINGS — every word the student sees
@@ -248,58 +214,37 @@ const SUBL = { T0:-90, Ts:-78, Tmax:20, cS:1, cG:0.6, Ls:45, heatScale:1 };
 const STRINGS = {
   en: {
     title:"States of Matter & Change of State",
-    sub:"Same particles. Heat them or cool them. The graph goes flat while they change state.",
-    navTitle:"States of Matter", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode", close:"Close",
-    view:"View", substance:"Substance", normal:"Normal", slow:"Slow",
-    play:"Play", pause:"Pause", stepBtn:"Step", reset:"Reset all",
-    readings:"Live readings", graph:"Temperature vs time",
-    graphNote:"Click any point to jump the particles to that moment. A flat line means two states are mixing — heat is rearranging particles, not raising temperature.",
-    boardDesc:"Same particles. Solid: lattice vibration. Liquid: sliding. Gas: free and escaping. Graph is flat during a mixed state.",
-    quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next task", showMe:"Show me", task:"Task", finish:"Finish",
-    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    vMain:"Heat & cool", vEvap:"Evaporation vs boiling", vSubl:"Sublimation",
-    water:"Water", wax:"Wax", iron:"Iron",
-    heat:"Add heat", cool:"Remove heat",
-    temp:"Temperature", state:"State now",
-    solid:"Solid", melting:"Melting", liquid:"Liquid", boiling:"Boiling", gas:"Gas",
-    freezing:"Freezing", condensing:"Condensing", subliming:"Subliming",
-    fan:"Moving air", area:"Surface area", dishHeat:"Warmth (not boiling)",
-    nSolid:"Particles are locked in a lattice. They only vibrate — that is why a solid keeps its shape.",
-    nMelt:"Temperature has stopped rising. Every bit of heat is pulling particles out of the lattice, not making them hotter.",
-    nLiq:"Particles stay close but slide. The liquid takes the beaker's shape and keeps a fixed volume.",
-    nBoil:"Temperature is flat again, higher this time. Heat is freeing particles into gas throughout the liquid.",
-    nGas:"Particles are far apart and fast. They fly out of the open top — a gas fills any space it can.",
-    nFreeze:"Heat is leaving. Particles are locking back into a lattice. Temperature holds still until freezing finishes.",
-    nCond:"Gas is turning back to liquid. Same particles, closer together again.",
-    nEvap:"Evaporation is only at the surface, below boiling. More warmth, more area, or a breeze — and it speeds up.",
-    nBoilCmp:"Boiling happens throughout the liquid, at one fixed temperature.",
-    nSubl:"No puddle. The solid is becoming gas directly. The graph never visits a liquid plateau.",
-    t1:"Heat a solid through melting. Watch the graph go flat while solid and liquid mix.",
-    h1:"Turn up Add heat. Do not skip — wait until the mix becomes all liquid.",
-    p1:"The line stayed flat for the whole mix. Heat was busy breaking the lattice.",
-    t2:"Keep heating through boiling. A second, higher flat plateau should appear.",
-    h2:"Same idea, higher temperature. Wait until the liquid is gone.",
-    p2:"Two flats: one at melting, one at boiling. That is the whole lesson.",
-    t3:"Cool the gas back through condensation and freezing, to a solid again.",
-    h3:"Turn Add heat down and Remove heat up. Same particles, reverse path.",
-    p3:"The same dots locked back into a lattice. Nothing was created or destroyed.",
-    t4:"On Evaporation vs boiling, speed up the dish with fan, area, or warmth — without boiling it.",
-    h4:"Stay below boiling. Evaporation is a surface trick.",
-    p4:"The dish lost particles from the top only. The boiling beaker erupted throughout.",
-    t5:"Run sublimation from solid to gas. The graph should skip any liquid plateau.",
-    h5:"Heat the camphor-style solid. There is no puddle on the way.",
-    p5:"Solid → gas, no liquid stage. That is not just 'fast evaporation'.",
+    quiz:"Quiz",
+    lang:"اردو",
+    dark:"Dark mode",
+    light:"Light mode",
+    close:"Close",
+    substance:"Substance",
+    slow:"Slow",
+    reset:"Reset all",
+    quizTitle:"Check what you have learned",
+    quizSub:"Five questions, with the answer explained straight away.",
+    tryAgain:"Try again",
+    score:"Score",
+    next:"Next task",
+    showMe:"Show me",
+    task:"Task",
+    finish:"Finish",
+    allDone:"All 5 tasks done!",
+    allDoneHint:"Open the quiz to check your understanding.",
+    water:"Water",
+    iron:"Iron",
+    solid:"Solid",
+    melting:"Melting",
+    liquid:"Liquid",
+    boiling:"Boiling",
+    gas:"Gas",
+    freezing:"Freezing",
+    condensing:"Condensing",
     q1:"You keep heating ice that is already melting. What happens to the temperature until it is all water?",
     q1a:"It rises immediately because more heat always means hotter.",
     q1b:"It stays the same until every bit of ice has melted — the extra heat is used to free particles, not to raise temperature.",
     q1c:"It drops, because melting uses up heat.",
-    q1w:"The plateau lasts for the whole mixed state. The thermometer does not climb until the lattice is gone.",
-    q2:"Melting ice in a warm room is not the same as salt dissolving in water. Why?",
-    q2a:"They are the same: both turn a solid into a liquid.",
-    q2b:"Melting is a state change from heat alone. Dissolving needs a solvent and is a different process.",
-    q2c:"Dissolving is just faster melting.",
-    q2w:"This bench only melts with heat. No second substance is mixed in. Dissolving would need a solvent.",
     q3:"A puddle dries on a cool, windy day. The water never reaches 100°C. What is happening?",
     q3a:"It is boiling, just slowly.",
     q3b:"Evaporation from the surface, which can happen at any temperature. Boiling is a different, throughout-the-liquid process at one fixed temperature.",
@@ -314,62 +259,114 @@ const STRINGS = {
     q5a:"Yes — evaporation so fast you miss the liquid.",
     q5b:"No. Sublimation is solid → gas with no liquid stage at all. A different path, not a speed-up.",
     q5c:"The solid is dissolving into the air like salt in water.",
-    q5w:"The graph skips the liquid plateau. There is no liquid to evaporate."
+    mode:"Explore",
+    vMain:"Heat & cool",
+    vEvap:"Evaporate or boil",
+    vSubl:"Dry ice",
+    navTitle:"States of Matter",
+    lead:"Lead",
+    dryice:"Dry ice",
+    temp:"Temperature",
+    dishTemp:"Water in dish",
+    cool:"Cool",
+    off:"Off",
+    heat:"Heat",
+    warm:"Warm sun",
+    wide:"Wide dish",
+    fan:"Fan",
+    refill:"Refill",
+    subliming:"Subliming",
+    depositing:"Gas → solid",
+    sl:"Solid + liquid",
+    lg:"Liquid + gas",
+    sg:"Solid + gas",
+    see:"What you see",
+    zoom:"The same stuff as particles",
+    curve:"Temperature as heat goes in — drag the dot",
+    added:"heat added →",
+    flat:"flat: changing state",
+    noLiq:"no liquid step",
+    invisible:"gas (invisible)",
+    left:"Water left",
+    dry:"The dish is dry",
+    evapT:"Evaporation: only from the surface",
+    boilT:"Boiling: all through the water",
+    notAir:"bubbles = water gas, not air",
+    legRing:"Follow the gold particle.",
+    legNote:"A model: 72 dots stand for billions of particles. Not to scale.",
+    boardDesc:"A jar with a sliding lid, the same matter shown as particles, and a temperature curve. Right arrow heats, left arrow cools, space turns the heat off. Drag the dot on the curve.",
+    nSolid:"Solid: particles are held in neat rows. They only shake, so the solid keeps its shape.",
+    nMelt:"Melting. The temperature is stuck: heat is loosening particles, not making them hotter.",
+    nSL:"Solid and liquid together, both at the melting point.",
+    nLiq:"Liquid: particles stay close but slide past each other, so it takes the shape of the jar.",
+    nBoil:"Boiling. Temperature is stuck again: heat is pulling particles far apart.",
+    nLG:"Liquid and gas together, both at the boiling point.",
+    nGas:"Gas: the same particles, far apart and fast. They fill all the space and push the lid up.",
+    nFreeze:"Freezing. Particles join into rows and give out heat, so the temperature holds still.",
+    nCond:"Condensing. Particles come close again and give out heat. Same particles, none new.",
+    nStart:"Press Heat and watch both pictures.",
+    nDry:"Dry ice is solid carbon dioxide. Heat it. Look for a puddle.",
+    nSub:"Solid straight to gas. No puddle, no liquid, and the temperature holds still.",
+    nDryGas:"All gas now. It never became a liquid. Carbon dioxide gas is invisible.",
+    nDep:"Cooling: gas particles go straight back into the solid.",
+    nEvap:"Fast particles at the surface escape, even without boiling. What helps them leave sooner?",
+    nEvapFast:"Drying faster. But particles still leave only from the surface.",
+    nDried:"Dry! The water did not vanish. Its particles are now in the air.",
+    t1:"Stop the heat while ice and water are both in the jar.",
+    h1:"Press Heat, then press Off during the melting. Read the temperature.",
+    p1:"Ice and water together sit at 0°C. The heat was loosening particles.",
+    t2:"Heat until every particle is gas.",
+    h2:"Watch the curve: it goes flat again while the water boils.",
+    p2:"Two flat parts: melting and boiling. The same particles, now far apart.",
+    t3:"Cool the gas all the way back to a solid.",
+    h3:"Press Cool, or drag the dot back to the start.",
+    p3:"The same 72 particles are back in rows. Nothing was made or lost.",
+    t4:"In “Evaporate or boil”, make the dish dry faster, without boiling it.",
+    h4:"Switch on two or more helpers and wait for half the water to go.",
+    p4:"Warmth, a wide surface and moving air all help particles leave the surface.",
+    t5:"In “Dry ice”, turn all the solid into gas. Look for a puddle.",
+    h5:"Press Heat and keep watching the particles.",
+    p5:"Solid to gas with no liquid at all. This is sublimation.",
+    q1w:"The temperature stays flat until all the ice has melted. Then it rises again.",
+    q2:"What is inside the big bubbles in boiling water?",
+    q2a:"Air that was hiding in the water.",
+    q2b:"Water itself, in the gas state.",
+    q2c:"Hydrogen and oxygen, because the water splits.",
+    q2w:"Boiling turns water into gas inside the liquid. The particles do not break apart.",
+    q5w:"There is never any liquid, so it cannot be evaporation."
   },
   ur: {
     title:"مادے کی حالتیں اور تبدیلی",
-    sub:"وہی ذرات۔ گرم کریں یا ٹھنڈا۔ جب حالت بدلے تو گراف سیدھا رہتا ہے۔",
-    navTitle:"حالتیں", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", close:"بند کریں",
-    view:"منظر", substance:"مادہ", normal:"عام", slow:"آہستہ",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", reset:"سب دوبارہ",
-    readings:"لائیو ریڈنگز", graph:"درجہ حرارت اور وقت",
-    graphNote:"گراف پر کلک کریں تو ذرات اس لمحے پر جائیں گے۔ سیدھی لکیر کا مطلب دو حالتیں مل رہی ہیں۔",
-    boardDesc:"وہی ذرات۔ ٹھوس جال میں کانپتے ہیں۔ مائع پھسلتے ہیں۔ گیس اڑ کر نکل جاتی ہے۔",
-    quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً۔",
-    tryAgain:"دوبارہ", score:"اسکور", next:"اگلا کام", showMe:"دکھاؤ", task:"کام", finish:"مکمل",
-    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    vMain:"گرم اور ٹھنڈا", vEvap:"تبخیر اور ابال", vSubl:"تصعید",
-    water:"پانی", wax:"موم", iron:"لوہا",
-    heat:"حرارت بڑھائیں", cool:"حرارت نکالیں",
-    temp:"درجہ حرارت", state:"حالت",
-    solid:"ٹھوس", melting:"پگھلاؤ", liquid:"مائع", boiling:"ابال", gas:"گیس",
-    freezing:"جمنا", condensing:"تکثیف", subliming:"تصعید",
-    fan:"ہوا", area:"سطح", dishHeat:"گرمی (ابال نہیں)",
-    nSolid:"ذرات جال میں بند ہیں۔ صرف کانپتے ہیں — اس لیے ٹھوس شکل رکھتا ہے۔",
-    nMelt:"درجہ حرارت رک گیا۔ ساری حرارت جال توڑ رہی ہے، گرم نہیں کر رہی۔",
-    nLiq:"ذرات قریب ہیں مگر پھسلتے ہیں۔ برتن کی شکل لیتے ہیں، حجم باقی رہتا ہے۔",
-    nBoil:"درجہ حرارت پھر سیدھا ہے۔ حرارت ذرات کو گیس بنا رہی ہے۔",
-    nGas:"ذرات دور اور تیز ہیں۔ کھلے منہ سے نکل رہے ہیں — گیس جگہ بھر دیتی ہے۔",
-    nFreeze:"حرارت نکل رہی ہے۔ ذرات پھر جال بن رہے ہیں۔",
-    nCond:"گیس مائع بن رہی ہے۔ وہی ذرات، قریب۔",
-    nEvap:"تبخیر صرف سطح سے، ابال سے نیچے۔ گرمی، سطح، ہوا — تیز ہو جاتی ہے۔",
-    nBoilCmp:"ابال پورے مائع میں ہوتا ہے، ایک مقررہ درجہ حرارت پر۔",
-    nSubl:"کوئی تالاب نہیں۔ ٹھوس سیدھا گیس بن رہا ہے۔ گراف مائع کی سیدھی لکیر پر نہیں جاتا۔",
-    t1:"ٹھوس کو پگھلاؤ سے گزار کر گرم کریں۔ گراف سیدھا رہے۔",
-    h1:"حرارت بڑھائیں۔ مکسچر پورا مائع ہونے تک انتظار کریں۔",
-    p1:"پوری ملاوٹ کے دوران لکیر سیدھی رہی۔ حرارت جال توڑ رہی تھی۔",
-    t2:"ابال تک گرم رکھیں۔ دوسری، اونچی سیدھی لکیر آئے۔",
-    h2:"وہی خیال، اونچا درجہ حرارت۔ مائع ختم ہونے تک انتظار۔",
-    p2:"دو سیدھی لکیريں: پگھلاؤ اور ابال۔ یہی سبق ہے۔",
-    t3:"گیس کو ٹھنڈا کر کے تکثیف اور جمنے سے ٹھوس بنائیں۔",
-    h3:"حرارت کم، ٹھنڈک زیادہ۔ وہی ذرات، الٹا راستہ۔",
-    p3:"وہی نقطے پھر جال میں بند۔ کچھ بنا یا مٹا نہیں۔",
-    t4:"تبخیر والے برتن کو پنکھا، سطح یا گرمی سے تیز کریں — ابال کے بغیر۔",
-    h4:"ابال سے نیچے۔ تبخیر سطح کا کام ہے۔",
-    p4:"برتن سے ذرات صرف اوپر سے گئے۔ ابلتے برتن میں پورے مائع سے۔",
-    t5:"تصعید چلائیں: ٹھوس سے گیس۔ گراف مائع کی لکیر چھوڑ دے۔",
-    h5:"ٹھوس گرم کریں۔ راستے میں تالاب نہیں۔",
-    p5:"ٹھوس → گیس، مائع نہیں۔ یہ تیز تبخیر نہیں۔",
+    quiz:"سوالات",
+    lang:"English",
+    dark:"تاریک موڈ",
+    light:"روشن موڈ",
+    close:"بند کریں",
+    substance:"مادہ",
+    slow:"آہستہ",
+    reset:"سب دوبارہ",
+    quizTitle:"جو سیکھا ہے جانچیں",
+    quizSub:"پانچ سوال، جواب فوراً۔",
+    tryAgain:"دوبارہ",
+    score:"اسکور",
+    next:"اگلا کام",
+    showMe:"دکھاؤ",
+    task:"کام",
+    finish:"مکمل",
+    allDone:"پانچوں کام مکمل!",
+    allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    iron:"لوہا",
+    solid:"ٹھوس",
+    melting:"پگھلاؤ",
+    liquid:"مائع",
+    boiling:"ابال",
+    gas:"گیس",
+    freezing:"جمنا",
+    condensing:"تکثیف",
     q1:"پگھلتی برف کو گرم رکھیں۔ پانی بننے تک درجہ حرارت کیا ہوگا؟",
     q1a:"فوراً بڑھے گا کیونکہ زیادہ حرارت ہمیشہ زیادہ گرمی ہے۔",
     q1b:"جب تک ساری برف نہ پگھلے وہی رہے گا — اضافی حرارت ذرات آزاد کر رہی ہے، درجہ حرارت نہیں بڑھا رہی۔",
     q1c:"گرے گا کیونکہ پگھلاؤ حرارت کھا جاتا ہے۔",
-    q1w:"ملاوٹ کے دوران تختی سیدھی رہتی ہے۔ جال ختم ہونے تک تھرمامیٹر نہیں چڑھتا۔",
-    q2:"برف پگھلنا نمک گھلنے جیسا کیوں نہیں؟",
-    q2a:"ایک ہی ہیں: دونوں ٹھوس کو مائع بناتے ہیں۔",
-    q2b:"پگھلاؤ صرف حرارت سے حالت بدلتی ہے۔ گھلنا سالوینٹ مانگتا ہے — الگ عمل۔",
-    q2c:"گھلنا صرف تیز پگھلاؤ ہے۔",
-    q2w:"اس بینچ پر صرف حرارت ہے۔ دوسرا مادہ نہیں ملا۔ گھلنے کو سالوینٹ چاہیے۔",
     q3:"ٹھنڈی ہوا دار دن میں تالاب سوکھتا ہے، 100°C نہیں۔ کیا ہو رہا ہے؟",
     q3a:"آہستہ ابال۔",
     q3b:"سطح سے تبخیر، جو کسی بھی درجہ حرارت پر ہو سکتی ہے۔ ابال الگ عمل ہے، پورے مائع میں، ایک درجہ حرارت پر۔",
@@ -384,11 +381,86 @@ const STRINGS = {
     q5a:"ہاں — اتنی تیز کہ مائع نظر نہیں آیا۔",
     q5b:"نہیں۔ تصعید ٹھوس → گیس ہے، مائع کی منزل کے بغیر۔ الگ راستہ، صرف رفتار نہیں۔",
     q5c:"ٹھوس ہوا میں گھل رہا ہے جیسے نمک پانی میں۔",
-    q5w:"گراف مائع کی سیدھی لکیر چھوڑ دیتا ہے۔ تبخیر کے لیے مائع ہی نہیں۔"
+    mode:"دیکھیں",
+    vMain:"گرم اور ٹھنڈا",
+    vEvap:"تبخیر یا ابال",
+    vSubl:"خشک برف",
+    navTitle:"حالتیں",
+    lead:"سیسہ",
+    dryice:"خشک برف",
+    temp:"درجہ حرارت",
+    dishTemp:"برتن کا پانی",
+    cool:"ٹھنڈا",
+    off:"بند",
+    heat:"گرم",
+    warm:"دھوپ",
+    wide:"چوڑا برتن",
+    fan:"پنکھا",
+    refill:"پانی بھریں",
+    water:"پانی",
+    subliming:"تصعید",
+    depositing:"گیس سے ٹھوس",
+    sl:"ٹھوس + مائع",
+    lg:"مائع + گیس",
+    sg:"ٹھوس + گیس",
+    see:"جو آپ کو دکھتا ہے",
+    zoom:"وہی مادہ، ذرات کی شکل میں",
+    curve:"حرارت ڈالنے پر درجہ حرارت — نقطہ گھسیٹیں",
+    added:"← دی گئی حرارت",
+    flat:"سیدھا: حالت بدل رہی ہے",
+    noLiq:"مائع کا مرحلہ نہیں",
+    invisible:"گیس (نظر نہیں آتی)",
+    left:"باقی پانی",
+    dry:"برتن سوکھ گیا",
+    evapT:"تبخیر: صرف سطح سے",
+    boilT:"ابال: پورے پانی میں",
+    notAir:"بلبلے = پانی کی گیس، ہوا نہیں",
+    legRing:"سنہری ذرے پر نظر رکھیں۔",
+    legNote:"یہ ماڈل ہے: 72 نقطے اربوں ذرات کی جگہ ہیں۔ پیمانے کے مطابق نہیں۔",
+    boardDesc:"سرکنے والے ڈھکن والا مرتبان، وہی مادہ ذرات کی شکل میں، اور درجہ حرارت کا گراف۔ دایاں تیر گرم، بایاں ٹھنڈا، اسپیس حرارت بند کرتا ہے۔",
+    nSolid:"ٹھوس: ذرات قطاروں میں جڑے ہیں۔ صرف کانپتے ہیں، اس لیے شکل قائم رہتی ہے۔",
+    nMelt:"پگھلاؤ۔ درجہ حرارت رکا ہے: حرارت ذرات کو ڈھیلا کر رہی ہے، گرم نہیں۔",
+    nSL:"ٹھوس اور مائع ساتھ ساتھ، دونوں نقطۂ پگھلاؤ پر۔",
+    nLiq:"مائع: ذرات قریب ہیں مگر پھسلتے ہیں، اس لیے برتن کی شکل لیتا ہے۔",
+    nBoil:"ابال۔ درجہ حرارت پھر رکا ہے: حرارت ذرات کو دور دور کر رہی ہے۔",
+    nLG:"مائع اور گیس ساتھ ساتھ، دونوں نقطۂ ابال پر۔",
+    nGas:"گیس: وہی ذرات، دور اور تیز۔ ساری جگہ بھرتے اور ڈھکن اوپر دھکیلتے ہیں۔",
+    nFreeze:"جمنا۔ ذرات قطاروں میں جڑتے اور حرارت چھوڑتے ہیں، اس لیے درجہ حرارت رکا ہے۔",
+    nCond:"تکثیف۔ ذرات پھر قریب آ کر حرارت چھوڑتے ہیں۔ وہی ذرات، کوئی نیا نہیں۔",
+    nStart:"گرم دبائیں اور دونوں تصویریں دیکھیں۔",
+    nDry:"خشک برف ٹھوس کاربن ڈائی آکسائیڈ ہے۔ گرم کریں۔ کیا مائع بنتا ہے؟",
+    nSub:"ٹھوس سے سیدھا گیس۔ کوئی مائع نہیں، اور درجہ حرارت رکا ہے۔",
+    nDryGas:"اب سب گیس ہے۔ یہ کبھی مائع نہیں بنی۔ کاربن ڈائی آکسائیڈ گیس نظر نہیں آتی۔",
+    nDep:"ٹھنڈا کرنے پر گیس کے ذرات سیدھے ٹھوس بن جاتے ہیں۔",
+    nEvap:"سطح کے تیز ذرات ابال کے بغیر بھی نکل جاتے ہیں۔ کیا چیز انہیں جلدی نکالتی ہے؟",
+    nEvapFast:"اب جلدی سوکھ رہا ہے۔ مگر ذرات پھر بھی صرف سطح سے جاتے ہیں۔",
+    nDried:"سوکھ گیا! پانی مٹا نہیں۔ اس کے ذرات اب ہوا میں ہیں۔",
+    t1:"حرارت اس وقت بند کریں جب مرتبان میں برف اور پانی دونوں ہوں۔",
+    h1:"گرم دبائیں، پھر پگھلتے وقت بند دبائیں۔ درجہ حرارت پڑھیں۔",
+    p1:"برف اور پانی ساتھ ساتھ \u20660°C\u2069 پر رہتے ہیں۔",
+    t2:"اتنا گرم کریں کہ ہر ذرہ گیس بن جائے۔",
+    h2:"گراف دیکھیں: ابلتے وقت پھر سیدھا ہو جاتا ہے۔",
+    p2:"دو سیدھے حصے: پگھلاؤ اور ابال۔ وہی ذرات، اب دور دور۔",
+    t3:"گیس کو ٹھنڈا کر کے واپس ٹھوس بنائیں۔",
+    h3:"ٹھنڈا دبائیں، یا نقطہ شروع تک گھسیٹیں۔",
+    p3:"وہی 72 ذرات پھر قطاروں میں ہیں۔ کچھ بنا یا مٹا نہیں۔",
+    t4:"”تبخیر یا ابال“ میں برتن کو ابالے بغیر جلدی سکھائیں۔",
+    h4:"دو یا زیادہ مددگار چلائیں اور آدھا پانی ختم ہونے دیں۔",
+    p4:"گرمی، چوڑی سطح اور چلتی ہوا ذرات کو سطح سے نکلنے میں مدد دیتی ہیں۔",
+    t5:"”خشک برف“ میں سارا ٹھوس گیس بنائیں۔ کیا مائع بنتا ہے؟",
+    h5:"گرم دبائیں اور ذرات دیکھتے رہیں۔",
+    p5:"ٹھوس سے گیس، مائع بالکل نہیں۔ یہ تصعید ہے۔",
+    q1w:"ساری برف پگھلنے تک درجہ حرارت وہی رہتا ہے۔ پھر بڑھتا ہے۔",
+    q2:"ابلتے پانی کے بڑے بلبلوں میں کیا ہوتا ہے؟",
+    q2a:"پانی میں چھپی ہوا۔",
+    q2b:"خود پانی، گیس کی حالت میں۔",
+    q2c:"ہائیڈروجن اور آکسیجن، کیونکہ پانی ٹوٹ جاتا ہے۔",
+    q2w:"ابال مائع کے اندر پانی کو گیس بناتا ہے۔ ذرات ٹوٹتے نہیں۔",
+    q5w:"مائع کبھی بنتا ہی نہیں، اس لیے یہ تبخیر نہیں ہو سکتی۔"
   }
 };
-let LANG="en";
-function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
+let LANG = "en";
+function T(k){ return (STRINGS[LANG] && STRINGS[LANG][k]) || STRINGS.en[k] || k; }
 function el(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
 function lerp(a,b,t){ return a+(b-a)*t; }
@@ -397,617 +469,526 @@ const iso = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu 
 /* ======================================================================
    STATE
    ====================================================================== */
-const W=1024, H=564;
-const BOX={ x:280, y:100, w:380, h:300 };          // the open beaker, in stage pixels
-const LAT_X = BOX.x + (BOX.w - 7*28)/2;             // left column of the 8-wide solid lattice
-const LIQ_X = BOX.x + (BOX.w - 9*32)/2;             // left column of the 10-wide liquid layer
-const THERM_X = 208;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const JAR  = { x0:232, x1:412, floor:312 };          // "what you see"
+const ZOOM = { x0:468, x1:812, floor:312 };          // the particle view
+const PLOT = { x0:272, x1:812, y0:386, y1:470 };     // temperature curve
+const R = 8.5, COLS = 12, GAP = 18, TRACER = 44;
 
-function seedParticles(n){
-  const p=[];
-  const cols=8;
-  for(let i=0;i<n;i++){
-    const c=i%cols, r=(i/cols)|0;
-    p.push({ i, x:LAT_X+c*28, y:BOX.y+BOX.h-40-r*22, vx:0, vy:0, esc:0 });
-  }
-  return p;
-}
+let seed = 7;
+const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
 function initial(){
   return {
-    view:"main", subId:"water",
-    E: 0.01, heat:0.55, cool:0,
-    running:true, slow:false, tSim:0, scrub:false, pinnedScrub:false,
-    pts: seedParticles(CONFIG.N),
-    hist:[],
-    everMelt:false, meltStarted:false, meltDone:false,
-    boilStarted:false, boilDone:false, wasGas:false, backSolid:false,
-    evap:{ heat:0.3, fan:0.2, area:0.4, lost:0, tweaked:false },
-    sublE: 0.01, sublStarted:false, sublDone:false
+    mode:"main", subId:"water",
+    E:{ main:0, subl:0 }, heat:0, dir:1, target:null, slow:false, hold:0,
+    seen:{ gas:false, back:false, subl:false },
+    evap:{ warm:false, wide:false, fan:false, water:1 }
   };
 }
 let S = initial();
-const G = { i:0, done:false };   // guided-task progress survives Reset all
+const G = { i:0, done:false };   // guided-task progress survives Reset
+let TT = 0;                      // scenery clock
+let P = [], pops = [], flyers = [], bubbles = [];
 
 /* ======================================================================
-   MODEL — energy first. T is derived. Mixed-state T is a constant.
+   MODEL — heat energy first; temperature is read off a piecewise line, so it
+   cannot creep while two states are present.
    ====================================================================== */
-function bands(sub){
-  const eM0 = sub.cS * (sub.Tm - sub.T0);
-  const eM1 = eM0 + sub.Lm;
-  const eB0 = eM1 + sub.cL * (sub.Tb - sub.Tm);
-  const eB1 = eB0 + sub.Lb;
-  const eMax = eB1 + sub.cG * (sub.Tmax - sub.Tb);
-  return { eM0, eM1, eB0, eB1, eMax };
+function segments(su){
+  if(su.Ts !== undefined) return [
+    { k:"s",  e:su.cS*(su.Ts-su.T0), a:su.T0, b:su.Ts },
+    { k:"sg", e:su.Ls,               a:su.Ts, b:su.Ts },
+    { k:"g",  e:su.cG*(su.Tmax-su.Ts), a:su.Ts, b:su.Tmax }];
+  return [
+    { k:"s",  e:su.cS*(su.Tm-su.T0), a:su.T0, b:su.Tm },
+    { k:"sl", e:su.Lm,               a:su.Tm, b:su.Tm },
+    { k:"l",  e:su.cL*(su.Tb-su.Tm), a:su.Tm, b:su.Tb },
+    { k:"lg", e:su.Lb,               a:su.Tb, b:su.Tb },
+    { k:"g",  e:su.cG*(su.Tmax-su.Tb), a:su.Tb, b:su.Tmax }];
 }
-/* Never skip a latent band in one tick — land on the next edge instead. */
-function advanceEnergy(E, dE, lo, hi, edges){
-  if(!dE) return clamp(E, lo, hi);
-  const next = E + dE;
-  if(dE > 0){
-    for(let i=0;i<edges.length;i++){
-      const e = edges[i];
-      if(E < e && next >= e) return clamp(e, lo, hi);
-    }
-  } else {
-    for(let i=edges.length-1;i>=0;i--){
-      const e = edges[i];
-      if(E > e && next <= e) return clamp(e, lo, hi);
-    }
+const eMax = su => segments(su).reduce((n,s) => n+s.e, 0);
+const eStart = (su,k) => { let n=0; for(const s of segments(su)){ if(s.k===k) return n; n+=s.e; } return n; };
+function thermo(su, E){
+  const segs = segments(su);
+  let e = clamp(E, 0, eMax(su)), i = 0;
+  while(i < segs.length-1 && e >= segs[i].e){ e -= segs[i].e; i++; }
+  const g = segs[i], f = clamp(e/g.e, 0, 1), n = CONFIG.N;
+  const c = { s:0, l:0, g:0 };
+  if(g.k.length === 1) c[g.k] = n;
+  else if(f === 0) c[g.k[0]] = n;
+  else { c[g.k[1]] = clamp(Math.round(f*n), 1, n-1); c[g.k[0]] = n - c[g.k[1]]; }
+  const mix = (c.s?"s":"") + (c.l?"l":"") + (c.g?"g":"");
+  return { T:lerp(g.a, g.b, f), nS:c.s, nL:c.l, nG:c.g, mix };
+}
+const key = () => S.mode === "subl" ? "subl" : "main";
+const sub = () => SUBS[S.mode === "subl" ? "dryice" : S.subId];
+const now = () => thermo(sub(), S.E[key()]);
+function phaseKey(th){
+  const up = S.heat > 0 || S.target !== null && S.dir > 0;
+  const moving = S.heat !== 0 || S.target !== null;
+  const names = { s:"solid", l:"liquid", g:"gas" };
+  if(names[th.mix]) return names[th.mix];
+  if(!moving) return th.mix;
+  if(th.mix === "sl") return up ? "melting" : "freezing";
+  if(th.mix === "lg") return up ? "boiling" : "condensing";
+  return up ? "subliming" : "depositing";
+}
+function narrKey(){
+  if(S.mode === "evap"){
+    if(S.evap.water <= 0) return "nDried";
+    return helpers() >= 2 ? "nEvapFast" : "nEvap";
   }
-  return clamp(next, lo, hi);
+  const th = now(), ph = phaseKey(th);
+  if(S.mode === "subl") return th.mix === "s" ? "nDry" : th.mix === "g" ? "nDryGas" : S.dir < 0 ? "nDep" : "nSub";
+  if(th.mix === "s" && S.heat === 0 && S.E.main < 8) return "nStart";
+  return { solid:"nSolid", melting:"nMelt", sl:"nSL", liquid:"nLiq", boiling:"nBoil", lg:"nLG", gas:"nGas", freezing:"nFreeze", condensing:"nCond" }[ph];
 }
-function thermo(sub, E, heating){
-  const b = bands(sub);
-  E = clamp(E, 0, b.eMax);
-  let T, phase, s=0, l=0, g=0;
-  if(E < b.eM0){
-    T = sub.T0 + E/sub.cS; phase="solid"; s=1;
-  } else if(E < b.eM1){
-    T = sub.Tm; /* PINNED — T cannot creep while solid+liquid coexist */
-    const f = (E - b.eM0) / sub.Lm;
-    s=1-f; l=f;
-    phase = f<=0 ? "solid" : (heating ? "melting" : "freezing");
-  } else if(E < b.eB0){
-    T = sub.Tm + (E - b.eM1)/sub.cL; phase="liquid"; l=1;
-  } else if(E < b.eB1){
-    T = sub.Tb; /* PINNED — T cannot creep while liquid+gas coexist */
-    const f = (E - b.eB0) / sub.Lb;
-    l=1-f; g=f;
-    phase = f<=0 ? "liquid" : (heating ? "boiling" : "condensing");
-  } else {
-    T = sub.Tb + (E - b.eB1)/sub.cG; phase="gas"; g=1;
-  }
-  /* Hard invariant: mixed particles ⇒ T is exactly Tm or Tb. */
-  if(s>0 && l>0) T = sub.Tm;
-  if(l>0 && g>0) T = sub.Tb;
-  return { T, phase, s, l, g, E, b };
-}
-function sublThermo(E, heating){
-  const e0 = SUBL.cS * (SUBL.Ts - SUBL.T0);
-  const e1 = e0 + SUBL.Ls;
-  const eMax = e1 + SUBL.cG * (SUBL.Tmax - SUBL.Ts);
-  E = clamp(E, 0, eMax);
-  let T, phase, s=0, g=0;
-  if(E < e0){ T = SUBL.T0 + E/SUBL.cS; phase="solid"; s=1; }
-  else if(E < e1){
-    T = SUBL.Ts; /* PINNED — no liquid plateau at all */
-    const f=(E-e0)/SUBL.Ls; s=1-f; g=f;
-    phase = f<=0 ? "solid" : "subliming";
-  } else { T = SUBL.Ts + (E-e1)/SUBL.cG; phase="gas"; g=1; }
-  if(s>0 && g>0) T = SUBL.Ts;
-  return { T, phase, s, l:0, g, E, e0, e1, eMax };
-}
-/* Particle counts from the energy mix. Inside a latent band, at least one
-   of each coexisting state is on stage — so mixed view lasts the whole flat. */
-function countsOf(th){
-  const n = CONFIG.N;
-  if(th.s>0 && th.l>0 && !(th.g>0)){
-    const nS = clamp(Math.round(th.s*n), 1, n-1);
-    return { nS, nL:n-nS, nG:0 };
-  }
-  if(th.l>0 && th.g>0 && !(th.s>0)){
-    const nL = clamp(Math.round(th.l*n), 1, n-1);
-    return { nS:0, nL, nG:n-nL };
-  }
-  if(th.s>0 && th.g>0 && !(th.l>0)){
-    const nS = clamp(Math.round(th.s*n), 1, n-1);
-    return { nS, nL:0, nG:n-nS };
-  }
-  if(th.g >= 0.999) return { nS:0, nL:0, nG:n };
-  if(th.l >= 0.999) return { nS:0, nL:n, nG:0 };
-  return { nS:n, nL:0, nG:0 };
-}
-function phaseFromCounts(c, heating){
-  if(c.nS && c.nL) return heating ? "melting" : "freezing";
-  if(c.nL && c.nG) return heating ? "boiling" : "condensing";
-  if(c.nS && c.nG) return "subliming";
-  if(c.nG) return "gas";
-  if(c.nL) return "liquid";
-  return "solid";
-}
-function isMixed(c){ return (c.nS&&c.nL) || (c.nL&&c.nG) || (c.nS&&c.nG); }
-function sub(){ return SUBS[S.subId]; }
-function nowTh(){ return thermo(sub(), S.E, S.heat>=S.cool); }
+const helpers = () => S.evap.warm + S.evap.wide + S.evap.fan;
+const dryRate = () => (S.evap.warm?0.8:0.3) * (S.evap.wide?1.4:0.75) * (S.evap.fan?1.5:0.5);
 
-function stepMain(dt){
-  if(S.scrub) return;
-  const su=sub();
-  const b=bands(su);
-  const net = (S.heat*CONFIG.HEAT_RATE - S.cool*CONFIG.COOL_RATE) * su.heatScale;
-  const prev = thermo(su, S.E, net>=0);
-  S.E = advanceEnergy(S.E, net*dt, 0, b.eMax, [0, b.eM0, b.eM1, b.eB0, b.eB1, b.eMax]);
-  const th = thermo(su, S.E, net>=0);
-  const c = countsOf(th);
-  if(c.nS && c.nL) S.meltStarted=true;
-  if(S.meltStarted && c.nL && !c.nS && !c.nG) S.meltDone=true;
-  if(c.nL && c.nG) S.boilStarted=true;
-  if(S.boilStarted && c.nG && !c.nL && !c.nS) S.boilDone=true;
-  if(c.nG && !c.nS && !c.nL) S.wasGas=true;
-  if(S.wasGas && c.nS && !c.nL && !c.nG) S.backSolid=true;
-  if(prev.phase !== th.phase) sampleNow();
-  moveParticles(dt, th);
+function role(i, th){ return i < th.nS ? "s" : i < th.nS+th.nL ? "l" : "g"; }
+const lidZoom = th => lerp(170, 48, th.nG/CONFIG.N);
+const lidJar  = th => lerp(188, 52, th.nG/CONFIG.N);
+const surfaceY = th => ZOOM.floor - 14 - 78*th.nL/CONFIG.N - 40*th.nS/CONFIG.N;
+function site(i){
+  const rows = Math.floor(i/COLS);
+  return { x:(ZOOM.x0+ZOOM.x1)/2 - (COLS-1)*GAP/2 + (i%COLS)*GAP, y:ZOOM.floor - R - rows*GAP };
 }
-function moveParticles(dt, th){
-  const box=BOX;
-  const c=countsOf(th);
-  const mixed = isMixed(c);
-  /* Every particle glides toward its spot. Mixed: slow slide. Pure state: a quick
-     glide (~0.15 s) so leftover lattice cannot linger after T unpins. */
-  const k = 1 - Math.exp(-(mixed ? 8 : 20) * dt);
-  const cols=8;
-  const amp = 1.2 + 3.5*clamp((th.T - (S.view==="subl"?SUBL.T0:sub().T0))/80, 0, 1);
-  const jig = REDUCED ? 0 : 1;
-  S.pts.forEach((p, idx)=>{
-    let role="gas";
-    if(idx < c.nS) role="solid";
-    else if(idx < c.nS+c.nL) role="liquid";
-    if(role==="solid"){
-      const col=idx%cols, r=(idx/cols)|0;
-      const tx=LAT_X+col*28, ty=box.y+box.h-40-r*22;
-      const vx = jig*Math.sin(S.tSim*18+idx)*amp;
-      const vy = jig*Math.cos(S.tSim*16+idx*0.7)*amp;
-      p.x += (tx+vx - p.x)*k;
-      p.y += (ty+vy - p.y)*k;
-      p.esc=0;
-    } else if(role==="liquid"){
-      const li = idx-c.nS;
-      const fill = 0.22 + 0.35*(c.nL/CONFIG.N);
-      const tx=LIQ_X+(li%10)*32 + jig*Math.sin(S.tSim*3+li)*8;
-      const ty=box.y+box.h-24 - ((li/10)|0)*18 - jig*Math.cos(S.tSim*4+li)*6;
-      const yMax=box.y+box.h*(1-fill);
-      p.x += (tx-p.x)*k + (mixed? jig*(Math.random()-0.5)*20*dt : 0);
-      p.y += (clamp(ty, yMax, box.y+box.h-12)-p.y)*k;
-      p.esc=0;
-    } else {
-      if(!mixed && dt>=1){
-        p.x=box.x+40+Math.random()*(box.w-80);
-        p.y=box.y+40+Math.random()*(box.h-80);
-        p.vx=(Math.random()-0.5)*40; p.vy=(Math.random()-0.5)*40; p.esc=0;
-        return;
-      }
-      p.vx += (Math.random()-0.5)*120*dt;
-      p.vy += (Math.random()-0.5)*120*dt - 18*dt;
-      p.vx *= Math.pow(0.99, dt*60); p.vy *= Math.pow(0.99, dt*60);
-      p.x += p.vx*dt; p.y += p.vy*dt;
-      if(p.x<box.x+8){ p.x=box.x+8; p.vx=Math.abs(p.vx); }
-      if(p.x>box.x+box.w-8){ p.x=box.x+box.w-8; p.vx=-Math.abs(p.vx); }
-      if(p.y>box.y+box.h-8){ p.y=box.y+box.h-8; p.vy=-Math.abs(p.vy)*0.6; }
-      if(p.y < box.y-10){ p.esc = Math.min(1, p.esc+dt*0.8); p.y -= 30*dt; }
-      if(p.esc>=1 || p.y<-20){
-        p.x=box.x+40+Math.random()*(box.w-80);
-        p.y=box.y+box.h-30; p.vx=(Math.random()-0.5)*40; p.vy=-40; p.esc=0;
-      }
+/* Put every particle straight where its state says (new substance or mode). */
+function seedParticles(){
+  const th = now();
+  seed = 7; P = []; pops = [];
+  for(let i=0;i<CONFIG.N;i++){
+    const r = role(i, th), p = { i, r, vx:0, vy:0, ph:rnd()*6.28 };
+    if(r === "s") Object.assign(p, site(i));
+    else {
+      p.x = lerp(ZOOM.x0+R, ZOOM.x1-R, rnd());
+      p.y = r === "l" ? ZOOM.floor - R - rnd()*70 : lerp(lidZoom(th)+R, ZOOM.floor-R, rnd());
+      const a = rnd()*6.28; p.vx = Math.cos(a)*130; p.vy = Math.sin(a)*130;
     }
-  });
+    P.push(p);
+  }
+}
+function moveParticles(dt){
+  const th = now(), su = sub(), lid = lidZoom(th), surf = surfaceY(th);
+  const warm = clamp((th.T - su.T0)/(su.Tmax - su.T0), 0, 1);
+  const jig = (0.5 + 3.2*Math.sqrt(warm)) * (REDUCED?0.4:1);
+  const slowMo = REDUCED ? 0.35 : 1;
+  for(const p of P){
+    const r = role(p.i, th);
+    if(r !== p.r){
+      const up = "slg".indexOf(r) > "slg".indexOf(p.r);
+      pops.push({ x:p.x, y:p.y, t:0, up });
+      if(r === "g"){ p.vx = (rnd()-0.5)*120; p.vy = -110; }
+      p.r = r;
+    }
+    if(r === "s"){
+      const t = site(p.i), k = 1 - Math.exp(-9*dt);
+      p.bx = (p.bx === undefined ? p.x : p.bx); p.by = (p.by === undefined ? p.y : p.by);
+      p.bx += (t.x - p.bx)*k; p.by += (t.y - p.by)*k;
+      p.x = p.bx + Math.sin(TT*23 + p.ph)*jig; p.y = p.by + Math.cos(TT*19 + p.ph*2)*jig;
+      p.vx = p.vy = 0;
+      continue;
+    }
+    p.bx = p.by = undefined;
+    const h = dt*slowMo;
+    if(r === "l"){
+      const v0 = 28 + 60*warm, damp = Math.exp(-5*h), kick = v0*Math.sqrt(10*h)*1.7;
+      p.vx = p.vx*damp + (rnd()-0.5)*2*kick;
+      p.vy = p.vy*damp + (rnd()-0.5)*2*kick + 620*h;
+    } else {
+      const v = 110 + 90*warm, m = Math.hypot(p.vx,p.vy) || 1, k = 1 + (v/m - 1)*(1 - Math.exp(-4*h));
+      p.vx *= k; p.vy *= k;
+      if(th.nL && p.y > surf) p.vy -= 900*h;
+    }
+    p.x += p.vx*h; p.y += p.vy*h;
+  }
+  /* soft collisions: particles never overlap and never change size */
+  for(let a=0;a<P.length;a++) for(let b=a+1;b<P.length;b++){
+    const p = P[a], q = P[b];
+    if(p.r === "s" && q.r === "s") continue;
+    const dx = q.x-p.x, dy = q.y-p.y, d2 = dx*dx+dy*dy;
+    if(d2 >= 4*R*R || d2 === 0) continue;
+    const d = Math.sqrt(d2), o = (2*R-d)/d, wp = p.r==="s" ? 0 : q.r==="s" ? 1 : 0.5;
+    p.x -= dx*o*wp; p.y -= dy*o*wp; q.x += dx*o*(1-wp); q.y += dy*o*(1-wp);
+    if(p.r === "g" && q.r === "g"){
+      const rel = ((q.vx-p.vx)*dx + (q.vy-p.vy)*dy)/d2;
+      if(rel < 0){ p.vx += rel*dx; p.vy += rel*dy; q.vx -= rel*dx; q.vy -= rel*dy; }
+    }
+  }
+  for(const p of P){
+    if(p.r === "s") continue;
+    const top = p.r === "g" ? lid + 6 + R : lid + R;
+    if(p.x < ZOOM.x0+R){ p.x = ZOOM.x0+R; p.vx = Math.abs(p.vx); }
+    if(p.x > ZOOM.x1-R){ p.x = ZOOM.x1-R; p.vx = -Math.abs(p.vx); }
+    if(p.y > ZOOM.floor-R){ p.y = ZOOM.floor-R; p.vy = p.r==="g" ? -Math.abs(p.vy) : 0; }
+    if(p.y < top){ p.y = top; p.vy = Math.abs(p.vy); }
+  }
+  for(const q of pops) q.t += dt;
+  pops = pops.filter(q => q.t < 0.45);
+}
+/* Change the heat energy and notice what the student has reached. */
+function addEnergy(dE){
+  const k = key(), before = S.E[k];
+  S.E[k] = clamp(before + dE, 0, eMax(sub()));
+  if(S.E[k] !== before) S.dir = Math.sign(dE);
+  const th = now();
+  if(k === "main"){
+    if(th.mix === "g") S.seen.gas = true;
+    if(th.mix === "s" && S.seen.gas) S.seen.back = true;
+  } else if(th.mix === "g") S.seen.subl = true;
 }
 function stepEvap(dt){
-  const e=S.evap;
-  const rate = (0.15+e.heat)*(0.4+e.area)*(0.5+e.fan)*18;
-  e.lost = Math.min(CONFIG.N*0.7, e.lost + rate*dt);
-}
-function stepSubl(dt){
-  if(S.scrub) return;
-  const net = (S.heat*CONFIG.HEAT_RATE - S.cool*CONFIG.COOL_RATE)*SUBL.heatScale;
-  const prev = sublThermo(S.sublE, net>=0);
-  S.sublE = advanceEnergy(S.sublE, net*dt, 0, prev.eMax, [0, prev.e0, prev.e1, prev.eMax]);
-  const th = sublThermo(S.sublE, net>=0);
-  const c = countsOf(th);
-  if(c.nS && c.nG) S.sublStarted=true;
-  if(S.sublStarted && c.nG && !c.nS) S.sublDone=true;
-  if(prev.phase !== th.phase) sampleNow();
-  moveParticles(dt, { T:th.T, s:th.s, l:0, g:th.g });
-}
-/* Fixed small steps, so a long frame or a "Show me" burst gives the same result. */
-const STEP_H = 1/60;
-function step(dt){
-  if(S.scrub) return;
-  const n=Math.max(1, Math.ceil(dt/STEP_H)), h=dt/n;
-  for(let k=0;k<n;k++){
-    S.tSim += h;
-    if(S.view==="main") stepMain(h);
-    else if(S.view==="evap") stepEvap(h);
-    else stepSubl(h);
+  const e = S.evap, d = dishBox();
+  if(e.water > 0){
+    e.water = Math.max(0, e.water - dryRate()*CONFIG.DRY_RATE*dt);
+    if(rnd() < dt*(1 + dryRate()*12)) flyers.push({ x:lerp(d.x0+10, d.x1-10, rnd()), y:d.surf-3, vx:(rnd()-0.5)*30, vy:-30-rnd()*30, t:0 });
   }
+  for(const f of flyers){
+    f.t += dt;
+    if(e.fan) f.vx += 160*dt;
+    f.x += (f.vx + Math.sin(f.t*7+f.y)*14)*dt; f.y += f.vy*dt;
+  }
+  flyers = flyers.filter(f => f.t < 3 && f.x < 545);
+  if(rnd() < dt*9) bubbles.push({ x:lerp(POT.x0+22, POT.x1-22, rnd()), y:lerp(POT.surf+45, POT.floor-10, rnd()), r:3 });
+  for(const b of bubbles){ b.r = Math.min(17, b.r + 16*dt); b.y -= (14 + b.r*4)*dt; }
+  for(const b of bubbles) if(b.y - b.r*0.4 < POT.surf){
+    for(let j=0;j<3;j++) flyers.push({ x:b.x+(j-1)*8, y:POT.surf-4, vx:0, vy:-45-rnd()*30, t:1.4, steam:true });
+    b.dead = true;
+  }
+  bubbles = bubbles.filter(b => !b.dead);
+  flyers.forEach(f => { if(f.steam) f.x = Math.max(f.x, 560); });
 }
-function sampleNow(){
-  if(S.view==="evap") return;
-  if(S.scrub) return;
-  if(S.view==="subl"){
-    const th=sublThermo(S.sublE, S.heat>=S.cool);
-    S.hist.push({ t:S.tSim, T:th.T, E:S.sublE, view:"subl", mixed:isMixed(countsOf(th)) });
-  } else {
-    const th=nowTh();
-    S.hist.push({ t:S.tSim, T:th.T, E:S.E, view:"main", mixed:isMixed(countsOf(th)) });
+/* Everything that moves. */
+function tick(dt){
+  const h = dt * (S.slow ? CONFIG.SLOW : 1);
+  const n = Math.max(1, Math.ceil(h*120)), s = h/n;
+  for(let i=0;i<n;i++){
+    TT += s;
+    if(S.mode === "evap"){ stepEvap(s); continue; }
+    const rate = CONFIG.HEAT_RATE * sub().rate;
+    if(S.target !== null){
+      const d = S.target - S.E[key()], m = Math.min(Math.abs(d), rate*(S.drag?3:1.6)*s);
+      addEnergy(Math.sign(d)*m);
+      if(Math.abs(d) <= m && !S.drag) S.target = null;
+    } else if(S.heat) addEnergy(S.heat*rate*s);
+    moveParticles(s);
   }
-  if(S.hist.length>280) S.hist.shift();
-}
-function liveRead(){
-  if(S.view==="subl"){
-    const th=sublThermo(S.sublE, S.heat>=S.cool);
-    const phase=phaseFromCounts(countsOf(th), S.heat>=S.cool);
-    return { th, phase, narr:T("nSubl") };
-  }
-  if(S.view==="evap"){
-    const dishT=22+S.evap.heat*58;
-    return { th:{ T:dishT, phase:"liquid", s:0, l:1, g:0 }, phase:"liquid", narr:T("nEvap") };
-  }
-  const th=nowTh();
-  const phase=phaseFromCounts(countsOf(th), S.heat>=S.cool);
-  const map={ solid:"nSolid", melting:"nMelt", liquid:"nLiq", boiling:"nBoil", gas:"nGas", freezing:"nFreeze", condensing:"nCond" };
-  return { th, phase, narr:T(map[phase]||"nSolid") };
+  const th = now();
+  S.hold = S.mode==="main" && S.heat===0 && S.target===null && th.mix==="sl" ? S.hold+dt : 0;
+  checkGuide();
 }
 
 /* ======================================================================
    RENDER
    ====================================================================== */
-const stage=el("stage"), ctx=stage.getContext("2d");
-const gcv=el("gCvs"), gctx=gcv.getContext("2d");
-const GW=214, GH=130;
-let K=1, GK=1, C={};
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of ["stage","panel","c-ink","c-muted","c-solid","c-liquid","c-gas","c-hot","c-chip","c-track","c-line","c-axis","c-warn"]) C[k] = cs.getPropertyValue("--"+k).trim();
-}
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
-  else { ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); }
-}
-function chip(text,x,y,color){
-  ctx.save(); ctx.font="700 12.5px Arial"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  const tw=ctx.measureText(text).width;
-  ctx.fillStyle=C["c-chip"]; ctx.strokeStyle=C["c-axis"]; ctx.lineWidth=1;
-  roundRect(x-tw/2-6,y-10,tw+12,20,6); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=color||C["c-ink"]; ctx.fillText(text,x,y); ctx.restore();
-}
-function flameAt(x,y,pow){
-  if(pow<=0.02) return;
-  ctx.fillStyle=C["c-hot"];
-  ctx.beginPath(); ctx.moveTo(x,y-28*pow); ctx.quadraticCurveTo(x+14*pow,y,x,y+8); ctx.quadraticCurveTo(x-14*pow,y,x,y-28*pow); ctx.fill();
-}
-function coolAt(x,y,pow){
-  if(pow<=0.02) return;
-  ctx.fillStyle=C["c-solid"]; ctx.globalAlpha=0.4+0.5*pow;
-  for(let i=0;i<3;i++){
-    ctx.beginPath();
-    ctx.moveTo(x-18+i*18, y+6);
-    ctx.lineTo(x-9+i*18, y-14*pow);
-    ctx.lineTo(x+i*18, y+6);
-    ctx.fill();
-  }
-  ctx.globalAlpha=1;
-}
-function drawBeaker(box, open){
-  ctx.strokeStyle=C["c-ink"]; ctx.lineWidth=4; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(box.x, box.y+(open?20:0)); ctx.lineTo(box.x, box.y+box.h); ctx.lineTo(box.x+box.w, box.y+box.h); ctx.lineTo(box.x+box.w, box.y+(open?20:0)); ctx.stroke();
-  ctx.lineCap="butt";
-}
-function drawDots(th){
-  const c=countsOf(th);
-  S.pts.forEach((p,idx)=>{
-    let role="gas"; if(idx<c.nS) role="solid"; else if(idx<c.nS+c.nL) role="liquid";
-    const col = role==="solid"?C["c-solid"]: role==="liquid"?C["c-liquid"]:C["c-gas"];
-    ctx.globalAlpha = p.esc? (1-p.esc) : 1;
-    ctx.beginPath(); ctx.arc(p.x,p.y, role==="gas"?3.6:5, 0, 7);
-    ctx.fillStyle=col; ctx.fill(); ctx.globalAlpha=1;
-  });
-}
-function drawThermometer(T, Tmin, Tmax, x, y){
-  const h=260, w=16;
-  const u=clamp((T-Tmin)/(Tmax-Tmin || 1), 0, 1);
+const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
+const stage = el("stage"), ctx = stage.getContext("2d");
+let K = 1, C;
+const LIGHT = { bg0:"#f7fbff", bg1:"#dde8f1", bench:"#c3b39b", ink:"#14202a", muted:"#5c6e7c", glass:"#6d8496", card:"#ffffff", cardLine:"#b6c4d0" };
+const DARK  = { bg0:"#0d1420", bg1:"#162131", bench:"#3a332b", ink:"#e8eef6", muted:"#9db0c0", glass:"#90a9bd", card:"#101926", cardLine:"#34465c" };
+const fmtT = t => Math.round(t) + "°C";
+function box(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function dot(x,y,r,col){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle = col; ctx.fill(); }
+function text(s,x,y,o){
+  o = o || {};
   ctx.save();
-  ctx.strokeStyle=C["c-axis"]; ctx.lineWidth=2;
-  ctx.fillStyle=C["panel"];
-  roundRect(x-6, y-8, w+12, h+40, 10); ctx.fill(); ctx.stroke();
-  ctx.fillStyle=C["c-track"];
-  roundRect(x, y, w, h, 8); ctx.fill();
-  const fh=Math.max(10, h*u);
-  ctx.fillStyle = u>0.7 ? C["c-hot"] : u>0.35 ? C["c-gas"] : C["c-solid"];
-  roundRect(x+3, y+h-fh, w-6, fh, 5); ctx.fill();
-  ctx.beginPath(); ctx.arc(x+w/2, y+h+8, 13, 0, 7); ctx.fill();
-  ctx.fillStyle=C["c-ink"]; ctx.font="700 12px ui-monospace,Menlo,Consolas,monospace";
-  ctx.textAlign="center"; ctx.textBaseline="bottom";
-  ctx.fillText(fmtT(T).replace("°C","°"), x+w/2, y-10);
+  ctx.font = (o.bold?"700 ":"") + (o.size||12) + "px " + FONT;
+  ctx.fillStyle = o.col || C.ink; ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
+  ctx.direction = LANG==="ur" && !o.num ? "rtl" : "ltr";
+  ctx.fillText(s,x,y);
   ctx.restore();
 }
-function fmtT(t){
-  if(Math.abs(t)>400) return Math.round(t)+"°C";
-  return (Math.round(t*10)/10).toFixed(1)+"°C";
+function ball(x,y,col,r){
+  dot(x,y,r,col);
+  dot(x - r*0.3, y - r*0.32, r*0.34, "rgba(255,255,255,.65)");
+  ctx.strokeStyle = "rgba(0,0,0,.28)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x,y,r-0.5,0,Math.PI*2); ctx.stroke();
 }
-function drawMain(){
-  drawBeaker(BOX, true);
-  flameAt(BOX.x+BOX.w/2, BOX.y+BOX.h+36, S.heat);
-  coolAt(BOX.x+BOX.w/2, BOX.y+BOX.h+42, S.cool);
-  const th=nowTh();
-  const phase=phaseFromCounts(countsOf(th), S.heat>=S.cool);
-  drawDots(th);
-  drawThermometer(th.T, sub().T0, sub().Tmax, THERM_X, 110);
-  chip(T(S.subId)+"  ·  "+T(phase)+"  ·  "+fmtT(th.T), BOX.x+BOX.w/2, 44);
+/* Burner or ice tray under a vessel, with heat moving in or out. */
+function drawSource(cx, y, heat){
+  box(cx-52, y+30, 104, 9, 4); ctx.fillStyle = "#59636e"; ctx.fill();
+  if(heat > 0){
+    for(let i=-2;i<=2;i++){
+      const x = cx + i*19, h = 22 + 6*Math.sin(TT*13 + i*2.1) - Math.abs(i)*3;
+      for(const [col,k] of [["#ff7a1a",1],["#ffd24a",0.55]]){
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y+30-h*k);
+        ctx.quadraticCurveTo(x+10*k, y+26, x, y+31); ctx.quadraticCurveTo(x-10*k, y+26, x, y+30-h*k); ctx.fill();
+      }
+    }
+  } else if(heat < 0){
+    for(let i=-2;i<=2;i++){
+      box(cx+i*20-9, y+12, 17, 18, 4); ctx.fillStyle = "rgba(150,215,255,.85)"; ctx.fill();
+      ctx.strokeStyle = "#3b8fc4"; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+}
+/* little energy dots: orange going in when heating, blue coming out when cooling */
+function drawFlow(x0, x1, floor, heat){
+  if(!heat || REDUCED) return;
+  for(let i=0;i<9;i++){
+    const u = (TT*0.9 + i*0.371) % 1, x = lerp(x0+14, x1-14, (i*0.618)%1);
+    const y = heat > 0 ? floor + 14 - u*54 : floor - 34 + u*54;
+    ctx.globalAlpha = Math.sin(u*Math.PI);
+    dot(x, y, 3.2, heat > 0 ? "#ff8a1f" : "#3fb6ff");
+  }
+  ctx.globalAlpha = 1;
+}
+const flowDir = () => S.heat || (S.target !== null ? S.dir : 0);
+function vessel(x0,x1,top,floor){
+  ctx.strokeStyle = C.glass; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x0-3, top); ctx.lineTo(x0-3, floor+3); ctx.lineTo(x1+3, floor+3); ctx.lineTo(x1+3, top); ctx.stroke();
+}
+function lidAt(x0,x1,y){
+  box(x0-1, y-6, x1-x0+2, 11, 3); ctx.fillStyle = "#8d9aa8"; ctx.fill();
+  ctx.fillStyle = "#6a7683"; ctx.fillRect((x0+x1)/2-3, y-18, 6, 12); box((x0+x1)/2-16, y-23, 32, 7, 3); ctx.fill();
+}
+/* What the stuff looks like to the eye. */
+function look(th){
+  if(S.mode === "subl") return { solid:"#dfe8f3", edge:"#7890b0", liquid:"#000" };
+  if(S.subId === "water") return { solid:"rgba(190,230,255,.9)", edge:"#5da9dd", liquid:"rgba(64,156,235,.62)" };
+  const su = sub(), glow = clamp((th.T - su.Tm*0.45)/(su.Tm*0.55), 0, 1);
+  const mix = (a,b) => "rgb(" + a.map((v,i) => Math.round(lerp(v,b[i],glow))).join(",") + ")";
+  if(S.subId === "iron") return { solid:mix([112,120,132],[226,92,40]), edge:"#5a3228", liquid:"#ff9a2e" };
+  return { solid:mix([130,134,160],[158,150,176]), edge:"#565a74", liquid:"#b9bfd6" };
+}
+function drawJar(th){
+  const { x0, x1, floor } = JAR, cx = (x0+x1)/2, c = look(th), lid = lidJar(th);
+  const depth = 82*th.nL/CONFIG.N + 18*Math.min(th.nS,th.nL)/CONFIG.N, surf = floor - depth;
+  drawSource(cx, floor-1, flowDir());
+  if(th.nG){ ctx.fillStyle = "rgba(150,170,200," + 0.13*th.nG/CONFIG.N + ")"; ctx.fillRect(x0, lid, x1-x0, floor-lid); }
+  if(th.nL){
+    ctx.fillStyle = c.liquid; ctx.beginPath(); ctx.moveTo(x0, floor);
+    for(let x=x0;x<=x1;x+=6) ctx.lineTo(x, surf + Math.sin(x*0.07 + TT*(th.mix==="lg"?9:3))*(th.mix==="lg"?3.5:1.6));
+    ctx.lineTo(x1, floor); ctx.closePath(); ctx.fill();
+  }
+  const amount = th.nS/CONFIG.N*12;
+  for(let i=0;i<Math.ceil(amount);i++){
+    const s = Math.min(1, amount-i), w = 38*(0.4+0.6*s), x = cx - 80 + (i%4)*40 + 19, y = floor - Math.floor(i/4)*35;
+    box(x-w/2, y-w*0.92, w, w*0.9, 7); ctx.fillStyle = c.solid; ctx.fill(); ctx.strokeStyle = c.edge; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.moveTo(x-w/2+5, y-w*0.45); ctx.lineTo(x-w/2+5, y-w*0.8); ctx.lineTo(x-2, y-w*0.8); ctx.stroke();
+  }
+  if(th.mix === "lg" && depth > 8){
+    for(let i=0;i<14;i++){
+      const u = (TT*(flowDir()>0?0.9:0.15) + i*0.618) % 1, x = x0+12 + ((i*47)%(x1-x0-24));
+      ctx.beginPath(); ctx.arc(x + Math.sin(TT*6+i)*3, floor - 6 - u*(depth-8), 2 + 5*u, 0, Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fill(); ctx.strokeStyle = "rgba(40,90,140,.5)"; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  if(th.mix === "lg" && S.dir < 0) for(let i=0;i<16;i++) dot(i%2 ? x0+4 : x1-4, lid+16 + ((i*29 + TT*12) % Math.max(20, surf-lid-24)), 3, c.liquid);
+  if(th.nG) text(T("invisible"), cx, lid+22, { col:C.muted });
+  vessel(x0, x1, 40, floor); lidAt(x0, x1, lid);
+  drawFlow(x0, x1, floor, flowDir());
+  drawThermometer(th.T);
+}
+function drawThermometer(t){
+  const su = sub(), x = 207, y0 = 66, y1 = 300, u = clamp((t-su.T0)/(su.Tmax-su.T0), 0, 1);
+  box(x-5, y0, 10, y1-y0, 5); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.glass; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "#e2402f"; ctx.fillRect(x-2.5, y1 - 6 - u*(y1-y0-12), 5, u*(y1-y0-12)+8); dot(x, y1+6, 10, "#e2402f");
+}
+function drawZoom(th){
+  const { x0, x1, floor } = ZOOM, lid = lidZoom(th), col = sub().col, flow = flowDir();
+  /* magnifier lines tie the two views together */
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.arc(382, 288, 17, 0, Math.PI*2); ctx.moveTo(382, 271); ctx.lineTo(x0-14, 32); ctx.moveTo(382, 305); ctx.lineTo(x0-14, 322); ctx.stroke(); ctx.setLineDash([]);
+  box(x0-14, 32, x1-x0+28, 306, 16); ctx.fillStyle = "#0c1424"; ctx.fill(); ctx.strokeStyle = C.cardLine; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = flow > 0 ? "#ff8a1f" : flow < 0 ? "#3fb6ff" : "#44546b"; ctx.fillRect(x0, floor, x1-x0, 5);
+  ctx.strokeStyle = "#5d7391"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0-2, 44); ctx.lineTo(x0-2, floor); ctx.moveTo(x1+2, 44); ctx.lineTo(x1+2, floor); ctx.stroke();
+  lidAt(x0, x1, lid);
+  /* bonds: firm between neighbours in the solid, loose and changing in the liquid */
+  ctx.lineWidth = 3;
+  for(let a=0;a<P.length;a++){
+    const p = P[a];
+    for(let b=a+1;b<P.length;b++){
+      const q = P[b];
+      if(p.r === "g" || q.r === "g") continue;
+      const dx = q.x-p.x, dy = q.y-p.y, d2 = dx*dx+dy*dy, solid = p.r==="s" && q.r==="s";
+      if(d2 > (solid ? 26*26 : 21*21) || solid && !(b-a === 1 && b%COLS || b-a === COLS)) continue;
+      ctx.strokeStyle = solid ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.28)";
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+    }
+  }
+  for(const p of P){
+    if(p.r === "g" && !REDUCED){
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x - p.vx*0.08, p.y - p.vy*0.08); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    ball(p.x, p.y, col, R - 0.8);
+  }
+  const t = P[TRACER];
+  ctx.strokeStyle = "#ffc21a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(t.x, t.y, R+1.5, 0, Math.PI*2); ctx.stroke();
+  for(const q of pops){
+    ctx.globalAlpha = 1 - q.t/0.45; ctx.strokeStyle = q.up ? "#ff5d3a" : "#7fd0ff"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.up ? 8 + q.t*34 : 24 - q.t*34, 0, Math.PI*2); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  drawFlow(x0, x1, floor, flow);
+}
+/* temperature against heat added — the same line the model reads from */
+function plotPoints(){
+  const su = sub(), total = eMax(su);
+  const X = e => lerp(PLOT.x0, PLOT.x1, e/total);
+  const Y = t => lerp(PLOT.y1, PLOT.y0, (t-su.T0)/(su.Tmax-su.T0));
+  return { su, total, X, Y };
+}
+function drawCurve(th){
+  const { su, total, X, Y } = plotPoints(), E = S.E[key()], segs = segments(su);
+  box(200, 353, 636, 143, 12); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.cardLine; ctx.lineWidth = 1; ctx.stroke();
+  text(T("curve"), 500, 366, { bold:true });
+  let e = 0;
+  const names = { s:"solid", l:"liquid", g:"gas", sl:"melting", lg:"boiling", sg:"subliming" };
+  for(const g of segs){
+    const a = X(e), b = X(e+g.e), flat = g.k.length > 1;
+    if(flat){
+      ctx.fillStyle = "rgba(247,161,26,.17)"; ctx.fillRect(a, PLOT.y0-6, b-a, PLOT.y1-PLOT.y0+6);
+      ctx.strokeStyle = C.muted; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(PLOT.x0, Y(g.a)); ctx.lineTo(a, Y(g.a)); ctx.stroke(); ctx.setLineDash([]);
+      text(fmtT(g.a), PLOT.x0-15, Y(g.a), { align:"right", num:true, bold:true });
+    }
+    text(T(names[g.k]), (a+b)/2, PLOT.y1+15, { size:11, col:flat ? C.ink : C.muted, bold:flat });
+    e += g.e;
+  }
+  const line = (upTo, col, w) => {
+    let x = 0; ctx.beginPath(); ctx.moveTo(X(0), Y(segs[0].a));
+    for(const g of segs){
+      const f = clamp((upTo-x)/g.e, 0, 1);
+      ctx.lineTo(X(x+g.e*f), Y(lerp(g.a,g.b,f)));
+      x += g.e; if(x >= upTo) break;
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
+  };
+  line(total, C.cardLine, 5);
+  line(E, "#e8641b", 4);
+  const x = X(E), y = Y(th.T), pulse = 11 + (REDUCED ? 0 : Math.sin(TT*4)*2);
+  dot(x, y, pulse, "rgba(232,100,27,.28)"); dot(x, y, 7, "#e8641b"); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.stroke();
+  if(S.mode === "subl") text(T("noLiq"), 680, 440, { col:C.muted, bold:true });
+  text(T("added"), PLOT.x1+12, 366, { size:10, col:C.muted, align:"right" });
+}
+const dishBox = () => {
+  const half = S.evap.wide ? 140 : 70, depth = (S.evap.wide ? 42 : 84) * S.evap.water;
+  return { x0:366-half, x1:366+half, floor:360, surf:360-depth };
+};
+const POT = { x0:600, x1:790, floor:360, surf:212 };
+function waterWith(x0, x1, surf, floor){
+  ctx.fillStyle = "rgba(64,156,235,.25)"; ctx.fillRect(x0, surf, x1-x0, floor-surf);
+  let i = 0;
+  for(let y=floor-8; y>surf+3; y-=14) for(let x=x0+8+(i++%2)*6; x<x1-6; x+=14)
+    ball(x + Math.sin(TT*5 + x + y)*2, y + Math.cos(TT*6 + x*2 + y)*2, SUBS.water.col, 5.5);
 }
 function drawEvap(){
-  /* left: dish evaporation */
-  const d={x:236,y:230,w:lerp(120,240,S.evap.area),h:90};
-  ctx.strokeStyle=C["c-ink"]; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.x,d.y+d.h); ctx.lineTo(d.x+d.w,d.y+d.h); ctx.lineTo(d.x+d.w,d.y); ctx.stroke();
-  const remain = Math.max(8, CONFIG.N*0.5 - S.evap.lost);
-  for(let i=0;i<remain;i++){
-    ctx.beginPath();
-    ctx.arc(d.x+16+(i%12)* (d.w-32)/12, d.y+d.h-14-((i/12)|0)*12, 4.2, 0, 7);
-    ctx.fillStyle=C["c-liquid"]; ctx.fill();
+  const e = S.evap, d = dishBox();
+  text(T("evapT"), 366, 30, { bold:true, size:14 });
+  text(T("boilT"), 695, 30, { bold:true, size:14 });
+  if(e.warm){
+    dot(366, 92, 30 + Math.sin(TT*2)*2, "rgba(255,190,50,.35)"); dot(366, 92, 20, "#ffc02e");
+    ctx.strokeStyle = "#f2a30f"; ctx.lineWidth = 3; ctx.setLineDash([9,9]); ctx.lineDashOffset = -TT*30;
+    for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(366+i*13, 120); ctx.lineTo(366+i*36, d.surf-8); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
-  const escaping = 4 + S.evap.fan*8 + S.evap.heat*6;
-  for(let i=0;i<escaping;i++){
-    const x=d.x+20+((i*37+S.tSim*40)%(d.w-40));
-    const y=d.y-10 - ((S.tSim*30+i*17)%80);
-    ctx.globalAlpha=0.7; ctx.beginPath(); ctx.arc(x,y,3,0,7); ctx.fillStyle=C["c-gas"]; ctx.fill(); ctx.globalAlpha=1;
+  if(e.fan){
+    ctx.save(); ctx.translate(222, 178);
+    ctx.fillStyle = "#59636e"; ctx.fillRect(-4, 0, 8, 52);
+    ctx.rotate(REDUCED ? 0 : TT*14);
+    for(let i=0;i<3;i++){ ctx.rotate(Math.PI*2/3); ctx.beginPath(); ctx.ellipse(13, 0, 13, 6, 0.4, 0, Math.PI*2); ctx.fillStyle = "#7f93a8"; ctx.fill(); }
+    ctx.restore(); dot(222, 178, 5, "#39434e");
+    ctx.strokeStyle = "rgba(90,160,220,.7)"; ctx.lineWidth = 2; ctx.setLineDash([22,18]); ctx.lineDashOffset = -TT*110;
+    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(254, d.surf-62+i*16); ctx.lineTo(500, d.surf-62+i*16); ctx.stroke(); }
+    ctx.setLineDash([]); ctx.lineDashOffset = 0;
   }
-  chip(T("nEvap").split(/[.۔]/)[0], 370, 80, C["c-muted"]);
-  chip(fmtT(22+S.evap.heat*58), d.x+d.w/2, d.y+d.h+22, C["c-muted"]);
-  if(S.evap.fan>0.15){
-    ctx.strokeStyle=C["c-liquid"]; ctx.lineWidth=2;
-    for(let k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(d.x-30, d.y+20+k*16); ctx.quadraticCurveTo(d.x-8, d.y+12+k*16, d.x+10, d.y+20+k*16); ctx.stroke(); }
+  waterWith(d.x0, d.x1, d.surf, d.floor);
+  vessel(d.x0, d.x1, 262, d.floor);
+  waterWith(POT.x0, POT.x1, POT.surf, POT.floor);
+  for(const b of bubbles){
+    dot(b.x, b.y, b.r, "#e9f6ff"); ctx.strokeStyle = "#2c7fc0"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke();
+    if(b.r > 9) for(let j=0;j<3;j++){ const a = TT*5 + j*2.1; dot(b.x + Math.cos(a)*b.r*0.55, b.y + Math.sin(a)*b.r*0.55, 3, SUBS.water.col); }
   }
-  /* right: boiling */
-  const b={x:520,y:150,w:230,h:240};
-  drawBeaker(b, true);
-  flameAt(b.x+b.w/2, b.y+b.h+36, 1);
-  for(let i=0;i<36;i++){
-    ctx.beginPath();
-    ctx.arc(b.x+24+(i%8)*26 + Math.sin(S.tSim*8+i)*6, b.y+b.h-20-((i/8)|0)*22 - Math.abs(Math.sin(S.tSim*6+i))*10, 5, 0, 7);
-    ctx.fillStyle= i%5===0 ? C["c-gas"] : C["c-liquid"]; ctx.fill();
-  }
-  for(let i=0;i<10;i++){
-    ctx.beginPath(); ctx.arc(b.x+40+(i*23)%170, b.y+40-((S.tSim*50+i*40)%120), 3.4, 0, 7);
-    ctx.fillStyle=C["c-gas"]; ctx.fill();
-  }
-  chip(T("boiling")+" 100°C", b.x+b.w/2, 80, C["c-hot"]);
-}
-function drawSubl(){
-  const th=sublThermo(S.sublE, S.heat>=S.cool);
-  ctx.strokeStyle=C["c-muted"]; ctx.lineWidth=1.5; ctx.setLineDash([5,5]);
-  ctx.strokeRect(BOX.x, BOX.y, BOX.w, BOX.h); ctx.setLineDash([]);
-  flameAt(BOX.x+BOX.w/2, BOX.y+BOX.h+36, S.heat);
-  coolAt(BOX.x+BOX.w/2, BOX.y+BOX.h+42, S.cool);
-  drawDots(th);
-  const phase=phaseFromCounts(countsOf(th), S.heat>=S.cool);
-  chip(T("vSubl")+"  ·  "+T(phase)+"  ·  "+Math.round(th.T)+"°C", BOX.x+BOX.w/2, 44);
-  drawThermometer(th.T, SUBL.T0, SUBL.Tmax, THERM_X, 110);
+  vessel(POT.x0, POT.x1, 150, POT.floor);
+  drawSource(695, POT.floor-1, 1);
+  for(const f of flyers){ ctx.globalAlpha = clamp((3-f.t)/1.2, 0, 1); ball(f.x, f.y, SUBS.water.col, 5.5); }
+  ctx.globalAlpha = 1;
+  text(fmtT(e.warm ? 40 : 22), 366, 382, { num:true, bold:true, size:15 });
+  text(fmtT(100), 695, 416, { num:true, bold:true, size:15 });
+  text(T("notAir"), 695, 440, { bold:true, col:C.muted, size:13 });
+  /* water-left bar */
+  text(T("left") + "  " + iso(Math.round(e.water*100) + "%"), 366, 416, { size:13 });
+  box(266, 430, 200, 12, 6); ctx.fillStyle = C.card; ctx.fill(); ctx.strokeStyle = C.cardLine; ctx.lineWidth = 1; ctx.stroke();
+  if(e.water > 0){ box(266, 430, Math.max(12, 200*e.water), 12, 6); ctx.fillStyle = "#3aa0ff"; ctx.fill(); }
 }
 function draw(){
+  C = document.documentElement.dataset.theme === "dark" ? DARK : LIGHT;
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle=C.stage; ctx.fillRect(0,0,W,H);
-  if(S.view==="main") drawMain();
-  else if(S.view==="evap") drawEvap();
-  else drawSubl();
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, C.bg0); g.addColorStop(1, C.bg1);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = C.bench; ctx.fillRect(0, 500, W, H-500);
+  if(S.mode === "evap"){ drawEvap(); return; }
+  const th = now();
+  text(T("see"), (JAR.x0+JAR.x1)/2, 20, { bold:true, size:13 });
+  text(T("zoom"), (ZOOM.x0+ZOOM.x1)/2, 18, { bold:true, size:13 });
+  drawJar(th); drawZoom(th); drawCurve(th);
 }
-function graphPts(){ return S.hist.filter(p=> S.view==="subl" ? p.view==="subl" : p.view==="main"); }
-const GPAD={ l:40, r:8, t:10, b:12 };
-function drawGraph(){
-  const g=gctx;
-  g.setTransform(GK,0,0,GK,0,0); g.clearRect(0,0,GW,GH);
-  const padL=GPAD.l, padT=GPAD.t, pw=GW-GPAD.l-GPAD.r, ph=GH-GPAD.t-GPAD.b;
-  g.strokeStyle=C["c-axis"]; g.lineWidth=1;
-  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
-  const pts=graphPts();
-  g.fillStyle=C["c-muted"]; g.font="11px ui-monospace,Menlo,Consolas,monospace"; g.textAlign="left"; g.textBaseline="alphabetic";
-  if(pts.length<2){ g.fillText("T", 8, padT+10); return; }
-  const t0=pts[0].t, t1=pts[pts.length-1].t, span=Math.max(0.4, t1-t0);
-  let ymin=pts[0].T, ymax=pts[0].T;
-  pts.forEach(p=>{ ymin=Math.min(ymin,p.T); ymax=Math.max(ymax,p.T); });
-  if(ymax-ymin<8){ ymax+=4; ymin-=4; }
-  const X=t=> padL+(t-t0)/span*pw;
-  const Y=v=> padT+ph-(v-ymin)/(ymax-ymin)*ph;
-  g.setLineDash([4,3]); g.lineWidth=1; g.strokeStyle=C["c-muted"];
-  const marks = S.view==="subl" ? [SUBL.Ts] : [sub().Tm, sub().Tb];
-  marks.forEach(tm=>{
-    if(tm>=ymin && tm<=ymax){ g.beginPath(); g.moveTo(padL, Y(tm)); g.lineTo(padL+pw, Y(tm)); g.stroke(); }
-  });
-  g.setLineDash([]);
-  g.beginPath(); g.strokeStyle=C["c-line"]; g.lineWidth=2.2; g.lineJoin="round";
-  pts.forEach((p,i)=>{ const x=X(p.t), y=Y(p.T); if(i===0) g.moveTo(x,y); else g.lineTo(x,y); });
-  g.stroke();
-  const last=pts[pts.length-1];
-  g.fillStyle=C["c-hot"]; g.beginPath(); g.arc(X(last.t), Y(last.T), 3.5, 0, 7); g.fill();
-  g.fillStyle=C["c-muted"];
-  g.fillText(Math.round(ymax)+"°", 4, padT+9);
-  g.fillText(Math.round(ymin)+"°", 4, padT+ph);
-  if(S.hover){
-    g.strokeStyle=C["c-warn"]; g.setLineDash([3,3]);
-    g.beginPath(); g.moveTo(X(S.hover.t), padT); g.lineTo(X(S.hover.t), padT+ph); g.stroke(); g.setLineDash([]);
-  }
-}
-/* Live readings, graph and task check — run every SAMPLE_DT while playing, and after any change. */
-function readouts(){
-  sampleNow();
-  const { th, phase, narr } = liveRead();
-  el("rT").textContent=fmtT(th.T);
-  if(el("rS").textContent!==T(phase)) el("rS").textContent=T(phase);   // only announce real changes
-  if(el("narr").textContent!==narr) el("narr").textContent=narr;
-  drawGraph();
-  checkGuide();
-}
-function ctlRead(){
-  el("playBtn").innerHTML = S.running
-    ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
+function put(id, v){ if(el(id).textContent !== v) el(id).textContent = v; }
+/* Push state into the DOM; cheap enough to run every frame. */
+function sync(){
+  const evap = S.mode === "evap", th = evap ? null : now();
+  put("hTemp", T(evap ? "dishTemp" : "temp"));
+  put("rT", fmtT(evap ? (S.evap.warm ? 40 : 22) : th.T));
+  put("rS", T(evap ? (S.evap.water > 0 ? "liquid" : "dry") : phaseKey(th)));
+  put("narr", T(narrKey()));
+  el("legRing").hidden = evap;
+  el("subPanel").hidden = S.mode !== "main";
+  document.querySelector(`input[name=mode][value="${S.mode}"]`).checked = true;
+  document.querySelector(`input[name=sub][value="${S.subId}"]`).checked = true;
+  document.querySelectorAll(".m-heat").forEach(b => b.hidden = evap);
+  document.querySelectorAll(".m-evap").forEach(b => b.hidden = !evap);
+  const press = (id,on) => el(id).setAttribute("aria-pressed", on);
+  press("coolBtn", S.heat < 0); press("offBtn", S.heat === 0); press("heatBtn", S.heat > 0);
+  press("warmBtn", S.evap.warm); press("wideBtn", S.evap.wide); press("fanBtn", S.evap.fan); press("slowBtn", S.slow);
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
-function sliderCtl(c){
-  const id = c.id;
-  return `<div class="ctl">
-    <div class="between"><h3 id="h_${id}"></h3><span class="vbox" id="o_${id}"></span></div>
-    <div class="ends arrows"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
-    <div class="row"><button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="−">◀</button>
-      <input type="range" id="s_${id}" class="${c.cls||""}" min="${c.min}" max="${c.max}" step="0.01" aria-labelledby="h_${id}">
-      <button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+">▶</button></div>
-  </div>`;
-}
-const ARROW_STEP = 0.05;
-const CTLS = [
-  { id:"H",  key:"heat",     views:["main","subl"], min:0,    max:1,    cls:"red",  get:()=>S.heat,      set:v=>{ S.heat=v; } },
-  { id:"C",  key:"cool",     views:["main","subl"], min:0,    max:1,    cls:"cyan", get:()=>S.cool,      set:v=>{ S.cool=v; } },
-  { id:"DH", key:"dishHeat", views:["evap"],        min:0,    max:0.85, cls:"red",  get:()=>S.evap.heat, set:v=>{ S.evap.heat=v; S.evap.tweaked=true; } },
-  { id:"AR", key:"area",     views:["evap"],        min:0.15, max:1,                  get:()=>S.evap.area, set:v=>{ S.evap.area=v; S.evap.tweaked=true; } },
-  { id:"FN", key:"fan",      views:["evap"],        min:0,    max:1,    cls:"cyan", get:()=>S.evap.fan,  set:v=>{ S.evap.fan=v; S.evap.tweaked=true; } },
-];
-function buildControls(){
-  for (const c of CTLS) el("sPanel").insertAdjacentHTML("beforeend", sliderCtl(c));
-  for (const c of CTLS){
-    const s = el("s_"+c.id);
-    s.addEventListener("input", () => { S.scrub=false; S.pinnedScrub=false; c.set(Number(s.value)); sync(); });
-    c.row = s.closest(".ctl");
-  }
-  document.querySelectorAll(".arrowbtn[data-for]").forEach(b => b.addEventListener("click", () => {
-    const c = CTLS.find(x => x.id === b.dataset.for);
-    S.scrub=false; S.pinnedScrub=false;
-    c.set(clamp(+(c.get() + Number(b.dataset.d) * ARROW_STEP).toFixed(2), c.min, c.max)); sync();
-  }));
-}
-function setView(v){ S.view=v; S.scrub=false; S.pinnedScrub=false; S._hold=undefined; S.hover=null; }
-function setSub(id){
-  S.subId=id; S.E=0.01; S.hist=[]; S.tSim=0; S.scrub=false; S.pinnedScrub=false;
-  S.meltStarted=S.meltDone=S.boilStarted=S.boilDone=false; S.wasGas=S.backSolid=false;
-  S.pts=seedParticles(CONFIG.N);
-}
-function setRunning(on){
-  S.running=on;
-  if(on){ S.scrub=false; S.pinnedScrub=false; }
-  ctlRead();
-}
-/* Push state into every control, so Reset and "Show me" never leave a slider lying. */
-function sync(){
-  for (const c of CTLS){
-    el("s_"+c.id).value = c.get();
-    el("o_"+c.id).textContent = Math.round(c.get()*100) + "%";
-    c.row.hidden = !c.views.includes(S.view);
-  }
-  document.querySelector(`input[name=view][value="${S.view}"]`).checked = true;
-  document.querySelector(`input[name=sub][value="${S.subId}"]`).checked = true;
-  el("subPanel").hidden = S.view !== "main";
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  ctlRead(); readouts();
-}
-document.querySelectorAll("input[name=view]").forEach(r => r.addEventListener("change", () => { setView(r.value); sync(); }));
-document.querySelectorAll("input[name=sub]").forEach(r => r.addEventListener("change", () => { setSub(r.value); sync(); }));
-el("playBtn").addEventListener("click", () => setRunning(!S.running));
-el("stepBtn").addEventListener("click", () => { S.scrub=false; S.pinnedScrub=false; step(0.25); readouts(); });
-el("spdN").addEventListener("change", () => { S.slow = false; });
-el("spdS").addEventListener("change", () => { S.slow = true; });
-el("resetBtn").addEventListener("click", () => { S = initial(); sync(); });
+function setHeat(h){ S.heat = h; S.target = null; sync(); }
+function setMode(m){ S.mode = m; S.heat = 0; S.target = null; S.drag = false; if(m !== "evap") seedParticles(); flyers = []; sync(); }
+function setSub(id){ S.subId = id; S.E.main = 0; S.heat = 0; S.target = null; S.seen.gas = S.seen.back = false; seedParticles(); sync(); }
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(r.value)));
+document.querySelectorAll("input[name=sub]").forEach(r => r.addEventListener("change", () => setSub(r.value)));
+el("coolBtn").addEventListener("click", () => setHeat(-1));
+el("offBtn").addEventListener("click", () => setHeat(0));
+el("heatBtn").addEventListener("click", () => setHeat(1));
+for(const k of ["warm","wide","fan"]) el(k+"Btn").addEventListener("click", () => {
+  S.evap[k] = !S.evap[k]; if(S.evap.water <= 0) S.evap.water = 1; sync();
+});
+el("fillBtn").addEventListener("click", () => { S.evap.water = 1; sync(); });
+el("slowBtn").addEventListener("click", () => { S.slow = !S.slow; sync(); });
+el("resetBtn").addEventListener("click", () => { S = initial(); flyers = []; bubbles = []; seedParticles(); sync(); });
 stage.addEventListener("keydown", e => {
-  if (e.key === " "){ e.preventDefault(); setRunning(!S.running); }
+  const h = { ArrowRight:1, ArrowUp:1, ArrowLeft:-1, ArrowDown:-1, " ":0 }[e.key];
+  if(h === undefined || S.mode === "evap") return;
+  e.preventDefault(); setHeat(h);
 });
-
-/* Graph: hover to preview a moment, click to jump there and pause */
-function histAtX(clientX){
-  const r=gcv.getBoundingClientRect();
-  const x=(clientX-r.left)/r.width*GW;
-  const pts=graphPts();
-  if(pts.length<2) return null;
-  const pw=GW-GPAD.l-GPAD.r;
-  const t0=pts[0].t, t1=pts[pts.length-1].t, span=Math.max(0.4,t1-t0);
-  const t = t0 + clamp((x-GPAD.l)/pw,0,1)*span;
-  let best=pts[0], bd=1e9;
-  pts.forEach(p=>{ const d=Math.abs(p.t-t); if(d<bd){ bd=d; best=p; } });
-  return best;
-}
-function jumpTo(p, pin){
-  if(!p) return;
-  if(p.view==="subl") S.sublE=p.E; else S.E=p.E;
-  const th = p.view==="subl" ? sublThermo(S.sublE, S.heat>=S.cool) : nowTh();
-  moveParticles(1, th);
-  if(pin){ S.scrub=true; setRunning(false); }
-}
-gcv.addEventListener("pointermove", e=>{
-  const p=histAtX(e.clientX); S.hover=p;
-  if(p){
-    if(!S._hold) S._hold={ E:S.E, sublE:S.sublE, scrub:S.scrub };
-    S.scrub=true;
-    jumpTo(p, false);
-  }
-  drawGraph();
-});
-gcv.addEventListener("pointerleave", ()=>{
-  S.hover=null;
-  if(S._hold && !S.pinnedScrub){
-    S.E=S._hold.E; S.sublE=S._hold.sublE; S.scrub=S._hold.scrub;
-    jumpTo({ view:S.view==="subl"?"subl":"main", E:S.view==="subl"?S.sublE:S.E }, false);
-  }
-  S._hold=undefined;
-  drawGraph();
-});
-gcv.addEventListener("pointerdown", e=>{
-  const p=histAtX(e.clientX); if(!p) return;
-  S._hold=undefined;
-  S.pinnedScrub=true;
-  jumpTo(p, true);
-  readouts();
-});
+/* drag the dot along the temperature curve */
+function stagePoint(e){ const r = stage.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H }; }
+const onCurve = p => S.mode !== "evap" && p.x > PLOT.x0-20 && p.x < PLOT.x1+20 && p.y > PLOT.y0-14 && p.y < PLOT.y1+20;
+function dragTo(p){ S.target = clamp((p.x-PLOT.x0)/(PLOT.x1-PLOT.x0), 0, 1) * eMax(sub()); S.heat = 0; sync(); }
+stage.addEventListener("pointerdown", e => { const p = stagePoint(e); if(!onCurve(p)) return; S.drag = true; try { stage.setPointerCapture(e.pointerId); } catch {} dragTo(p); });
+stage.addEventListener("pointermove", e => { const p = stagePoint(e); stage.style.cursor = S.drag || onCurve(p) ? "ew-resize" : "default"; if(S.drag) dragTo(p); });
+for(const n of ["pointerup","pointercancel"]) stage.addEventListener(n, () => { S.drag = false; });
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
-function burstUntil(pred, maxSteps){
-  let acc=0;
-  for(let i=0;i<(maxSteps||420);i++){
-    if(pred()) break;
-    step(0.05);
-    acc+=0.05;
-    if(acc>=CONFIG.SAMPLE_DT){ acc=0; sampleNow(); }
-  }
-}
-const TASKS=[
-  { done:()=> S.meltDone, show:()=>{
-      setView("main"); S.subId="water"; S.heat=1; S.cool=0;
-      S.E=0.01; S.hist=[]; S.tSim=0; S.meltStarted=false; S.meltDone=false;
-      burstUntil(()=>S.meltDone, 420);
-    }},
-  { done:()=> S.boilDone, show:()=>{
-      setView("main"); S.subId="water"; S.heat=1; S.cool=0;
-      if(!S.meltDone){ S.E=0.01; S.hist=[]; burstUntil(()=>S.boilDone, 520); }
-      else burstUntil(()=>S.boilDone, 420);
-    }},
-  { done:()=> S.backSolid, show:()=>{
-      setView("main"); S.subId="water"; S.heat=0; S.cool=1;
-      S.E=bands(SUBS.water).eMax; S.wasGas=false; S.backSolid=false;
-      burstUntil(()=>S.backSolid, 520);
-    }},
-  { done:()=> S.view==="evap" && S.evap.tweaked, show:()=>{
-      setView("evap"); S.evap.fan=0.8; S.evap.area=0.9; S.evap.heat=0.5; S.evap.tweaked=true;
-    }},
-  { done:()=> S.sublDone, show:()=>{
-      setView("subl"); S.heat=1; S.cool=0;
-      S.sublE=0.01; S.sublStarted=false; S.sublDone=false; S.hist=S.hist.filter(p=>p.view!=="subl");
-      burstUntil(()=>S.sublDone, 360);
-    }}
+const TASKS = [
+  { done:() => S.hold > CONFIG.HOLD, show:() => {
+      if(S.mode !== "main" || S.subId !== "water"){ S.mode = "main"; S.subId = "water"; }
+      const m = eStart(SUBS.water, "sl"); S.E.main = m - 6; S.heat = 0; seedParticles(); S.target = m + SUBS.water.Lm/2; } },
+  { done:() => S.seen.gas, show:() => { if(S.mode !== "main") setMode("main"); S.heat = 0; S.target = eStart(sub(), "g") + 3; } },
+  { done:() => S.seen.back, show:() => {
+      if(S.mode !== "main") setMode("main");
+      if(now().mix !== "g"){ S.E.main = eStart(sub(), "g") + 3; seedParticles(); }
+      S.seen.gas = true; S.heat = 0; S.target = 0; } },
+  { done:() => S.mode === "evap" && helpers() >= 2 && S.evap.water < 0.5, show:() => {
+      setMode("evap"); Object.assign(S.evap, { warm:true, fan:true, wide:true, water:1 }); } },
+  { done:() => S.seen.subl, show:() => { setMode("subl"); S.E.subl = 0; seedParticles(); S.target = eStart(SUBS.dryice, "g") + 4; } }
 ];
-function checkGuide(){ if(!G.done && G.i<TASKS.length && TASKS[G.i].done()){ G.done=true; renderGuide(); } }
+function checkGuide(){ if(!G.done && G.i < TASKS.length && TASKS[G.i].done()){ G.done = true; renderGuide(); } }
 function renderGuide(){
   const all = G.i >= TASKS.length, n = G.i + 1;
   el("tBadge").className = "badge" + (G.done || all ? " done" : "");
@@ -1020,7 +1001,7 @@ function renderGuide(){
   el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "showMe");
 }
 el("gBtn").addEventListener("click", () => {
-  if (G.done){ G.i++; G.done = false; }
+  if(G.done){ G.i++; G.done = false; S.seen.gas = S.seen.back = S.seen.subl = false; S.hold = 0; }
   else TASKS[G.i].show();
   renderGuide(); sync();
 });
@@ -1061,32 +1042,20 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  const scale = Math.min(innerWidth / 1024, innerHeight / 618);
   el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
   K = scale * Math.min(2, devicePixelRatio || 1);
   stage.width = Math.round(W * K); stage.height = Math.round(H * K);
-  stage.style.width = W + "px"; stage.style.height = H + "px";
-  GK = Math.min(2, devicePixelRatio || 1) * scale;
-  gcv.width = Math.round(GW * GK); gcv.height = Math.round(GH * GK);
-  drawGraph();
 }
 function applyLang(){
   const ur = LANG === "ur";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "narr", "gNote"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("#sim .panel, #nav, #quizDlg, .dock-c").forEach(n => n.dir = ur ? "rtl" : "ltr");
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  for (const c of CTLS){
-    el("h_"+c.id).textContent = T(c.key);
-    el("lo_"+c.id).textContent = Math.round(c.min*100) + "%";
-    el("hi_"+c.id).textContent = Math.round(c.max*100) + "%";
-  }
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
+  el("resetBtn").setAttribute("aria-label", T("reset"));
   stage.setAttribute("aria-label", T("boardDesc"));
-  gcv.setAttribute("aria-label", T("graph") + ". " + T("graphNote"));
-  el("navTitle").title = T("sub");
   document.title = T("title");
   renderGuide(); buildQuiz(); sync(); themeLabel();
 }
@@ -1097,7 +1066,7 @@ const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel(); drawGraph();
+  themeLabel(); draw();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -1113,21 +1082,33 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-let last = 0, acc = 0, syncT = 0;
+let last = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
-function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  const spd = S.slow ? CONFIG.SLOW : 1;
-  if(S.running){
-    if(REDUCED){ acc+=dt; if(acc>0.5){ acc=0; step(0.5*spd); readouts(); } }   // reduced motion: still pictures every half second
-    else { step(dt*spd); syncT+=dt; if(syncT>CONFIG.SAMPLE_DT){ syncT=0; readouts(); } }
-  }
-  draw();
+function frame(now_){
+  const dt = Math.min(1/30, Math.max(0, (now_ - last) / 1000)); last = now_;
+  tick(dt); draw(); sync();
   requestAnimationFrame(frame);
 }
-readTheme(); buildControls(); layout(); applyLang();
+seedParticles(); layout(); applyLang();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
+
+/* self-checks of the core science */
+for(const [id,su] of Object.entries(SUBS)){
+  let e = 0;
+  for(const g of segments(su)){
+    if(g.k.length > 1){
+      const a = thermo(su, e + g.e*0.1), b = thermo(su, e + g.e*0.9);
+      console.assert(a.T === b.T && a.mix === g.k && b.mix === g.k, id+": temperature must stay flat in "+g.k);
+    }
+    e += g.e;
+  }
+  for(let x=0; x<=eMax(su); x+=1){
+    const t = thermo(su, x);
+    console.assert(t.nS+t.nL+t.nG === CONFIG.N, id+": particles are never made or lost");
+    console.assert(id !== "dryice" || !t.nL, "dry ice must never be liquid");
+  }
+}
 </script>
 </body>
 </html>
