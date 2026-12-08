@@ -1110,7 +1110,7 @@ addEventListener("keydown", e=>{
    ====================================================================== */
 const TASKS = [
   { k:"t1", go:()=>setScene("flame"), show:()=>{ setScene("flame"); startFlame(); }, done:()=>S.watched },
-  { k:"t2", go:()=>setScene("flame"), show:()=>{ setScene("flame"); S.ran=true; S.t=R.arm+C.ARM_PULL_MS; }, done:()=>S.found },
+  { k:"t2", go:()=>setScene("flame"), show:()=>{ setScene("flame"); S.ran=true; S.t=R.arm+C.ARM_PULL_MS; S.found=true; }, done:()=>S.found },
   { k:"t3", go:()=>setScene("light"), show:()=>{ if(!isLight()) setScene("light"); if(S.react!=="wait"&&S.react!=="go") action(); }, done:()=>S.times.length>=C.REACTION_TASK_N },
   { k:"t4", go:()=>setMode("build"), show:()=>{ if(S.mode!=="build") setMode("build"); const id=ARC.find(a=>!S.placed[a]); if(id) place(id,id); }, done:()=>nPlaced()===ARC.length },
   { k:"t5", go:()=>setMode("sort"), show:()=>{ if(S.mode!=="sort") setMode("sort"); if(S.sorted[CARDS[S.card].id]) nextCard(); else sortCard(CARDS[S.card].reflex); }, done:()=>nSorted()>=C.SORT_NEED }
