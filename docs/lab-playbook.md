@@ -78,3 +78,10 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
   and only the net flow outside.
 - Do not put every correct quiz answer in the same position.
 - Fix wrong science you find and report it (example: a mixture shown with a sharp melting point).
+
+### Wave 1 (circuits)
+- Simplify controls and text, but do NOT remove a lab's signature activity (what its title promises, e.g.
+  building in a "construction kit") without saying so first in your report. Prefer keeping it as a mode.
+- A movable "look inside" magnifier lets a task require a real comparison (before vs after the bulb).
+- List particle paths in their direction of travel; no sign logic needed.
+- Dragged things ease to their target, including on release.
