@@ -119,3 +119,7 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 - A task that counts "3 different places" must count settled positions only, or one slider sweep passes it.
 - Draw blur and brightness from sampled rays; effects like a half-covered lens come out right.
 - In Urdu keep slider docks left-to-right and set rtl on the labels only.
+
+### Wave 4 (circulation)
+- Part names as real HTML buttons beside the object give tap, keyboard and Urdu support.
+- Clear "student did this" flags when the next task starts, so earlier exploring cannot complete it.
