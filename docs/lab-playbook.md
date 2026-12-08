@@ -128,3 +128,7 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 - A scrolling "one block = one cycle" strip shows "same time or not" without a graph.
 - In a two-object comparison, require the fair-start button, or a later slider change can pass the task.
 - Word labels at slider ends need auto width and a taller row in Urdu.
+
+### Wave 4 (reflex arc)
+- Make a replay a pure function of time t: a draggable time bar comes free and "A before B" is one assert.
+- Drop targets sit beside the part with a leader line, not on top of it.
