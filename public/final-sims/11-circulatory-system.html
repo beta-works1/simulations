@@ -3,121 +3,107 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Human Circulatory System: Heart, Blood Flow &amp; Double Circulation — PCTB Class 8 Science</title>
+<title>Human Circulatory System: Double Circulation — PCTB Class 8 Science</title>
 <!--
 ==========================================================================
  HUMAN CIRCULATORY SYSTEM  ·  Sim 11
  PCTB / SNC Class 8 General Science — Transport in Humans
 
- Layout follows the "lab bench" style of the Pendulum Lab (Sim 13): a fixed
- 1024×618 bench scaled to the window, the diagram in the middle of the stage,
- floating control panels, and a black task bar along the bottom.
+ Three views on one fixed 1024×618 sim:
+   The journey   lungs on top, heart in the middle, body below. Follow a drop,
+                 tap a vessel, make the body run.
+   Inside heart  chambers and valves, beat by hand or automatically.
+   In the blood  a magnified vessel with four problems for the blood to solve.
 
  LEARNING OBJECTIVES
    1. Four chambers: atria receive, ventricles pump, as a two-step beat.
-   2. Double circulation: pulmonary loop (right heart → lungs → left heart)
-      and systemic loop (left heart → body → right heart) every cycle.
-   3. The septum keeps the two sides separate — oxygen-rich and oxygen-poor
-      blood never mix in a healthy heart.
-   4. Valves are one-way gates timed with pressure. A leak lets blood reverse.
-   5. Arteries = away from the heart, veins = toward it — NOT an oxygen rule.
-      Pulmonary artery is low-O2; pulmonary vein is high-O2.
-   6. Exercise raises BPM so more oxygen reaches muscle per minute.
-   7. Plasma, red cells, white cells, platelets — four jobs.
+   2. Double circulation: every trip passes through the heart twice.
+   3. The septum keeps oxygen-rich and oxygen-poor blood apart.
+   4. Valves are one-way gates. A leaky valve lets blood slip backward.
+   5. Arteries carry blood away from the heart, veins toward it. Not an oxygen rule.
+   6. Exercise raises heart rate, so more blood (and oxygen) arrives each minute.
+   7. Plasma, red cells, white cells, platelets: four jobs.
 
  MISCONCEPTIONS (quiz)
-   - Blood visits the heart only once per circuit.
-   - The two sides mix inside the heart.
-   - Arteries always carry oxygenated blood.
-   - All four chambers squeeze at the same instant.
-   - Veins carry literally blue blood.
+   - Blood passes the heart once per trip.        - The two sides mix.
+   - Arteries always carry oxygen-rich blood.     - All chambers squeeze together.
+   - Vein blood is blue.
 
- TEACHER: CONFIG. REST_BPM / EX_BPM, N_DROPS, LOOP_S, SLOW speed. The send-back
-   bug is a particle crossing the septum (x between HEART.sx0 and HEART.sx1
-   while inside the heart box). Paths are built to go around that wall.
-   Everything works with no internet: save this one file.
-
- Blue = diagram low-oxygen. Real deoxygenated blood is still dark red.
+ TEACHER: CONFIG below. Heart is drawn as seen from the front, so the person's
+ RIGHT side is on YOUR LEFT. Blue only marks low oxygen; real blood is red.
+ The diagram is not to scale, and the heart view is slowed down.
+ Everything works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-text:#14202A; --c-text-2:#46565F; --c-text-3:#71828C; --c-heart:#fff; --c-panel-2:#F2F4F5; --c-border:#8A8A8A;
-  --c-axis:#9AA6AD; --c-shadow:rgba(20,32,42,.16); --c-accent:#1F6FD0; --c-warn:#8C5A05; --c-crit:#A0173F;
-  /* domain colours */
-  --ox:#C62828; --deox:#1F6FD0; --septum:#5C4033; --plasma:#F3E6C4;
-  --skin:#E8C4A8; --lung:#6E9BC4; --liver:#C45C3A; --muscle:#C46A6A;
+  --bg:#fff; --panel:rgb(236,239,243); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
+  /* canvas */
+  --s1:#fdf6f3; --s2:#eef3fb; --ink:#14202A; --ink2:#56646f; --halo:#fff;
+  --ox:#d32f3a; --deox:#2f6fd6; --wall:#e9a49c; --wall-line:#8e3f45; --septum:#7a3540; --flap:#fff4dc;
+  --lung:#f3b7bd; --lung-line:#b8626e; --tissue:#f4cdbb; --tissue-line:#c08068; --plasma:#f8e6b0; --o2:#0a8f9e; --co2:#6b6b73;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
-  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-text:#e8eef4; --c-text-2:#C3CFD5; --c-text-3:#95A4AD; --c-heart:#1b232c; --c-panel-2:#242D33; --c-border:#5F6C74;
-  --c-axis:#5a6878; --c-shadow:rgba(0,0,0,.55); --c-accent:#6FAEF5; --c-warn:#D0A03A; --c-crit:#E0648F;
-  --ox:#E06060; --deox:#4E9BF0; --septum:#C4A484; --plasma:#5A4E38;
-  --skin:#8A6A54; --lung:#4E7AA0; --liver:#D07050; --muscle:#D08080;
+  --panel:#171e29; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --track:#3a4756; --track-border:#8f9eae; --btn:#222c3c; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8; --bg:#0a0f18;
+  --s1:#150f17; --s2:#0b1220; --ink:#eef2f8; --ink2:#a9b6c6; --halo:#0f1522;
+  --ox:#ee5560; --deox:#4f93f5; --wall:#8d4a50; --wall-line:#e2a0a2; --septum:#c98890; --flap:#ffe9bd;
+  --lung:#5d3441; --lung-line:#d48b98; --tissue:#4a2e2a; --tissue-line:#b87d68; --plasma:#4c3f1e; --o2:#6fe6f2; --co2:#b9bac6;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 [hidden]{ display:none !important; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
-/* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
 #stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:156px; }
-.col-r{ right:12px; top:12px; width:168px; }
-.dock-l{ left:12px; bottom:66px; width:156px; }
+.col-l{ left:12px; top:12px; width:176px; }
+.col-r{ right:12px; top:12px; width:176px; }
 .dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
 .dock-r{ right:12px; bottom:66px; }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
-.row{ display:flex; align-items:center; gap:6px; }
-.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:64px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.rd{ margin-top:4px; }
-.hint{ margin:6px 0 0; font-size:11.5px; line-height:1.3; color:var(--text-2); }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.14); }
 .panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+.panel h3{ margin:0 0 2px; font-size:13px; line-height:20px; }
+.row{ display:flex; align-items:center; gap:7px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.big{ font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+.narr{ margin:0; font-size:13px; line-height:1.45; }
+.note{ margin:6px 0 0; font-size:11.5px; line-height:1.35; color:var(--text-2); }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:24px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.pbtn{ width:100%; min-height:28px; padding:4px 8px; margin-top:6px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-size:12.5px; font-weight:700; line-height:1.2; text-align:center; white-space:normal; cursor:pointer; }
-.pbtn[aria-pressed="true"]{ border:2px solid var(--text); }
+.pbtn{ width:100%; min-height:32px; padding:5px 8px; margin-top:6px; border:1px solid var(--btn-border); border-radius:7px; background:var(--btn); color:var(--text); font-size:12.5px; font-weight:700; line-height:1.25; text-align:center; cursor:pointer; }
 .pbtn.primary{ background:#f7a11a; border-color:#a35b00; color:#000; }
-.pbtn:disabled{ opacity:.55; cursor:default; }
-.pbtn + label.chk{ margin-top:6px; }
-.sw{ width:12px; height:12px; border-radius:50%; flex:none; }
+.pbtn[aria-pressed="true"]{ border:2px solid var(--accent); box-shadow:0 0 0 2px rgba(31,79,208,.2); }
+.pbtn.done{ grid-auto-flow:column; justify-content:center; gap:5px; }
+.pbtn.done::after{ content:"✓"; color:#1d8a47; }
+.sw{ width:12px; height:12px; border-radius:50%; flex:none; display:inline-block; }
+.dots{ display:flex; gap:6px; }
+.dots i{ width:15px; height:15px; border-radius:50%; border:2px solid var(--text-2); }
+.dots i.on{ background:#f7a11a; border-color:#a35b00; }
+#heartIcon{ color:var(--ox); font-size:24px; line-height:1; display:inline-block; }
+.step{ border:1px solid var(--field-border); border-radius:6px; background:var(--field); padding:4px 8px; margin-top:4px; font-size:12px; line-height:18px; transition:background .15s; }
+.step.on{ background:#f7a11a; border-color:#a35b00; color:#000; font-weight:700; }
+.bar{ height:9px; border-radius:5px; background:var(--field); border:1px solid var(--field-border); overflow:hidden; margin:2px 0 6px; }
+.bar i{ display:block; height:100%; width:0; }
+.cell{ display:grid; grid-template-columns:30px 1fr; justify-items:start; text-align:start; gap:6px; }
+.cell i{ justify-self:center; display:block; }
+.i-rbc{ width:22px; height:16px; border-radius:50%; background:radial-gradient(ellipse at center,#a01f28 0 25%,var(--ox) 55%); }
+.i-wbc{ width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 40% 45%,#8f7ac8 0 34%,#e9e6f4 38%); border:1px solid #777; }
+.i-plat{ width:14px; height:9px; border-radius:50%; background:#e0a52c; transform:rotate(25deg); }
+.i-plasma{ width:22px; height:18px; border-radius:4px; background:var(--plasma); border:1px solid #a89250; }
 
-/* Cell key (microscope view) */
-.ck{ display:grid; grid-template-columns:30px 1fr; gap:6px; width:100%; margin-top:5px; padding:4px 6px; border:1px solid var(--field-border); border-radius:6px; background:var(--field); cursor:pointer; text-align:start; }
-.ck > span:last-child{ justify-self:start; }
-.ck b{ display:block; font-size:12.5px; line-height:15px; }
-.ck small{ display:block; font-size:11px; line-height:13px; color:var(--text-2); }
-.ck.on{ box-shadow:inset 0 0 0 2px var(--c-accent); }
-.ck-ic{ width:30px; height:20px; display:grid; place-items:center; }
-.ck-plasma i{ display:block; width:22px; height:14px; border-radius:3px; background:var(--plasma); border:1px solid var(--c-border); }
-.ck-rbc i{ display:block; width:22px; height:13px; border-radius:50%; background:var(--ox); }
-.ck-wbc i{ display:block; width:18px; height:18px; border-radius:50%; background:var(--c-heart); border:2px solid var(--c-text-2); box-shadow:inset 5px 3px 0 0 var(--c-text-3); }
-.ck-plat i{ display:block; width:9px; height:6px; border-radius:50%; background:var(--c-warn); transform:rotate(20deg); }
-
-/* Narration caption under the diagram */
-#narr{ left:180px; top:388px; width:664px; margin:0; text-align:center; font-size:14px; line-height:1.4; color:var(--text); }
+/* Vessel names are real buttons sitting beside their tube */
+.vessel{ position:absolute; width:104px; min-height:40px; padding:4px 6px; border:1.5px solid; border-radius:9px; background:var(--halo); font-size:12px; font-weight:700; line-height:1.25; text-align:center; cursor:pointer; }
+.vessel.red{ border-color:var(--ox); } .vessel.blue{ border-color:var(--deox); }
+.vessel[aria-pressed="true"]{ border-width:3px; box-shadow:0 0 0 4px rgba(247,161,26,.45); }
 
 /* Sliders: thin track, upright thumb with a white centre line */
 input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
@@ -135,7 +121,6 @@ input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #
 #stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
 #stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
@@ -160,95 +145,89 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+
+.speed{ display:flex; align-items:center; height:34px; padding:0 14px; border-radius:17px; }
+.speed.panel label.chk{ min-height:20px; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] h3{ line-height:26px; }
+[dir="rtl"] #tTask{ line-height:24px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 </style>
 </head>
 <body>
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: view picker + controls for that view -->
-  <div class="abs col-l">
+  <div class="abs col-l" data-dir>
     <div class="panel" role="radiogroup" id="modeGroup">
       <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
       <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
       <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
     </div>
-    <div class="panel" id="optPanel">
-      <h3 id="optTitle"></h3>
-      <div data-mode="1">
-        <button type="button" class="pbtn" id="bBeat" data-t="startBeat"></button>
-        <label class="chk"><input type="checkbox" id="cTrace"><span data-t="tracing"></span></label>
-      </div>
-      <div data-mode="2">
-        <button type="button" class="pbtn primary" id="bAtria" data-t="atria"></button>
-        <button type="button" class="pbtn primary" id="bVent" data-t="vent"></button>
-        <label class="chk"><input type="checkbox" id="cAuto"><span data-t="auto"></span></label>
-        <label class="chk"><input type="checkbox" id="cLeaky"><span data-t="leaky"></span></label>
-      </div>
-      <div data-mode="3">
-        <div class="between" style="margin-top:4px"><span id="h_ex" data-t="effort"></span><span class="vbox" id="o_ex"></span></div>
-        <div class="ends arrows"><span data-t="rest"></span><span data-t="ex"></span></div>
-        <div class="row">
-          <button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
-          <input type="range" id="s_ex" min="0" max="1" step="0.01" aria-labelledby="h_ex">
-          <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button>
-        </div>
-      </div>
-      <div data-mode="4">
-        <p class="hint" data-t="pickJob" dir="auto"></p>
-        <button type="button" class="pbtn job" data-k="plasma" data-j="jPlasma"></button>
-        <button type="button" class="pbtn job" data-k="rbc" data-j="jRbc"></button>
-        <button type="button" class="pbtn job" data-k="wbc" data-j="jWbc"></button>
-        <button type="button" class="pbtn job" data-k="plat" data-j="jPlat"></button>
-      </div>
+    <div class="panel" data-mode="1">
+      <button type="button" class="pbtn primary" id="bFollow" data-t="follow"></button>
+      <div style="margin-top:10px; font-weight:700" id="h_ex" data-t="effort"></div>
+      <input type="range" id="s_ex" min="0" max="1" step="0.05" aria-labelledby="h_ex" dir="ltr">
+      <div class="between note" style="margin:0" dir="ltr"><span data-t="rest"></span><span data-t="ex"></span></div>
     </div>
-  </div>
-
-  <!-- top right: readings + graph (or the cell key under the microscope) -->
-  <div class="abs col-r">
-    <div class="panel" aria-live="polite">
-      <h3 data-t="readings"></h3>
-      <div class="between rd"><span data-t="where"></span><span class="vbox" id="rA"></span></div>
-      <div class="between rd"><span data-t="oxygen"></span><span class="vbox" id="rB"></span></div>
-      <div class="between rd"><span data-t="bpm"></span><span class="vbox" id="rC"></span></div>
-      <div class="between rd"><span data-t="o2min"></span><span class="vbox" id="rD"></span></div>
+    <div class="panel" data-mode="2">
+      <button type="button" class="pbtn primary" id="bAtria" data-t="atria"></button>
+      <button type="button" class="pbtn primary" id="bVent" data-t="vent"></button>
+      <button type="button" class="pbtn" id="bAuto" data-t="auto"></button>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="cLeaky"><span data-t="leaky"></span></label>
+      <p class="note" data-t="slowed"></p>
     </div>
-    <div class="panel" id="graphPanel">
-      <h3 id="tGraph"></h3>
-      <canvas id="tGraphCvs" width="146" height="110" role="img" aria-label="Oxygen level around one full double circuit" style="width:146px; height:110px; display:block; margin-top:4px; border:1px solid var(--panel-border); border-radius:4px"></canvas>
-      <p class="hint" id="tGraphNote" dir="auto"></p>
+    <div class="panel" data-mode="3">
+      <h3 data-t="problems"></h3>
+      <button type="button" class="pbtn job" data-j="o2" data-t="job_o2"></button>
+      <button type="button" class="pbtn job" data-j="germ" data-t="job_germ"></button>
+      <button type="button" class="pbtn job" data-j="cut" data-t="job_cut"></button>
+      <button type="button" class="pbtn job" data-j="food" data-t="job_food"></button>
     </div>
-    <div class="panel" id="legendCells" hidden>
-      <h3 data-t="keyTitle"></h3>
-      <button type="button" class="ck" data-k="plasma"><span class="ck-ic ck-plasma" aria-hidden="true"><i></i></span><span><b data-t="plasma"></b><small data-t="jPlasma"></small></span></button>
-      <button type="button" class="ck" data-k="rbc"><span class="ck-ic ck-rbc" aria-hidden="true"><i></i></span><span><b data-t="rbc"></b><small data-t="jRbc"></small></span></button>
-      <button type="button" class="ck" data-k="wbc"><span class="ck-ic ck-wbc" aria-hidden="true"><i></i></span><span><b data-t="wbc"></b><small data-t="jWbc"></small></span></button>
-      <button type="button" class="ck" data-k="plat"><span class="ck-ic ck-plat" aria-hidden="true"><i></i></span><span><b data-t="plat"></b><small data-t="jPlat"></small></span></button>
-    </div>
-  </div>
-
-  <!-- bottom left: colour legend -->
-  <div class="panel abs dock-l">
-    <div id="legendOx">
+    <div class="panel" id="legend">
       <div class="row" style="min-height:20px"><i class="sw" style="background:var(--ox)"></i><span data-t="legOx"></span></div>
       <div class="row" style="min-height:20px"><i class="sw" style="background:var(--deox)"></i><span data-t="legDx"></span></div>
+      <p class="note" data-t="blueNote"></p>
     </div>
-    <p class="hint" id="legNote" dir="auto"></p>
   </div>
 
-  <p class="abs" id="narr" aria-live="polite"></p>
-
-  <!-- bottom centre: play/step, speed -->
-  <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+  <div class="abs col-r" data-dir>
+    <div class="panel" data-mode="1">
+      <h3 data-t="visits"></h3>
+      <div class="between"><span class="dots" aria-hidden="true"><i id="v1"></i><i id="v2"></i></span><span class="big" id="rVisits" aria-live="polite" dir="ltr"></span></div>
+      <h3 style="margin-top:8px" data-t="bpm"></h3>
+      <div class="between"><span id="heartIcon" aria-hidden="true">♥</span><span class="big" id="rBpm" dir="ltr"></span></div>
+      <div class="between note"><span data-t="pumped"></span><b id="rFlow" dir="ltr"></b></div>
     </div>
+    <div class="panel" data-mode="2">
+      <h3 data-t="beatTitle"></h3>
+      <div class="step" id="st0" data-t="stepA"></div>
+      <div class="step" id="st1" data-t="stepV"></div>
+      <div class="step" id="st2" data-t="stepR"></div>
+      <h3 style="margin-top:8px" data-t="sent"></h3>
+      <div data-t="toLungs"></div><div class="bar"><i id="barL" style="background:var(--deox)"></i></div>
+      <div data-t="toBody"></div><div class="bar"><i id="barB" style="background:var(--ox)"></i></div>
+    </div>
+    <div class="panel" data-mode="3">
+      <h3 data-t="who"></h3>
+      <button type="button" class="pbtn cell" data-k="rbc"><i class="i-rbc" aria-hidden="true"></i><span data-t="rbc"></span></button>
+      <button type="button" class="pbtn cell" data-k="wbc"><i class="i-wbc" aria-hidden="true"></i><span data-t="wbc"></span></button>
+      <button type="button" class="pbtn cell" data-k="plat"><i class="i-plat" aria-hidden="true"></i><span data-t="plat"></span></button>
+      <button type="button" class="pbtn cell" data-k="plasma"><i class="i-plasma" aria-hidden="true"></i><span data-t="plasma"></span></button>
+    </div>
+    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
+  </div>
+
+  <div id="vessels" data-dir>
+    <button type="button" class="vessel blue" data-v="pa" data-t="v_pa" style="left:232px; top:140px"></button>
+    <button type="button" class="vessel red"  data-v="pv" data-t="v_pv" style="left:690px; top:140px"></button>
+    <button type="button" class="vessel red"  data-v="ao" data-t="v_ao" style="left:732px; top:372px"></button>
+    <button type="button" class="vessel blue" data-v="vc" data-t="v_vc" style="left:192px; top:300px; width:92px"></button>
+  </div>
+
+  <div class="abs row dock-c" style="gap:10px">
+    <button type="button" class="round" id="playBtn"></button>
+    <div class="panel speed" data-dir><label class="chk"><input type="checkbox" id="cSlow"><span data-t="slow"></span></label></div>
   </div>
 
   <button type="button" class="round abs dock-r" id="resetBtn">
@@ -279,1038 +258,844 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 "use strict";
 /* ======================================================================
    CONFIG — teachers may edit these numbers
-   Path points never enter the septum slab (HEART.sx0 … sx1 inside the
-   heart box). Pulmonary return crosses the midline ABOVE the heart.
    ====================================================================== */
 const CONFIG = {
-  N_DROPS: 22,
-  LOOP_S: 14,          // seconds for one double circuit at normal speed
+  N_DROPS: 48,        // blood drops on the journey
+  LOOP_S: 14,         // seconds for one full double circuit at rest
   REST_BPM: 64,
   EX_BPM: 148,
-  STROKE: 1,           // relative O2 units per beat
-  COMP_MATCH: 4,       // matching pairs in Mode 4
-  SLOW: 0.25           // "Slow" speed factor
+  STROKE: 1,          // relative blood per beat
+  SLOW: 0.25,         // "Slow motion" factor
+  PUMP_VIEW: 0.4,     // the heart view beats this much slower so valves can be seen
+  LEAK: 0.3           // share of each left-side push lost through a leaky valve (illustrative)
 };
-
-/* Anatomical RIGHT is on the VIEWER'S LEFT (textbook convention). */
-const HEART = { x:450, y:250, w:200, h:210, sx0:442, sx1:458, top:145, bot:355 };
 
 /* ======================================================================
    STRINGS — every word the student sees
    ====================================================================== */
 const STRINGS = {
   en: {
-    title:"Human Circulatory System: Double Circulation",
-    navTitle:"Circulation", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
-    play:"Play", pause:"Pause", stepBtn:"Step", reset:"Reset", normal:"Normal", slow:"Slow",
-    readings:"Live readings", graph:"Oxygen along one full trip",
-    graph3:"Heart rate and oxygen delivery",
-    graphNote:"The drop is oxygenated at the lungs and emptied at the body. Two peaks = two loops.",
-    graphNote3:"Faster beats, more oxygen per minute. That is why exercise raises BPM.",
-    boardDesc:"Follow the drops. Right heart (your left) is low-oxygen to the lungs. Left heart (your right) is high-oxygen to the body. Nothing crosses the brown septum.",
-    keysHelp:"Keys: in the pump view, A squeezes the atria and V the ventricles. Space plays or pauses.",
+    title:"Human Circulatory System: Double Circulation", navTitle:"Circulation", quiz:"Quiz", lang:"اردو",
+    dark:"Dark mode", light:"Light mode", play:"Play", pause:"Pause", reset:"Reset", slow:"Slow motion",
+    boardDesc:"Blood travels heart, lungs, heart, body, and back. The person's right side of the heart is on your left. Space plays or pauses; in the heart view press A for atria and V for ventricles.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
     tryAgain:"Try again", score:"Score", close:"Close", show:"Show me", task:"Task", nextTask:"Next task", finish:"Finish",
     allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    view:"View",
-    m1:"Follow the blood", m2:"Heart as a pump", m3:"Rest ↔ exercise", m4:"Under the microscope",
-    where:"Where", oxygen:"Oxygen", bpm:"BPM", o2min:"O2 / min",
-    high:"high", low:"low",
-    startBeat:"Start heartbeat", tracing:"Trace one drop",
-    atria:"Squeeze atria", vent:"Squeeze ventricles", auto:"Auto beat", leaky:"Leaky valve",
-    rest:"Resting", ex:"Exercising", effort:"Activity",
-    plasma:"Plasma", rbc:"Red cell", wbc:"White cell", plat:"Platelet",
-    jPlasma:"liquid that carries everything", jRbc:"carries oxygen", jWbc:"fights infection", jPlat:"helps blood clot",
-    pickJob:"Tap a cell, then tap its job.",
-    matchOk:"Matched.",
-    keyTitle:"Key",
-    keyNote:"Same shapes as on the slide. Plasma is the liquid they float in.",
-    legOx:"high oxygen (diagram red)", legDx:"low oxygen (diagram blue)",
-    nPlay:"Press play and watch one colour leave the lungs and the other leave the body. Two flips = two loops.",
-    nRA:"Right atrium — low-oxygen blood arriving from the body.",
-    nRV:"Right ventricle — about to pump this drop to the lungs (pulmonary artery: away from the heart, still low oxygen).",
-    nLung:"Lungs — the drop picks up oxygen. Colour flips. Next stop is the LEFT heart, not the body.",
-    nLA:"Left atrium — high-oxygen blood back from the lungs in a pulmonary VEIN (toward the heart, oxygen-rich).",
-    nLV:"Left ventricle — the strong pump to the body through the aorta.",
-    nBody:"Body tissues — oxygen is delivered. Colour flips back. Now it must return to the RIGHT heart. That is the second loop.",
-    nSept:"The brown wall is the septum. Right and left never share a doorway.",
-    nAtria:"Atria first: they squeeze and fill the ventricles. Valves into the ventricles are open.",
-    nVent:"Ventricles next: they squeeze, outlet valves open, inlet valves slam shut so blood cannot run backward.",
-    nLeak:"A leaky inlet valve: some blood slips back into the atrium. The pump still beats — it just wastes a share of each push.",
-    nWrong:"Ventricles squeezed while still empty. Fill them first — atria, then ventricles.",
-    nEx:"Muscles want more oxygen per minute. The heart’s answer is more beats, not a bigger colour.",
-    nRest:"At rest the pulse is slower and the arteries throb more gently. Veins stay steadier either way.",
-    nCell:"Four components, four jobs. Number of red cells is the crowd; white cells and platelets are scarce on purpose.",
-    labPA:"PA · away · still low O2",
-    labPV:"PV · toward · now high O2",
-    labAo:"aorta · away · high O2",
-    labVC:"vena cava · toward · low O2",
-    dirRule:"Artery = away from the heart. Vein = toward it. Oxygen colour is a separate fact.",
-    labBrain:"brain", labLiver:"liver", labMuscle:"muscle",
-    labFromBody:"from body", labToLungs:"to lungs", labFromLungs:"from lungs", labToBody:"to body",
-    t1:"Run one full double circuit and watch the colour flip at the lungs and at the body.",
-    h1:"Start the heartbeat. You do not press “I’m done” — one complete lap is enough.",
-    p1:"Two flips, two loops. The heart is a stop on both journeys, not a single pass.",
-    t2:"Turn on Trace one drop and follow it from the right atrium all the way home.",
-    h2:"The highlighted drop is the storyteller. Stay with it through lungs AND body.",
-    p2:"Same drop, two visits to the heart. That is double circulation in one sentence.",
-    t3:"In the pump view, squeeze atria first, then ventricles, once.",
-    h3:"Two buttons, that order. The valves will only make sense if filling happens before firing.",
-    p3:"A beat is a pair: fill, then fire. Four chambers, two steps.",
-    t4:"Turn on the leaky valve while the pump is beating and watch blood slip backward.",
-    h4:"No error message — the leak is the lesson. Look for the reverse splash.",
-    p4:"Valves exist to stop that reverse. A leak does not halt the heart; it just wastes force.",
-    t5:"Slide from rest to full exercise. BPM and oxygen-per-minute should rise together.",
-    h5:"Park the slider at the exercising end and watch both meters.",
-    p5:"Faster circulation is how working muscle gets more oxygen without the blood changing its job.",
-    q1:"On one full trip around the body, how many times does a drop of blood pass through the heart?",
-    q1a:"Once — in, then out to the body, finished.",
-    q1b:"Twice — once out to the lungs and back, then once out to the body and back (double circulation).",
-    q1c:"Four times, once per chamber, then it is done.",
-    q1w:"Pulmonary loop, then systemic loop. The heart is a station on both, which is why we call it double circulation.",
+    view:"View", m1:"The blood's journey", m2:"Inside the heart", m3:"What is in blood?",
+    follow:"Follow one drop", effort:"What is the body doing?", rest:"Resting", ex:"Running",
+    visits:"Heart visits in one trip", bpm:"Beats per minute", pumped:"Blood pumped per minute",
+    legOx:"lots of oxygen", legDx:"little oxygen", blueNote:"Blue is only a colour code. Real blood is always red.",
+    v_pa:"Pulmonary artery", v_pv:"Pulmonary vein", v_ao:"Aorta (artery)", v_vc:"Vena cava (vein)",
+    d_pa:"Pulmonary ARTERY: carries blood AWAY from the heart, to the lungs. It is an artery, yet it has LITTLE oxygen.",
+    d_pv:"Pulmonary VEIN: brings blood BACK to the heart from the lungs. It is a vein, yet it is FULL of oxygen.",
+    d_ao:"Aorta: the biggest ARTERY. It carries blood AWAY from the heart to the body, full of oxygen.",
+    d_vc:"Vena cava: a big VEIN. It brings blood BACK to the heart from the body, with little oxygen left.",
+    lungs:"LUNGS", body:"BODY",
+    nStart:"Follow one drop, or tap a blood vessel's name.",
+    nRA:"Right atrium: blood comes back from the body with little oxygen. (The person's right is on your left.)",
+    nRV:"Right ventricle: it pumps this drop to the lungs, not to the body.",
+    nLung:"Lungs: oxygen goes into the blood, carbon dioxide goes out.",
+    nLA:"Left atrium: the drop is back at the heart, now full of oxygen.",
+    nLV:"Left ventricle: the strongest pump. It pushes blood to the whole body.",
+    nBody:"Body: oxygen leaves the blood and goes into the cells.",
+    nHome:"One trip, TWO visits to the heart. That is double circulation.",
+    nEx:"Running muscles need more oxygen. The heart beats faster and harder, so blood goes round sooner.",
+    nRest:"At rest the heart beats slowly. Slide towards Running and watch.",
+    atria:"1. Squeeze atria", vent:"2. Squeeze ventricles", auto:"Beat by itself", leaky:"Leaky valve",
+    slowed:"Slowed down so you can see the valves. You can also tap the heart.",
+    beatTitle:"One heartbeat", stepA:"Atria squeeze", stepV:"Ventricles squeeze", stepR:"Relax and fill",
+    sent:"Pushed out each beat", toLungs:"to the lungs", toBody:"to the body",
+    fromBody:"from body", toLungsC:"to lungs", fromLungs:"from lungs", toBodyC:"to body",
+    nAtria:"The atria squeeze and top up the ventricles below them.",
+    nVent:"The ventricles squeeze. Blood goes out, and the valves behind it snap shut.",
+    nRelax:"The heart relaxes. Blood flows into the atria and down into the ventricles.",
+    nEarly:"Too soon: the ventricles were not topped up. Squeeze the atria first.",
+    nLeak:"The leaky valve cannot close. Some blood slips BACK, so less reaches the body.",
+    nSept:"The thick middle wall, the septum, keeps the two sides apart.",
+    problems:"Pick a problem", who:"Who can solve it?",
+    job_o2:"Cells need oxygen", job_germ:"Germs got in", job_cut:"A vessel is cut", job_food:"Food must travel",
+    rbc:"Red cells", wbc:"White cells", plat:"Platelets", plasma:"Plasma (liquid)",
+    ask_o2:"The body cells below are short of oxygen. Which part of blood carries it?",
+    ask_germ:"Germs are in the blood! Which part fights them?",
+    ask_cut:"The vessel is cut and blood is leaking. Which part helps it clot?",
+    ask_food:"Digested food must reach the cells. Which part dissolves and carries it?",
+    ok_o2:"Red cells carry oxygen and give it to body cells.",
+    ok_germ:"White cells fight germs. Some swallow them whole.",
+    ok_cut:"Platelets stick at the cut and help a clot form, which stops the leak.",
+    ok_food:"Plasma, the liquid part, carries dissolved food, wastes and most carbon dioxide.",
+    no:"That is not its main job. Try another one.",
+    notScale:"not to scale",
+    t1:"Follow one drop all the way round and count its heart visits.",
+    h1:"In “The blood's journey”, press Follow one drop. Watch until it gets home.",
+    p1:"Two visits: one for the lungs loop, one for the body loop.",
+    t2:"Find the ARTERY that carries blood with little oxygen.",
+    h2:"Tap the vessel names. An artery leads away from the heart.",
+    p2:"The pulmonary artery. Artery means “away from the heart”, not “full of oxygen”.",
+    t3:"Work the heart yourself: atria first, then ventricles.",
+    h3:"Open “Inside the heart” and press button 1, then button 2.",
+    p3:"One beat is two squeezes: top up, then push out.",
+    t4:"Break a valve and see where the blood goes.",
+    h4:"Tick Leaky valve, then watch the next ventricle squeeze.",
+    p4:"Valves are one-way doors. A leak lets blood go backward.",
+    t5:"Make the body run and watch the heart.",
+    h5:"In “The blood's journey”, slide all the way to Running.",
+    p5:"More beats each minute bring working muscles more oxygen.",
+    q1:"In one full trip, how many times does a drop of blood pass through the heart?",
+    q1a:"Once", q1b:"Twice", q1c:"Four times",
+    q1w:"Once for the lungs loop and once for the body loop: double circulation.",
     q2:"In a healthy heart, do oxygen-rich and oxygen-poor blood mix?",
-    q2a:"Yes — that is how oxygen is shared inside the heart.",
-    q2b:"No. The septum is a solid wall. Right side stays low-oxygen; left side stays high-oxygen.",
-    q2c:"They mix only in the ventricles.",
-    q2w:"If a drop ever appeared to drift through the middle wall in this sim, that would be a bug. In life it would be a hole in the septum.",
-    q3:"Which statement about arteries and veins is always true?",
-    q3a:"Arteries carry oxygenated blood; veins carry deoxygenated blood.",
-    q3b:"Arteries carry blood away from the heart; veins carry blood toward it. The pulmonary artery is low-oxygen; the pulmonary vein is high-oxygen.",
-    q3c:"Veins are the ones with a pulse.",
-    q3w:"Direction, not oxygen. The lung vessels are the exception that proves the rule.",
+    q2a:"No, the septum keeps them apart", q2b:"Yes, to share the oxygen", q2c:"Only in the ventricles",
+    q2w:"The septum is a solid wall between the right and left sides.",
+    q3:"Which is always true about arteries?",
+    q3a:"They carry oxygen-rich blood", q3b:"They have blue blood", q3c:"They carry blood away from the heart",
+    q3w:"Direction, not oxygen. The pulmonary artery carries oxygen-poor blood.",
     q4:"Do all four chambers squeeze at the same moment?",
-    q4a:"Yes — one clench is one heartbeat.",
-    q4b:"No. The two atria squeeze first and fill the ventricles; then the two ventricles squeeze and send blood out.",
-    q4c:"Only the left side squeezes; the right side is passive.",
-    q4w:"Try the manual pump: atria, then ventricles. Reverse the order and the ventricles fire empty.",
-    q5:"Is the blood in veins actually blue?",
-    q5a:"Yes — that is why veins look blue under the skin.",
-    q5b:"No. Blue is a diagram code for low oxygen. Real deoxygenated blood is still dark red.",
-    q5c:"Only pulmonary veins are blue; the others are red.",
-    q5w:"Skin and light make veins look bluish. The legend in every mode of this sim repeats the same warning."
+    q4a:"Yes, one big squeeze", q4b:"No, atria first, then ventricles", q4c:"Only the left side squeezes",
+    q4w:"The atria top up the ventricles, then the ventricles push blood out.",
+    q5:"What colour is the blood inside your veins?",
+    q5a:"Dark red", q5b:"Blue", q5c:"Colourless until it meets air",
+    q5w:"Blue in diagrams is only a code. Veins look bluish through skin because of how light behaves."
   },
   ur: {
-    title:"انسانی گردشی نظام: دوہری گردش",
-    navTitle:"گردش", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", reset:"ری سیٹ", normal:"عام", slow:"آہستہ",
-    readings:"لائیو ریڈنگز", graph:"ایک پورے سفر پر آکسیجن",
-    graph3:"دل کی رفتار اور آکسیجن کی فراہمی",
-    graphNote:"قطرہ پھیپھڑوں میں آکسیجن بھرتا ہے، جسم میں خالی ہوتا ہے۔ دو چوٹیاں = دو حلقے۔",
-    graphNote3:"زیادہ دھڑکن، منٹ میں زیادہ آکسیجن۔ ورزش BPM اسی لیے بڑھاتی ہے۔",
-    boardDesc:"قطروں کو دیکھیں۔ دایاں دل (آپ کی بائیں) کم آکسیجن پھیپھڑوں کو۔ بایاں دل جسم کو۔ کچھ بھوری دیوار پار نہیں کرتا۔",
-    keysHelp:"کلیدیں: پمپ منظر میں A ایٹریا دباتا ہے اور V وینٹریکل۔ اسپیس چلاتا یا روکتا ہے۔",
+    title:"انسانی گردشی نظام: دوہری گردش", navTitle:"دورانِ خون", quiz:"کوئز", lang:"English",
+    dark:"تاریک موڈ", light:"روشن موڈ", play:"چلائیں", pause:"روکیں", reset:"دوبارہ", slow:"آہستہ حرکت",
+    boardDesc:"خون دل سے پھیپھڑوں، پھر دل، پھر جسم اور واپس جاتا ہے۔ انسان کے دل کا دایاں حصہ آپ کے بائیں طرف ہے۔ اسپیس سے چلائیں یا روکیں؛ دل کے منظر میں A ایٹریا اور V وینٹریکل۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
     tryAgain:"دوبارہ کوشش", score:"اسکور", close:"بند کریں", show:"دکھاؤ", task:"کام", nextTask:"اگلا کام", finish:"مکمل",
     allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    view:"منظر",
-    m1:"خون کے پیچھے", m2:"دل بطور پمپ", m3:"آرام ↔ ورزش", m4:"خردبین کے نیچے",
-    where:"کہاں", oxygen:"آکسیجن", bpm:"BPM", o2min:"O2 / منٹ",
-    high:"زیادہ", low:"کم",
-    startBeat:"دھڑکن شروع", tracing:"ایک قطرہ ٹریس",
-    atria:"ایٹریا دبائیں", vent:"وینٹریکل دبائیں", auto:"خودکار دھڑکن", leaky:"رسنے والا والو",
-    rest:"آرام", ex:"ورزش", effort:"سرگرمی",
-    plasma:"پلازما", rbc:"سرخ خلیہ", wbc:"سفید خلیہ", plat:"پلیٹلیٹ",
-    jPlasma:"مائع جو سب کچھ لے جاتا ہے", jRbc:"آکسیجن لے جاتا ہے", jWbc:"انفیکشن سے لڑتا ہے", jPlat:"خون جم نے میں مدد",
-    pickJob:"خلیہ دبائیں، پھر اس کا کام۔",
-    matchOk:"جوڑ بن گیا۔",
-    keyTitle:"کلید",
-    keyNote:"یہی شکلیں سلائیڈ پر ہیں۔ پلازما وہ مائع ہے جس میں یہ تیرتے ہیں۔",
-    legOx:"زیادہ آکسیجن (خاکہ سرخ)", legDx:"کم آکسیجن (خاکہ نیلا)",
-    nPlay:"چلائیں دبائیں۔ ایک رنگ پھیپھڑوں سے نکلتا ہے، دوسرا جسم سے۔ دو الٹ = دو حلقے۔",
-    nRA:"دایاں ایٹریئم — جسم سے کم آکسیجن خون آ رہا ہے۔",
-    nRV:"دایاں وینٹریکل — اب اس قطرے کو پھیپھڑوں کی طرف دھکے گا (پلمونری شریان: دل سے دور، پھر بھی کم آکسیجن)۔",
-    nLung:"پھیپھڑے — قطرہ آکسیجن بھرتا ہے۔ رنگ بدلتا ہے۔ اگلا پڑاؤ بایاں دل ہے، جسم نہیں۔",
-    nLA:"بایاں ایٹریئم — پھیپھڑوں سے زیادہ آکسیجن، پلمونری سیہرگ میں (دل کی طرف، آکسیجن بھرپور)۔",
-    nLV:"بایاں وینٹریکل — جسم کے لیے مضبوط پمپ، ابهرن کے راستے۔",
-    nBody:"جسم کے ٹشو — آکسیجن دی جا رہی ہے۔ رنگ واپس۔ اب دائیں دل کو لوٹنا ہے۔ یہ دوسرا حلقہ ہے۔",
-    nSept:"بھوری دیوار سیپٹم ہے۔ دائیں اور بائیں کا کوئی مشترکہ دروازہ نہیں۔",
-    nAtria:"پہلے ایٹریا: دب کر وینٹریکل بھرتے ہیں۔ اندر کے والو کھلے ہیں۔",
-    nVent:"پھر وینٹریکل: دبیں، خارجی والو کھلیں، داخلی بند ہوں تاکہ خون الٹا نہ بہے۔",
-    nLeak:"رسنے والا داخلی والو: کچھ خون ایٹریئم میں واپس۔ دل رکتا نہیں — ہر دھکے کا حصہ ضائع ہوتا ہے۔",
-    nWrong:"وینٹریکل خالی ہی دب گئے۔ پہلے بھریں — ایٹریا، پھر وینٹریکل۔",
-    nEx:"پٹھوں کو منٹ میں زیادہ آکسیجن چاہیے۔ دل کا جواب زیادہ دھڑکن ہے، نیا رنگ نہیں۔",
-    nRest:"آرام میں نبض سست، شریانوں کی دھڑکم ہلکی۔ رگیں دونوں حال میں زیادہ پرسکون رہتی ہیں۔",
-    nCell:"چار حصے، چار کام۔ سرخ خلیے بھیڑ ہیں؛ سفید اور پلیٹلیٹ جان بوجھ کر کم ہیں۔",
-    labPA:"پلمونری شریان · دور · کم O2",
-    labPV:"پلمونری سیہرگ · طرف · زیادہ O2",
-    labAo:"ابهرن · دور · زیادہ O2",
-    labVC:"وینا کیوا · طرف · کم O2",
-    dirRule:"شریان = دل سے دور۔ سیہرگ = دل کی طرف۔ آکسیجن کا رنگ الگ حقیقت ہے۔",
-    labBrain:"دماغ", labLiver:"جگر", labMuscle:"پٹھا",
-    labFromBody:"جسم سے", labToLungs:"پھیپھڑوں کو", labFromLungs:"پھیپھڑوں سے", labToBody:"جسم کو",
-    t1:"ایک پورا دوہرا چکر چلائیں اور پھیپھڑوں و جسم پر رنگ بدلتے دیکھیں۔",
-    h1:"دھڑکن شروع کریں۔ 'میں ہو گیا' نہیں — ایک پورا چکر کافی ہے۔",
-    p1:"دو الٹ، دو حلقے۔ دل دونوں سفر کا اسٹاپ ہے، ایک گزر نہیں۔",
-    t2:"ایک قطرہ ٹریس چالو کریں اور دائیں ایٹریئم سے گھر تک دیکھیں۔",
-    h2:"چمکتا قطرہ کہانی کہتا ہے۔ پھیپھڑے اور جسم دونوں کے ساتھ رہیں۔",
-    p2:"وہی قطرہ، دل پر دو حاضری۔ دوہری گردش ایک جملے میں۔",
-    t3:"پمپ منظر میں پہلے ایٹریا، پھر وینٹریکل، ایک بار دبائیں۔",
-    h3:"دو بٹن، یہی ترتیب۔ والو تب سمجھ آتے ہیں جب بھرنا فائرنگ سے پہلے۔",
-    p3:"دھڑکن جوڑا ہے: بھرو، پھر فائر۔ چار خانے، دو قدم۔",
-    t4:"پمپ چلتے رسنے والا والو چالو کریں اور خون الٹا بہتا دیکھیں۔",
-    h4:"کوئی غلطی کا پیغام نہیں — رساو ہی سبق ہے۔ الٹی چھینٹ دیکھو۔",
-    p4:"والو اسی الٹ کو روکنے ہیں۔ رساو دل نہیں روکتا؛ زور ضائع کرتا ہے۔",
-    t5:"آرام سے پوری ورزش تک سلائیڈر۔ BPM اور آکسیجن فی منٹ ساتھ بڑھیں۔",
-    h5:"سلائیڈر ورزش والے سرے پر رکھیں اور دونوں میٹر دیکھیں۔",
-    p5:"تیز گردش کام کرتے پٹھے کو زیادہ آکسیجن دیتی ہے بغیر خون کا کام بدلے.",
-    q1:"جسم کے ایک پورے سفر میں خون کا قطرہ دل سے کتنی بار گزرتا ہے؟",
-    q1a:"ایک بار — اندر، جسم کو باہر، ختم۔",
-    q1b:"دو بار — ایک پھیپھڑوں کو جا کر واپس، پھر جسم کو جا کر واپس (دوہری گردش)۔",
-    q1c:"چار بار، ہر خانے سے ایک، پھر ختم۔",
-    q1w:"پلمونری حلقہ، پھر سیسٹمک۔ دل دونوں کا اسٹیشن ہے — اسیے دوہری گردش کہتے ہیں۔",
-    q2:"صحت مند دل میں زیادہ اور کم آکسیجن والا خون مل جاتا ہے؟",
-    q2a:"ہاں — دل کے اندر آکسیجن بانٹی جاتی ہے۔",
-    q2b:"نہیں۔ سیپٹم ٹھوس دیوار ہے۔ دایاں کم آکسیجن؛ بایاں زیادہ۔",
-    q2c:"صرف وینٹریکل میں ملتے ہیں۔",
-    q2w:"اگر اس سیم میں قطرہ بیچ کی دیوار پار کرتا نظر آئے تو وہ غلطی ہے۔ زندگی میں وہ سیپٹم کا سوراخ ہوتا۔",
-    q3:"شریانوں اور سیہرگوں کے بارے میں کون سی بات ہمیشہ درست ہے؟",
-    q3a:"شریانوں میں ہمیشہ آکسیجن بھرا خون، سیہرگوں میں خالی۔",
-    q3b:"شریان دل سے دور، سیہرگ دل کی طرف۔ پلمونری شریان کم آکسیجن؛ پلمونری سیہرگ زیادہ۔",
-    q3c:"سیہرگیں وہ ہیں جن میں نبض ہوتی ہے۔",
-    q3w:"سمت، آکسیجن نہیں۔ پھیپھڑوں کی نلیاں وہ استثنا ہیں جو قاعدہ ثابت کرتی ہیں۔",
-    q4:"کیا چاروں خانے ایک ہی لمحے دبتے ہیں؟",
-    q4a:"ہاں — ایک سکوڑ ایک دھڑکن ہے۔",
-    q4b:"نہیں۔ پہلے دونوں ایٹریا دب کر وینٹریکل بھرتے ہیں؛ پھر دونوں وینٹریکل دب کر خون باہر بھیجتے ہیں۔",
-    q4c:"صرف بایاں دبتا ہے؛ دایاں خاموش ہے۔",
-    q4w:"دستی پمپ آزمائیں: ایٹریا، پھر وینٹریکل۔ الٹ ترتیب پر وینٹریکل خالی فائر ہوتے ہیں۔",
-    q5:"کیا سیہرگوں کا خون واقعی نیلا ہوتا ہے؟",
-    q5a:"ہاں — اسی لیے جلد کے نیچے نیلی دکھتی ہیں۔",
-    q5b:"نہیں۔ نیلا کم آکسیجن کا خاکہ ہے۔ حقیقی کم آکسیجن خون پھر بھی گہرا سرخ ہے۔",
-    q5c:"صرف پلمونری سیہرگیں نیلی؛ باقی سرخ۔",
-    q5w:"جلد اور روشنی سیہرگوں کو نیلا دکھاتی ہے۔ ہر موڈ کا لیجنڈ یہی خبردار کرتا ہے۔"
+    view:"منظر", m1:"خون کا سفر", m2:"دل کے اندر", m3:"خون میں کیا ہے؟",
+    follow:"ایک قطرے کا پیچھا کریں", effort:"جسم کیا کر رہا ہے؟", rest:"آرام", ex:"دوڑ",
+    visits:"ایک سفر میں دل کے چکر", bpm:"دھڑکن فی منٹ", pumped:"فی منٹ پمپ ہوا خون",
+    legOx:"زیادہ آکسیجن", legDx:"کم آکسیجن", blueNote:"نیلا رنگ صرف نشانی ہے۔ اصل خون ہمیشہ سرخ ہوتا ہے۔",
+    v_pa:"پلمونری شریان", v_pv:"پلمونری ورید", v_ao:"اے اورٹا (شریان)", v_vc:"وینا کیوا (ورید)",
+    d_pa:"پلمونری شریان: خون کو دل سے دور، پھیپھڑوں کی طرف لے جاتی ہے۔ شریان ہے، پھر بھی اس میں آکسیجن کم ہے۔",
+    d_pv:"پلمونری ورید: پھیپھڑوں سے خون واپس دل میں لاتی ہے۔ ورید ہے، پھر بھی آکسیجن سے بھری ہے۔",
+    d_ao:"اے اورٹا: سب سے بڑی شریان۔ آکسیجن والا خون دل سے دور، پورے جسم کو لے جاتی ہے۔",
+    d_vc:"وینا کیوا: بڑی ورید۔ کم آکسیجن والا خون جسم سے واپس دل میں لاتی ہے۔",
+    lungs:"پھیپھڑے", body:"جسم",
+    nStart:"ایک قطرے کا پیچھا کریں، یا کسی نالی کا نام دبائیں۔",
+    nRA:"دایاں ایٹریم: جسم سے کم آکسیجن والا خون واپس آتا ہے۔ (انسان کا دایاں آپ کے بائیں ہے۔)",
+    nRV:"دایاں وینٹریکل: یہ قطرے کو پھیپھڑوں کی طرف دھکیلتا ہے، جسم کی طرف نہیں۔",
+    nLung:"پھیپھڑے: آکسیجن خون میں جاتی ہے، کاربن ڈائی آکسائیڈ باہر نکلتی ہے۔",
+    nLA:"بایاں ایٹریم: قطرہ پھر دل میں ہے، اب آکسیجن سے بھرا ہوا۔",
+    nLV:"بایاں وینٹریکل: سب سے طاقتور پمپ۔ یہ خون کو پورے جسم میں بھیجتا ہے۔",
+    nBody:"جسم: آکسیجن خون سے نکل کر خلیوں میں جاتی ہے۔",
+    nHome:"ایک سفر، دل کے دو چکر۔ یہی دوہری گردش ہے۔",
+    nEx:"دوڑتے پٹھوں کو زیادہ آکسیجن چاہیے۔ دل تیز اور زور سے دھڑکتا ہے، خون جلدی چکر لگاتا ہے۔",
+    nRest:"آرام میں دل آہستہ دھڑکتا ہے۔ سلائیڈر دوڑ کی طرف کریں اور دیکھیں۔",
+    atria:"1۔ ایٹریا دبائیں", vent:"2۔ وینٹریکل دبائیں", auto:"خود دھڑکنے دیں", leaky:"رسنے والا والو",
+    slowed:"والو دیکھنے کے لیے رفتار کم ہے۔ دل پر بھی دبا سکتے ہیں۔",
+    beatTitle:"ایک دھڑکن", stepA:"ایٹریا سکڑتے ہیں", stepV:"وینٹریکل سکڑتے ہیں", stepR:"آرام اور بھرنا",
+    sent:"ہر دھڑکن میں باہر", toLungs:"پھیپھڑوں کو", toBody:"جسم کو",
+    fromBody:"جسم سے", toLungsC:"پھیپھڑوں کو", fromLungs:"پھیپھڑوں سے", toBodyC:"جسم کو",
+    nAtria:"ایٹریا سکڑ کر نیچے والے وینٹریکل پورے بھر دیتے ہیں۔",
+    nVent:"وینٹریکل سکڑتے ہیں۔ خون باہر جاتا ہے اور پیچھے والے والو بند ہو جاتے ہیں۔",
+    nRelax:"دل ڈھیلا پڑتا ہے۔ خون ایٹریا میں اور وہاں سے وینٹریکل میں آتا ہے۔",
+    nEarly:"جلدی ہو گئی: وینٹریکل پورے نہیں بھرے تھے۔ پہلے ایٹریا دبائیں۔",
+    nLeak:"رسنے والا والو بند نہیں ہوتا۔ کچھ خون واپس چلا جاتا ہے، جسم کو کم پہنچتا ہے۔",
+    nSept:"درمیان کی موٹی دیوار، سیپٹم، دونوں حصوں کو الگ رکھتی ہے۔",
+    problems:"ایک مسئلہ چنیں", who:"کون حل کرے گا؟",
+    job_o2:"خلیوں کو آکسیجن چاہیے", job_germ:"جراثیم آ گئے", job_cut:"نالی کٹ گئی", job_food:"خوراک پہنچانی ہے",
+    rbc:"سرخ خلیے", wbc:"سفید خلیے", plat:"پلیٹلیٹس", plasma:"پلازما (مائع)",
+    ask_o2:"نیچے جسم کے خلیوں میں آکسیجن کم ہے۔ خون کا کون سا حصہ اسے لاتا ہے؟",
+    ask_germ:"خون میں جراثیم ہیں! ان سے کون لڑتا ہے؟",
+    ask_cut:"نالی کٹ گئی ہے اور خون بہہ رہا ہے۔ خون جمانے میں کون مدد کرتا ہے؟",
+    ask_food:"ہضم شدہ خوراک خلیوں تک پہنچانی ہے۔ اسے گھول کر کون لے جاتا ہے؟",
+    ok_o2:"سرخ خلیے آکسیجن لے جا کر جسم کے خلیوں کو دیتے ہیں۔",
+    ok_germ:"سفید خلیے جراثیم سے لڑتے ہیں۔ کچھ انہیں نگل جاتے ہیں۔",
+    ok_cut:"پلیٹلیٹس کٹی جگہ پر چپک کر خون جمانے میں مدد دیتی ہیں، رساؤ رک جاتا ہے۔",
+    ok_food:"پلازما، یعنی مائع حصہ، حل شدہ خوراک، فضلہ اور زیادہ تر کاربن ڈائی آکسائیڈ لے جاتا ہے۔",
+    no:"یہ اس کا اصل کام نہیں۔ کوئی اور آزمائیں۔",
+    notScale:"پیمانے کے مطابق نہیں",
+    t1:"ایک قطرے کے ساتھ پورا چکر لگائیں اور دل کے چکر گنیں۔",
+    h1:"“خون کا سفر” میں “ایک قطرے کا پیچھا کریں” دبائیں اور واپسی تک دیکھیں۔",
+    p1:"دو چکر: ایک پھیپھڑوں والے حلقے کا، ایک جسم والے حلقے کا۔",
+    t2:"وہ شریان ڈھونڈیں جس کے خون میں آکسیجن کم ہے۔",
+    h2:"نالیوں کے نام دبائیں۔ شریان دل سے دور لے جاتی ہے۔",
+    p2:"پلمونری شریان۔ شریان کا مطلب “دل سے دور” ہے، “آکسیجن سے بھری” نہیں۔",
+    t3:"دل خود چلائیں: پہلے ایٹریا، پھر وینٹریکل۔",
+    h3:"“دل کے اندر” کھولیں، بٹن 1 پھر بٹن 2 دبائیں۔",
+    p3:"ایک دھڑکن میں دو سکڑاؤ: پہلے بھرنا، پھر باہر دھکیلنا۔",
+    t4:"ایک والو خراب کریں اور دیکھیں خون کہاں جاتا ہے۔",
+    h4:"“رسنے والا والو” چنیں اور وینٹریکل کا اگلا سکڑاؤ دیکھیں۔",
+    p4:"والو ایک طرفہ دروازے ہیں۔ رساؤ سے خون پیچھے جاتا ہے۔",
+    t5:"جسم کو دوڑائیں اور دل کو دیکھیں۔",
+    h5:"“خون کا سفر” میں سلائیڈر پوری طرح دوڑ تک لے جائیں۔",
+    p5:"فی منٹ زیادہ دھڑکنیں کام کرتے پٹھوں تک زیادہ آکسیجن پہنچاتی ہیں۔",
+    q1:"ایک پورے سفر میں خون کا قطرہ دل سے کتنی بار گزرتا ہے؟",
+    q1a:"ایک بار", q1b:"دو بار", q1c:"چار بار",
+    q1w:"ایک بار پھیپھڑوں کے حلقے میں، ایک بار جسم کے حلقے میں: دوہری گردش۔",
+    q2:"صحت مند دل میں کیا زیادہ اور کم آکسیجن والا خون ملتا ہے؟",
+    q2a:"نہیں، سیپٹم انہیں الگ رکھتا ہے", q2b:"ہاں، آکسیجن بانٹنے کے لیے", q2c:"صرف وینٹریکل میں",
+    q2w:"سیپٹم دائیں اور بائیں حصے کے درمیان ٹھوس دیوار ہے۔",
+    q3:"شریانوں کے بارے میں کون سی بات ہمیشہ درست ہے؟",
+    q3a:"ان میں آکسیجن سے بھرا خون ہوتا ہے", q3b:"ان میں نیلا خون ہوتا ہے", q3c:"وہ خون کو دل سے دور لے جاتی ہیں",
+    q3w:"اصول سمت کا ہے، آکسیجن کا نہیں۔ پلمونری شریان میں آکسیجن کم ہوتی ہے۔",
+    q4:"کیا چاروں خانے ایک ہی لمحے سکڑتے ہیں؟",
+    q4a:"ہاں، ایک ہی بڑا سکڑاؤ", q4b:"نہیں، پہلے ایٹریا پھر وینٹریکل", q4c:"صرف بایاں حصہ سکڑتا ہے",
+    q4w:"ایٹریا وینٹریکل بھرتے ہیں، پھر وینٹریکل خون باہر دھکیلتے ہیں۔",
+    q5:"آپ کی وریدوں کے اندر خون کا رنگ کیا ہے؟",
+    q5a:"گہرا سرخ", q5b:"نیلا", q5c:"ہوا لگنے تک بے رنگ",
+    q5w:"خاکوں میں نیلا صرف نشانی ہے۔ جلد کے پار وریدیں روشنی کی وجہ سے نیلی دکھتی ہیں۔"
   }
 };
 let LANG = "en";
-function T(k){ return (STRINGS[LANG]&&STRINGS[LANG][k]) || STRINGS.en[k] || k; }
+function T(k){ return STRINGS[LANG][k] || STRINGS.en[k] || k; }
 function el(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
 function lerp(a,b,t){ return a+(b-a)*t; }
-/* numbers stay left-to-right inside Urdu text */
 const ltr = s => "⁦" + s + "⁩";
+/* seeded scenery: the same picture on every load */
+let seed = 7;
+function rnd(){ seed = (seed*16807) % 2147483647; return seed/2147483647; }
 
 /* ======================================================================
    STATE
    ====================================================================== */
-const MICRO_KEY = { x:708, y:48, w:176, h:188 };
+const JOBS = { o2:"rbc", germ:"wbc", cut:"plat", food:"plasma" };
 function makeCells(){
-  const out = [];
-  for(let i=0;i<28;i++) out.push({ kind:"rbc", x:80+Math.random()*580, y:80+Math.random()*360, vx:18+Math.random()*22, vy:(Math.random()-0.5)*8 });
-  for(let i=0;i<3;i++) out.push({ kind:"wbc", x:100+Math.random()*540, y:100+Math.random()*320, vx:10+Math.random()*10, vy:(Math.random()-0.5)*6 });
-  for(let i=0;i<10;i++) out.push({ kind:"plat", x:90+Math.random()*560, y:90+Math.random()*340, vx:20+Math.random()*24, vy:(Math.random()-0.5)*10 });
-  return out;
+  seed = 7;
+  const mk = (kind,n) => Array.from({length:n}, () => ({ kind, x:200+rnd()*624, y:150+rnd()*220, v:34+rnd()*30, a:rnd()*7 }));
+  return [...mk("rbc",30), ...mk("plat",12), ...mk("wbc",2)];
 }
 function initial(){
-  const drops = [];
-  for(let i=0;i<CONFIG.N_DROPS;i++) drops.push({ s: i/CONFIG.N_DROPS, lung:false, body:false, laps:0 });
   return {
-    mode: 1,
-    running: true,
-    slow: false,
-    drops,
-    trace: false,
-    traceId: 0,
-    beatOn: true,
-    phase: 0,
-    autoPump: true,
-    leaky: false,
-    leakSpawned: false,
-    fill: 0,
-    manual: "waitAtria",
-    backflow: [],
-    ex: 0,
-    pulse: 0,
-    cells: makeCells(),
-    pick: null,
-    matched: {},
-    tSim: 0,
-    seen: { lap:false, flips:false, traced:false, seq:false, leak:false, ex:false },
-    guide: { i:0, done:false }
+    mode:1, running:true, slow:false, flowT:0,
+    drops: Array.from({length:CONFIG.N_DROPS}, (_,i) => i/CONFIG.N_DROPS),
+    follow:-1, travel:0, trips:0, focus:"start", vessel:null,
+    ex:0, exHeld:0, phase:0.5,
+    auto:true, hold:null, holdT:0, primed:false, early:false, leaky:false, leakT:0, back:[], queue:0,
+    job:"o2", solved:{}, jobT:{ o2:0, germ:0, cut:0, food:0 }, wrong:false, cells:makeCells()
   };
 }
 let S = initial();
-const HE = { a:0, v:0 };   // eased squeeze of atria / ventricles, 0…1, for smooth chamber motion
+const GUIDE = { i:0, done:false };
+let SEEN = {};                        // what the student has done; Reset keeps it
+const HE = { a:0, v:0, af:1, vf:0.75, av:1, out:0 };  // eased squeeze, fill and valve openings
+let TT = 0, runPh = 0, breathPh = 0;  // scenery clock keeps going when paused
 
 /* ======================================================================
    MODEL
-   Waypoints: RA → RV → lungs (flip on) → over the roof → LA → LV → body (flip off) → under the floor → RA.
-   No point sits in the septum slab while inside the heart box.
+   One closed path: RA → RV → lungs → LA → LV → body → RA.
+   The person's right heart is drawn on the viewer's left.
    ====================================================================== */
-const RAW = [
-  {x:392, y:198, id:"ra"},
-  {x:392, y:248, id:"avR"},
-  {x:378, y:310, id:"rv"},
-  {x:322, y:288, id:"rvOut"},
-  {x:278, y:152, id:"pa"},
-  {x:210, y:118, id:"pa2"},
-  {x:142, y:150, id:"lung"},
-  {x:146, y:208, id:"lungO2"},
-  {x:228, y:104, id:"pv"},
-  {x:510, y:100, id:"pvTop"},
-  {x:518, y:198, id:"la"},
-  {x:518, y:248, id:"avL"},
-  {x:528, y:314, id:"lv"},
-  {x:582, y:280, id:"lvOut"},
-  {x:618, y:140, id:"aorta"},
-  {x:698, y:96,  id:"arch"},
-  {x:772, y:172, id:"bodyArt"},
-  {x:780, y:318, id:"body"},
-  {x:702, y:420, id:"vein"},
-  {x:450, y:440, id:"ivc"},
-  {x:342, y:378, id:"ivc2"},
-  {x:392, y:198, id:"ra2"}
-];
-const PATH = [];
-(function buildPath(){
-  let dist = [0];
-  for(let i=1;i<RAW.length;i++){
-    const a=RAW[i-1], b=RAW[i];
-    dist.push(dist[i-1] + Math.hypot(b.x-a.x, b.y-a.y));
+const SEPT = { x0:506, x1:518, y0:180, y1:392 };
+const CORNERS = [ [465,225],[465,330],[350,330],[350,88],[674,88],[674,225],[559,225],[559,330],[720,330],[720,455],[300,455],[300,225] ];
+const PTS = [];
+(function build(){
+  const n = CORNERS.length, add = (x,y) => PTS.push({x,y});
+  for(let i=0;i<n;i++){
+    const p = CORNERS[i], a = CORNERS[(i+n-1)%n], b = CORNERS[(i+1)%n];
+    const da = Math.hypot(a[0]-p[0],a[1]-p[1]), db = Math.hypot(b[0]-p[0],b[1]-p[1]), r = Math.min(26, da/2, db/2);
+    const s = [p[0]+(a[0]-p[0])*r/da, p[1]+(a[1]-p[1])*r/da], e = [p[0]+(b[0]-p[0])*r/db, p[1]+(b[1]-p[1])*r/db];
+    for(let k=0;k<=8;k++){ const t=k/8, u=1-t; add(u*u*s[0]+2*u*t*p[0]+t*t*e[0], u*u*s[1]+2*u*t*p[1]+t*t*e[1]); }
   }
-  const total = dist[dist.length-1];
-  for(let i=0;i<RAW.length;i++){
-    PATH.push({ x:RAW[i].x, y:RAW[i].y, id:RAW[i].id, s: dist[i]/total });
-  }
+  PTS.push({ ...PTS[0] });
+  let d = 0;
+  PTS.forEach((q,i) => { if(i) d += Math.hypot(q.x-PTS[i-1].x, q.y-PTS[i-1].y); q.d = d; });
+  PTS.forEach(q => q.s = q.d/d);
 })();
-function sOf(id){ return PATH.find(p=>p.id===id).s; }
-function pt(id){ return RAW.find(p=>p.id===id); }
-const S_LUNG = sOf("lungO2");
-const S_BODY = sOf("body");
-function oxyAt(s){
-  const u = ((s%1)+1)%1;
-  return (u >= S_LUNG && u < S_BODY) ? 1 : 0;
-}
 function atPath(s){
   const u = ((s%1)+1)%1;
-  for(let i=1;i<PATH.length;i++){
-    if(u <= PATH[i].s || i===PATH.length-1){
-      const a=PATH[i-1], b=PATH[i];
-      const span = b.s-a.s || 1e-6;
-      const t = clamp((u-a.s)/span, 0, 1);
-      return { x:lerp(a.x,b.x,t), y:lerp(a.y,b.y,t), id: a.id, s:u };
-    }
-  }
-  return { x:PATH[0].x, y:PATH[0].y, id:"ra", s:0 };
+  let i = 1; while(i < PTS.length-1 && PTS[i].s < u) i++;
+  const a = PTS[i-1], b = PTS[i], t = clamp((u-a.s)/((b.s-a.s)||1e-6), 0, 1);
+  return { x:lerp(a.x,b.x,t), y:lerp(a.y,b.y,t) };
 }
-function placeName(id){
-  if(id==="ra"||id==="ra2"||id==="ivc2") return T("nRA");
-  if(id==="avR"||id==="rv"||id==="rvOut"||id==="pa") return T("nRV");
-  if(id==="pa2"||id==="lung"||id==="lungO2") return T("nLung");
-  if(id==="pv"||id==="pvTop"||id==="la") return T("nLA");
-  if(id==="avL"||id==="lv"||id==="lvOut"||id==="aorta") return T("nLV");
-  return T("nBody");
+/* path position of the point nearest (x,y) */
+function sFine(x,y){ let bs=0, bd=1e9; for(let i=0;i<1500;i++){ const p=atPath(i/1500), d=Math.hypot(p.x-x,p.y-y); if(d<bd){ bd=d; bs=i/1500; } } return bs; }
+const AT = {
+  ra:sFine(465,225), rv:sFine(465,300), heartOutR:sFine(408,330), lung0:sFine(420,88), lung1:sFine(604,88),
+  la:sFine(559,225), lv:sFine(559,300), heartOutL:sFine(616,330), body0:sFine(640,455), body1:sFine(390,455), home:sFine(408,225)
+};
+/* oxygen 0…1 along the path: gained across the lung capillaries, given up across the body's */
+function oxyAt(s){
+  const u = ((s%1)+1)%1;
+  if(u < AT.lung0 || u >= AT.body1) return 0;
+  if(u < AT.lung1) return (u-AT.lung0)/(AT.lung1-AT.lung0);
+  if(u < AT.body0) return 1;
+  return 1 - (u-AT.body0)/(AT.body1-AT.body0);
 }
-function whereWord(id){
-  if(id==="ra"||id==="ra2"||id==="ivc2") return "RA";
-  if(id==="avR"||id==="rv") return "RV";
-  if(id==="pa"||id==="pa2") return "PA";
-  if(id==="lung"||id==="lungO2") return LANG==="en"?"lungs":"پھیپھڑے";
-  if(id==="pv"||id==="pvTop") return "PV";
-  if(id==="la") return "LA";
-  if(id==="avL"||id==="lv") return "LV";
-  if(id==="aorta"||id==="arch"||id==="bodyArt") return LANG==="en"?"aorta":"ابهرن";
-  return LANG==="en"?"body":"جسم";
+const VESSELS = { pa:[AT.heartOutR, AT.lung0], pv:[AT.lung1, sFine(600,225)], ao:[AT.heartOutL, AT.body0], vc:[AT.body1, AT.home] };
+function placeKey(s){
+  const u = ((s%1)+1)%1;
+  if(u >= AT.home || u < (AT.ra+AT.rv)/2) return "nRA";
+  if(u < AT.heartOutR) return "nRV";
+  if(u < AT.lung1) return "nLung";
+  if(u < (AT.la+AT.lv)/2) return "nLA";
+  if(u < AT.heartOutL) return "nLV";
+  return "nBody";
 }
-
 function bpmNow(){ return Math.round(lerp(CONFIG.REST_BPM, CONFIG.EX_BPM, S.ex)); }
-function o2Min(){ return +(bpmNow() * CONFIG.STROKE / CONFIG.REST_BPM).toFixed(2); }
+function flowNow(){ return bpmNow()*CONFIG.STROKE/CONFIG.REST_BPM; }
 
-function crossesSeptum(x,y){
-  return x>HEART.sx0 && x<HEART.sx1 && y>HEART.top && y<HEART.bot;
+/* Which part of the beat: "a" atria squeeze, "v" ventricles squeeze, "r" relax */
+function beatPart(){
+  if(S.mode===2 && !S.auto) return S.hold==="atria" ? "a" : S.hold==="vent" ? "v" : "r";
+  return S.phase < 0.18 ? "a" : S.phase < 0.50 ? "v" : "r";
 }
-function stepDrops(dt){
-  const v = (1/CONFIG.LOOP_S) * lerp(1, 2.2, S.ex);
-  S.drops.forEach((d,i)=>{
-    let remain = v*dt, s = d.s;
-    while(remain > 1e-9){
-      const toEnd = Math.max(1e-9, 1 - s);
-      const take = Math.min(remain, toEnd);
-      const s1 = s + take;
-      if(s < S_LUNG && s1 >= S_LUNG) d.lung = true;
-      if(s < S_BODY && s1 >= S_BODY) d.body = true;
-      remain -= take;
-      if(s1 >= 1 - 1e-9){
-        d.laps++;
-        if(d.lung && d.body) S.seen.flips = true;
-        if(d.laps>=1 && d.lung && d.body) S.seen.lap = true;
-        if(S.trace && i===S.traceId && d.lung && d.body) S.seen.traced = true;
-        d.lung=false; d.body=false;
-        s = 0;
-      } else s = s1;
-    }
-    d.s = s;
-  });
-}
-function stepPump(dt){
-  const bps = bpmNow()/60;
-  if(S.autoPump && S.mode!==4){
-    S.phase = (S.phase + bps*dt) % 1;
-    S.pulse = Math.sin(S.phase * Math.PI*2);
-    const inWin = S.leaky && S.phase>0.18 && S.phase<0.42;
-    if(inWin && !S.leakSpawned){
-      for(let i=0;i<4;i++){
-        S.backflow.push({ x:534+Math.random()*8, y:248, vy:-50-Math.random()*40, vx:(Math.random()-0.5)*24, life:0.55 });
-      }
-      S.leakSpawned = true;
-      if(S.running) S.seen.leak = true;
-    }
-    if(!inWin) S.leakSpawned = false;
-  }
-  S.backflow.forEach(p=>{ p.x += (p.vx||0)*dt; p.y += p.vy*dt; p.life -= dt; });
-  S.backflow = S.backflow.filter(p=> p.life>0);
-}
-function stepCells(dt){
-  S.cells.forEach(c=>{
-    c.x += c.vx*dt;
-    c.y += c.vy*dt;
-    if(c.x>MICRO_KEY.x-16) c.x = 40;
-    if(c.y<50) c.vy = Math.abs(c.vy);
-    if(c.y>450) c.vy = -Math.abs(c.vy);
-  });
-}
+/* One-way valves: atrium→ventricle doors are open unless the ventricles squeeze. */
+function valves(part){ return { av: part==="v" ? 0 : 1, out: part==="v" ? 1 : 0 }; }
+
 function step(dt){
-  S.tSim += dt;
-  if(S.mode===1 || S.mode===3) stepDrops(dt);
-  if(S.mode===2 || S.mode===3) stepPump(dt);
-  if(S.mode===4) stepCells(dt);
+  const part = beatPart();
+  if(S.mode!==2 || S.auto) S.phase = (S.phase + bpmNow()/60*(S.mode===2 ? CONFIG.PUMP_VIEW : 1)*dt) % 1;
+  else if(S.hold){
+    S.holdT -= dt;
+    if(S.holdT <= 0){ S.hold = null; if(S.queue){ S.queue = 0; squeezeVent(); } }
+  }
+  if(S.mode===1){
+    const v = (1/CONFIG.LOOP_S) * lerp(1, 2.2, S.ex) * (part==="v" ? 1.45 : 0.79) * dt;   // blood surges with each beat
+    S.drops = S.drops.map(s => (s+v) % 1);
+    if(S.follow>=0){
+      S.travel += v;
+      if(S.travel >= 1){ S.travel -= 1; S.trips++; SEEN.lap = true; S.focus = "home"; }
+      else if(S.focus==="home" && S.travel > 0.16) S.focus = "drop";
+    }
+    S.exHeld = S.ex >= 0.9 ? S.exHeld + dt : 0;
+    if(S.exHeld > 1.5) SEEN.ex = true;
+  }
+  if(S.mode===2){
+    if(S.leaky && part==="v"){
+      S.leakT += dt;
+      if(S.leakT > 0.25) SEEN.leak = true;
+      if(rnd() < dt*30) S.back.push({ x:550+rnd()*18, y:278, vx:(rnd()-0.5)*20, life:0.9 });
+    } else S.leakT = 0;
+    S.back.forEach(p => { p.x += p.vx*dt; p.y -= 55*dt; p.life -= dt; });
+    S.back = S.back.filter(p => p.life>0);
+  }
+  if(S.mode===3) stepCells(dt);
 }
-/* Fixed-step integration: the same motion whatever the frame rate. */
-const STEP_H = 1/120;
-let accT = 0;
-function advance(dt){
-  accT += dt;
-  while(accT >= STEP_H){ step(STEP_H); accT -= STEP_H; }
+const GERMS = [ {x:470,y:215}, {x:600,y:300} ];
+const CUT = { x:512, y:392 };
+function stepCells(dt){
+  const solved = S.solved[S.job];
+  if(solved) S.jobT[S.job] = Math.min(1, S.jobT[S.job] + dt/3);
+  const t = S.jobT[S.job];
+  let plat = 0, wbc = 0;
+  S.cells.forEach(c => {
+    c.a += dt;
+    if(solved && S.job==="cut" && c.kind==="plat"){        // platelets stick at the cut
+      const i = plat++, tx = CUT.x-33+(i%6)*13, ty = CUT.y-3+Math.floor(i/6)*10, k = 1-Math.exp(-dt*2);
+      c.x += (tx-c.x)*k; c.y += (ty-c.y)*k; return;
+    }
+    if(solved && S.job==="germ" && c.kind==="wbc"){        // white cells hunt the germs
+      const g = GERMS[wbc++], k = 1-Math.exp(-dt*1.6);
+      c.x += (g.x-c.x)*k; c.y += (g.y-c.y)*k; return;
+    }
+    c.x += c.v*dt*(c.kind==="wbc" ? 0.4 : 1);
+    if(c.x > 836) c.x -= 648;
+    c.y = clamp(c.y + Math.sin(c.a*1.7)*8*dt, 150, 368);
+  });
 }
-/* Which moment of the beat the heart drawing shows. */
-function heartPhase(){
-  if(S.mode===2) return S.autoPump ? S.phase : (S.manual==="atria"?0.08 : S.manual==="vent"?0.28 : 0.7);
-  if(S.mode===3) return S.phase;
-  return S.beatOn ? (S.tSim*bpmNow()/60)%1 : 0;
-}
-/* Chambers glide in and out instead of snapping. */
-function animate(dt){
-  const ph = heartPhase(), k = 1 - Math.exp(-dt*24);
-  HE.a += (((ph>=0 && ph<0.16) ? 1 : 0) - HE.a) * k;
-  HE.v += (((ph>=0.16 && ph<0.45) ? 1 : 0) - HE.v) * k;
+/* everything that moves */
+function tick(dt){
+  TT += dt;
+  breathPh += dt * lerp(1.5, 4, S.ex);
+  runPh += dt * S.ex * 11;
+  if(S.running){ const d = dt * (S.slow ? CONFIG.SLOW : 1); S.flowT += d; step(d); }
+  const part = beatPart(), k = 1-Math.exp(-dt*(S.slow?8:18)), vk = valves(part);
+  HE.a += ((part==="a") - HE.a)*k;
+  HE.v += ((part==="v") - HE.v)*k;
+  const manual = S.mode===2 && !S.auto;
+  const vfT = part==="v" ? 0.2 : part==="a" || (manual && S.primed) ? 1 : 0.7;
+  const afT = part==="a" ? 0.3 : 1;
+  const kf = 1-Math.exp(-dt*(part==="r" ? 3 : 9)*(S.slow?CONFIG.SLOW*2:1));
+  HE.vf += (vfT-HE.vf)*kf; HE.af += (afT-HE.af)*kf;
+  HE.av += (vk.av-HE.av)*k; HE.out += (vk.out-HE.out)*k;
 }
 
 /* ======================================================================
    RENDER
    ====================================================================== */
-const SW = 1024, SH = 564;                     // stage
-const W = 900, H = 500;                        // diagram ("board") coordinates
-const SC = 664/870, OX = 180 - 10*SC, OY = 6;  // board x 10…880 fills the gap between the panels
-const FONT = "Arial,Helvetica,sans-serif";
+const SW = 1024, SH = 564;
 const stage = el("stage"), ctx = stage.getContext("2d");
-const gcv = el("tGraphCvs"), gctx = gcv.getContext("2d");
-let K = 1, GK = 1;
-let C = {};
+let K = 1, C = {};
 function readTheme(){ C = {}; }
 function css(n){ return C[n] ?? (C[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
+function rgb(h){ const n = parseInt(h.slice(1),16); return [n>>16, (n>>8)&255, n&255]; }
+function oxCol(o){ const a = rgb(css("--deox")), b = rgb(css("--ox")); return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],o)))})`; }
+function label(text,x,y,size,col,align){
+  ctx.direction = /[؀-ۿ]/.test(text) ? "rtl" : "ltr";
+  ctx.font = "700 "+size+"px Arial,Helvetica,sans-serif";
+  ctx.textAlign = align||"center"; ctx.textBaseline = "middle";
+  ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = css("--halo"); ctx.strokeText(text,x,y);
+  ctx.fillStyle = col||css("--ink"); ctx.fillText(text,x,y);
+}
+function rr(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function dot(x,y,r,col){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+function oval(x,y,rx,ry,a){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,a||0,0,Math.PI*2); }
 
-function label(text,x,y,opt){
-  opt=opt||{};
-  ctx.font = (opt.bold?"700 ":"600 ")+Math.round((opt.size||13)*1.12)+"px "+FONT;
-  ctx.fillStyle = opt.fill || css("--c-text");
-  ctx.textAlign = opt.align || "center";
-  ctx.textBaseline = opt.base || "middle";
-  ctx.fillText(text, x, y);
-}
-function roundRect(x,y,w,h,r){
+function trace(s0,s1){
   ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  const a = atPath(s0); ctx.moveTo(a.x,a.y);
+  PTS.forEach(p => { if(p.s>s0 && (s1>s0 ? p.s<s1 : true)) ctx.lineTo(p.x,p.y); });
+  if(s1<s0) PTS.forEach(p => { if(p.s<s1) ctx.lineTo(p.x,p.y); });
+  const b = atPath(s1); ctx.lineTo(b.x,b.y);
 }
-function oxCol(o){ return o ? css("--ox") : css("--deox"); }
-function ellipse(x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); }
-function chevron(x,y,ang,col){
-  ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
-  ctx.fillStyle=col;
-  ctx.beginPath(); ctx.moveTo(10,0); ctx.lineTo(-7,7); ctx.lineTo(-3,0); ctx.lineTo(-7,-7); ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
-function heartOutline(){
-  ctx.beginPath();
-  ctx.moveTo(-18, -96);
-  ctx.bezierCurveTo(-72, -118, -120, -88, -110, -16);
-  ctx.bezierCurveTo(-104, 42, -90, 90, -22, 120);
-  ctx.bezierCurveTo(12, 134, 52, 118, 82, 88);
-  ctx.bezierCurveTo(120, 52, 124, 8, 108, -28);
-  ctx.bezierCurveTo(116, -92, 48, -120, -18, -96);
-  ctx.closePath();
-}
-function lungLobe(cx, cy, side){
-  const s = side;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy-92);
-  ctx.bezierCurveTo(cx+s*18, cy-110, cx+s*64, cy-96, cx+s*72, cy-36);
-  ctx.bezierCurveTo(cx+s*84, cy+12, cx+s*72, cy+72, cx+s*40, cy+98);
-  ctx.bezierCurveTo(cx+s*10, cy+114, cx-s*10, cy+86, cx, cy+70);
-  ctx.bezierCurveTo(cx-s*8, cy+18, cx-s*12, cy-40, cx, cy-92);
-  ctx.closePath();
-}
-
-function drawHeart(cx, cy, sc, phase){
-  const atr = (phase>=0 && phase<0.16) ? 1 : 0;      // valves follow the true phase
-  const ven = (phase>=0.16 && phase<0.45) ? 1 : 0;
-  ctx.save();
-  ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.translate(0, HE.v*3);
-  ctx.save(); ctx.translate(5, 9); heartOutline();
-  ctx.fillStyle=css("--c-shadow"); ctx.fill(); ctx.restore();
-  heartOutline(); ctx.fillStyle=css("--c-heart"); ctx.fill();
-  ctx.strokeStyle=css("--c-text"); ctx.lineWidth=2.4; ctx.stroke();
-  const raY=-62+HE.a*7, rvY=28+HE.v*10, laY=-62+HE.a*7, lvY=28+HE.v*10;
-  ctx.save();
-  heartOutline(); ctx.clip();
-  ctx.globalAlpha=0.42;
-  ctx.fillStyle=css("--deox");
-  roundRect(-102, raY-36, 90, 68, 26); ctx.fill();
-  roundRect(-108, rvY-34, 98, 98, 34); ctx.fill();
-  ctx.fillStyle=css("--ox");
-  roundRect(12, laY-36, 90, 68, 26); ctx.fill();
-  roundRect(10, lvY-34, 100, 102, 36); ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.fillStyle=css("--septum");
-  roundRect(-10, -104, 20, 232, 7); ctx.fill();
-  ctx.strokeStyle=css("--c-text"); ctx.lineWidth=1.2;
-  roundRect(-10, -104, 20, 232, 7); ctx.stroke();
-  ctx.strokeStyle=css("--c-text"); ctx.lineWidth=1.7; ctx.globalAlpha=0.65;
-  roundRect(-102, raY-36, 90, 68, 26); ctx.stroke();
-  roundRect(-108, rvY-34, 98, 98, 34); ctx.stroke();
-  roundRect(12, laY-36, 90, 68, 26); ctx.stroke();
-  roundRect(10, lvY-34, 100, 102, 36); ctx.stroke();
-  ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--septum"); ctx.globalAlpha=0.4; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(-102,-8); ctx.lineTo(-12,-8); ctx.moveTo(12,-8); ctx.lineTo(110,-8); ctx.stroke();
-  ctx.globalAlpha=1;
-  drawValve(-54, -8, atr && !ven);
-  drawValve(54, -8, (atr && !ven) || (S.leaky && ven));
-  drawValve(-54, 78, ven);
-  drawValve(54, 78, ven);
-  ctx.restore();
-  ctx.lineCap="round"; ctx.lineWidth=10;
-  ctx.strokeStyle=css("--ox");
-  ctx.beginPath(); ctx.moveTo(58,-72); ctx.quadraticCurveTo(58,-120, 96,-124); ctx.stroke();
-  ctx.strokeStyle=css("--deox");
-  ctx.beginPath(); ctx.moveTo(-58,-72); ctx.quadraticCurveTo(-58,-120, -98,-122); ctx.stroke();
-  ctx.restore();
-}
-function drawValve(x,y,open){
-  ctx.save(); ctx.translate(x,y);
-  ctx.strokeStyle = S.leaky && x>0 && !open ? css("--c-crit") : css("--c-text");
-  ctx.lineWidth=3; ctx.lineCap="round"; ctx.lineJoin="round";
-  ctx.beginPath(); ctx.moveTo(-13,0); ctx.lineTo(0, open?17:5); ctx.lineTo(13,0); ctx.stroke();
-  if(open){
-    ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(-11,1); ctx.quadraticCurveTo(-4,12, 0,16); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(11,1); ctx.quadraticCurveTo(4,12, 0,16); ctx.stroke();
-  }
-  ctx.restore();
-}
-function drawLungs(faint){
-  const A = faint ? 0.22 : 1;
-  ctx.save();
-  ctx.globalAlpha=0.11*A; ctx.fillStyle=css("--lung");
-  ellipse(150, 188, 118, 124); ctx.fill(); ctx.globalAlpha=A;
-  ctx.fillStyle=css("--c-text-3");
-  roundRect(143, 56, 14, 50, 6); ctx.fill();
-  ctx.strokeStyle=css("--c-text-2"); ctx.lineWidth=3; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(150,104); ctx.quadraticCurveTo(150,124, 116,140);
-  ctx.moveTo(150,104); ctx.quadraticCurveTo(150,124, 184,140); ctx.stroke();
-  [-1,1].forEach(side=>{
-    const cx=150+side*54;
-    lungLobe(cx, 190, side);
-    ctx.fillStyle=css("--lung"); ctx.globalAlpha=0.58*A; ctx.fill(); ctx.globalAlpha=A;
-    ctx.strokeStyle=css("--deox"); ctx.lineWidth=2.2; ctx.stroke();
-    ctx.save(); lungLobe(cx, 190, side); ctx.clip();
-    ctx.fillStyle=css("--ox"); ctx.globalAlpha=0.14*A;
-    ellipse(cx+side*10, 214, 34, 48); ctx.fill();
-    ctx.fillStyle=css("--deox"); ctx.globalAlpha=0.22*A;
-    for(let i=0;i<20;i++){
-      const a=i*2.399, r=Math.sqrt((i+0.35)/20);
-      ctx.beginPath(); ctx.arc(cx+Math.cos(a)*30*r, 192+Math.sin(a)*44*r, 3.1, 0, Math.PI*2); ctx.fill();
+function tube(s0,s1,w){
+  ctx.lineCap = "butt"; ctx.lineJoin = "round";
+  const n = Math.max(1, Math.ceil(((s1-s0+1)%1)*160));
+  const seg = (width,col,alpha) => {
+    ctx.lineWidth = width; ctx.globalAlpha = alpha;
+    for(let i=0;i<n;i++){
+      const len = (s1-s0+1)%1, a = (s0+len*i/n)%1, b = (s0+len*(i+1.08)/n)%1;
+      trace(a,b); ctx.strokeStyle = col || oxCol(oxyAt(a+len/n/2)); ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+  };
+  trace(s0,s1); ctx.strokeStyle = css("--halo"); ctx.lineWidth = w+7; ctx.stroke();
+  seg(w+3, null, 1);
+  trace(s0,s1); ctx.strokeStyle = css("--halo"); ctx.lineWidth = w-2; ctx.stroke();
+  seg(w-2, null, 0.3);
+}
+function drawDrop(s,i){
+  const p = atPath(s), q = atPath(s+0.002), lane = ((i*7)%5-2)*1.9;
+  const a = Math.atan2(q.y-p.y, q.x-p.x);
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(a);
+  ctx.fillStyle = oxCol(oxyAt(s)); oval(0,lane,6,4.2); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.35)"; oval(0,lane,2.6,1.6); ctx.fill();
+  ctx.restore();
+}
+
+function lungShape(cx,side){
+  const x = v => cx+side*v;
+  ctx.beginPath(); ctx.moveTo(x(-52),32);
+  ctx.bezierCurveTo(x(-30),0, x(58),14, x(72),82);
+  ctx.bezierCurveTo(x(84),140, x(56),156, x(20),142);
+  ctx.bezierCurveTo(x(-14),130, x(-56),156, x(-58),112);
+  ctx.closePath();
+}
+function drawLungs(){
+  const b = 1 + 0.035*Math.sin(breathPh);
+  ctx.save(); ctx.translate(512,80); ctx.scale(b,b); ctx.translate(-512,-80);
+  [[448,-1],[576,1]].forEach(([cx,side]) => {
+    lungShape(cx,side); ctx.fillStyle = css("--lung"); ctx.fill();
+    ctx.strokeStyle = css("--lung-line"); ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5;
+    for(let i=0;i<7;i++){
+      const x = cx-36+i*13;
+      [58,118].forEach((y,j) => { oval(x, y+(i%2)*7*(j?1:-1), 8, 8); ctx.stroke(); });
+    }
+    ctx.globalAlpha = 1;
+  });
+  ctx.strokeStyle = css("--lung-line"); ctx.lineCap = "round";
+  ctx.lineWidth = 11; ctx.beginPath(); ctx.moveTo(512,6); ctx.lineTo(512,40); ctx.stroke();
+  ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(512,38); ctx.quadraticCurveTo(506,56,470,60); ctx.moveTo(512,38); ctx.quadraticCurveTo(518,56,554,60); ctx.stroke();
+  ctx.restore();
+}
+/* net gas movement only: x positions, from-y, to-y */
+function gas(x0,x1,y0,y1,col,n,speed){
+  for(let i=0;i<n;i++){
+    const u = (TT*speed + i*0.381) % 1, x = lerp(x0,x1,(i+0.5)/n);
+    ctx.globalAlpha = Math.sin(u*Math.PI);
+    dot(x, lerp(y0,y1,u), 3.4, col);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawBody(){
+  rr(318,406,384,98,26); ctx.fillStyle = css("--tissue"); ctx.fill();
+  ctx.strokeStyle = css("--tissue-line"); ctx.lineWidth = 2; ctx.stroke();
+  ctx.globalAlpha = 0.55;
+  for(let i=0;i<9;i++) [424,486].forEach((y,j) => {
+    const x = 346+i*41+j*9; oval(x,y,17,12); ctx.stroke(); dot(x,y,3.5,css("--tissue-line"));
+  });
+  ctx.globalAlpha = 1;
+}
+function drawRunner(x,y){
+  const sw = Math.sin(runPh)*S.ex, bob = -Math.abs(Math.cos(runPh))*5*S.ex, lean = 7*S.ex;
+  ctx.save(); ctx.translate(x,y+bob);
+  ctx.strokeStyle = css("--ink"); ctx.lineWidth = 6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const hip = [0,8], neck = [lean,-20];
+  const limb = (from,a,b,l) => {
+    const k = [from[0]+Math.sin(a)*l, from[1]+Math.cos(a)*l];
+    ctx.beginPath(); ctx.moveTo(...from); ctx.lineTo(...k); ctx.lineTo(k[0]+Math.sin(a+b)*l, k[1]+Math.cos(a+b)*l); ctx.stroke();
+  };
+  [1,-1].forEach(d => {
+    ctx.globalAlpha = d<0 ? 1 : 0.55;
+    limb(hip, d*(sw*0.9+0.12), -S.ex*(0.7+d*0.5*Math.cos(runPh)), 17);
+    limb(neck, -d*(sw*0.9+0.2), S.ex*1.4, 13);
+  });
+  ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(...hip); ctx.lineTo(...neck); ctx.stroke();
+  dot(neck[0]+lean*0.3, neck[1]-13, 9, css("--ink"));
+  ctx.restore();
+}
+
+/* The same heart is used in both views. Pose comes from HE. */
+function heartOutline(){
+  ctx.beginPath(); ctx.moveTo(512,184);
+  ctx.bezierCurveTo(486,160, 406,164, 408,236);
+  ctx.bezierCurveTo(396,320, 424,384, 520,398);
+  ctx.bezierCurveTo(590,390, 626,340, 616,262);
+  ctx.bezierCurveTo(624,168, 540,162, 512,184);
+  ctx.closePath();
+}
+function chamber(x,y,w,h,sq,fill,col){
+  const ix = sq*11 + (1-fill)*7, iy = sq*8 + (1-fill)*5;
+  rr(x,y,w,h,24); ctx.fillStyle = col; ctx.globalAlpha = 0.16; ctx.fill(); ctx.globalAlpha = 1;
+  rr(x+ix,y+iy,w-2*ix,h-2*iy,22); ctx.fillStyle = col; ctx.fill();
+  if(sq>0.05){ ctx.strokeStyle = css("--wall-line"); ctx.lineWidth = 3*sq; ctx.stroke(); }
+}
+function flap(hx,hy,ang,len){
+  ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(hx+Math.cos(ang)*len, hy+Math.sin(ang)*len);
+  ctx.strokeStyle = css("--wall-line"); ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = css("--flap"); ctx.lineWidth = 3; ctx.stroke();
+}
+function drawHeart(){
+  ctx.save();
+  heartOutline(); ctx.fillStyle = css("--wall"); ctx.fill();
+  const blue = oxCol(0), red = oxCol(1);
+  /* openings through the muscle */
+  ctx.fillStyle = blue; ctx.fillRect(398,211,40,28); ctx.fillRect(398,316,40,28); ctx.fillRect(447,240,36,48);
+  ctx.fillStyle = red;  ctx.fillRect(586,211,40,28); ctx.fillRect(586,316,40,28); ctx.fillRect(541,240,36,48);
+  chamber(424,190,80,70, HE.a, HE.af, blue);
+  chamber(424,274,80,96, HE.v, HE.vf, blue);
+  chamber(520,190,80,70, HE.a, HE.af, red);
+  chamber(526,278,68,86, HE.v, HE.vf, red);          // left ventricle: thicker muscle wall
+  ctx.lineCap = "round";
+  const av = HE.av*1.35;
+  [465,559].forEach((cx,i) => {
+    const gape = (i && S.leaky && S.mode===2) ? Math.max(av,0.7) : av;
+    flap(cx-18,265, gape, 18); flap(cx+18,265, Math.PI-gape, 18);
+  });
+  const o = HE.out*1.25;
+  flap(424,315, Math.PI/2+o, 15); flap(424,345, -Math.PI/2-o, 15);
+  flap(600,315, Math.PI/2-o, 15); flap(600,345, -Math.PI/2+o, 15);
+  rr(SEPT.x0, 186, SEPT.x1-SEPT.x0, 206, 6); ctx.fillStyle = css("--septum"); ctx.fill();
+  heartOutline(); ctx.strokeStyle = css("--wall-line"); ctx.lineWidth = 3; ctx.stroke();
+  ctx.restore();
+}
+function drawJourney(){
+  drawLungs(); drawBody();
+  tube(AT.home, AT.ra, 22);                     // vena cava first, so the pulmonary artery bridges over it
+  tube(AT.ra, AT.home, 22);
+  if(S.vessel){
+    trace(...VESSELS[S.vessel]); ctx.strokeStyle = "#f7a11a"; ctx.lineWidth = 34; ctx.globalAlpha = 0.4+0.12*Math.sin(TT*4); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  /* arteries swell with every beat; veins do not */
+  ["pa","ao"].forEach(v => { trace(...VESSELS[v]); ctx.strokeStyle = oxCol(v==="ao"?1:0); ctx.globalAlpha = 0.3*HE.v; ctx.lineWidth = 31; ctx.stroke(); ctx.globalAlpha = 1; });
+  drawHeart();
+  S.drops.forEach(drawDrop);
+  /* bridge: redraw the artery where it crosses the vein */
+  const b0 = sFineCache.b0, b1 = sFineCache.b1;
+  tube(b0,b1,22); S.drops.forEach((s,i) => { if(s>b0 && s<b1) drawDrop(s,i); });
+
+  const rate = lerp(0.45, 1.1, S.ex);
+  gas(420,510,42,80,css("--o2"),6,rate); gas(430,520,96,138,css("--co2"),5,rate);
+  gas(380,640,448,420,css("--o2"),9,rate); gas(390,630,488,462,css("--co2"),7,rate);
+  label("O₂", 396,50, 13, css("--o2")); label("CO₂", 405,128, 13, css("--co2"));
+  label("O₂", 668,424, 13, css("--o2"));
+  label(T("lungs"), 284,70, 17); label(T("body"), 246,470, 17);
+  drawRunner(246,420);
+  label(T("notScale"), 770,492, 11, css("--ink2"));
+  [["RA",441,200],["RV",438,362],["LA",584,200],["LV",580,368]].forEach(a => label(a[0],a[1],a[2],12));
+
+  if(S.follow>=0){
+    const s = S.drops[S.follow];
+    for(let i=7;i>0;i--){ const p = atPath(s-i*0.008); ctx.globalAlpha = 0.5*(1-i/8); dot(p.x,p.y,10-i,"#f7a11a"); }
+    ctx.globalAlpha = 1;
+    const p = atPath(s);
+    dot(p.x,p.y,11,"#f7a11a"); dot(p.x,p.y,7.5,oxCol(oxyAt(s)));
+  }
+}
+const sFineCache = { b0:sFine(350,252), b1:sFine(350,198) };
+
+/* heart view: the same drawing, enlarged, with blood streaming through it */
+const PS = 1.65, PX = 512 - 512*PS, PY = 260 - 281*PS;
+function stream(pts, amount, col, speed){
+  if(amount < 0.05) return;
+  const L = pts.slice(1).map((p,i) => Math.hypot(p[0]-pts[i][0], p[1]-pts[i][1])), tot = L.reduce((a,b)=>a+b,0);
+  for(let i=0;i<7;i++){
+    let d = ((S.flowT*speed + i/7) % 1)*tot, j = 0;
+    while(j<L.length-1 && d>L[j]) d -= L[j++];
+    const t = d/L[j], x = lerp(pts[j][0],pts[j+1][0],t), y = lerp(pts[j][1],pts[j+1][1],t);
+    ctx.globalAlpha = amount; dot(x,y,4,col); dot(x,y,1.8,"rgba(255,255,255,.75)");
+  }
+  ctx.globalAlpha = 1;
+}
+function arrowStub(x,y,w,col){
+  ctx.fillStyle = col; ctx.globalAlpha = 0.35; ctx.fillRect(x,y-14,w,28); ctx.globalAlpha = 1;
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x,y-14); ctx.lineTo(x+w,y-14); ctx.moveTo(x,y+14); ctx.lineTo(x+w,y+14); ctx.stroke();
+}
+function drawPump(){
+  ctx.save(); ctx.translate(PX,PY); ctx.scale(PS,PS);
+  const blue = oxCol(0), red = oxCol(1);
+  [225,330].forEach(y => { arrowStub(346,y,66,blue); arrowStub(612,y,66,red); });
+  drawHeart();
+  stream([[346,225],[460,225]], 0.4+0.6*(beatPart()==="r"), blue, 0.7);
+  stream([[678,225],[564,225]], 0.4+0.6*(beatPart()==="r"), red, 0.7);
+  const fillAmt = HE.av * (beatPart()==="a" ? 1 : HE.vf<0.97 && beatPart()==="r" && S.auto ? 0.65 : 0);
+  stream([[465,235],[465,320]], fillAmt, blue, 1);
+  stream([[559,235],[559,320]], fillAmt, red, 1);
+  stream([[465,335],[440,330],[346,330]], HE.out, blue, 1.3);
+  stream([[559,335],[590,330],[678,330]], HE.out*(S.leaky?1-CONFIG.LEAK:1), red, 1.3);
+  S.back.forEach(p => { ctx.globalAlpha = Math.min(1,p.life*2); dot(p.x,p.y,5,red); dot(p.x,p.y,2.2,"#ffd54a"); });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  const X = x => PX+x*PS, Y = y => PY+y*PS;
+  [["RA",437,199],["RV",437,364],["LA",587,199],["LV",585,368]].forEach(a => label(a[0],X(a[1]),Y(a[2]),17));
+  label(T("fromBody"), 258, Y(225)-34, 14); label(T("toLungsC"), 258, Y(330)+36, 14);
+  label(T("fromLungs"), 766, Y(225)-34, 14); label(T("toBodyC"), 766, Y(330)+36, 14);
+  label("→", 232, Y(225), 24, blue); label("←", 232, Y(330), 24, blue);
+  label("←", 792, Y(225), 24, red); label("→", 792, Y(330), 24, red);
+  label(LANG==="en"?"septum":"سیپٹم", 512, Y(398)+20, 14, css("--septum"));
+  if(S.leaky) label(T("leaky")+" ↑", X(646), Y(265), 14, css("--ox"));
+}
+
+/* ---------- magnified vessel ---------- */
+function drawCell(c){
+  if(c.kind==="rbc"){
+    ctx.save(); ctx.translate(c.x,c.y); ctx.rotate(Math.sin(c.a)*0.5);
+    ctx.fillStyle = css("--ox"); oval(0,0,17,12); ctx.fill();
+    ctx.fillStyle = "rgba(90,0,10,.35)"; oval(0,0,8,5); ctx.fill();
+    ctx.restore();
+  } else if(c.kind==="plat"){
+    ctx.fillStyle = "#e0a52c"; oval(c.x,c.y,7,4.5,c.a); ctx.fill();
+    ctx.strokeStyle = "#8a5d0c"; ctx.lineWidth = 1; ctx.stroke();
+  } else {
+    ctx.beginPath();
+    for(let i=0;i<=24;i++){ const a = i/24*Math.PI*2, r = 29+2.5*Math.sin(a*5+c.a*3); ctx[i?"lineTo":"moveTo"](c.x+Math.cos(a)*r, c.y+Math.sin(a)*r); }
+    ctx.fillStyle = "#e9e6f4"; ctx.fill(); ctx.strokeStyle = "#6f6a88"; ctx.lineWidth = 2; ctx.stroke();
+    dot(c.x-6,c.y-3,11,"#8f7ac8"); dot(c.x+7,c.y+6,8,"#8f7ac8");
+  }
+}
+function drawBlood(){
+  const j = S.job, t = S.jobT[j], solved = !!S.solved[j];
+  /* tissue under the vessel */
+  ctx.fillStyle = css("--tissue"); ctx.fillRect(188,402,648,96);
+  const pale = j==="o2" ? 1-t : 0;
+  ctx.strokeStyle = css("--tissue-line"); ctx.lineWidth = 2;
+  for(let i=0;i<11;i++){
+    const x = 220+i*58; oval(x,450,26,36); ctx.stroke(); dot(x,450,7,css("--tissue-line"));
+    if(pale){ ctx.fillStyle = "rgba(128,128,140,"+0.6*pale+")"; oval(x,450,25,35); ctx.fill(); }
+  }
+  /* vessel */
+  ctx.fillStyle = css("--plasma"); ctx.fillRect(188,134,648,254);
+  ctx.fillStyle = css("--wall");
+  ctx.fillRect(188,120,648,18);
+  if(j==="cut"){ ctx.fillRect(188,384,CUT.x-40-188,18); ctx.fillRect(CUT.x+40,384,836-CUT.x-40,18); ctx.fillStyle = css("--plasma"); ctx.fillRect(CUT.x-40,384,80,18); }
+  else ctx.fillRect(188,384,648,18);
+  /* liquid streaks */
+  ctx.strokeStyle = css("--halo"); ctx.lineWidth = 3; ctx.globalAlpha = 0.35; ctx.lineCap = "round";
+  for(let i=0;i<14;i++){ const x = 190+((i*137+S.flowT*45)%620), y = 150+(i*61)%220; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+22,y); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  S.cells.forEach(drawCell);
+  if(j==="germ") GERMS.forEach((g,i) => {
+    const size = 1 - Math.max(0,(t-0.5)*2);
+    if(size<=0) return;
+    const w = solved ? 0 : Math.sin(S.flowT*5+i*2)*4;
+    ctx.save(); ctx.translate(g.x+w, g.y-w); ctx.scale(size,size);
+    ctx.strokeStyle = "#2c7a2c"; ctx.lineWidth = 3;
+    for(let k=0;k<10;k++){ const a = k*0.628+S.flowT; ctx.beginPath(); ctx.moveTo(Math.cos(a)*10,Math.sin(a)*10); ctx.lineTo(Math.cos(a)*19,Math.sin(a)*19); ctx.stroke(); }
+    dot(0,0,13,"#58b947"); dot(-4,-3,3,"#1f4d1f"); dot(5,2,3,"#1f4d1f");
     ctx.restore();
   });
-  if(!faint) label(LANG==="en"?"LUNGS":"پھیپھڑے", 150, 40, { size:14, bold:true, fill:css("--deox") });
-  ctx.restore();
-}
-function drawPerson(faint){
-  const A = faint ? 0.22 : 1;
-  const x=768;
-  ctx.save();
-  ctx.globalAlpha=0.09*A; ctx.fillStyle=css("--ox");
-  ellipse(x, 248, 96, 158); ctx.fill(); ctx.globalAlpha=A;
-  ctx.fillStyle=css("--skin");
-  roundRect(x-30, 320, 18, 94, 9); ctx.fill();
-  roundRect(x+12, 320, 18, 94, 9); ctx.fill();
-  roundRect(x-66, 186, 16, 90, 8); ctx.fill();
-  roundRect(x+50, 186, 16, 90, 8); ctx.fill();
-  roundRect(x-44, 166, 88, 164, 30); ctx.fill();
-  ctx.strokeStyle=css("--ox"); ctx.lineWidth=2;
-  roundRect(x-44, 166, 88, 164, 30); ctx.stroke();
-  roundRect(x-11, 140, 22, 28, 6); ctx.fillStyle=css("--skin"); ctx.fill();
-  ctx.beginPath(); ctx.arc(x, 116, 27, 0, Math.PI*2);
-  ctx.fillStyle=css("--skin"); ctx.fill();
-  ctx.strokeStyle=css("--ox"); ctx.stroke();
-  ctx.fillStyle=css("--deox"); ctx.globalAlpha=0.4*A;
-  ellipse(x, 112, 17, 13); ctx.fill(); ctx.globalAlpha=A;
-  if(!faint) label(T("labBrain"), x, 80, { size:10, fill:css("--deox") });
-  ctx.fillStyle=css("--liver"); ctx.globalAlpha=0.78*A;
-  ctx.beginPath();
-  ctx.moveTo(x-24, 226);
-  ctx.bezierCurveTo(x-30, 248, x-6, 270, x+10, 258);
-  ctx.bezierCurveTo(x+24, 248, x+16, 226, x-6, 220);
-  ctx.closePath(); ctx.fill(); ctx.globalAlpha=A;
-  if(!faint) label(T("labLiver"), x-2, 244, { size:10, fill:css("--c-text") });
-  ctx.strokeStyle=css("--ox"); ctx.globalAlpha=0.4*A; ctx.lineWidth=4;
-  ctx.beginPath(); ctx.arc(x+6, 288, 15, 0.15, Math.PI*1.65); ctx.stroke(); ctx.globalAlpha=A;
-  ctx.fillStyle=css("--muscle"); ctx.globalAlpha=0.6*A;
-  roundRect(x+14, 342, 14, 38, 6); ctx.fill(); ctx.globalAlpha=A;
-  if(!faint){
-    label(T("labMuscle"), x+34, 360, { size:10, fill:css("--muscle"), align:"left" });
-    label(LANG==="en"?"BODY":"جسم", x, 40, { size:14, bold:true, fill:css("--ox") });
-  }
-  ctx.restore();
-}
-function insideHeartBox(x,y){
-  return x>HEART.x-HEART.w/2+6 && x<HEART.x+HEART.w/2-6 && y>HEART.top+6 && y<HEART.bot-6;
-}
-function drawTubes(){
-  ctx.lineCap="round"; ctx.lineJoin="round";
-  for(let i=1;i<PATH.length;i++){
-    const a=PATH[i-1], b=PATH[i];
-    if(insideHeartBox(a.x,a.y) && insideHeartBox(b.x,b.y)) continue;
-    const col=oxCol(oxyAt((a.s+b.s)/2));
-    ctx.strokeStyle=col;
-    ctx.globalAlpha=0.16; ctx.lineWidth=22;
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-    ctx.globalAlpha=0.5; ctx.lineWidth=12; ctx.stroke();
-    ctx.globalAlpha=1; ctx.lineWidth=3.4; ctx.stroke();
-  }
-}
-
-function drawLoop(){
-  ctx.save();
-  ctx.globalAlpha=0.08; ctx.fillStyle=css("--deox");
-  ellipse(176, 198, 168, 152); ctx.fill();
-  ctx.fillStyle=css("--ox");
-  ellipse(742, 250, 156, 172); ctx.fill();
-  ctx.restore();
-  drawLungs();
-  drawPerson();
-  drawTubes();
-  drawHeart(450, 250, 1, heartPhase());
-  label(LANG==="en"?"RIGHT":"دایاں", 288, 155, { size:12, fill:css("--deox"), bold:true });
-  label(LANG==="en"?"LEFT":"بایاں", 612, 155, { size:12, fill:css("--ox"), bold:true });
-  label("septum", 450, 392, { size:11, fill:css("--septum") });
-  label(T("labPA"), 248, 188, { size:11, fill:css("--deox"), bold:true });
-  label(T("labPV"), 355, 72, { size:11, fill:css("--ox"), bold:true });
-  label(T("labAo"), 656, 118, { size:11, fill:css("--ox"), bold:true });
-  label(T("labVC"), 530, 462, { size:11, fill:css("--deox"), bold:true });
-  chevron(244, 136, Math.atan2(118-152, 210-278), css("--deox"));
-  chevron(370, 102, 0, css("--ox"));
-  chevron(658, 118, Math.atan2(96-140, 698-618), css("--ox"));
-  chevron(572, 430, Math.atan2(440-420, 450-702), css("--deox"));
-  if(S.mode===3){
-    const w = 11 + 7*Math.max(0, S.pulse)*S.ex;
-    const ao=pt("aorta"), ar=pt("arch"), ba=pt("bodyArt");
-    ctx.strokeStyle=css("--ox"); ctx.globalAlpha=0.55; ctx.lineWidth=w; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(ao.x,ao.y); ctx.lineTo(ar.x,ar.y); ctx.lineTo(ba.x,ba.y); ctx.stroke();
-    ctx.globalAlpha=1;
-    const bd=pt("body"), vn=pt("vein"), iv=pt("ivc");
-    ctx.strokeStyle=css("--deox"); ctx.lineWidth=8;
-    ctx.beginPath(); ctx.moveTo(bd.x,bd.y); ctx.lineTo(vn.x,vn.y); ctx.lineTo(iv.x,iv.y); ctx.stroke();
-  }
-  S.drops.forEach((d,i)=>{
-    const p=atPath(d.s);
-    if(crossesSeptum(p.x,p.y)) return;
-    const tr=S.trace && i===S.traceId;
-    ctx.beginPath(); ctx.arc(p.x, p.y, tr?9:5.6, 0, Math.PI*2);
-    ctx.fillStyle=oxCol(oxyAt(d.s)); ctx.fill();
-    if(tr){ ctx.strokeStyle=css("--c-text"); ctx.lineWidth=2; ctx.stroke(); }
-  });
-}
-
-function drawPump(){
-  drawLungs(true); drawPerson(true);
-  drawHeart(450, 250, 1.55, heartPhase());
-  label(T("nSept").split(/[.۔]/)[0], 450, 24, { size:14, fill:css("--septum"), bold:true });
-  label("RA", 292, 158, { size:16, bold:true, fill:css("--deox") });
-  label("RV", 292, 348, { size:16, bold:true, fill:css("--deox") });
-  label("LA", 608, 158, { size:16, bold:true, fill:css("--ox") });
-  label("LV", 608, 348, { size:16, bold:true, fill:css("--ox") });
-  label(T("labFromBody"), 210, 430, { size:12, fill:css("--deox") });
-  label(T("labToLungs"), 210, 70, { size:12, fill:css("--deox") });
-  label(T("labFromLungs"), 690, 70, { size:12, fill:css("--ox") });
-  label(T("labToBody"), 690, 430, { size:12, fill:css("--ox") });
-  S.backflow.forEach(p=>{
-    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI*2);
-    ctx.fillStyle=css("--ox"); ctx.globalAlpha=0.7; ctx.fill(); ctx.globalAlpha=1;
-  });
-  if(S.leaky) label(T("leaky"), 450, 470, { size:13, fill:css("--c-crit"), bold:true });
-}
-
-function drawMicro(){
-  ctx.save();
-  roundRect(10, 0, 870, H, 18); ctx.clip();
-  ctx.fillStyle=css("--plasma"); ctx.fillRect(10,0,870,H);
-  ctx.fillStyle=css("--c-text-3"); ctx.globalAlpha=0.2;
-  ctx.fillRect(10,0,870,40); ctx.fillRect(10,H-40,870,40); ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--c-text-2"); ctx.lineWidth=8; ctx.globalAlpha=0.25;
-  ctx.beginPath(); ctx.moveTo(10,36); ctx.lineTo(880,36); ctx.moveTo(10,H-36); ctx.lineTo(880,H-36); ctx.stroke();
-  ctx.globalAlpha=1;
-  S.cells.forEach(c=>{
-    if(c.kind==="rbc"){
-      ctx.beginPath(); ctx.ellipse(c.x,c.y,12,7.5,0,0,Math.PI*2);
-      ctx.fillStyle=css("--ox"); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(c.x,c.y,6,3.2,0,0,Math.PI*2);
-      ctx.fillStyle="rgba(255,255,255,0.28)"; ctx.fill();
-    } else if(c.kind==="wbc"){
-      ctx.beginPath();
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4, rr=16*(i%2?0.82:1.16);
-        const px=c.x+Math.cos(a)*rr, py=c.y+Math.sin(a)*rr;
-        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-      }
-      ctx.closePath();
-      ctx.fillStyle=css("--c-heart"); ctx.fill();
-      ctx.strokeStyle=css("--c-text-2"); ctx.lineWidth=2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(c.x-3,c.y,7,0,Math.PI*2);
-      ctx.fillStyle=css("--c-text-3"); ctx.fill();
-    } else {
-      ctx.beginPath(); ctx.ellipse(c.x,c.y,4,2.6,0.4,0,Math.PI*2);
-      ctx.fillStyle=css("--c-warn"); ctx.fill();
+  if(j==="cut"){
+    for(let i=0;i<7;i++){                    // red cells escaping until the plug forms
+      const u = (S.flowT*0.55+i/7)%1;
+      ctx.globalAlpha = (1-Math.min(1,t*1.4))*(1-u*0.5);
+      ctx.fillStyle = css("--ox"); oval(CUT.x+((i*23)%52)-26, 380+u*100, 12, 9, i); ctx.fill();
     }
-    if(S.pick===c.kind){
-      ctx.strokeStyle=css("--c-accent"); ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(c.x,c.y, c.kind==="wbc"?22:15, 0, Math.PI*2); ctx.stroke();
-    }
-  });
-  drawMicroKey();
-  ctx.restore();
-}
-function drawKeyIcon(x, y, kind){
-  if(kind==="plasma"){
-    ctx.fillStyle=css("--plasma");
-    roundRect(x-12, y-8, 24, 16, 3); ctx.fill();
-    ctx.strokeStyle=css("--c-border"); ctx.lineWidth=1;
-    roundRect(x-12, y-8, 24, 16, 3); ctx.stroke();
-  } else if(kind==="rbc"){
-    ctx.beginPath(); ctx.ellipse(x, y, 12, 7.5, 0, 0, Math.PI*2);
-    ctx.fillStyle=css("--ox"); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x, y, 5, 2.8, 0, 0, Math.PI*2);
-    ctx.fillStyle="rgba(255,255,255,0.28)"; ctx.fill();
-  } else if(kind==="wbc"){
-    ctx.beginPath();
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4, rr=11*(i%2?0.82:1.16);
-      const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr;
-      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-    }
-    ctx.closePath();
-    ctx.fillStyle=css("--c-heart"); ctx.fill();
-    ctx.strokeStyle=css("--c-text-2"); ctx.lineWidth=1.6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x-2, y, 4.5, 0, Math.PI*2);
-    ctx.fillStyle=css("--c-text-3"); ctx.fill();
-  } else {
-    ctx.beginPath(); ctx.ellipse(x, y, 5, 3.2, 0.4, 0, Math.PI*2);
-    ctx.fillStyle=css("--c-warn"); ctx.fill();
+    ctx.globalAlpha = Math.max(0,t-0.35)/0.65; ctx.strokeStyle = "#fff2c2"; ctx.lineWidth = 2;
+    ctx.beginPath(); for(let i=0;i<8;i++){ ctx.moveTo(CUT.x-42, 382+i*3); ctx.lineTo(CUT.x+42, 402-((i*7)%20)); } ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-}
-function drawMicroKey(){
-  const MK=MICRO_KEY;
-  const rows=["plasma","rbc","wbc","plat"];
-  ctx.save();
-  ctx.fillStyle=css("--c-heart");
-  ctx.globalAlpha=0.96;
-  roundRect(MK.x, MK.y, MK.w, MK.h, 10); ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.strokeStyle=css("--c-border"); ctx.lineWidth=1.5;
-  roundRect(MK.x, MK.y, MK.w, MK.h, 10); ctx.stroke();
-  label(T("keyTitle"), MK.x+14, MK.y+18, { size:13, bold:true, align:"left", fill:css("--c-text") });
-  rows.forEach((k,i)=>{
-    const cy=MK.y+48+i*34;
-    if(S.pick===k){
-      ctx.fillStyle=css("--c-panel-2");
-      roundRect(MK.x+8, cy-15, MK.w-16, 30, 6); ctx.fill();
-      ctx.strokeStyle=css("--c-accent"); ctx.lineWidth=2;
-      roundRect(MK.x+8, cy-15, MK.w-16, 30, 6); ctx.stroke();
-    }
-    drawKeyIcon(MK.x+26, cy, k);
-    label(T(k), MK.x+46, cy, { size:13, bold:true, align:"left", fill:css("--c-text") });
+  if(j==="o2" && solved) S.cells.forEach((c,i) => {
+    if(c.kind!=="rbc" || c.y<280) return;
+    const u = (S.flowT*0.6+i*0.27)%1; ctx.globalAlpha = Math.sin(u*Math.PI); dot(c.x, lerp(c.y,445,u), 4.5, css("--o2"));
   });
-  ctx.restore();
-}
-function microKeyHit(x,y){
-  const MK=MICRO_KEY;
-  if(x<MK.x || x>MK.x+MK.w || y<MK.y || y>MK.y+MK.h) return null;
-  const i=Math.floor((y-(MK.y+31))/34);
-  return (i>=0 && i<4) ? ["plasma","rbc","wbc","plat"][i] : "panel";
+  ctx.globalAlpha = 1;
+  if(j==="food") for(let i=0;i<14;i++){
+    let x, y;
+    if(!solved){ x = 214+(i%3)*18; y = 220+Math.floor(i/3)*22+Math.sin(S.flowT*2+i)*3; }
+    else { const u = (S.flowT*0.12+i/14)%1; x = lerp(215,800,u); y = u<0.65 ? 220+(i%5)*30+Math.sin(u*20+i)*8 : lerp(220+(i%5)*30, 450, (u-0.65)/0.35); }
+    ctx.fillStyle = "#e8761c"; ctx.beginPath(); for(let k=0;k<6;k++) ctx.lineTo(x+7*Math.cos(k*1.047), y+7*Math.sin(k*1.047)); ctx.fill();
+  }
+  label(LANG==="en" ? "Inside a blood vessel, hugely magnified" : "خون کی نالی کے اندر، بہت بڑا کر کے", 512, 96, 15);
+  label(T(j==="o2"&&!solved ? "job_o2" : "body"), 512, 492, 13);
+  label(T("notScale"), 780, 96, 11, css("--ink2"));
 }
 
 function draw(){
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle=css("--stage"); ctx.fillRect(0,0,SW,SH);
-  ctx.save(); ctx.translate(OX, OY); ctx.scale(SC, SC);
-  if(S.mode===2) drawPump();
-  else if(S.mode===4) drawMicro();
-  else drawLoop();
-  ctx.restore();
-}
-
-function drawGraph(){
-  const w=146, h=110;
-  gctx.setTransform(GK,0,0,GK,0,0);
-  gctx.fillStyle = css("--c-heart"); gctx.fillRect(0,0,w,h);
-  const padL=10, padB=18, padT=8, padR=8;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  gctx.strokeStyle=css("--c-axis"); gctx.lineWidth=1;
-  gctx.beginPath(); gctx.moveTo(padL,padT); gctx.lineTo(padL,padT+ph); gctx.lineTo(padL+pw,padT+ph); gctx.stroke();
-  if(S.mode===3){
-    gctx.beginPath(); gctx.strokeStyle=css("--c-accent"); gctx.lineWidth=2;
-    for(let i=0;i<=40;i++){
-      const x=i/40;
-      const bpm=lerp(CONFIG.REST_BPM, CONFIG.EX_BPM, x);
-      const ox=bpm/CONFIG.EX_BPM;
-      const X=padL+x*pw, Y=padT+ph-ox*ph;
-      if(i===0) gctx.moveTo(X,Y); else gctx.lineTo(X,Y);
-    }
-    gctx.stroke();
-    gctx.beginPath(); gctx.fillStyle=css("--ox");
-    gctx.arc(padL+S.ex*pw, padT+ph-(bpmNow()/CONFIG.EX_BPM)*ph, 5, 0, Math.PI*2); gctx.fill();
-  } else {
-    gctx.beginPath(); gctx.strokeStyle=css("--ox"); gctx.lineWidth=2;
-    for(let i=0;i<=60;i++){
-      const s=i/60;
-      const o=oxyAt(s);
-      const X=padL+s*pw, Y=padT+ph-(0.15+0.7*o)*ph;
-      if(i===0) gctx.moveTo(X,Y); else gctx.lineTo(X,Y);
-    }
-    gctx.stroke();
-    const d0 = traced();
-    gctx.beginPath(); gctx.fillStyle=oxCol(oxyAt(d0.s));
-    gctx.arc(padL+d0.s*pw, padT+ph-(0.15+0.7*oxyAt(d0.s))*ph, 5, 0, Math.PI*2); gctx.fill();
-    gctx.fillStyle=css("--c-text-2"); gctx.font="11px "+FONT; gctx.textAlign="center"; gctx.textBaseline="alphabetic";
-    gctx.fillText(whereWord("lung"), padL+S_LUNG*pw, padT+ph+14);
-    gctx.fillText(whereWord("body"), padL+S_BODY*pw, padT+ph+14);
-  }
+  const g = ctx.createRadialGradient(512,270,60,512,270,620);
+  g.addColorStop(0,css("--s1")); g.addColorStop(1,css("--s2"));
+  ctx.fillStyle = g; ctx.fillRect(0,0,SW,SH);
+  if(S.mode===1) drawJourney(); else if(S.mode===2) drawPump(); else drawBlood();
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
-function setTxt(n, s){ if(n.textContent !== s) n.textContent = s; }   // no repeat announcements
-function setText(id, s){ setTxt(el(id), s); }
-function traced(){ return S.drops[S.trace ? S.traceId : 0]; }
-/* Push state into every control and readout, so Reset and "Show me" never leave a control lying. */
+function setTxt(n,s){ if(n.textContent !== s) n.textContent = s; }
+function narrKey(){
+  if(S.mode===3) return S.wrong ? "no" : (S.solved[S.job] ? "ok_" : "ask_") + S.job;
+  if(S.mode===2){
+    if(S.early) return "nEarly";
+    if(S.leaky) return "nLeak";
+    if(!S.auto && !S.hold && S.primed) return "nAtria";
+    return { a:"nAtria", v:"nVent", r:"nRelax" }[beatPart()];
+  }
+  if(S.focus==="drop") return placeKey(S.drops[S.follow]);
+  if(S.focus==="home") return "nHome";
+  if(S.focus==="vessel") return "d_"+S.vessel;
+  if(S.focus==="ex") return S.ex>0.5 ? "nEx" : "nRest";
+  return "nStart";
+}
+function visitsNow(){
+  if(S.follow<0) return 0;
+  if(S.focus==="home") return 2;
+  return S.travel >= AT.la ? 2 : 1;
+}
 function sync(){
-  const d = traced(), p = atPath(d.s), o = oxyAt(d.s), m = S.mode, cells = m===4;
-  setText("rA", cells ? (S.pick ? T(S.pick) : "—") : whereWord(p.id));
-  setText("rB", cells ? ltr(Object.keys(S.matched).length+"/4") : (o?T("high"):T("low")));
-  setText("rC", (m===2 || m===3) ? ltr(String(bpmNow())) : "—");
-  setText("rD", m===3 ? ltr(o2Min()+"×") : "—");
-  setText("narr", narrFor(p));
-  setText("tGraph", m===3 ? T("graph3") : T("graph"));
-  setText("tGraphNote", m===3 ? T("graphNote3") : T("graphNote"));
-  document.querySelectorAll("input[name=mode]").forEach(r => { r.checked = Number(r.value) === m; });
-  setText("optTitle", T("m"+m));
-  document.querySelectorAll("[data-mode]").forEach(g => { g.hidden = Number(g.dataset.mode) !== m; });
-  el("bBeat").setAttribute("aria-pressed", String(S.beatOn && S.running));
-  el("cTrace").checked = S.trace; el("cAuto").checked = S.autoPump; el("cLeaky").checked = S.leaky;
-  el("s_ex").value = S.ex; setText("o_ex", ltr(bpmNow()+" BPM"));
-  document.querySelectorAll(".job").forEach(b => {
-    const k = b.dataset.k;
-    setTxt(b, S.matched[k] ? T(k)+" ✓" : T(b.dataset.j));
-    b.disabled = !!S.matched[k];
-  });
-  el("legendOx").hidden = cells;
-  el("legendCells").hidden = !cells;
-  el("graphPanel").hidden = cells;
-  setText("legNote", cells ? T("keyNote") : T("q5w"));
-  document.querySelectorAll(".ck").forEach(b => {
-    b.classList.toggle("on", S.pick===b.dataset.k); b.setAttribute("aria-pressed", String(S.pick===b.dataset.k));
-  });
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  stage.style.cursor = (m===2 || cells) ? "pointer" : "default";
-  drawGraph();
+  const m = S.mode;
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value)===m);
+  document.querySelectorAll("[data-mode]").forEach(g => g.hidden = Number(g.dataset.mode)!==m);
+  el("vessels").hidden = m!==1;
+  el("legend").hidden = m===3;
+  const v = visitsNow();
+  el("v1").className = v>0 ? "on" : ""; el("v2").className = v>1 ? "on" : "";
+  setTxt(el("rVisits"), v + " / 2");
+  setTxt(el("rBpm"), String(bpmNow()));
+  setTxt(el("rFlow"), "×" + flowNow().toFixed(1));
+  el("heartIcon").style.transform = `scale(${1+0.28*HE.v})`;
+  el("s_ex").value = S.ex;
+  el("cSlow").checked = S.slow; el("cLeaky").checked = S.leaky;
+  el("bAuto").setAttribute("aria-pressed", String(S.auto));
+  const part = beatPart();
+  ["a","v","r"].forEach((p,i) => el("st"+i).classList.toggle("on", part===p));
+  el("barL").style.width = part==="v" ? "100%" : "0%";
+  el("barB").style.width = part==="v" ? (S.leaky ? 100*(1-CONFIG.LEAK) : 100)+"%" : "0%";
+  document.querySelectorAll("[data-v]").forEach(b => b.setAttribute("aria-pressed", String(S.vessel===b.dataset.v)));
+  document.querySelectorAll(".job").forEach(b => { b.setAttribute("aria-pressed", String(S.job===b.dataset.j)); b.classList.toggle("done", !!S.solved[b.dataset.j]); });
+  document.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", String(!!S.solved[S.job] && JOBS[S.job]===b.dataset.k)));
+  setTxt(el("narr"), T(narrKey()));
+  stage.style.cursor = m===1 ? "default" : "pointer";
   checkGuide();
 }
-function narrFor(p){
-  if(S.mode===4) return T("nCell");
-  if(S.mode===2){
-    if(S.leaky) return T("nLeak");
-    if(S.manual==="wrong") return T("nWrong");
-    if(!S.autoPump && S.manual==="atria") return T("nAtria");
-    if(!S.autoPump && S.manual==="vent") return T("nVent");
-    return T("nAtria");
-  }
-  if(S.mode===3) return S.ex>0.6 ? T("nEx") : T("nRest");
-  if(!S.beatOn && !S.running) return T("nPlay");
-  return placeName(p.id);
-}
-function setMode(m){
-  S.mode=m;
-  if(m!==4) S.pick=null;
-  sync();
-}
+function refresh(){ sync(); draw(); }
+function setMode(m){ S.mode = m; S.wrong = false; S.early = false; refresh(); }
 function setRunning(on){
-  S.running=on;
+  S.running = on;
   el("playBtn").innerHTML = on
     ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
     : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", on ? T("pause") : T("play"));
-  el("stepBtn").disabled = on;
+  el("playBtn").setAttribute("aria-label", T(on ? "pause" : "play"));
+}
+/* mark the drop now closest to the right atrium, so nothing jumps */
+function followDrop(){
+  let best = 0, bd = 1;
+  S.drops.forEach((s,i) => { const d = Math.min(Math.abs(s-AT.ra), 1-Math.abs(s-AT.ra)); if(d<bd){ bd=d; best=i; } });
+  S.follow = best;
+  let t = S.drops[best]; if(t > 0.5) t -= 1;
+  S.travel = t; S.focus = "drop"; S.vessel = null;
+  setRunning(true); refresh();
+}
+function pickVessel(v){
+  S.vessel = v; S.focus = "vessel";
+  if(v==="pa") SEEN.pa = true;
+  refresh();
 }
 function squeezeAtria(){
-  S.autoPump=false;
-  if(S.manual==="waitAtria" || S.manual==="vent"){
-    S.manual="atria"; S.phase=0.08;
-  }
-  sync();
+  S.auto = false; S.early = false; S.hold = "atria"; S.holdT = 0.9; S.primed = true;
+  setRunning(true); refresh();
 }
 function squeezeVent(){
-  S.autoPump=false;
-  if(S.manual==="atria"){ S.manual="vent"; S.phase=0.28; S.seen.seq=true; }
-  else { S.manual="wrong"; S.phase=0.28; }
-  sync();
+  if(S.auto) S.primed = false;
+  S.auto = false; S.early = !S.primed;
+  if(S.primed) SEEN.seq = true;
+  S.primed = false; S.hold = "vent"; S.holdT = 1.2;
+  setRunning(true); refresh();
 }
-function setEx(v){
-  S.ex = clamp(v, 0, 1);
-  if(S.ex>0.92) S.seen.ex=true;
-  sync();
+function setAuto(){ S.auto = true; S.hold = null; S.queue = 0; S.early = false; S.phase = 0.6; setRunning(true); refresh(); }
+function setEx(v){ S.ex = clamp(v,0,1); S.focus = "ex"; S.vessel = null; refresh(); }
+function pickJob(j){ S.job = j; S.wrong = false; if(!S.solved[j]) S.jobT[j] = 0; refresh(); }
+function pickCell(k){
+  if(JOBS[S.job]===k){ S.solved[S.job] = true; S.wrong = false; setRunning(true); }
+  else S.wrong = !S.solved[S.job];
+  refresh();
 }
 
 document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
-el("bBeat").addEventListener("click", () => { S.beatOn=true; setRunning(true); sync(); });
-el("cTrace").addEventListener("change", e => {
-  S.trace = e.target.checked;
-  if(S.trace){ S.traceId=0; S.drops[0].s=0; S.drops[0].laps=0; S.drops[0].lung=false; S.drops[0].body=false; }
-  sync();
-});
+el("bFollow").addEventListener("click", followDrop);
+el("s_ex").addEventListener("input", e => setEx(Number(e.target.value)));
+document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => pickVessel(b.dataset.v)));
 el("bAtria").addEventListener("click", squeezeAtria);
 el("bVent").addEventListener("click", squeezeVent);
-el("cAuto").addEventListener("change", e => { S.autoPump = e.target.checked; S.manual="waitAtria"; sync(); });
-el("cLeaky").addEventListener("change", e => {
-  S.leaky = e.target.checked;
-  if(S.leaky && S.autoPump && S.running) S.seen.leak=true;
-  sync();
-});
-el("s_ex").addEventListener("input", e => setEx(Number(e.target.value)));
-document.querySelectorAll(".arrowbtn[data-d]").forEach(b => b.addEventListener("click", () => setEx(+(S.ex + Number(b.dataset.d)*0.05).toFixed(2))));
-document.querySelectorAll(".job").forEach(b => b.addEventListener("click", () => {
-  const k = b.dataset.k;
-  if(S.pick===k){ S.matched[k]=true; S.pick=null; }
-  else S.pick=null; /* wrong job: no dialog, just try again */
-  sync();
-}));
-document.querySelectorAll(".ck").forEach(b => b.addEventListener("click", () => {
-  if(S.mode!==4) return;
-  S.pick = b.dataset.k; sync();
-}));
-el("playBtn").addEventListener("click", () => { setRunning(!S.running); sync(); });
-el("stepBtn").addEventListener("click", () => { advance(0.25); sync(); });
-el("spdN").addEventListener("change", () => { S.slow = false; });
-el("spdS").addEventListener("change", () => { S.slow = true; });
-el("resetBtn").addEventListener("click", () => {
-  const mode=S.mode, guide=S.guide, seen=S.seen;
-  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen; accT=0;
-  setRunning(true); renderGuide(); sync();
-});
+el("bAuto").addEventListener("click", setAuto);
+el("cLeaky").addEventListener("change", e => { S.leaky = e.target.checked; S.early = false; refresh(); });
+document.querySelectorAll(".job").forEach(b => b.addEventListener("click", () => pickJob(b.dataset.j)));
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => pickCell(b.dataset.k)));
+el("playBtn").addEventListener("click", () => { setRunning(!S.running); refresh(); });
+el("cSlow").addEventListener("change", e => S.slow = e.target.checked);
+el("resetBtn").addEventListener("click", () => { const mode = S.mode; S = initial(); S.mode = mode; setRunning(true); refresh(); });
 
-/* Clicks on the diagram: chambers in the pump view, cells under the microscope */
-function boardPtr(e){
+stage.addEventListener("pointerdown", e => {
   const r = stage.getBoundingClientRect();
-  const sx = (e.clientX - r.left) / r.width * SW, sy = (e.clientY - r.top) / r.height * SH;
-  return { x:(sx - OX) / SC, y:(sy - OY) / SC };
-}
-stage.addEventListener("pointerdown", e=>{
-  const { x, y } = boardPtr(e);
-  if(x<10 || x>880 || y<0 || y>H) return;
+  const x = (e.clientX-r.left)/r.width*SW, y = (e.clientY-r.top)/r.height*SH;
   if(S.mode===2){
-    if(y<250) squeezeAtria(); else squeezeVent();
-    return;
+    const hx = (x-PX)/PS, hy = (y-PY)/PS;
+    if(hx>405 && hx<620 && hy>175 && hy<398) (hy<266 ? squeezeAtria : squeezeVent)();
+  } else if(S.mode===3 && y>134 && y<388){
+    const hit = [...S.cells].reverse().find(c => Math.hypot(c.x-x,c.y-y) < (c.kind==="wbc"?32:c.kind==="rbc"?19:12));
+    pickCell(hit ? hit.kind : "plasma");
   }
-  if(S.mode!==4) return;
-  const keyHit = microKeyHit(x,y);
-  if(keyHit){
-    if(keyHit!=="panel"){ S.pick=keyHit; sync(); }
-    return;
-  }
-  let hit=null, best=30;
-  S.cells.forEach(c=>{
-    const d=Math.hypot(c.x-x,c.y-y);
-    const rad = c.kind==="wbc"?20:c.kind==="plat"?8:14;
-    if(d<rad && d<best){ best=d; hit=c.kind; }
-  });
-  S.pick = hit || "plasma";
-  sync();
 });
-stage.addEventListener("keydown", e=>{
-  if(e.key===" "){ e.preventDefault(); setRunning(!S.running); sync(); return; }
+document.addEventListener("keydown", e => {
+  if(el("quizDlg").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key===" " && e.target===stage){ e.preventDefault(); setRunning(!S.running); refresh(); }
   if(S.mode!==2) return;
-  if(e.key==="a"||e.key==="A"){ e.preventDefault(); squeezeAtria(); }
-  if(e.key==="v"||e.key==="V"){ e.preventDefault(); squeezeVent(); }
+  if(e.key==="a"||e.key==="A") squeezeAtria();
+  if(e.key==="v"||e.key==="V") squeezeVent();
 });
 
 /* ======================================================================
-   GUIDE — five tasks that notice by themselves when they are done
+   GUIDE — five tasks; each needs something the student does
    ====================================================================== */
 const TASKS = [
-  { t:"t1", h:"h1", p:"p1", done:()=> S.seen.lap && S.seen.flips, show:()=>{ S.mode=1; S.seen.lap=true; S.seen.flips=true; S.drops.forEach(d=>{ d.lung=true; d.body=true; d.laps=1; }); } },
-  { t:"t2", h:"h2", p:"p2", done:()=> S.seen.traced, show:()=>{ S.mode=1; S.trace=true; S.traceId=0; S.seen.traced=true; } },
-  { t:"t3", h:"h3", p:"p3", done:()=> S.seen.seq, show:()=>{ S.mode=2; S.autoPump=false; S.manual="vent"; S.seen.seq=true; } },
-  { t:"t4", h:"h4", p:"p4", done:()=> S.seen.leak, show:()=>{ S.mode=2; S.leaky=true; S.autoPump=true; S.seen.leak=true; } },
-  { t:"t5", h:"h5", p:"p5", done:()=> S.seen.ex, show:()=>{ S.mode=3; S.ex=1; S.seen.ex=true; } }
+  { done:()=>SEEN.lap,   show:()=>{ setMode(1); followDrop(); } },
+  { done:()=>SEEN.pa,    show:()=>{ setMode(1); pickVessel("pa"); } },
+  { done:()=>SEEN.seq,   show:()=>{ setMode(2); squeezeAtria(); S.queue = 1; } },
+  { done:()=>SEEN.leak,  show:()=>{ setMode(2); S.leaky = true; setAuto(); } },
+  { done:()=>SEEN.ex,    show:()=>{ setMode(1); setEx(1); setRunning(true); } }
 ];
 function renderGuide(){
-  const i=S.guide.i, all=i>=TASKS.length, n=i+1, task=TASKS[i];
-  el("tBadge").className = "badge" + (S.guide.done || all ? " done" : "");
+  const i = GUIDE.i, all = i>=TASKS.length, n = i+1;
+  el("tBadge").className = "badge" + (GUIDE.done || all ? " done" : "");
   el("tBadge").textContent = T("task") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
-  const tt = all ? T("allDone") : (S.guide.done ? "✓ " : "") + T(task.t);
-  const th = all ? T("allDoneHint") : T(S.guide.done ? task.p : task.h);
+  const tt = all ? T("allDone") : (GUIDE.done ? "✓ " : "") + T("t"+n);
+  const th = all ? T("allDoneHint") : T((GUIDE.done ? "p" : "h")+n);
   el("tTask").textContent = tt; el("tTask").title = tt;
   el("tHint").textContent = th; el("tHint").title = th;
   el("gBtn").hidden = all;
-  el("gBtn").textContent = T(S.guide.done ? (n===TASKS.length ? "finish" : "nextTask") : "show");
+  el("gBtn").textContent = T(GUIDE.done ? (n===TASKS.length ? "finish" : "nextTask") : "show");
 }
 function checkGuide(){
-  const task=TASKS[S.guide.i];
-  if(task && !S.guide.done && task.done()){ S.guide.done=true; renderGuide(); }
+  const task = TASKS[GUIDE.i];
+  if(task && !GUIDE.done && task.done()){ GUIDE.done = true; renderGuide(); }
 }
-function showMe(){
-  const task=TASKS[S.guide.i]; if(!task) return;
-  task.show();
-  if(S.mode!==4) S.pick=null;
-  setRunning(true); sync(); renderGuide();
-}
-el("gBtn").addEventListener("click", ()=>{
-  if(S.guide.done){ S.guide.i++; S.guide.done=false; renderGuide(); sync(); }
-  else showMe();
+el("gBtn").addEventListener("click", () => {
+  if(GUIDE.done){ GUIDE.i++; GUIDE.done = false; SEEN = {}; renderGuide(); sync(); }
+  else if(TASKS[GUIDE.i]) TASKS[GUIDE.i].show();
 });
 
 /* ======================================================================
    QUIZ
    ====================================================================== */
-const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c"], ans:1, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
-];
+const ANSWERS = [1,0,2,1,0];
 let score = 0;
-function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + QUESTIONS.length); }
+function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + ANSWERS.length); }
 function buildQuiz(){
   score = 0; const body = el("quizBody"); body.innerHTML = "";
-  QUESTIONS.forEach((Q, qi) => {
-    const fs = document.createElement("fieldset"); fs.className = "q";
-    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.opts.map((k, oi) => `<button type="button" data-o="${oi}">${T(k)}</button>`).join("") + `<p aria-live="polite"></p>`;
+  ANSWERS.forEach((ans, qi) => {
+    const q = "q"+(qi+1), fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend>${qi+1}. ${T(q)}</legend>` + ["a","b","c"].map((k,oi) => `<button type="button" data-o="${oi}">${T(q+k)}</button>`).join("") + `<p aria-live="polite"></p>`;
     fs.addEventListener("click", ev => {
-      const b = ev.target.closest("button"); if (!b || fs.dataset.done) return;
-      fs.dataset.done = "1"; const ok = Number(b.dataset.o) === Q.ans; if (ok) score++;
-      b.classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.ans].classList.add("right");
+      const b = ev.target.closest("button"); if(!b || fs.dataset.done) return;
+      fs.dataset.done = "1"; const ok = Number(b.dataset.o) === ans; if(ok) score++;
+      b.classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[ans].classList.add("right");
       fs.querySelectorAll("button").forEach(x => x.disabled = true);
-      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
+      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(q+"w");
       showScore();
     });
     body.appendChild(fs);
@@ -1324,37 +1109,33 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
-  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
-  stage.style.width = SW + "px"; stage.style.height = SH + "px";
-  GK = K;
-  gcv.width = Math.round(146 * GK); gcv.height = Math.round(110 * GK);
-  draw(); drawGraph();
+  const scale = Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform = `translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
+  K = scale * Math.min(2, devicePixelRatio||1);
+  stage.width = Math.round(SW*K); stage.height = Math.round(SH*K);
+  draw();
 }
 function applyLang(){
-  const ur = LANG === "ur";
+  const dir = LANG==="ur" ? "rtl" : "ltr";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "narr"]) el(id).dir = ur ? "rtl" : "ltr";
-  document.querySelectorAll("[data-t]").forEach(n => { n.textContent = T(n.dataset.t); });
+  document.querySelectorAll("[data-dir], #nav, #quizDlg").forEach(n => n.dir = dir);
+  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
   el("langBtn").textContent = T("lang");
   el("modeGroup").setAttribute("aria-label", T("view"));
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  stage.setAttribute("aria-label", T("boardDesc") + " " + T("keysHelp"));
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  stage.setAttribute("aria-label", T("boardDesc"));
   document.title = T("title");
-  setRunning(S.running); renderGuide(); buildQuiz(); sync(); themeLabel();
+  setRunning(S.running); renderGuide(); buildQuiz(); themeLabel(); refresh();
 }
-el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
+el("langBtn").addEventListener("click", () => { LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
 
 /* Dark mode: follows the computer's setting until the student picks one, then remembers it */
 const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel(); draw(); drawGraph();
+  readTheme(); themeLabel(); draw();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -1370,22 +1151,25 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
+
 const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let last = 0, lastDraw = 0, lastSync = 0;
+let last = 0, lastDraw = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if(S.running) advance(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt);
-  if(!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: still pictures
-  if(S.running && now - lastSync > 120){ sync(); lastSync = now; }
+  const dt = Math.min(1/30, Math.max(0, (now-last)/1000)); last = now;
+  tick(dt);
+  if(!mqReduce.matches || now-lastDraw > 400){ draw(); sync(); lastDraw = now; }   // reduced motion: still pictures
   requestAnimationFrame(frame);
 }
 readTheme(); layout(); applyLang();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
+
+/* self-checks of the core science */
+console.assert(oxyAt(AT.rv)===0 && oxyAt(AT.la)===1 && oxyAt(AT.lv)===1 && oxyAt(AT.ra)===0, "right side low O2, left side high O2");
+console.assert(AT.ra<AT.rv && AT.rv<AT.lung0 && AT.lung1<AT.la && AT.la<AT.lv && AT.lv<AT.body0, "double circuit order");
+console.assert(Array.from({length:2000},(_,i)=>atPath(i/2000)).every(p => !(p.x>SEPT.x0 && p.x<SEPT.x1 && p.y>SEPT.y0 && p.y<SEPT.y1)), "blood never crosses the septum");
+console.assert(["a","v","r"].every(p => valves(p).av + valves(p).out === 1), "inlet and outlet valves are never open together");
 </script>
 </body>
 </html>
