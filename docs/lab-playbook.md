@@ -1,0 +1,80 @@
+# Lab rebuild playbook (Class 8 PCTB simulations)
+
+Read this whole file before touching a lab. It grows: lessons from each wave are added at the bottom.
+
+## Goal
+A 13-year-old understands the concept by watching and touching one scene. Not a dashboard, not a
+university tool. Better visuals and motion, less text, fewer controls.
+
+Worked example (read it first): `public/final-sims/12-moon-phases-eclipses.html`.
+Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.html`.
+
+## Step 1: research before designing
+- Look up how strong sources teach this exact topic (PhET, university sims, physics/biology education
+  research) and the common wrong ideas students of this age have.
+- Keep it to a few searches. Take from it: the one central idea, the one or two misconceptions to break,
+  and what must be seen to break them.
+- Class 8 level only. Do not add content, formulas or terms the lab does not need.
+- Never copy another sim's art, names, levels or look. Take teaching ideas only.
+
+## Step 2: design rules
+1. One scene that looks like the real thing, always gently moving, with cause and effect visible
+   (current flows, heat spreads, particles jiggle, blood moves).
+2. Two linked views when the cause is hidden: what is really happening, and what you would observe.
+3. At most 3 modes. Drop panels, graphs and readouts that do not serve the central idea.
+4. Narration: one or two short sentences that react to what the student is doing.
+5. Act directly on the scene: tap, drag. Provide a visual picker where it helps (like the phase strip).
+6. Things glide, never jump. Show state changes with motion (trails, pulses, fades, particles).
+7. Scientifically correct. Label any exaggeration ("not to scale").
+8. Tasks need a real student action; watching alone must not complete them.
+
+## Keep
+- One self-contained offline HTML file (no network URLs, fonts or images; xmlns is fine).
+- Fixed 1024x618 sim scaled by `layout()`, 1024x564 canvas stage, 12px panel grid, 54px bottom nav.
+- English AND Urdu strings (RTL, numbers isolated LTR), 5 guided tasks with "Show me", 5-question quiz.
+- Theme toggle with localStorage key "simlab-theme"; keyboard control, focus rings, aria labels,
+  aria-live readouts, `prefers-reduced-motion`.
+- Section order CONFIG, STRINGS, STATE, MODEL, RENDER, CONTROLS, GUIDE, QUIZ, LOOP; README comment on top.
+- The lab's own CONFIG values and science, unless it is wrong (then fix it and say so).
+
+## Code pattern
+- Put everything that moves in `tick(dt)`; `frame()` only calls tick, draw, sync. Tests drive `tick()`.
+- Scenery clock `TT` runs even when the experiment is paused. rAF dt clamped to 1/30,
+  `visibilitychange` resets the clock.
+- A few `console.assert` self-checks of the core science at the end of the script.
+- Seed random scenery so it looks the same every load. Cache expensive per-pixel drawing.
+
+## Step 3: test (all of it)
+1. `source ~/.nvm/nvm.sh; nvm use 24.23` then `node --check` on the extracted script.
+2. Browser: the dev server is already running at http://localhost:5173. Do not start another.
+   Call `mcp__Claude_Browser__tabs_create` for your OWN tab and pass that `tabId` on every call.
+   Open `http://localhost:5173/final-sims/<your file>`. Close your tab when done.
+3. The pane may throttle animation: drive `tick(1/30)` in a loop, then `draw(); sync();`.
+4. Complete all 5 tasks by driving the real controls (click the elements), not by setting flags.
+5. Screenshot every mode, light and dark, English and Urdu. LOOK at each one: overlapping labels,
+   clipped text, objects under panels, unreadable colours. Fix and re-shoot.
+6. Probe that panels do not overlap and stay inside the sim. Console must have no errors.
+
+## Pitfalls already hit
+- Urdu needs taller line-height: `[dir="rtl"] .narr` 1.9, task title 24px, hint 20px.
+- Canvas labels collide when objects move: flip or hide the label near other things.
+- Draw what the lesson needs in the right direction (the old Moon orbit ran backwards).
+- Theme is shared between tabs through localStorage; set the theme explicitly before each screenshot.
+- `display:inline-grid` badges with two children need `grid-auto-flow:column`.
+
+## Rules for agents
+- Edit only your own lab file. No git. Do not edit this playbook; report lessons instead.
+- Report back, short: central idea and misconception you targeted (with source links), what changed,
+  what you removed, test results, anything unverified, and 1-3 lessons useful for the next lab.
+
+## Lessons by wave
+
+### Wave 1 (states of matter, photosynthesis)
+- Use your OWN scratchpad subfolder (`scratchpad/lab<NN>/`). Agents share the scratchpad and generic file names collided.
+- Panels carry `dir="rtl"` themselves, so write `[dir="rtl"] h3`, not `[dir="rtl"] .panel h3`.
+- The pane keeps animating between tool calls: run a whole timed interaction (press, tick, press) in one JS call.
+- A graph is worth keeping only if the student can drag it; read it straight from the model instead of sampling history.
+- Particles moving both ways through one opening need separate lanes. Show the hidden internal exchange inside
+  and only the net flow outside.
+- Do not put every correct quiz answer in the same position.
+- Fix wrong science you find and report it (example: a mixture shown with a sharp melting point).
