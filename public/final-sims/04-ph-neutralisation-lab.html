@@ -9,245 +9,156 @@
  pH & NEUTRALISATION LAB  ·  Sim 4
  PCTB / SNC Class 8 General Science — Acids, bases, indicators, pH, salt
 
- Layout follows the "lab bench" style of the Pendulum Lab: a fixed
- 1024×618 sim scaled to the window, a white (or dark) stage, floating
- grey control panels and a black task bar along the bottom.
+ Two linked views: what you observe (beaker, colour, thermometer) and what is
+ really there (a magnifier showing acid and base particles).
 
- LEARNING OBJECTIVES (all reachable by dragging on the bench)
-   1. Acids taste sour; blue litmus → red. Bases taste bitter / feel soapy;
-      red litmus → blue. Neutral changes neither.
-   2. Indicators: natural (litmus, turmeric) and synthetic (phenolphthalein,
-      universal indicator).
-   3. pH 0–14: below 7 acidic (lower = stronger), 7 neutral, above 7 basic
-      (higher = stronger). HOW acidic, not just IF.
-   4. Universal indicator = full gradient; litmus = category only.
-   5. Neutralisation: Acid + Base → Salt + Water (+ heat). pH moves toward 7.
-   6. Overshoot is real: extra base after 7 makes it basic, not "safer."
-   7. Real world: antacid/stomach, lime/soil, factory waste, baking soda/bee
-      sting, vinegar-lemon/wasp sting.
-
- MISCONCEPTIONS TARGETED BY THE QUIZ
-   - "Neutral means it has no pH / is not a chemical"
-   - "All acids are dangerous, all bases are safe"
-   - "Litmus tells you the exact pH"
-   - "Once neutralised it can never leave pH 7"
-   - "0 and 14 are equally mild because they are both ends"
+ LEARNING OBJECTIVES
+   1. Litmus sorts acid / neutral / base. It gives no number.
+   2. Universal indicator shows HOW acidic or basic: pH 0–14, 7 is neutral.
+   3. Acids give H⁺ particles, bases give OH⁻ particles. Further from 7 = more.
+   4. Neutralisation: each H⁺ joins one OH⁻ to make water. The other particles
+      stay dissolved: that is the salt. A little heat is released.
+   5. Neutralisation does not "stick" at 7: extra base makes it basic.
+   6. Real life: stomach, soil, factory waste, teeth, soapy hair.
 
  THE ONE RULE THIS FILE MUST NEVER BREAK
-   Titration MUST overshoot. pH is never clamped at 7. Keep adding base and
-   the beaker goes green → blue → violet. Keep adding acid and it goes
-   acidic. Productive failure IS the lesson. There is no error dialog.
+   pH is never clamped at 7. Keep adding and it goes past.
 
- SIMPLIFICATIONS FOR CLASS 8
-   - No log pH, no [H+] mol/L, no pKa, no Henderson–Hasselbalch.
-   - Strong / weak is positional only (near the ends vs near 7).
-   - One word equation. No balancing drill. No acidic/basic salt taxonomy.
-   - Household liquids only on the bench (no HCl bottle, no NaOH, no drain
-     cleaner). Drain cleaner may appear as TEXT in the quiz.
+ SIMPLIFICATIONS (labelled on screen: not to scale)
+   - Only a few particles are drawn; real liquids hold billions, mostly water.
+   - Particle counts grow evenly with distance from 7 (real pH is logarithmic).
+   - Bee and wasp stings are NOT used: venom is injected under the skin and
+     wasp venom is close to neutral, so vinegar / soda cannot neutralise it.
 
- TEACHER: every tunable lives in CONFIG. Safe to adjust: LIQUIDS[].pH,
- DROP_ML, START_VOL_ML, REAGENT_N, TITRATION_STEEP, START_ACID_PH,
- START_BASE_PH, PHENO_PH, PLACE_TOL, OVERSHOOT_PH, HIT_NEUTRAL, NEUTRAL_LO/HI,
- SLOW. One file, double-click to run. No server, no build, no internet.
+ TEACHER: every tunable lives in CONFIG. One file, works with no internet.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333; --text-3:#6a7780;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  --font:Arial,Helvetica,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
-  /* chemistry colours (HTML + canvas) */
-  --acid:#C42A2A; --base:#6B3AA0; --indicator:#1E7F55; --good:#237A46; --crit:#A0173F;
-  /* canvas colours (read by the drawing code) */
-  --c-glass:#6f8f9f; --c-wood:#C4A06A; --c-sel:#1F6FD0; --c-card:#f4f6f7; --c-hair:#c9d2d7;
+  --bg:#eef3f7; --panel:#fff; --panel-border:#a9b6c2; --text:#0b1620; --text-2:#41515e;
+  --field:#f2f5f8; --btn:#fff; --btn-border:#6b7a88; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8; --text-3:#8d9aa8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
-  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --acid:#ff7676; --base:#c49aff; --indicator:#4ecb96; --good:#5fd18a; --crit:#ff6b8a;
-  --c-glass:#9db3c0; --c-wood:#8a6a3e; --c-sel:#9fb0ff; --c-card:#18202a; --c-hair:#3a4756;
+  --bg:#0c131c; --panel:#182230; --panel-border:#43546a; --text:#e8eef6; --text-2:#b0bfce;
+  --field:#0f1722; --btn:#223043; --btn-border:#6b7f96; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:var(--font); color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 [hidden]{ display:none !important; }
-button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; text-align:center; }
-
-/* Fixed 1024×618 sim, scaled and centred in the window */
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
-#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; cursor:crosshair; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:156px; }
-.col-r{ right:12px; top:12px; width:240px; }
-.dock-l{ left:12px; bottom:66px; width:156px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
-.dock-r{ right:12px; bottom:66px; }
-
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
-.row{ display:flex; align-items:center; gap:6px; }
-.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:48px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-.ctl + .ctl, .wide + .ctl, .ctl + .note{ margin-top:8px; }
+.col-l{ left:12px; top:12px; width:180px; }
+.col-r{ right:12px; top:12px; width:180px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:9px 10px; box-shadow:0 4px 14px rgba(10,30,50,.16); }
 .panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
-label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.opts{ border-top:1px solid var(--panel-border); margin-top:5px; padding-top:4px; }
+.panel h3{ margin:0 0 3px; font-size:13px; line-height:20px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:26px; cursor:pointer; font-weight:700; }
+label.chk input{ width:15px; height:15px; margin:0; flex:none; }
+.narr{ margin:0; font-size:13.5px; line-height:1.45; }
+.phread{ display:flex; align-items:center; gap:10px; }
+.sw{ width:40px; height:40px; border-radius:10px; border:1px solid var(--panel-border); flex:none; }
+.big{ font-size:26px; line-height:28px; font-weight:700; font-variant-numeric:tabular-nums; }
+.kind{ font-size:13px; font-weight:700; line-height:1.6; }
+.counts{ margin-top:8px; display:grid; gap:4px; font-size:12px; }
+.counts div{ display:flex; align-items:center; gap:7px; background:var(--field); border-radius:6px; padding:3px 6px; min-height:24px; }
+.counts span{ flex:1; }
+.counts b{ font-size:14px; font-variant-numeric:tabular-nums; }
+.dot{ width:12px; height:12px; border-radius:50%; flex:none; }
+.eq{ margin:8px 0 0; padding:6px; border-radius:6px; border:2px solid var(--panel-border); text-align:center; font-weight:700; font-size:12px; line-height:1.45; }
+.eq.on{ border-color:#2fa35a; background:rgba(47,163,90,.14); }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; cursor:pointer; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+/* Rows under the scene: what you can add, then what you can pick */
+.band{ left:200px; width:624px; display:flex; justify-content:center; align-items:center; gap:6px; }
+#ctrl{ top:424px; height:48px; }
+#shelf{ top:478px; height:80px; }
+.tool{ grid-auto-flow:column; gap:7px; height:42px; padding:0 12px; border:1px solid var(--btn-border); border-radius:21px; background:var(--btn); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:0 3px 8px rgba(10,30,50,.18); transition:transform .12s; }
+.tool:hover:not(:disabled){ transform:translateY(-2px); }
+.tool:disabled{ opacity:.45; cursor:default; }
+.tool.go{ background:#f7a11a; border-color:#a35b00; color:#000; font-size:14px; padding:0 20px; }
+.card{ position:relative; width:64px; height:78px; align-content:start; gap:3px; padding:5px 2px; border:1px solid var(--panel-border); border-radius:9px; background:var(--panel); font-size:10.5px; line-height:1.15; text-align:center; cursor:pointer; transition:transform .12s; }
+.card:hover{ transform:translateY(-2px); }
+.card svg{ width:40px; height:36px; display:block; }
+.card[aria-pressed="true"]{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.28); }
+.card.done::after{ content:"✓"; position:absolute; top:2px; right:5px; color:#1f8a4a; font-weight:700; font-size:15px; }
+.card.wide{ width:104px; }
+#addHit{ left:262px; top:6px; width:100px; height:78px; border:0; background:transparent; cursor:pointer; border-radius:12px; }
+#resetBtn{ right:12px; bottom:66px; width:44px; height:44px; border-radius:50%; padding:0; cursor:pointer; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border:1px solid #a35b00; }
 
-/* Tray of draggable tools (indicators, liquids, remedies) */
-.cap{ font-size:12px; line-height:15px; font-weight:700; color:var(--text-2); margin:0 0 3px; }
-.part{ display:inline-grid; grid-auto-flow:column; place-items:center; justify-content:center; gap:6px; width:100%; height:24px; margin-top:2px; padding:0 6px;
-  border:1px solid var(--btn-border); border-radius:4px; background:var(--btn); font-size:12px; cursor:grab; touch-action:none; user-select:none; white-space:nowrap; }
-.part[aria-pressed="true"]{ border:2px solid var(--text); font-weight:700; }
-.part svg{ display:block; pointer-events:none; }
-.part .dot{ width:12px; height:12px; border-radius:50%; border:1px solid #333; }
-.wide{ width:100%; min-height:28px; padding:3px 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); font-size:12.5px; font-weight:700; cursor:pointer; line-height:1.15; }
-.note{ margin:4px 0 0; font-size:11.5px; line-height:14px; color:var(--text-2); }
-
-/* Instruments */
-.phread{ display:grid; grid-template-columns:34px 1fr auto; gap:8px; align-items:center; margin-top:4px; }
-.sw{ width:34px; height:34px; border-radius:6px; border:1px solid var(--panel-border); }
-.k{ font-size:11px; line-height:13px; font-weight:700; color:var(--text-2); }
-.v{ font-size:18px; line-height:22px; font-weight:700; font-variant-numeric:tabular-nums; }
-.kind{ font-size:12px; font-weight:700; padding:3px 8px; border-radius:12px; border:1px solid var(--panel-border); white-space:nowrap; }
-.kind.acid{ color:var(--acid); border-color:var(--acid); }
-.kind.base{ color:var(--base); border-color:var(--base); }
-.kind.neut{ color:var(--indicator); border-color:var(--indicator); }
-.reads{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
-.read{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:3px 6px; min-width:0; }
-.read .v{ font-size:13px; line-height:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.phleg{ margin-top:8px; }
-.phleg .bar{ position:relative; height:12px; border-radius:6px; border:1px solid var(--panel-border); }
-.phleg .mark{ position:absolute; top:-4px; width:4px; height:20px; margin-left:-2px; background:var(--text); border-radius:2px; box-shadow:0 0 0 2px var(--panel); transition:left .2s; }
-.phleg .nums, .phleg .labs{ display:flex; justify-content:space-between; font-size:11px; line-height:13px; margin-top:2px; font-variant-numeric:tabular-nums; }
-.labs .a{ color:var(--acid); } .labs .n{ color:var(--indicator); } .labs .b{ color:var(--base); }
-.eq{ margin:6px 0 0; padding:4px 6px; border-radius:4px; border:1px solid var(--field-border); background:var(--field); font-size:11.5px; line-height:14px; font-weight:700; text-align:center; transition:color .2s, border-color .2s; }
-.eq.on{ border-color:var(--good); color:var(--good); }
-.narr{ margin:6px 0 0; font-size:12.5px; line-height:15px; min-height:60px; }
-#pChart{ display:block; width:218px; height:64px; margin-top:4px; }
-
-/* Bottom-centre and reset buttons */
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#stepBtn:disabled{ opacity:.45; cursor:default; }
-#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
-
-/* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:16px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
 #tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#tHint{ font-size:12px; line-height:14px; color:#cfd6dc; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+[dir="rtl"] .narr{ line-height:2; font-size:12.5px; }
+[dir="rtl"] h3, [dir="rtl"] .kind{ line-height:1.9; }
+[dir="rtl"] .eq{ line-height:2; font-size:11.5px; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
+[dir="rtl"] .card{ line-height:1.6; font-size:10px; gap:0; padding-top:2px; }
+[dir="rtl"] .card svg{ height:32px; }
 
-/* Drag ghost (follows the pointer, eased) */
-#ghost{ position:fixed; left:0; top:0; pointer-events:none; z-index:80; padding:6px 10px; border:2px solid var(--text); border-radius:6px;
-  background:var(--panel); color:var(--text); font:700 13px var(--font); white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.3); display:none; }
-#ghost.on{ display:block; }
-
-/* Quiz dialog */
-dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:600px; width:92vw; max-height:88vh; font-family:var(--font); background:var(--dlg); color:var(--dlg-text); }
-dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:580px; width:92vw; max-height:88vh; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.6); }
 dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .q{ border:0; padding:0; margin:0 0 14px; }
 .q legend{ font-weight:700; margin-bottom:6px; padding:0; }
-.q button{ display:flex; gap:8px; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
-.q button b{ flex:none; }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
+[dir="rtl"] .q button, [dir="rtl"] .q p{ line-height:2; }
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
 </style>
 </head>
 <body>
 <div id="sim">
-  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
-  <p class="sr" id="boardDesc"></p>
+  <canvas id="stage" role="img"></canvas>
 
-  <!-- top left: modes + options, then the tray of draggable tools -->
-  <div class="abs col-l" id="colL">
-    <div class="panel">
-      <div id="modeGroup" role="radiogroup"></div>
-      <div id="optGroup" class="opts" role="radiogroup"></div>
+  <div class="abs col-l">
+    <div class="panel" role="radiogroup" id="modeGroup">
+      <label class="chk"><input type="radio" name="mode" value="test"><span data-t="mTest"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="mix"><span data-t="mMix"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="life"><span data-t="mLife"></span></label>
     </div>
-    <div class="panel" id="trayPanel">
-      <h3 class="cap" id="trayCap"></h3>
-      <div id="tray"></div>
-    </div>
+    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
   </div>
 
-  <!-- bottom left: mode tools (apply / mix slider, or add drop / drip slider) -->
-  <div class="panel abs dock-l" id="extra"></div>
-
-  <!-- top right: live instruments + chart -->
-  <div class="abs col-r" id="colR">
+  <div class="abs col-r">
     <div class="panel">
-      <h3 data-t="readings"></h3>
       <div class="phread" aria-live="polite">
-        <div class="sw" id="rSwatch" aria-hidden="true"></div>
-        <div><div class="k" data-t="phLab"></div><div class="v" id="rPH" dir="ltr">—</div></div>
-        <span class="kind neut" id="rKind">—</span>
+        <div class="sw" id="rSw"></div>
+        <div><div class="big" dir="ltr" id="rPH"></div><div class="kind" id="rKind"></div></div>
       </div>
-      <div class="reads">
-        <div class="read"><div class="k" id="tSample"></div><div class="v" id="rSample">—</div></div>
-        <div class="read"><div class="k" id="tExtraK"></div><div class="v" id="rExtra" dir="ltr">—</div></div>
-      </div>
-      <div class="phleg" dir="ltr">
-        <div class="bar" id="phLegBar"><div class="mark" id="phLegMark"></div></div>
-        <div class="nums"><span>0</span><span>7</span><span>14</span></div>
-        <div class="labs"><b class="a" data-t="kindAcid"></b><b class="n" data-t="kindNeut"></b><b class="b" data-t="kindBase"></b></div>
-      </div>
-      <p class="eq" id="eqStrip"></p>
-      <p class="narr" id="narr" aria-live="polite"></p>
     </div>
     <div class="panel">
-      <h3 data-t="graph"></h3>
-      <canvas id="pChart" role="img"></canvas>
-      <p class="note" id="tGraphNote"></p>
+      <h3 data-t="inside"></h3>
+      <div class="counts">
+        <div><i class="dot" style="background:#e0453a"></i><span data-t="pH_"></span><b id="cH"></b></div>
+        <div><i class="dot" style="background:#7a4cc2"></i><span data-t="pOH"></span><b id="cO"></b></div>
+        <div id="rowW"><i class="dot" style="background:#2f9bd6"></i><span data-t="pW"></span><b id="cW"></b></div>
+        <div id="rowS"><i class="dot" style="background:#9aa5ad"></i><span data-t="pS"></span><b id="cS"></b></div>
+      </div>
+      <p class="eq" id="eq" data-t="eq"></p>
     </div>
   </div>
 
-  <!-- bottom centre: play/step, speed -->
-  <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
-    </div>
-  </div>
+  <button type="button" class="abs" id="addHit" tabindex="-1" aria-hidden="true"></button>
+  <div class="abs band" id="ctrl"></div>
+  <div class="abs band" id="shelf" role="group"></div>
 
-  <button type="button" class="round abs dock-r" id="resetBtn">
+  <button type="button" class="abs" id="resetBtn">
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
 
   <nav id="nav">
@@ -262,7 +173,6 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
     <button type="button" class="nbtn" id="langBtn"></button>
   </nav>
 </div>
-<div id="ghost" aria-hidden="true"></div>
 
 <dialog id="quizDlg">
   <div class="between"><h2 data-t="quizTitle" style="margin:0 0 4px; font-size:19px"></h2>
@@ -275,1538 +185,928 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <script>
 "use strict";
 /* ======================================================================
-   CONFIG — every tunable number a teacher might want to change.
+   CONFIG — teachers may edit these numbers
    ====================================================================== */
 const CONFIG = {
-  /* Household pH values. "Strong" for Class 8 = nearer 0 or 14, not a pKa. */
-  LIQUIDS: [
-    { id:"lemon",     pH:2.2, appear:[245,226,122] },
-    { id:"vinegar",   pH:2.8, appear:[236,232,214] },
-    { id:"softdrink", pH:3.2, appear:[107, 58, 34] },
-    { id:"milk",      pH:6.6, appear:[244,241,234] },
-    { id:"water",     pH:7.0, appear:[214,230,238] },
-    { id:"paste",     pH:8.2, appear:[198,230,214] },
-    { id:"soda",      pH:8.3, appear:[230,226,216] },
-    { id:"antacid",   pH:9.0, appear:[236,214,206] },
-    { id:"soap",      pH:9.5, appear:[210,226,240] }
+  LIQUIDS: [   // household pH values and natural colour
+    { id:"lemon",     pH:2.2, rgb:[245,226,122] },
+    { id:"vinegar",   pH:2.8, rgb:[236,226,190] },
+    { id:"softdrink", pH:3.2, rgb:[150, 92, 55] },
+    { id:"milk",      pH:6.6, rgb:[244,241,234] },
+    { id:"water",     pH:7.0, rgb:[190,222,240] },
+    { id:"paste",     pH:8.2, rgb:[188,232,212] },
+    { id:"soda",      pH:8.3, rgb:[228,226,218] },
+    { id:"antacid",   pH:9.0, rgb:[240,208,206] },
+    { id:"soap",      pH:9.5, rgb:[196,216,244] }
   ],
-
-  TASK_SET: ["lemon","water","soap"],
-  PLACE_N: 4,
-  PLACE_TOL: 1.0,          // ±1.0 pH units for task 3
-
-  NEUTRAL_LO: 6.5,         // word label "Neutral" band
-  NEUTRAL_HI: 7.5,
-  EXACT_EPS: 0.08,         // |pH-7| below this → "exactly neutral"
-  PHENO_PH: 8.2,           // phenolphthalein turns pink at / above this
-
-  /* Titration: milliequivalent mixing. NOT Henderson–Hasselbalch.
-     Equivalence is at START_VOL_ML / DROP_ML drops when concentrations match. */
-  DROP_ML: 0.40,
-  START_VOL_ML: 20,
-  REAGENT_N: 0.10,         // meq per mL  (both acid and base)
-  TITRATION_STEEP: 5,      // tanh k — steep near 7, but several drops stay inside 7±0.3 so the task is hittable
-  START_ACID_PH: 2.4,      // plateau when acid wins (household-strong, not pH 0)
-  START_BASE_PH: 12.2,     // plateau when base wins — MUST be able to pass 7
-  TEMP0: 22,
-  TEMP_TICK: 1.8,          // °C bump when the mixture crosses 7 (exothermic)
-  HIT_NEUTRAL: 0.3,        // task 4: must visit 7 ± this
-  OVERSHOOT_PH: 8.0,       // task 4: then go above this
-  DRIP_MAX: 10,            // drops per second at full slider
-  SLOW: 0.25,              // "Slow" speed factor
-
-  MIX_PH0: 7,
-
-  /* Universal-indicator colour stops. ONE map used by every mode + legend. */
-  UI_STOPS: [
-    { pH:0,  rgb:[192, 16, 32] },
-    { pH:2,  rgb:[220, 48, 28] },
-    { pH:3,  rgb:[230,110, 20] },
-    { pH:5,  rgb:[230,200, 20] },
-    { pH:6,  rgb:[160,200, 40] },
-    { pH:7,  rgb:[ 40,168, 72] },
-    { pH:8,  rgb:[ 30,150,160] },
-    { pH:9,  rgb:[ 32, 90,190] },
-    { pH:11, rgb:[ 90, 50,170] },
-    { pH:14, rgb:[140, 40,160] }
+  NEUTRAL_LO: 6.5, NEUTRAL_HI: 7.5,   // band called "neutral"
+  PHENO_PH: 8.2,                      // phenolphthalein turns pink from here
+  START_VOL_ML: 20, DROP_ML: 2,       // one squirt; 20/2 = 10 squirts to neutralise (equal strengths)
+  MAX_SQUIRTS: 20,                    // beaker full
+  TITRATION_STEEP: 5,                 // bigger = sharper jump through 7
+  START_ACID_PH: 2.4, START_BASE_PH: 12.2,
+  TEMP0: 22, TEMP_PER_PAIR: 0.65,     // °C per squirt that actually neutralises
+  OVERSHOOT_PH: 8.0,                  // task 4: this far past 7 (either side)
+  PER_PH: 2.4,                        // particles drawn per pH unit away from 7
+  UI_STOPS: [  // one universal-indicator colour map for everything
+    [0,192,16,32],[2,220,48,28],[3,230,110,20],[5,230,200,20],[6,160,200,40],
+    [7,40,168,72],[8,30,150,160],[9,32,90,190],[11,90,50,170],[14,140,40,160]
   ]
 };
-
-const INDICATORS = [
-  { id:"red",  key:"indRed" },
-  { id:"blue", key:"indBlue" },
-  { id:"tur",  key:"indTur" },
-  { id:"phe",  key:"indPhe" },
-  { id:"ui",   key:"indUI" }
+/* Real-life problems: pH before, pH after the right remedy, the remedy, and the wrong one. */
+const CASES = [
+  { id:"stomach", pH0:1.2, goal:3.0, fix:"antacid", bad:"vinegar" },
+  { id:"soil",    pH0:4.8, goal:6.6, fix:"lime",    bad:"vinegar" },
+  { id:"waste",   pH0:3.0, goal:7.0, fix:"lime",    bad:"vinegar" },
+  { id:"teeth",   pH0:5.0, goal:7.0, fix:"paste",   bad:"softdrink" },
+  { id:"hair",    pH0:9.5, goal:5.5, fix:"vinegar", bad:"soap" }
 ];
-
-const SCENARIOS = [
-  { id:"stomach", pH0:2.0, remedy:"antacid",  key:"scStomach" },
-  { id:"soil",    pH0:5.0, remedy:"lime",     key:"scSoil" },
-  { id:"waste",   pH0:3.2, remedy:"treat",    key:"scWaste" },
-  { id:"bee",     pH0:3.5, remedy:"soda",     key:"scBee" },
-  { id:"wasp",    pH0:10.5,remedy:"vinegar",  key:"scWasp" }
-];
-const REMEDIES = [
-  { id:"antacid", key:"remAntacid" },
-  { id:"lime",    key:"remLime" },
-  { id:"treat",   key:"remTreat" },
-  { id:"soda",    key:"remSoda" },
-  { id:"vinegar", key:"remVinegar" }
-];
+const INDS = ["blue","red","tur","phe","ui"];
 
 /* ======================================================================
-   STRINGS — every user-facing string, in one place.
+   STRINGS
    ====================================================================== */
 const STRINGS = {
 en:{
-  title:"pH & Neutralisation Lab",
-  quiz:"Quiz", close:"Close",
-  lang:"اردو", dark:"Dark mode", light:"Light mode",
-  task:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
+  title:"pH & Neutralisation Lab", quiz:"Quiz", close:"Close", lang:"اردو", dark:"Dark mode", light:"Light mode",
+  reset:"Reset", task:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
   allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-  modes:"Modes", normal:"Normal", slow:"Slow",
-  stageLabel:"pH bench. Acid + base make salt and water — keep going and pH will leave 7. Arrow keys choose a beaker or card and Enter applies the selected tool; on the pH scale the arrow keys move the meter; in titration Enter adds one drop.",
-  readings:"Live instruments",
-  speed:"Speed", play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
-  graph:"pH, live",
-  graph1:"Litmus sorts Acidic / Neutral / Basic. Universal indicator paints HOW much.",
-  graph2:"Drop a liquid on the number line. The token slides to its true pH.",
-  graph3:"The curve is steep near 7: one extra drop suddenly wins. It does not stop there.",
-  graph4:"Wrong remedy pushes pH farther from 7. Right remedy walks it home.",
-  quizTitle:"Check what you have learned",
-  quizSub:"Five questions, with the answer explained straight away.",
-  tryAgain:"Try again", left:"questions left.",
-  scoreAll:"Five out of five — you can teach this bench.",
-  scoreMid:"Solid. Replay the titration if overshoot still feels like a trick.",
-  scoreLow:"Open the bench again. Watch the colour go past green.",
-  boardDesc:"Household liquids, indicators, a pH scale, a titration beaker that can go past 7, and real-world match cards.",
-  phLab:"Live pH", sample:"Sample", dropsLab:"Drops", tempLab:"Temp",
-  labelled:"Show names", unlabelled:"Hide names (predict)",
-  mixOwn:"Mix your own",
-  mixHint:"Strong acid ← slider → strong base. Test it with any indicator.",
-  m1:"Indicators", m2:"pH scale", m3:"Titration", m4:"Real world",
-  m1full:"Indicator test bench", m2full:"pH scale meter", m3full:"Neutralisation", m4full:"Real-world match",
-  indRed:"Red litmus", indBlue:"Blue litmus", indTur:"Turmeric", indPhe:"Phenolphthalein", indUI:"Universal",
-  trayInd:"Indicators — drag onto a beaker",
-  trayLiq:"Liquids — drag onto the 0–14 scale",
-  trayRem:"Remedies — drag onto a card",
-  kindAcid:"Acidic", kindNeut:"Neutral", kindBase:"Basic", kindExact:"Exactly neutral",
-  lemon:"Lemon juice", vinegar:"Vinegar", softdrink:"Soft drink", milk:"Milk",
-  water:"Tap water", paste:"Toothpaste", soda:"Baking soda", antacid:"Antacid", soap:"Soap",
-  mix:"Mix your own",
-  why_lemon:"Lemon juice is very sour — strong acids sit close to 0.",
-  why_vinegar:"Vinegar is sour, a little milder than lemon, still well below 7.",
-  why_softdrink:"Soft drinks are acidic (carbonic + other acids), around pH 3.",
-  why_milk:"Milk is only slightly acidic, close to the middle of the scale.",
-  why_water:"Tap water sits at 7 — neither sour nor soapy. That is neutral.",
-  why_paste:"Toothpaste is mildly basic, which is why it feels slick, not sour.",
-  why_soda:"Baking soda solution is a mild base, a little above 8.",
-  why_antacid:"Antacid is basic on purpose — it is meant to cancel stomach acid.",
-  why_soap:"Soap solution feels slippery. Bases live above 7; this one is fairly strong.",
+  mTest:"Test liquids", mMix:"Neutralise", mLife:"Real life", modes:"Mode",
+  inside:"Inside the liquid", pH_:"H⁺ (acid)", pOH:"OH⁻ (base)", pW:"water made", pS:"salt particles",
+  eq:"acid + base → salt + water + heat",
+  zoom:"Magnified. Not to scale: only a few particles are drawn.",
+  nAcid:"acid", nBase:"base", acid:"Acidic", neut:"Neutral", base:"Basic", unknown:"test it",
+  lemon:"Lemon juice", vinegar:"Vinegar", softdrink:"Soft drink", milk:"Milk", water:"Water",
+  paste:"Tooth­paste", soda:"Baking soda", antacid:"Antacid", soap:"Soap", lime:"Lime",
+  blue:"Blue litmus", red:"Red litmus", tur:"Turmeric", phe:"Phenol­phthalein", ui:"Universal",
+  indicators:"Indicators", liquids:"Liquids", problems:"Problems",
+  nPickA:"Look inside: extra H⁺ particles. Now dip an indicator in.",
+  nPickB:"Look inside: extra OH⁻ particles. Now dip an indicator in.",
+  nPickN:"Look inside: no extra H⁺ or OH⁻. Now dip an indicator in.",
+  nBlueA:"Blue litmus turned red: acid. It does not say how strong.",
+  nBlueN:"Blue litmus stayed blue: not an acid. Try red litmus too.",
+  nRedB:"Red litmus turned blue: base. It does not say how strong.",
+  nRedN:"Red litmus stayed red: not a base. Try blue litmus too.",
+  nNeutral:"Neither litmus changed colour: this liquid is neutral.",
+  nTurB:"Turmeric turned reddish brown: base.",
+  nTurN:"Turmeric stayed yellow: acid or neutral. It cannot tell which.",
+  nPheB:"Phenolphthalein turned pink: base.",
+  nPheN:"Phenolphthalein stayed colourless: acid, neutral or a very weak base.",
+  nUiA:"Universal indicator gives a number. Further below 7 means a stronger acid.",
+  nUiN:"Green, about 7: neutral. Neutral still has a pH.",
+  nUiB:"Universal indicator gives a number. Further above 7 means a stronger base.",
   startAcid:"Start with acid", startBase:"Start with base",
-  addDrop:"Add 1 drop", dripRate:"Drip speed",
-  eq:"Acid + Base → Salt + Water",
-  eqOn:"Neutralised — Acid + Base → Salt + Water  (+ a little heat)",
-  eqHouse:"Household pair: vinegar + baking soda → a salt + water",
-  probeHint:"Dip the meter in a beaker for an exact pH number.",
-  scStomach:"Upset stomach", scSoil:"Acidic farm soil", scWaste:"Factory wastewater",
-  scBee:"Bee sting", scWasp:"Wasp sting",
-  remAntacid:"Antacid tablet", remLime:"Lime", remTreat:"Treatment base",
-  remSoda:"Baking soda", remVinegar:"Vinegar / lemon",
-  ok_stomach:"Stomach acid is too low on the scale. Antacid is a base, so pH climbs toward 7.",
-  ok_soil:"Acidic soil hurts many crops. Lime is a base — pH rises toward 7.",
-  ok_waste:"Acidic waste would harm a river. A treatment base cancels it toward 7.",
-  ok_bee:"Bee venom is acidic. Baking soda is a base, so the sting eases toward 7.",
-  ok_wasp:"Wasp venom is alkaline. Vinegar (or lemon) is an acid, so pH falls toward 7.",
-  no_mismatch:"That is not the match — watch the pH bar move the WRONG way, farther from 7.",
-  nar0:"Pick an indicator and drop it on a beaker. Colour is the result — no Submit button.",
-  narLitmusA:"Blue litmus turned red — this liquid is acidic. Litmus only tells the category.",
-  narLitmusB:"Red litmus turned blue — this liquid is basic. Litmus will not give you a number.",
-  narLitmusN:"Little change — closer to neutral. Litmus cannot say HOW close to 7.",
-  narTurB:"Turmeric went reddish-brown — that is a base (Class 8 textbook test).",
-  narTurA:"Turmeric stayed yellow — acid or neutral. Try litmus or universal next.",
-  narPheB:"Phenolphthalein turned pink — the liquid is basic (pH about 8.2 or more).",
-  narPheA:"Phenolphthalein stayed colourless — acid or neutral, not a strong base.",
-  narUI:"Universal indicator paints the whole scale: red → orange → yellow → green at 7 → blue → violet.",
-  narOver:"Past 7 — extra base made it basic, not safer. Overshoot is real.",
-  narUnder:"Past 7 the other way — extra acid made it acidic again.",
-  narCross:"It crossed 7: Acid + Base → Salt + Water, and the beaker warmed a little.",
-  narProbe:"Meter reading: exact pH. Lower than 7 is more acidic; higher is more basic.",
-  applySel:"Apply to selected beaker",
-  pickBeaker:"Selected beaker",
-  t1:"Test 3 mystery liquids with litmus and sort them: acid, base, or neutral.",
-  t1h:"Hide the names. Blue litmus → red means acid. Red litmus → blue means base. Neutral barely changes.",
-  t1p:"Litmus only sorts the category. It never prints a pH number.",
-  t2:"Test those same 3 with universal indicator. See HOW acidic or HOW basic.",
-  t2h:"Drop universal indicator on the same three. Green is near 7; red is strongly acidic; blue/violet is strongly basic.",
-  t2p:"Same three liquids, much more information. That is why chemists keep both tools.",
-  t3:"Place 4 household liquids on the 0–14 scale, within about 1 pH of the truth.",
-  t3h:"Drag tokens onto the number line. Sour ones sit near 0; soapy ones sit past 7.",
-  t3p:"pH is a number line, not a yes/no. Lemon and vinegar are both acids — lemon is stronger.",
-  t4:"Neutralise to pH 7 ± 0.3, then keep going until pH is above 8.",
-  t4h:"Add the opposite reagent drop by drop. Green at 7 is not a stop sign.",
-  t4p:"Extra base after 7 makes the solution basic. Neutralisation can overshoot.",
-  t5:"Fix at least 3 of the 5 real-world problems with the matching remedy.",
-  t5h:"Drag the right treatment onto each card. A wrong match drives pH farther from 7.",
-  t5p:"Acid problems need a base; alkaline wasp venom needs an acid. Match opposites.",
-  q1:"A liquid that is “neutral” has no pH — it is not really a chemical.",
-  q1a:"True — if it is not sour or soapy, pH does not apply",
-  q1b:"False — neutral means pH 7. Water is still a chemical with a real pH.",
-  q1c:"Neutral means pH 0",
-  q1d:"Neutral means we have not tested it yet",
-  q1w:"Neutral is a pH value: 7. It is not “no pH.” Tap water on this bench sits at 7.",
-  q2:"All acids are dangerous and all bases are safe.",
-  q2a:"True — bases are in soap, so they cannot burn",
-  q2b:"False — strength and concentration matter. Lemon juice is a mild acid you can taste; drain cleaner is a strong base that burns (it is not on this bench).",
-  q2c:"True — only acids burn skin",
-  q2d:"False — only acids are dangerous; every base is mild like toothpaste",
-  q2w:"The words acid and base do not mean “unsafe” and “safe.” How strong, and how much, decide that. Drain cleaner is a dangerous base — text only, never a bottle here.",
-  q3:"Litmus paper tells you the exact pH of a liquid.",
-  q3a:"Yes — it prints a number from 0 to 14",
-  q3b:"No — litmus only sorts Acidic / Neutral / Basic. Universal indicator shows how much.",
-  q3c:"Red litmus gives even numbers, blue gives odd numbers",
-  q3d:"Litmus turns green at 7 so you can read the value",
-  q3w:"Litmus is a category tool. Universal indicator is the colour gradient that maps onto 0–14.",
-  q4:"Once a solution is neutralised to pH 7, adding more base cannot change it.",
-  q4a:"True — it locks at 7 forever",
-  q4b:"False — extra base after 7 makes it basic. Extra acid makes it acidic. Keep adding and you leave 7.",
-  q4c:"It turns into solid salt, so pH no longer exists",
-  q4d:"It can only become more acidic, never more basic",
-  q4w:"Watch Mode 3. The graph does not flatten at 7. Overshoot is the lesson, not a bug.",
-  q5:"pH 0 and pH 14 are equally mild, because they are both ends of the scale.",
-  q5a:"Yes — both are as gentle as water",
-  q5b:"No — both ends are the strongest. pH 0 is a very strong acid; pH 14 is a very strong base. Mild liquids sit near 7.",
-  q5c:"Only 0 is strong; 14 is like soap",
-  q5d:"Only 14 is strong; 0 is like lemon",
-  q5w:"The middle is mild. The ends are fierce. Lemon (~2) is a food acid; it is not pH 0."
+  addBase:"Add base (2 mL)", addAcid:"Add acid (2 mL)", again:"Fresh beaker",
+  mStartA:"The beaker holds acid: 10 H⁺. Add base and watch the particles.",
+  mStartB:"The beaker holds base: 10 OH⁻. Add acid and watch the particles.",
+  mPair:"Each H⁺ joins one OH⁻ and makes water. The other two particles stay: salt.",
+  mNear:"Only a few left to cancel. Now each squirt changes the colour a lot!",
+  mNeut:"Neutral! No extra H⁺ or OH⁻. It is salt water now, and a little warmer.",
+  mOverB:"Past 7: no H⁺ left to pair with, so the extra OH⁻ makes it basic.",
+  mOverA:"Past 7: no OH⁻ left to pair with, so the extra H⁺ makes it acidic.",
+  mFull:"The beaker is full. Take a fresh one.",
+  stomach:"Acid stomach", soil:"Sour soil", waste:"Factory waste", teeth:"Teeth", hair:"Soapy hair",
+  q_stomach:"Too much stomach acid is causing pain. What will you add?",
+  q_soil:"The soil is too acidic and the crop is weak. What will you add?",
+  q_waste:"Acidic waste water is going into the river. What will you add?",
+  q_teeth:"After sweets, germs make acid that harms teeth. What will you use?",
+  q_hair:"Soap has left the hair basic and rough. What will you rinse with?",
+  ok_stomach:"Antacid is a base: it cancels the extra acid. A stomach stays acidic, so we do not go to 7.",
+  ok_soil:"Lime is a base. The soil is nearly neutral and the crop recovers.",
+  ok_waste:"Lime neutralises the acid, so the river and fish are safe.",
+  ok_teeth:"Toothpaste is a mild base: it cancels the acid on your teeth.",
+  ok_hair:"Vinegar is an acid: it cancels the base. Hair likes to be slightly acidic.",
+  badMove:"Wrong way! You added more of the same kind, so pH moved further from 7.",
+  waterMove:"Water only spreads the particles out. It helps a little but cannot cancel them.",
+  stageDesc:"Scene with a magnified view of the particles and a pH scale from 0 to 14.",
+  t1:"Use litmus to find one acid, one base and one neutral liquid.",
+  h1:"Acid: blue turns red. Base: red turns blue. Neutral: dip BOTH, neither changes.",
+  p1:"Litmus sorts liquids into three groups. It gives no number.",
+  t2:"Which is the stronger acid: lemon juice or vinegar?",
+  h2:"Litmus turns red in both. Test both with universal indicator.",
+  p2:"Lemon juice: its pH is further below 7, so it holds more H⁺.",
+  t3:"Make the acid exactly neutral (pH 7, green).",
+  h3:"Neutralise mode: add base until no H⁺ and no OH⁻ are left.",
+  p3:"One OH⁻ for each H⁺. Water and salt remain.",
+  t4:"Keep adding. Does it stay at 7?",
+  h4:"Reach pH 7, then add more.",
+  p4:"No. Extra base makes the solution basic again.",
+  t5:"Solve 3 real-life problems.",
+  h5:"Pick a problem. An acid problem needs a base, and a base problem needs an acid.",
+  p5:"Neutralisation helps stomachs, farms, rivers, teeth and hair.",
+  quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
+  tryAgain:"Try again", score:"Score",
+  q1:"What happens when an acid exactly neutralises a base?",
+  q1a:"Both vanish and nothing is left.", q1b:"H⁺ and OH⁻ make water, and a salt stays dissolved.", q1c:"The acid swallows the base and stays an acid.",
+  q1w:"The particles do not vanish. They make water, and the others stay in it as salt.",
+  q2:"A solution is at pH 7. You add more base. What happens?",
+  q2a:"The pH goes above 7.", q2b:"It stays at 7 because it is already neutral.", q2c:"It becomes safer and safer.",
+  q2w:"There is no H⁺ left to pair with, so the extra OH⁻ makes the solution basic.",
+  q3:"Two liquids both turn blue litmus red. Which is the stronger acid?",
+  q3a:"They must be equally strong.", q3b:"The one with the bigger volume.", q3c:"Litmus cannot tell. Check their pH with universal indicator.",
+  q3w:"Litmus only says “acid”. The lower pH is the stronger acid.",
+  q4:"Which statement about neutral water is correct?",
+  q4a:"Its pH is 7.", q4b:"It has no pH.", q4c:"Its pH is 0.",
+  q4w:"Neutral is a point on the scale: pH 7. pH 0 is a very strong acid.",
+  q5:"Are all bases safe to touch?",
+  q5a:"Yes, only acids can burn.", q5b:"No. A strong base, such as drain cleaner, burns skin.", q5c:"Yes, because soap is a base.",
+  q5w:"Both ends of the pH scale are dangerous. Mild liquids are near 7. Never taste or touch lab chemicals."
 },
 ur:{
-  title:"pH اور خنثی کرنے کی لیبارٹری",
-  quiz:"سوالات", close:"بند کریں",
-  lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-  task:"کام", showMe:"دکھاؤ", next:"اگلا کام", finish:"سوالات کی طرف",
+  title:"pH اور تعدیل کی لیبارٹری", quiz:"سوالات", close:"بند کریں", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
+  reset:"ری سیٹ", task:"کام", showMe:"دکھاؤ", next:"اگلا کام", finish:"سوالات کی طرف",
   allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
-  modes:"موڈ", normal:"عام", slow:"آہستہ",
-  stageLabel:"pH میز۔ تیزاب + قلوی سے نمک اور پانی بنتے ہیں — بڑھاتے رہیں تو pH سات سے آگے جائے گی۔ تیر والے بٹن بی کر یا کارڈ چنتے ہیں اور Enter منتخب اوزار لگاتا ہے؛ pH پیمانے پر تیر میٹر ہلاتے ہیں؛ ٹائٹریشن میں Enter ایک قطرہ ڈالتا ہے۔",
-  readings:"براہِ راست آلات",
-  speed:"رفتار", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
-  graph:"pH، براہِ راست",
-  graph1:"لٹمس صرف تیزاب / خنثی / قلوی بتاتا ہے۔ یونیورسل انڈیکیٹر مقدار دکھاتا ہے۔",
-  graph2:"مائع کو نمبر لائن پر رکھو۔ ٹوکن اصلی pH پر کھسکے گا۔",
-  graph3:"سات کے قریب گراف تیز ہے: ایک اضافی قطرہ اچانک جیت جاتا ہے۔ وہاں رکتا نہیں۔",
-  graph4:"غلط علاج pH کو 7 سے دور دھکیلتا ہے۔ درست علاج اسے 7 کی طرف لاتا ہے۔",
-  quizTitle:"دیکھیں آپ نے کیا سیکھا",
-  quizSub:"پانچ سوال، جواب فوراً وضاحت کے ساتھ۔",
-  tryAgain:"دوبارہ کوشش", left:"سوال باقی۔",
-  scoreAll:"پانچ میں سے پانچ — اب آپ یہ میز سمجھا سکتے ہو۔",
-  scoreMid:"اچھا۔ اگر اوور شوٹ عجیب لگے تو ٹائٹریشن دوبارہ چلاؤ۔",
-  scoreLow:"میز کھولو۔ رنگ کو سبز سے آگے بڑھتے دیکھو۔",
-  boardDesc:"گھریلو مائعات، انڈیکیٹر، pH پیمانہ، ایک بی کر جو 7 سے آگے جا سکتا ہے، اور حقیقی دنیا کے کارڈ۔",
-  phLab:"براہِ راست pH", sample:"نمونہ", dropsLab:"قطرے", tempLab:"درجہ حرارت",
-  labelled:"نام دکھائیں", unlabelled:"نام چھپائیں (اندازہ)",
-  mixOwn:"اپنا مکس",
-  mixHint:"مضبوط تیزاب ← سلائیڈر → مضبوط قلوی۔ کسی بھی انڈیکیٹر سے جانچو۔",
-  m1:"انڈیکیٹر", m2:"pH پیمانہ", m3:"ٹائٹریشن", m4:"حقیقی دنیا",
-  m1full:"انڈیکیٹر ٹیسٹ بینچ", m2full:"pH میٹر", m3full:"خنثی کرنا", m4full:"حقیقی جوڑی",
-  indRed:"سرخ لٹمس", indBlue:"نیلا لٹمس", indTur:"ہلدی", indPhe:"فینولفتھلین", indUI:"یونیورسل",
-  trayInd:"انڈیکیٹر — بی کر پر کھینچو",
-  trayLiq:"مائعات — 0–14 پیمانے پر کھینچو",
-  trayRem:"علاج — کارڈ پر کھینچو",
-  kindAcid:"تیزابی", kindNeut:"خنثی", kindBase:"قلوی", kindExact:"بالکل خنثی",
-  lemon:"لیموں کا رس", vinegar:"سرکہ", softdrink:"ٹھنڈا مشروب", milk:"دودھ",
-  water:"نل کا پانی", paste:"ٹوتھ پیسٹ", soda:"بیکنگ سوڈا", antacid:"اینٹاسڈ", soap:"صابن",
-  mix:"اپنا مکس",
-  why_lemon:"لیموں بہت کھٹا ہے — مضبوط تیزاب 0 کے قریب بیٹھتے ہیں۔",
-  why_vinegar:"سرکہ کھٹا ہے، لیموں سے کچھ ہلکا، پھر بھی 7 سے کافی نیچے۔",
-  why_softdrink:"ٹھنڈے مشروب تیزابی ہوتے ہیں، لگ بھگ pH 3۔",
-  why_milk:"دودھ صرف ہلکا تیزابی ہے، پیمانے کے بیچ کے قریب۔",
-  why_water:"نل کا پانی 7 پر ہے — نہ کھٹا نہ صابن جیسا۔ یہ خنثی ہے۔",
-  why_paste:"ٹوتھ پیسٹ ہلکا قلوی ہے، اس لیے کھٹا نہیں لگتا۔",
-  why_soda:"بیکنگ سوڈا ہلکا قلوی ہے، 8 سے ذرا اوپر۔",
-  why_antacid:"اینٹاسڈ جان بوجھ کر قلوی ہے — معدے کے تیزاب کو ختم کرنے کے لیے۔",
-  why_soap:"صابن پھسلن والا لگتا ہے۔ قلوی 7 سے اوپر رہتے ہیں؛ یہ کافی مضبوط ہے۔",
-  startAcid:"تیزاب سے شروع", startBase:"قلوی سے شروع",
-  addDrop:"ایک قطرہ", dripRate:"ٹپکنے کی رفتار",
-  eq:"تیزاب + قلوی → نمک + پانی",
-  eqOn:"خنثی ہو گیا — تیزاب + قلوی → نمک + پانی  (+ تھوڑی گرمی)",
-  eqHouse:"گھریلو جوڑی: سرکہ + بیکنگ سوڈا → نمک + پانی",
-  probeHint:"درست عدد کے لیے میٹر کو بی کر میں ڈبوؤ۔",
-  scStomach:"معدے کی جلن", scSoil:"تیزابی کھیت", scWaste:"کارخانے کا گندہ پانی",
-  scBee:"شہد کی مکھی کا ڈنک", scWasp:"بھڑ / وسپ کا ڈنک",
-  remAntacid:"اینٹاسڈ گولی", remLime:"چونا", remTreat:"صفائی کا قلوی",
-  remSoda:"بیکنگ سوڈا", remVinegar:"سرکہ / لیموں",
-  ok_stomach:"معدے کا تیزاب پیمانے پر بہت نیچے۔ اینٹاسڈ قلوی ہے، اس لیے pH 7 کی طرف چڑھتی ہے۔",
-  ok_soil:"تیزابی مٹی فصل کو نقصان دیتی ہے۔ چونا قلوی ہے — pH 7 کی طرف بڑھتی ہے۔",
-  ok_waste:"تیزابی فضلہ دریا کو نقصان دے گا۔ صفائی کا قلوی اسے 7 کی طرف لے جاتا ہے۔",
-  ok_bee:"مکھی کا زہر تیزابی ہے۔ بیکنگ سوڈا قلوی ہے، اس لیے ڈنک 7 کی طرف نرم ہوتا ہے۔",
-  ok_wasp:"وسپ کا زہر قلوی ہے۔ سرکہ (یا لیموں) تیزاب ہے، اس لیے pH 7 کی طرف گرتی ہے۔",
-  no_mismatch:"یہ جوڑی نہیں — دیکھو pH بار غلط سمت میں 7 سے دور جا رہی ہے۔",
-  nar0:"انڈیکیٹر چنو اور بی کر پر ڈالو۔ رنگ ہی نتیجہ ہے — Submit نہیں۔",
-  narLitmusA:"نیلا لٹمس سرخ ہوا — یہ مائع تیزابی ہے۔ لٹمس صرف قسم بتاتا ہے۔",
-  narLitmusB:"سرخ لٹمس نیلا ہوا — یہ مائع قلوی ہے۔ لٹمس عدد نہیں دیتا۔",
-  narLitmusN:"کم تبدیلی — خنثی کے قریب۔ لٹمس نہیں کہہ سکتا 7 کتنا قریب ہے۔",
-  narTurB:"ہلدی سرخی مائل بھوری ہوئی — یہ قلوی ہے (جماعت ۸ کا ٹیسٹ)۔",
-  narTurA:"ہلدی پیلی رہی — تیزاب یا خنثی۔ اب لٹمس یا یونیورسل آزماؤ۔",
-  narPheB:"فینولفتھلین گلابی ہوئی — مائع قلوی ہے (pH تقریباً 8.2 یا زیادہ)۔",
-  narPheA:"فینولفتھلین بے رنگ رہی — تیزاب یا خنثی، مضبوط قلوی نہیں۔",
-  narUI:"یونیورسل انڈیکیٹر پورا پیمانہ رنگتا ہے: سرخ → نارنجی → پیلا → 7 پر سبز → نیلا → بنفشی۔",
-  narOver:"7 سے آگے — اضافی قلوی نے اسے قلوی بنا دیا، زیادہ محفوظ نہیں۔ اوور شوٹ سچی ہے۔",
-  narUnder:"7 کے دوسری طرف — اضافی تیزاب نے اسے پھر تیزابی کر دیا۔",
-  narCross:"7 عبور ہوئی: تیزاب + قلوی → نمک + پانی، اور بی کر تھوڑا گرم ہوا۔",
-  narProbe:"میٹر کی پڑھائی: درست pH۔ 7 سے کم زیادہ تیزابی؛ زیادہ قلوی۔",
-  applySel:"منتخب بی کر پر لگاؤ",
-  pickBeaker:"منتخب بی کر",
-  t1:"تین پوشیدہ مائعات لٹمس سے جانچو اور تیزاب / قلوی / خنثی میں چھانٹو۔",
-  t1h:"نام چھپاؤ۔ نیلا لٹمس → سرخ = تیزاب۔ سرخ لٹمس → نیلا = قلوی۔ خنثی میں کم تبدیلی۔",
-  t1p:"لٹمس صرف قسم بتاتا ہے۔ وہ pH کا عدد نہیں چھاپتا۔",
-  t2:"وہی تین یونیورسل انڈیکیٹر سے جانچو۔ دیکھو کتنا تیزابی یا کتنا قلوی۔",
-  t2h:"یونیورسل انڈیکیٹر انہی تین پر ڈالو۔ سبز 7 کے قریب؛ سرخ مضبوط تیزاب؛ نیلا/بنفشی مضبوط قلوی۔",
-  t2p:"وہی تین مائع، کہیں زیادہ معلومات۔ اسی لیے دونوں اوزار رکھے جاتے ہیں۔",
-  t3:"چار گھریلو مائعات 0–14 پیمانے پر سچی pH کے قریب (±1) رکھو۔",
-  t3h:"ٹوکن نمبر لائن پر کھینچو۔ کھٹے 0 کے قریب؛ صابن والے 7 سے آگے۔",
-  t3p:"pH ہاں/نہیں نہیں، ایک نمبر لائن ہے۔ لیموں اور سرکہ دونوں تیزاب ہیں — لیموں مضبوط ہے۔",
-  t4:"pH 7 ± 0.3 تک خنثی کرو، پھر بڑھاتے رہو یہاں تک کہ pH 8 سے اوپر ہو۔",
-  t4h:"الٹا ری ایجنٹ قطرہ قطرہ ڈالو۔ 7 پر سبز رکنے کا نشان نہیں۔",
-  t4p:"7 کے بعد اضافی قلوی محلول کو قلوی بنا دیتا ہے۔ خنثی کرنا اوور شوٹ کر سکتا ہے۔",
-  t5:"پانچ میں سے کم از کم تین حقیقی مسائل درست علاج سے ٹھیک کرو۔",
-  t5h:"درست علاج کارڈ پر رکھو۔ غلط جوڑی pH کو 7 سے دور لے جاتی ہے۔",
-  t5p:"تیزابی مسئلے کو قلوی چاہیے؛ وسپ کے قلوی زہر کو تیزاب۔ الٹ جوڑو۔",
-  q1:"خنثی مائع کی کوئی pH نہیں — یہ دراصل کیمیکل ہی نہیں۔",
-  q1a:"درست — اگر کھٹا یا صابن جیسا نہیں تو pH لاگو نہیں",
-  q1b:"غلط — خنثی کا مطلب pH 7 ہے۔ پانی پھر بھی کیمیکل ہے، اور اس کی pH حقیقی ہے۔",
-  q1c:"خنثی کا مطلب pH 0",
-  q1d:"خنثی کا مطلب ابھی ٹیسٹ نہیں کیا",
-  q1w:"خنثی ایک pH قیمت ہے: 7۔ 'کوئی pH نہیں' غلط ہے۔ اس میز پر نل کا پانی 7 پر ہے۔",
-  q2:"تمام تیزاب خطرناک ہیں اور تمام قلوی محفوظ ہیں۔",
-  q2a:"درست — قلوی صابن میں ہیں اس لیے جل نہیں سکتے",
-  q2b:"غلط — طاقت اور مقدار اہم ہیں۔ لیموں ہلکا تیزاب ہے جو چکھ سکتے ہو؛ نالی صاف کرنے والا مضبوط قلوی جلاتا ہے (اس میز پر بوتل نہیں)۔",
-  q2c:"درست — صرف تیزاب جلد جلاتے ہیں",
-  q2d:"غلط — صرف تیزاب خطرناک ہیں؛ ہر قلوی ٹوتھ پیسٹ جیسا ہلکا ہے",
-  q2w:"تیزاب اور قلوی کے الفاظ 'غیر محفوظ' اور 'محفوظ' نہیں۔ کتنا مضبوط، کتنا زیادہ — یہ فیصلہ کرتا ہے۔ نالی صاف کرنے والا خطرناک قلوی ہے — صرف متن، یہاں بوتل نہیں۔",
-  q3:"لٹمس کاغذ مائع کی بالکل ٹھیک pH بتا دیتا ہے۔",
-  q3a:"ہاں — 0 سے 14 تک عدد چھاپتا ہے",
-  q3b:"نہیں — لٹمس صرف تیزابی / خنثی / قلوی چھانٹتا ہے۔ یونیورسل انڈیکیٹر مقدار دکھاتا ہے۔",
-  q3c:"سرخ لٹمس جفت عدد، نیلا طاق عدد دیتا ہے",
-  q3d:"لٹمس 7 پر سبز ہوتا ہے اس لیے قیمت پڑھ سکتے ہو",
-  q3w:"لٹمس قسم کا اوزار ہے۔ یونیورسل انڈیکیٹر وہ رنگ ہے جو 0–14 پر نقش ہوتا ہے۔",
-  q4:"جب محلول pH 7 پر خنثی ہو جائے تو مزید قلوی ڈالنے سے کچھ نہیں بدلتا۔",
-  q4a:"درست — یہ ہمیشہ 7 پر بند ہو جاتا ہے",
-  q4b:"غلط — 7 کے بعد اضافی قلوی اسے قلوی بنا دیتا ہے۔ اضافی تیزاب تیزابی۔ ڈالتے رہو تو 7 چھوٹ جاتی ہے۔",
-  q4c:"یہ ٹھوس نمک بن جاتا ہے اس لیے pH باقی نہیں رہتی",
-  q4d:"یہ صرف زیادہ تیزابی ہو سکتا ہے، زیادہ قلوی نہیں",
-  q4w:"موڈ 3 دیکھو۔ گراف 7 پر چپٹا نہیں ہوتا۔ اوور شوٹ سبق ہے، خرابی نہیں۔",
-  q5:"pH 0 اور pH 14 دونوں ہلکے ہیں، کیونکہ دونوں پیمانے کے سرے ہیں۔",
-  q5a:"ہاں — دونوں پانی جیسے نرم ہیں",
-  q5b:"نہیں — دونوں سرے سب سے مضبوط ہیں۔ pH 0 بہت مضبوط تیزاب؛ pH 14 بہت مضبوط قلوی۔ ہلکے مائع 7 کے قریب ہیں۔",
-  q5c:"صرف 0 مضبوط ہے؛ 14 صابن جیسا ہے",
-  q5d:"صرف 14 مضبوط ہے؛ 0 لیموں جیسا ہے",
-  q5w:"بیچ ہلکا ہے۔ سرے تیز ہیں۔ لیموں (~2) کھانے کا تیزاب ہے؛ وہ pH 0 نہیں۔"
+  mTest:"مائع جانچیں", mMix:"تعدیل کریں", mLife:"روزمرہ زندگی", modes:"موڈ",
+  inside:"مائع کے اندر", pH_:"⁦H⁺⁩ (تیزاب)", pOH:"⁦OH⁻⁩ (اساس)", pW:"نیا پانی", pS:"نمک کے ذرات",
+  eq:"تیزاب + اساس ← نمک + پانی + حرارت",
+  zoom:"بڑا کر کے دکھایا گیا۔ پیمانے پر نہیں: صرف چند ذرات۔",
+  nAcid:"تیزاب", nBase:"اساس", acid:"تیزابی", neut:"تعدیلی", base:"اساسی", unknown:"جانچیں",
+  lemon:"لیموں رس", vinegar:"سرکہ", softdrink:"مشروب", milk:"دودھ", water:"پانی",
+  paste:"ٹوتھ پیسٹ", soda:"میٹھا سوڈا", antacid:"اینٹاسڈ", soap:"صابن", lime:"چونا",
+  blue:"نیلا لٹمس", red:"سرخ لٹمس", tur:"ہلدی", phe:"فینولفتھلین", ui:"یونیورسل",
+  indicators:"انڈیکیٹر", liquids:"مائعات", problems:"مسائل",
+  nPickA:"اندر دیکھیں: اضافی ⁦H⁺⁩ ذرات ہیں۔ اب انڈیکیٹر ڈالیں۔",
+  nPickB:"اندر دیکھیں: اضافی ⁦OH⁻⁩ ذرات ہیں۔ اب انڈیکیٹر ڈالیں۔",
+  nPickN:"اندر دیکھیں: کوئی اضافی ⁦H⁺⁩ یا ⁦OH⁻⁩ نہیں۔ اب انڈیکیٹر ڈالیں۔",
+  nBlueA:"نیلا لٹمس سرخ ہو گیا: تیزاب۔ یہ طاقت نہیں بتاتا۔",
+  nBlueN:"نیلا لٹمس نیلا ہی رہا: تیزاب نہیں۔ سرخ لٹمس بھی آزمائیں۔",
+  nRedB:"سرخ لٹمس نیلا ہو گیا: اساس۔ یہ طاقت نہیں بتاتا۔",
+  nRedN:"سرخ لٹمس سرخ ہی رہا: اساس نہیں۔ نیلا لٹمس بھی آزمائیں۔",
+  nNeutral:"کسی لٹمس کا رنگ نہیں بدلا: یہ مائع تعدیلی ہے۔",
+  nTurB:"ہلدی سرخی مائل بھوری ہو گئی: اساس۔",
+  nTurN:"ہلدی پیلی رہی: تیزاب یا تعدیلی۔ یہ فرق نہیں بتا سکتی۔",
+  nPheB:"فینولفتھلین گلابی ہو گئی: اساس۔",
+  nPheN:"فینولفتھلین بے رنگ رہی: تیزاب، تعدیلی یا بہت کمزور اساس۔",
+  nUiA:"یونیورسل انڈیکیٹر عدد دیتا ہے۔ 7 سے جتنا نیچے، اتنا طاقتور تیزاب۔",
+  nUiN:"سبز، تقریباً 7: تعدیلی۔ تعدیلی مائع کی بھی pH ہوتی ہے۔",
+  nUiB:"یونیورسل انڈیکیٹر عدد دیتا ہے۔ 7 سے جتنا اوپر، اتنی طاقتور اساس۔",
+  startAcid:"تیزاب سے شروع", startBase:"اساس سے شروع",
+  addBase:"اساس ڈالیں ⁦(2 mL)⁩", addAcid:"تیزاب ڈالیں ⁦(2 mL)⁩", again:"نیا بیکر",
+  mStartA:"بیکر میں تیزاب ہے: 10 ⁦H⁺⁩۔ اساس ڈالیں اور ذرات دیکھیں۔",
+  mStartB:"بیکر میں اساس ہے: 10 ⁦OH⁻⁩۔ تیزاب ڈالیں اور ذرات دیکھیں۔",
+  mPair:"ہر ⁦H⁺⁩ ایک ⁦OH⁻⁩ سے مل کر پانی بناتا ہے۔ باقی دو ذرات رہ جاتے ہیں: نمک۔",
+  mNear:"اب چند ہی ذرات باقی ہیں۔ ہر بار رنگ تیزی سے بدلے گا!",
+  mNeut:"تعدیل ہو گئی! کوئی اضافی ⁦H⁺⁩ یا ⁦OH⁻⁩ نہیں۔ اب یہ نمکین پانی ہے، ذرا گرم۔",
+  mOverB:"7 سے آگے: جوڑنے کو ⁦H⁺⁩ نہیں بچا، اس لیے اضافی ⁦OH⁻⁩ اسے اساسی بناتا ہے۔",
+  mOverA:"7 سے آگے: جوڑنے کو ⁦OH⁻⁩ نہیں بچا، اس لیے اضافی ⁦H⁺⁩ اسے تیزابی بناتا ہے۔",
+  mFull:"بیکر بھر گیا ہے۔ نیا بیکر لیں۔",
+  stomach:"معدے کی تیزابیت", soil:"تیزابی مٹی", waste:"کارخانے کا پانی", teeth:"دانت", hair:"صابن والے بال",
+  q_stomach:"معدے میں تیزاب زیادہ ہونے سے درد ہے۔ آپ کیا ڈالیں گے؟",
+  q_soil:"مٹی بہت تیزابی ہے اور فصل کمزور ہے۔ آپ کیا ڈالیں گے؟",
+  q_waste:"تیزابی گندا پانی دریا میں جا رہا ہے۔ آپ کیا ڈالیں گے؟",
+  q_teeth:"مٹھائی کے بعد جراثیم تیزاب بناتے ہیں۔ آپ کیا استعمال کریں گے؟",
+  q_hair:"صابن سے بال اساسی اور کھردرے ہیں۔ کس سے دھوئیں گے؟",
+  ok_stomach:"اینٹاسڈ اساس ہے: اضافی تیزاب ختم کرتا ہے۔ معدہ تیزابی ہی رہتا ہے، اس لیے 7 تک نہیں جاتے۔",
+  ok_soil:"چونا اساس ہے۔ مٹی تقریباً تعدیلی ہو گئی اور فصل سنبھل گئی۔",
+  ok_waste:"چونا تیزاب کی تعدیل کرتا ہے، دریا اور مچھلیاں محفوظ۔",
+  ok_teeth:"ٹوتھ پیسٹ ہلکی اساس ہے: دانتوں کا تیزاب ختم کرتا ہے۔",
+  ok_hair:"سرکہ تیزاب ہے: اساس کو ختم کرتا ہے۔ بال ہلکے تیزابی اچھے رہتے ہیں۔",
+  badMove:"غلط سمت! آپ نے اسی قسم کے مزید ذرات ڈالے، pH 7 سے اور دور ہو گئی۔",
+  waterMove:"پانی صرف ذرات کو پھیلاتا ہے۔ تھوڑی مدد ہوتی ہے مگر وہ ختم نہیں ہوتے۔",
+  stageDesc:"منظر، ذرات کا بڑا کیا ہوا نظارہ اور 0 سے 14 تک pH پیمانہ۔",
+  t1:"لٹمس سے ایک تیزاب، ایک اساس اور ایک تعدیلی مائع ڈھونڈیں۔",
+  h1:"تیزاب: نیلا سرخ۔ اساس: سرخ نیلا۔ تعدیلی: دونوں ڈالیں، کوئی نہ بدلے۔",
+  p1:"لٹمس تین گروہ بناتا ہے، عدد نہیں دیتا۔",
+  t2:"زیادہ طاقتور تیزاب کون سا ہے: لیموں کا رس یا سرکہ؟",
+  h2:"لٹمس دونوں میں سرخ ہوتا ہے۔ دونوں کو یونیورسل سے جانچیں۔",
+  p2:"لیموں کا رس: اس کی pH 7 سے زیادہ نیچے ہے، ⁦H⁺⁩ زیادہ ہیں۔",
+  t3:"تیزاب کو بالکل تعدیلی بنائیں (pH 7، سبز)۔",
+  h3:"تعدیل موڈ: اساس ڈالیں جب تک نہ ⁦H⁺⁩ بچے نہ ⁦OH⁻⁩۔",
+  p3:"ہر ⁦H⁺⁩ کے لیے ایک ⁦OH⁻⁩۔ پانی اور نمک باقی رہتے ہیں۔",
+  t4:"اور ڈالتے رہیں۔ کیا یہ 7 پر رہتا ہے؟",
+  h4:"pH 7 تک پہنچیں، پھر اور ڈالیں۔",
+  p4:"نہیں۔ اضافی اساس محلول کو پھر اساسی بنا دیتی ہے۔",
+  t5:"روزمرہ کے 3 مسائل حل کریں۔",
+  h5:"مسئلہ چنیں۔ تیزابی مسئلے کو اساس چاہیے، اساسی کو تیزاب۔",
+  p5:"تعدیل معدے، کھیت، دریا، دانت اور بالوں میں کام آتی ہے۔",
+  quizTitle:"دیکھیں آپ نے کیا سیکھا", quizSub:"پانچ سوال، جواب فوراً وضاحت کے ساتھ۔",
+  tryAgain:"دوبارہ کوشش", score:"نمبر",
+  q1:"جب تیزاب اساس کی پوری تعدیل کرے تو کیا ہوتا ہے؟",
+  q1a:"دونوں غائب ہو جاتے ہیں، کچھ نہیں بچتا۔", q1b:"⁦H⁺⁩ اور ⁦OH⁻⁩ پانی بناتے ہیں، اور نمک گھلا رہتا ہے۔", q1c:"تیزاب اساس کو نگل کر تیزاب ہی رہتا ہے۔",
+  q1w:"ذرات غائب نہیں ہوتے۔ وہ پانی بناتے ہیں، باقی نمک کی صورت اس میں رہتے ہیں۔",
+  q2:"محلول pH 7 پر ہے۔ آپ مزید اساس ڈالتے ہیں۔ کیا ہوگا؟",
+  q2a:"pH 7 سے اوپر جائے گی۔", q2b:"7 پر ہی رہے گی کیونکہ تعدیل ہو چکی۔", q2c:"محلول اور زیادہ محفوظ ہوتا جائے گا۔",
+  q2w:"جوڑنے کو ⁦H⁺⁩ نہیں بچا، اس لیے اضافی ⁦OH⁻⁩ محلول کو اساسی بناتا ہے۔",
+  q3:"دو مائع نیلے لٹمس کو سرخ کرتے ہیں۔ زیادہ طاقتور تیزاب کون سا ہے؟",
+  q3a:"دونوں لازماً برابر ہیں۔", q3b:"جس کی مقدار زیادہ ہو۔", q3c:"لٹمس نہیں بتا سکتا۔ یونیورسل انڈیکیٹر سے pH دیکھیں۔",
+  q3w:"لٹمس صرف ”تیزاب“ بتاتا ہے۔ کم pH والا زیادہ طاقتور ہے۔",
+  q4:"تعدیلی پانی کے بارے میں کون سی بات درست ہے؟",
+  q4a:"اس کی pH 7 ہے۔", q4b:"اس کی کوئی pH نہیں۔", q4c:"اس کی pH 0 ہے۔",
+  q4w:"تعدیلی پیمانے کا ایک مقام ہے: pH 7۔ pH 0 بہت طاقتور تیزاب ہے۔",
+  q5:"کیا تمام اساس چھونے کے لیے محفوظ ہیں؟",
+  q5a:"ہاں، صرف تیزاب جلاتے ہیں۔", q5b:"نہیں۔ طاقتور اساس، جیسے نالی صاف کرنے والا، جلد جلا دیتی ہے۔", q5c:"ہاں، کیونکہ صابن اساس ہے۔",
+  q5w:"pH پیمانے کے دونوں سرے خطرناک ہیں۔ لیبارٹری کے کیمیکل کبھی نہ چکھیں، نہ چھوئیں۔"
 }
 };
-
 let LANG = "en";
 const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
 const el = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+const lerp = (a,b,t) => a+(b-a)*t;
 
 /* ======================================================================
    STATE
    ====================================================================== */
-function emptyBeaker(){
-  return {
-    tests:{ red:false, blue:false, tur:false, phe:false, ui:false },
-    papers:[],
-    col:null,
-    colT:null
-  };
+let seedN = 7;
+const rnd = () => (seedN = (seedN*1664525 + 1013904223) >>> 0) / 4294967296;
+const LENS = { x:662, y:150, r:122 };
+
+/* Particles in the magnifier: h = H⁺, o = OH⁻, w = new water, n / p = the salt's two halves. */
+function particle(type, entering){
+  const a = rnd()*6.283, d = Math.sqrt(rnd())*(LENS.r-16);
+  const q = { type, x:Math.cos(a)*d, y:Math.sin(a)*d, vx:(rnd()-.5)*36, vy:(rnd()-.5)*36, flash:0, born:0 };
+  if(entering){ q.x = (rnd()-.5)*90; q.y = -LENS.r+18+rnd()*14; q.vy = 40+rnd()*30; q.seek = true; }
+  return q;
 }
-function seedTitration(startAs){
-  const acid = startAs==="acid";
-  const meq = CONFIG.START_VOL_ML * CONFIG.REAGENT_N;
-  return {
-    startAs: startAs,
-    acidMeq: acid ? meq : 0,
-    baseMeq: acid ? 0 : meq,
-    volMl: CONFIG.START_VOL_ML,
-    drops: 0,
-    ph: acid ? CONFIG.START_ACID_PH : CONFIG.START_BASE_PH,
-    phShow: acid ? CONFIG.START_ACID_PH : CONFIG.START_BASE_PH,
-    temp: CONFIG.TEMP0,
-    tempT: CONFIG.TEMP0,
-    crossed7: false,
-    hitNeutral: false,
-    overshot: false,
-    undershot: false,
-    graph: [{ d:0, ph: acid ? CONFIG.START_ACID_PH : CONFIG.START_BASE_PH }],
-    drip: 0,
-    dripAcc: 0,
-    eqOn: 0,
-    lastSide: acid ? -1 : 1
-  };
+const many = (type, n) => Array.from({length:n}, () => particle(type));
+function partsFor(pH){ return Math.round(Math.abs(7-pH)*CONFIG.PER_PH); }
+function soupFor(pH){ return many(pH<7 ? "h" : "o", partsFor(pH)); }
+const count = (soup, type) => soup.reduce((n,q) => n + (q.type===type), 0);
+
+const liq = id => CONFIG.LIQUIDS.find(L => L.id===id);
+function freshMix(start){
+  const n = CONFIG.START_VOL_ML / CONFIG.DROP_ML;
+  const soup = start==="acid" ? many("h",n).concat(many("n",n)) : many("o",n).concat(many("p",n));
+  const pH = start==="acid" ? CONFIG.START_ACID_PH : CONFIG.START_BASE_PH;
+  return { start, n:0, pH, show:pH, temp:CONFIG.TEMP0, soup, hit:false, over:false, glow:0 };
 }
-function seed(){
-  const beakers = {};
-  CONFIG.LIQUIDS.forEach(L => { beakers[L.id] = emptyBeaker(); });
-  beakers.mix = emptyBeaker();
-  const cards = {};
-  SCENARIOS.forEach(s => {
-    cards[s.id] = { pH:s.pH0, pHT:s.pH0, last:null, correct:false };
-  });
-  return {
-    mode: 1,
-    running: true,
-    slow: false,
-    labelled: true,
-    selected: "lemon",
-    selInd: "ui",
-    selRem: "antacid",
-    mixPH: CONFIG.MIX_PH0,
-    beakers,
-    placed: {},
-    snap: [],
-    probe: { x:690, y:200, tx:690, ty:200, reading:null, on:null },   // tx/ty = where the pointer wants it; x/y glide there
-    tit: seedTitration("acid"),
-    cards,
-    fx: [],
-    t: 0,
-    litmusIds: {},
-    uiIds: {},
-    narr: "nar0",
-    narrBits: null,
-    guide: { i:0, done:false, memo:{} }
-  };
+function freshState(){
+  const beakers = {}, life = {};
+  CONFIG.LIQUIDS.forEach(L => beakers[L.id] = { strips:{}, dye:null });
+  CASES.forEach(c => life[c.id] = { pH:c.pH0, show:c.pH0, soup:soupFor(c.pH0), fixed:false, last:null, pour:9 });
+  return { mode:"test", sel:"lemon", soup:soupFor(liq("lemon").pH), beakers, narr:null,
+           mix:freshMix("acid"), cas:"stomach", life, fx:[] };
 }
-const S = seed();
-const drag = { kind:null, id:null, x:0, y:0, moved:false, gx:0, gy:0, tx:0, ty:0 };
+let S = freshState();
+const G = { i:0, done:false };
+let TT = 0, REDUCED = false;
 
 /* ======================================================================
    MODEL
-   One colour map. Titration mixes milliequivalents and is allowed to
-   leave 7 — that is the whole point of Mode 3.
    ====================================================================== */
-const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp = (a,b,t)=>a+(b-a)*t;
-function liq(id){ return CONFIG.LIQUIDS.find(L=>L.id===id); }
+function phRGB(pH){
+  const p = clamp(pH,0,14), st = CONFIG.UI_STOPS;
+  let i = 1; while(i<st.length-1 && p>st[i][0]) i++;
+  const a = st[i-1], b = st[i], t = (p-a[0])/(b[0]-a[0]);
+  return [1,2,3].map(k => Math.round(lerp(a[k], b[k], t)));
+}
+const rgb = (c,a) => a===undefined ? `rgb(${c[0]|0},${c[1]|0},${c[2]|0})` : `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const kindOf = pH => pH < CONFIG.NEUTRAL_LO ? "acid" : pH > CONFIG.NEUTRAL_HI ? "base" : "neut";
 
-/* THE colour-mapping function. pH 0–14 → universal-indicator RGB.
-   Used by Mode 1 UI results, Mode 2 scale, Mode 3 beaker, Mode 4 bars,
-   the mini-legend, and the live swatch. Never replaced by a second palette. */
-function phToRGB(pH){
-  const p = clamp(pH, 0, 14);
-  const st = CONFIG.UI_STOPS;
-  for(let i=1;i<st.length;i++){
-    if(p <= st[i].pH){
-      const a=st[i-1], b=st[i];
-      const t=(p-a.pH)/Math.max(1e-9, b.pH-a.pH);
-      return [
-        Math.round(lerp(a.rgb[0], b.rgb[0], t)),
-        Math.round(lerp(a.rgb[1], b.rgb[1], t)),
-        Math.round(lerp(a.rgb[2], b.rgb[2], t))
-      ];
+/* Mixing: flat far from 7, steep near it. Never clamped at 7. */
+function titrationPH(acid, base){
+  const t = Math.tanh(CONFIG.TITRATION_STEEP * (base-acid)/(base+acid || 1));
+  return t<0 ? CONFIG.START_ACID_PH + (7-CONFIG.START_ACID_PH)*(t+1) : 7 + (CONFIG.START_BASE_PH-7)*t;
+}
+const need = () => CONFIG.START_VOL_ML / CONFIG.DROP_ML;
+
+function addSquirt(){
+  const m = S.mix;
+  if(m.n >= CONFIG.MAX_SQUIRTS) return;
+  m.n++;
+  const acidStart = m.start==="acid";
+  m.pH = acidStart ? titrationPH(need(), m.n) : titrationPH(m.n, need());
+  m.soup.push(particle(acidStart ? "o" : "h", true), particle(acidStart ? "p" : "n", true));
+  if(m.n <= need()){ m.temp += CONFIG.TEMP_PER_PAIR; m.glow = 1; }   // heat only while particles still pair up
+  if(m.n === need()) m.hit = true;
+  if(m.hit && m.n > need() && Math.abs(m.pH-7) >= CONFIG.OVERSHOOT_PH-7) m.over = true;
+  S.fx.push({ t:0, rgb: acidStart ? [150,190,240] : [245,195,120] });
+}
+
+/* Litmus and turmeric are papers; phenolphthalein and universal go into the liquid. */
+function applyIndicator(ind){
+  const id = S.sel, b = S.beakers[id], pH = liq(id).pH, k = kindOf(pH);
+  if(ind==="ui" || ind==="phe"){
+    b.dye = { ind, age:0 };
+    b.strips[ind] = true;
+  } else b.strips[ind] = { age:0 };
+  if(ind==="blue") S.narr = k==="acid" ? "nBlueA" : "nBlueN";
+  if(ind==="red")  S.narr = k==="base" ? "nRedB" : "nRedN";
+  if((ind==="blue"||ind==="red") && k==="neut" && b.strips.red && b.strips.blue) S.narr = "nNeutral";
+  if(ind==="tur") S.narr = k==="base" ? "nTurB" : "nTurN";
+  if(ind==="phe") S.narr = pH>=CONFIG.PHENO_PH ? "nPheB" : "nPheN";
+  if(ind==="ui")  S.narr = k==="acid" ? "nUiA" : k==="base" ? "nUiB" : "nUiN";
+}
+function pickLiquid(id){
+  S.sel = id; S.soup = soupFor(liq(id).pH); S.narr = null;
+}
+
+function applyRemedy(rem){
+  const c = CASES.find(c => c.id===S.cas), L = S.life[c.id];
+  const dir = c.pH0<7 ? -1 : 1;                       // which side of 7 the problem is on
+  if(rem===c.fix){
+    if(L.fixed) return;
+    const type = dir<0 ? "o" : "h";                   // opposite particles pour in and pair off
+    const have = count(L.soup, dir<0 ? "h" : "o");
+    const left = Math.round(partsFor(c.goal));
+    const n = (c.goal-7)*dir >= 0 ? have-left : have+left;
+    for(let i=0;i<n;i++) L.soup.push(particle(type, true));
+    L.pH = c.goal; L.fixed = true;
+  } else if(rem===c.bad){
+    const to = clamp(L.pH + dir*0.8, 0.4, 13);
+    const type = to<7 ? "h" : "o";
+    for(let i=count(L.soup,type); i<partsFor(to); i++) L.soup.push(particle(type, true));
+    L.pH = to; L.fixed = false;
+  } else {                                            // water only dilutes: a small step toward 7
+    L.pH = L.pH + Math.sign(7-L.pH)*Math.min(0.3, Math.abs(7-L.pH));
+    const type = dir<0 ? "h" : "o", i = L.soup.findIndex(q => q.type===type);
+    if(i>=0 && count(L.soup,type)>partsFor(L.pH)) L.soup.splice(i,1);
+  }
+  L.last = rem; L.pour = 0;
+  S.fx.push({ t:0, rgb: rem==="water" ? [150,200,240] : liq(rem)?.rgb || [225,225,215] });
+}
+
+function activeSoup(){ return S.mode==="test" ? S.soup : S.mode==="mix" ? S.mix.soup : S.life[S.cas].soup; }
+
+/* An H⁺ and an OH⁻ in the same liquid find each other and become one water molecule. */
+function react(soup, dt){
+  const claimed = new Set();
+  for(const q of soup){
+    if(!q.seek || (q.type!=="h" && q.type!=="o")) continue;
+    const want = q.type==="h" ? "o" : "h";
+    let best = null, bd = 1e9;
+    for(const r of soup){
+      if(r.type!==want || claimed.has(r)) continue;
+      const d = Math.hypot(r.x-q.x, r.y-q.y);
+      if(d<bd){ bd=d; best=r; }
     }
+    if(!best) continue;                              // nothing to pair with: it stays and sets the pH
+    claimed.add(best);
+    q.born += dt;
+    const move = REDUCED ? bd : Math.min(bd, (60 + q.born*260)*dt);
+    if(bd - move < 15 && (REDUCED || q.born>0.35)){
+      best.type = "w"; best.flash = 1; best.seek = false; q.dead = true;
+    } else if(bd>0){ q.x += (best.x-q.x)/bd*move; q.y += (best.y-q.y)/bd*move; }
   }
-  return st[st.length-1].rgb.slice();
+  for(let i=soup.length-1;i>=0;i--) if(soup[i].dead) soup.splice(i,1);
 }
-function rgbCss(rgb){ return rgb ? "rgb("+Math.round(rgb[0])+","+Math.round(rgb[1])+","+Math.round(rgb[2])+")" : "transparent"; }
-function phGradientCSS(){
-  return CONFIG.UI_STOPS.map(s => rgbCss(s.rgb)+" "+((s.pH/14)*100).toFixed(1)+"%").join(",");
-}
-
-function phKind(pH){
-  if(pH==null || Number.isNaN(pH)) return null;
-  if(Math.abs(pH-7) <= CONFIG.EXACT_EPS) return "exact";
-  if(pH < CONFIG.NEUTRAL_LO) return "acid";
-  if(pH > CONFIG.NEUTRAL_HI) return "base";
-  return "neutral";
-}
-function kindLabel(pH){
-  const k = phKind(pH);
-  if(k==="exact") return T("kindExact");
-  if(k==="acid") return T("kindAcid");
-  if(k==="base") return T("kindBase");
-  if(k==="neutral") return T("kindNeut");
-  return "—";
-}
-
-function samplePH(id){
-  if(id==="mix") return S.mixPH;
-  if(id==="tit") return S.tit.phShow;
-  if(id && id.startsWith("sc:")) return S.cards[id.slice(3)].pH;
-  const L = liq(id);
-  return L ? L.pH : null;
-}
-
-/* Titration pH from milliequivalents.
-   excess = (base − acid) / (base + acid)  ∈ [−1, 1]
-   tanh(k·excess) is almost flat at the ends (already very sour or soapy)
-   and STEEP near 0. That is why the live graph jumps through 7: around
-   equivalence a single extra drop suddenly wins.
-   NEVER clamp at 7. Extra base → pH > 7 (blue / violet). Extra acid → pH < 7. */
-function titrationPH(acidMeq, baseMeq){
-  const tot = acidMeq + baseMeq;
-  if(tot < 1e-12) return 7;
-  const excess = (baseMeq - acidMeq) / tot;
-  const t = Math.tanh(CONFIG.TITRATION_STEEP * excess);
-  let pH;
-  if(t < 0) pH = CONFIG.START_ACID_PH + (7 - CONFIG.START_ACID_PH) * (t + 1);
-  else      pH = 7 + (CONFIG.START_BASE_PH - 7) * t;
-  return clamp(pH, 0, 14); // scale ends only — not a 7-cap
-}
-
-function addDrop(){
-  const tit = S.tit;
-  const meq = CONFIG.DROP_ML * CONFIG.REAGENT_N;
-  if(tit.startAs==="acid") tit.baseMeq += meq;
-  else tit.acidMeq += meq;
-  tit.volMl += CONFIG.DROP_ML;
-  tit.drops += 1;
-  tit.ph = titrationPH(tit.acidMeq, tit.baseMeq);
-  /* Record every point, including those past 7. */
-  tit.graph.push({ d:tit.drops, ph:tit.ph });
-  if(tit.graph.length > 240) tit.graph.shift();
-  if(Math.abs(tit.ph-7) <= CONFIG.HIT_NEUTRAL) tit.hitNeutral = true;
-  if(tit.ph > CONFIG.OVERSHOOT_PH) tit.overshot = true;
-  if(tit.ph < 7 - CONFIG.HIT_NEUTRAL && tit.startAs==="base") tit.undershot = true;
-  const side = tit.ph < 7 ? -1 : (tit.ph > 7 ? 1 : 0);
-  if(tit.lastSide && side && tit.lastSide !== side){
-    tit.crossed7 = true;
-    tit.eqOn = 1;
-    tit.tempT = Math.min(38, tit.tempT + CONFIG.TEMP_TICK);
-    S.narr = "narCross";
-  } else if(tit.ph > 8.0){
-    S.narr = "narOver";
-  } else if(tit.ph < 6.0 && tit.drops>4 && tit.startAs==="base"){
-    S.narr = "narUnder";
-  }
-  if(side) tit.lastSide = side;
-  /* drop falls from the burette tip into the beaker */
-  S.fx.push({ kind:"drop", x:298, y:298, x2:298, y2:336, t:0, dur:0.22, rgb: phToRGB(tit.ph) });
-}
-
-function applyIndicator(id, ind, instant){
-  const b = S.beakers[id];
-  if(!b) return;
-  const pH = samplePH(id);
-  b.tests[ind] = true;
-  if(id!=="mix"){
-    if(ind==="red" || ind==="blue") S.litmusIds[id]=true;
-    if(ind==="ui") S.uiIds[id]=true;
-  }
-  let paper = null, fill = null, narr = "narUI";
-  if(ind==="red"){
-    paper = pH > CONFIG.NEUTRAL_HI ? [40,80,180] : [196,40,50];
-    narr = pH > CONFIG.NEUTRAL_HI ? "narLitmusB" : "narLitmusN";
-  } else if(ind==="blue"){
-    paper = pH < CONFIG.NEUTRAL_LO ? [196,40,50] : [40,80,180];
-    narr = pH < CONFIG.NEUTRAL_LO ? "narLitmusA" : "narLitmusN";
-  } else if(ind==="tur"){
-    paper = pH > CONFIG.NEUTRAL_HI ? [160,50,30] : [230,200,40];
-    narr = pH > CONFIG.NEUTRAL_HI ? "narTurB" : "narTurA";
-  } else if(ind==="phe"){
-    if(pH >= CONFIG.PHENO_PH){ fill = [232,80,150]; narr = "narPheB"; }
-    else { narr = "narPheA"; }
-  } else if(ind==="ui"){
-    fill = phToRGB(pH);
-    narr = "narUI";
-  }
-  if(paper){
-    b.papers.push({ rgb:paper, ind });
-    if(b.papers.length>3) b.papers.shift();
-  }
-  if(fill){
-    b.colT = fill;
-    if(instant || REDUCED) b.col = fill.slice();
-  }
-  S.selected = id;
-  S.narr = narr;
-  if(!instant){
-    const lay = id==="mix" ? mixRect() : beakerRect(id);
-    if(lay) S.fx.push({ kind:"drop", x:lay.x+lay.w/2, y:lay.y-10, x2:lay.x+lay.w/2, y2:lay.y+lay.h*0.45, t:0, dur:0.32, rgb: fill||paper||[180,180,180] });
+function jiggle(soup, dt){
+  const R = LENS.r-14;
+  for(const q of soup){
+    q.vx = clamp(q.vx + (rnd()-.5)*160*dt, -30, 30);
+    q.vy = clamp(q.vy + (rnd()-.5)*160*dt, -30, 30);
+    q.x += q.vx*dt; q.y += q.vy*dt;
+    const d = Math.hypot(q.x,q.y);
+    if(d>R){
+      const nx = q.x/d, ny = q.y/d, dot = q.vx*nx+q.vy*ny;
+      if(dot>0){ q.vx -= 2*dot*nx; q.vy -= 2*dot*ny; }
+      q.x = nx*R; q.y = ny*R;
+    }
+    if(q.flash>0) q.flash = Math.max(0, q.flash-dt*1.4);
   }
 }
 
-function placeToken(id, guess){
-  const L = liq(id);
-  if(!L) return;
-  const g = clamp(guess, 0, 14);
-  S.placed[id] = { guess:g, pH:L.pH, snap: REDUCED?1:0 };
-  S.selected = id;
-  S.narr = "why_"+id;
-  S.narrBits = null;
-}
-
-function applyRemedy(scId, remId){
-  const sc = SCENARIOS.find(s=>s.id===scId);
-  const c = S.cards[scId];
-  if(!sc || !c) return;
-  c.last = remId;
-  const ok = remId === sc.remedy;
-  c.correct = ok;
-  if(ok){
-    c.pHT = 7;
-    S.narr = "ok_"+scId;
-  } else {
-    /* Mismatch is felt: pH walks AWAY from 7. No error dialog. */
-    if(sc.pH0 < 7) c.pHT = clamp(c.pH - 1.6, 0.2, 14);
-    else c.pHT = clamp(c.pH + 1.6, 0, 13.6);
-    S.narr = "no_mismatch";
-  }
-  S.selected = "sc:"+scId;
-}
-
-/* Runs only while playing: drops fall, colours settle, the drip adds drops. */
-function step(dt){
-  S.t += dt;
-  /* Falling drops / colour splashes */
-  S.fx.forEach(p => { p.t += dt / (p.dur||0.3); });
-  S.fx = S.fx.filter(p => p.t < 1.2);
-
-  /* Beaker colour eases toward the indicator result */
-  const k = REDUCED ? 1 : (1 - Math.exp(-dt*7));
-  Object.keys(S.beakers).forEach(id=>{
+/* Everything that moves. Tests drive this directly. */
+function tick(dt){
+  if(!REDUCED) TT += dt;
+  const soup = activeSoup();
+  if(!REDUCED) jiggle(soup, dt);
+  react(soup, dt);
+  const ease = REDUCED ? 1 : 1-Math.exp(-dt*5);
+  S.mix.show = lerp(S.mix.show, S.mix.pH, ease);
+  S.mix.glow = Math.max(0, S.mix.glow-dt*0.7);
+  for(const id in S.life){ const L = S.life[id]; L.show = lerp(L.show, L.pH, REDUCED?1:1-Math.exp(-dt*1.8)); L.pour += dt; }
+  for(const id in S.beakers){
     const b = S.beakers[id];
-    if(b.colT){
-      if(!b.col) b.col = b.colT.slice();
-      else b.col = [lerp(b.col[0],b.colT[0],k), lerp(b.col[1],b.colT[1],k), lerp(b.col[2],b.colT[2],k)];
-    }
-  });
-
-  /* Mode 2 snap to true pH */
-  Object.keys(S.placed).forEach(id=>{
-    const p = S.placed[id];
-    p.snap = Math.min(1, p.snap + dt*2.2);
-  });
-
-  /* Mode 3: drip slider adds drops while playing. pH is never capped at 7. */
-  const tit = S.tit;
-  tit.phShow = REDUCED ? tit.ph : lerp(tit.phShow, tit.ph, 1-Math.exp(-dt*10));
-  tit.temp = lerp(tit.temp, tit.tempT, 1-Math.exp(-dt*3));
-  if(tit.eqOn>0) tit.eqOn = Math.max(0, tit.eqOn - dt*0.35);
-  if(S.mode===3 && tit.drip>0){
-    tit.dripAcc += dt * tit.drip;
-    while(tit.dripAcc >= 1){ tit.dripAcc -= 1; addDrop(); }
+    if(b.dye) b.dye.age = REDUCED ? 9 : b.dye.age+dt;
+    for(const k in b.strips) if(b.strips[k].age!==undefined) b.strips[k].age = REDUCED ? 9 : b.strips[k].age+dt;
   }
-
-  /* Mode 4 bars ease — wrong way or toward 7 */
-  Object.keys(S.cards).forEach(id=>{
-    const c = S.cards[id];
-    c.pH = REDUCED ? c.pHT : lerp(c.pH, c.pHT, 1-Math.exp(-dt*3.5));
-  });
+  S.fx.forEach(f => f.t += dt*(REDUCED?9:1.8));
+  S.fx = S.fx.filter(f => f.t<1);
+  marker = marker===null ? livePH() : lerp(marker, livePH(), ease);
 }
-/* Things that glide even while paused: the pH meter and the drag ghost. */
-function animate(dt){
-  const ease = r => REDUCED ? 1 : 1 - Math.exp(-dt * r);
-  const pr = S.probe;
-  pr.x += (pr.tx - pr.x) * ease(18); pr.y += (pr.ty - pr.y) * ease(18);
-  if(S.mode===2){
-    const hid = hitBeaker(pr);
-    pr.reading = hid ? samplePH(hid) : null;
-    if(hid && hid!==pr.on){ S.selected=hid; S.narr="narProbe"; }
-    pr.on = hid;
-  }
-  if(drag.kind==="ind" || drag.kind==="token" || drag.kind==="rem"){
-    drag.gx += (drag.tx - drag.gx) * ease(30); drag.gy += (drag.ty - drag.gy) * ease(30);
-    el("ghost").style.transform = `translate(${drag.gx+10}px, ${drag.gy+10}px)`;
-  }
-}
+function livePH(){ return S.mode==="test" ? liq(S.sel).pH : S.mode==="mix" ? S.mix.show : S.life[S.cas].show; }
+/* In Test mode the number is a secret until universal indicator has been used. */
+const known = () => S.mode!=="test" || !!S.beakers[S.sel].strips.ui;
+let marker = null;
 
 /* ======================================================================
    RENDER
-   The scene lives in the gap between the side panels: x 180…760.
    ====================================================================== */
-const W = 1024, H = 564, SX = 180, SW = 580;
+const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
 const stage = el("stage"), ctx = stage.getContext("2d");
-const pChart = el("pChart"), gctx = pChart.getContext("2d"), CW = 218, CH = 64;
 let K = 1;
-/* Theme colours are read once per theme change, not on every frame */
-const C = {};
-function css(n){ return C[n] ?? (C[n] = getComputedStyle(document.documentElement).getPropertyValue(n).trim()); }
-function readTheme(){ for(const k in C) delete C[k]; }
-if(!CanvasRenderingContext2D.prototype.roundRect){
-  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
-    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
-    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r);
-  };
-}
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  return { x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height) };
-}
-function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
-function label(text, x, y, opt){
+const PAL = {
+  light:{ sky:"#f6fafd", floor:"#dfe8ef", ink:"#0b1620", ink2:"#4a5a68", glass:"#5d7f93", lens:"#ffffff", water:"#e3f2fb", pill:"rgba(255,255,255,.94)" },
+  dark: { sky:"#101a26", floor:"#0b121b", ink:"#e8eef6", ink2:"#a9b9c9", glass:"#a9c6d8", lens:"#0f2234", water:"#12304a", pill:"rgba(16,26,38,.94)" }
+};
+let P = PAL.light;
+const SCALE = { x:222, w:580, y:360, h:20 };
+const xOf = pH => SCALE.x + clamp(pH,0,14)/14*SCALE.w;
+
+function rr(x,y,w,h,r){ ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h); }
+function disc(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fillStyle=fill; ctx.fill(); }
+function oval(x,y,rx,ry,fill,rot){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,0,6.2832); ctx.fillStyle=fill; ctx.fill(); }
+function box(x,y,w,h,r,fill){ rr(x,y,w,h,r); ctx.fillStyle=fill; ctx.fill(); }
+function line(pts, col, lw){ ctx.beginPath(); pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.stroke(); }
+function label(text,x,y,opt){
   opt = opt||{};
-  ctx.fillStyle = opt.fill || css("--text");
-  ctx.font = (opt.bold?"700 ":"400 ")+(opt.size||13)+"px "+css("--font");
-  ctx.textAlign = opt.align||"center";
-  ctx.textBaseline = opt.base||"middle";
-  ctx.fillText(text, x, y);
+  ctx.font = (opt.bold===false?"400 ":"700 ")+(opt.size||13)+"px "+FONT;
+  ctx.fillStyle = opt.fill||P.ink; ctx.textAlign = opt.align||"center"; ctx.textBaseline = "middle";
+  ctx.fillText(text.replace(/­/g,""),x,y);
+}
+function tag(text,x,y,size){
+  ctx.font = "700 "+(size||13)+"px "+FONT;
+  const w = ctx.measureText(text.replace(/­/g,"")).width+16;
+  box(x-w/2,y-12,w,24,12,P.pill);
+  label(text,x,y+1,{size:size||13});
 }
 
-function phGrad(x0,y0,x1,y1){
-  const g = ctx.createLinearGradient(x0,y0,x1,y1);
-  CONFIG.UI_STOPS.forEach(s => g.addColorStop(s.pH/14, rgbCss(s.rgb)));
-  return g;
-}
-
-/* Mode 1: 3×3 household beakers, then the tall "mix your own" beaker */
-function beakerRect(id){
-  const i = CONFIG.LIQUIDS.findIndex(L=>L.id===id);
-  if(i<0) return null;
-  const bw=108, bh=118, gapX=10, gapY=8;
-  const c=i%3, r=Math.floor(i/3);
-  return { x:SX+c*(bw+gapX), y:66+r*(bh+gapY), w:bw, h:bh };
-}
-const MIXH = 270;   // drawn height of the mix beaker; its pH slider sits just below
-function mixRect(){ return { x:540, y:66, w:200, h:380 }; }
-
-function drawGlassBeaker(x, y, w, h, fillRGB, appear, papers, selected, caption, sub){
-  const left=x+10, right=x+w-10, top=y+8, bot=y+h-28;
-  const liquidTop = top + (h-28)*0.38;
-  const rgb = fillRGB || appear;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(left+2, liquidTop);
-  ctx.lineTo(left+6, bot-8);
-  ctx.quadraticCurveTo((left+right)/2, bot+10, right-6, bot-8);
-  ctx.lineTo(right-2, liquidTop);
-  ctx.closePath();
-  ctx.fillStyle = rgbCss(rgb);
-  ctx.globalAlpha = fillRGB ? 0.92 : 0.78;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  if(fillRGB){
-    ctx.fillStyle = "rgba(255,255,255,.28)";
-    ctx.beginPath();
-    ctx.ellipse((left+right)/2, liquidTop+2, (right-left)/2-4, 5, 0, 0, Math.PI*2);
-    ctx.fill();
+/* A glass beaker; level = 0…1 of its height, col = liquid colour */
+const BK = { x:232, y:96, w:160, h:196 };
+function beaker(level, col, alpha, cloud){
+  const {x,y,w,h} = BK, top = y+h-h*level;
+  const body = () => { ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+h-18); ctx.quadraticCurveTo(x,y+h,x+18,y+h); ctx.lineTo(x+w-18,y+h); ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-18); ctx.lineTo(x+w,y); };
+  oval(x+w/2,y+h+6,w*0.62,9,"rgba(0,20,40,.16)");
+  ctx.save(); body(); ctx.clip();
+  const wave = i => top + Math.sin(TT*2.2+i*0.9)*2;
+  ctx.beginPath(); ctx.moveTo(x,y+h);
+  for(let i=0;i<=10;i++) ctx.lineTo(x+w*i/10, wave(i));
+  ctx.lineTo(x+w,y+h); ctx.closePath();
+  ctx.fillStyle = rgb(col,alpha); ctx.fill();
+  if(cloud){                                          // indicator colour spreading down from where it fell
+    ctx.clip();
+    const r = 20 + cloud.p*260, g = ctx.createRadialGradient(x+w/2,top,0,x+w/2,top,r);
+    g.addColorStop(0,rgb(cloud.col,.9)); g.addColorStop(0.7,rgb(cloud.col,.85)); g.addColorStop(1,rgb(cloud.col,0));
+    ctx.fillStyle = g; ctx.fillRect(x,top-4,w,h);
   }
-  ctx.strokeStyle = css("--c-glass");
-  ctx.lineWidth = 2.4;
-  ctx.beginPath();
-  ctx.moveTo(left, top+6);
-  ctx.lineTo(left+6, bot-8);
-  ctx.quadraticCurveTo((left+right)/2, bot+10, right-6, bot-8);
-  ctx.lineTo(right, top+6);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.ellipse((left+right)/2, top+8, (right-left)/2+2, 7, 0, 0, Math.PI*2);
-  ctx.stroke();
-  (papers||[]).forEach((p,i)=>{
-    const px = left+12+i*14, py = top+2;
-    ctx.fillStyle = rgbCss(p.rgb);
-    ctx.fillRect(px, py, 10, 36);
-    ctx.strokeStyle = "rgba(20,32,42,.45)"; ctx.lineWidth = 1;
-    ctx.strokeRect(px, py, 10, 36);
-  });
-  if(selected){
-    ctx.strokeStyle = css("--c-sel");
-    ctx.lineWidth = 3;
-    roundRect(x+2, y+2, w-4, h-4, 10); ctx.stroke();
+  for(let i=0;i<9;i++){                               // slow rising bubbles
+    const u = (TT*(0.05+i*0.006)+i*0.137)%1;
+    ctx.beginPath(); ctx.arc(x+18+(i*37)%(w-36)+Math.sin(TT+i)*3, y+h-8-u*(h*level-16), 2+i%3, 0, 6.283);
+    ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1.2; ctx.stroke();
   }
-  label(caption, x+w/2, bot+14, { size:12.5, bold:true });
-  if(sub) label(sub, x+w/2, bot+26, { size:11, fill:css("--text-3") });
   ctx.restore();
+  body(); ctx.strokeStyle=P.glass; ctx.lineWidth=3; ctx.lineCap="round"; ctx.stroke();
+  line([[x-6,y-3],[x,y]], P.glass, 3); line([[x+w,y],[x+w+4,y-2]], P.glass, 3);
+  line([[x+12,y+14],[x+12,y+h-30]], "rgba(255,255,255,.55)", 5);
+  for(let i=1;i<=4;i++) line([[x+w-22,y+h-i*34],[x+w-8,y+h-i*34]], P.glass, 1.4);
 }
 
-function liquidCaption(id){
-  if(!S.labelled && id!=="mix"){
-    const i = CONFIG.LIQUIDS.findIndex(L=>L.id===id);
-    return String.fromCharCode(65+i);
+function drawTest(){
+  const L = liq(S.sel), b = S.beakers[S.sel];
+  let col = L.rgb, cloud = null;
+  if(b.dye){
+    const to = b.dye.ind==="ui" ? phRGB(L.pH) : L.pH>=CONFIG.PHENO_PH ? [236,70,150] : null;
+    if(to) cloud = { col:to, p:clamp(b.dye.age/1.1,0,1) };
   }
-  return T(id);
-}
-
-function drawMode1(){
-  label(T("m1full"), SX, 22, { align:"left", size:16, bold:true });
-  label(T("mixHint"), SX, 44, { align:"left", size:12.5, fill:css("--text-2") });
-  CONFIG.LIQUIDS.forEach(L=>{
-    const r = beakerRect(L.id);
-    const b = S.beakers[L.id];
-    drawGlassBeaker(r.x, r.y, r.w, r.h, b.col, L.appear, b.papers, S.selected===L.id, liquidCaption(L.id));
+  beaker(0.66, col, 0.8, cloud);
+  /* paper strips dip in, then the wet end changes colour */
+  const PAPER = { blue:[[52,92,190], L.pH<CONFIG.NEUTRAL_LO?[210,50,60]:[52,92,190]],
+                  red:[[210,50,60], L.pH>CONFIG.NEUTRAL_HI?[52,92,190]:[210,50,60]],
+                  tur:[[236,200,36], L.pH>CONFIG.NEUTRAL_HI?[168,52,30]:[236,200,36]] };
+  ["blue","red","tur"].forEach((k,i)=>{
+    const s = b.strips[k]; if(!s) return;
+    const dip = clamp(s.age/0.45,0,1), x = BK.x+30+i*40, y = BK.y-66+dip*72, wet = clamp((s.age-0.45)/0.9,0,1);
+    box(x,y,18,108,3,rgb(PAPER[k][0]));
+    if(wet>0) box(x,y+108-70*wet,18,70*wet,3,rgb(PAPER[k][1]));
+    rr(x,y,18,108,3); ctx.strokeStyle="rgba(0,0,0,.4)"; ctx.lineWidth=1; ctx.stroke();
   });
-  const m = mixRect();
-  const mb = S.beakers.mix;
-  drawGlassBeaker(m.x, m.y, m.w, MIXH, mb.col, [220,228,234], mb.papers, S.selected==="mix", T("mix"));
-  /* Mix slider uses the SAME universal-indicator gradient. */
-  const sx=m.x+24, sy=m.y+MIXH+20, sw=m.w-48, sh=16;
-  ctx.fillStyle = phGrad(sx,0,sx+sw,0);
-  roundRect(sx, sy, sw, sh, 8); ctx.fill();
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1;
-  roundRect(sx, sy, sw, sh, 8); ctx.stroke();
-  const tx = sx + (S.mixPH/14)*sw;
-  ctx.fillStyle = css("--text");
-  ctx.beginPath(); ctx.arc(tx, sy+sh/2, 11, 0, 7); ctx.fill();
-  ctx.fillStyle = rgbCss(phToRGB(S.mixPH));
-  ctx.beginPath(); ctx.arc(tx, sy+sh/2, 7, 0, 7); ctx.fill();
-  label(T("kindAcid"), sx, sy+34, { align:"left", size:12, fill:css("--acid"), bold:true });
-  label(T("kindBase"), sx+sw, sy+34, { align:"right", size:12, fill:css("--base"), bold:true });
-}
-
-/* Mode 2: 9 beakers in two rows (5 + 4), the 0–14 scale below them */
-function scaleGeom(){ return { x:SX+10, y:340, w:SW-20, h:44 }; }
-function tokenX(pH){
-  const g = scaleGeom();
-  return g.x + (clamp(pH,0,14)/14)*g.w;
-}
-function probeBeakerRect(id){
-  const i = CONFIG.LIQUIDS.findIndex(L=>L.id===id);
-  const bw=100, gap=10;
-  return { x:SX+20+(i%5)*(bw+gap), y:62+Math.floor(i/5)*108, w:bw, h:100 };
-}
-
-function drawMode2(){
-  label(T("m2full"), SX, 22, { align:"left", size:16, bold:true });
-  label(T("probeHint"), SX, 44, { align:"left", size:12.5, fill:css("--text-2") });
-  CONFIG.LIQUIDS.forEach(L=>{
-    const r = probeBeakerRect(L.id);
-    const b = S.beakers[L.id];
-    drawGlassBeaker(r.x, r.y, r.w, r.h, b.col, L.appear, b.papers, S.selected===L.id, liquidCaption(L.id));
-  });
-  const g = scaleGeom();
-  ctx.fillStyle = phGrad(g.x,0,g.x+g.w,0);
-  roundRect(g.x, g.y, g.w, g.h, 12); ctx.fill();
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1.5;
-  roundRect(g.x, g.y, g.w, g.h, 12); ctx.stroke();
-  ctx.font = "12.5px "+css("--mono");
-  ctx.textAlign="center"; ctx.textBaseline="top";
-  for(let n=0;n<=14;n++){
-    const x = tokenX(n);
-    ctx.fillStyle = n===7 ? css("--text") : css("--text-3");
-    ctx.fillRect(x, g.y+g.h, 1, n%7===0?10:6);
-    if(n%2===0 || n===7) ctx.fillText(String(n), x, g.y+g.h+12);
+  if(b.dye && b.dye.age<0.5){
+    const c = b.dye.ind==="ui" ? [40,168,72] : [225,235,240], u = b.dye.age/0.5;
+    oval(BK.x+BK.w/2, 40+u*u*118, 6, 9, rgb(c)); line([[BK.x+BK.w/2,8],[BK.x+BK.w/2,30]], P.glass, 10);
   }
-  label(T("kindAcid"), g.x, g.y-16, { align:"left", size:13, fill:css("--acid"), bold:true });
-  label(T("kindNeut"), g.x+g.w/2, g.y-16, { size:13, fill:css("--indicator"), bold:true });
-  label(T("kindBase"), g.x+g.w, g.y-16, { align:"right", size:13, fill:css("--base"), bold:true });
-  /* Placed tokens: guessed, then snap to true pH */
-  Object.keys(S.placed).forEach(id=>{
-    const p = S.placed[id];
-    const phNow = lerp(p.guess, p.pH, p.snap);
-    const x = tokenX(phNow);
-    const y = g.y - 28;
-    ctx.fillStyle = rgbCss(phToRGB(p.pH));
-    roundRect(x-36, y-16, 72, 28, 8); ctx.fill();
-    ctx.strokeStyle = css("--text"); ctx.lineWidth=1.2;
-    roundRect(x-36, y-16, 72, 28, 8); ctx.stroke();
-    label(T(id), x, y-2, { size:11.5, bold:true, fill:"#fff" });
-  });
-  /* Probe (pH meter) */
-  const pr = S.probe;
-  ctx.strokeStyle = css("--text-2"); ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(pr.x, pr.y-36); ctx.lineTo(pr.x, pr.y+18); ctx.stroke();
-  ctx.fillStyle = css("--c-card");
-  roundRect(pr.x-28, pr.y-70, 56, 38, 8); ctx.fill();
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1; ctx.stroke();
-  ctx.fillStyle = "#2a2a2a";
-  roundRect(pr.x-22, pr.y-64, 44, 18, 4); ctx.fill();
-  const rd = pr.reading;
-  label(rd==null ? "pH" : rd.toFixed(1), pr.x, pr.y-55, { size:12, bold:true, fill:"#9CFFB0" });
-  ctx.fillStyle = css("--c-glass");
-  ctx.beginPath(); ctx.arc(pr.x, pr.y+22, 8, 0, 7); ctx.fill();
-  ctx.fillStyle = rgbCss(phToRGB(rd==null?7:rd));
-  ctx.beginPath(); ctx.arc(pr.x, pr.y+22, 5, 0, 7); ctx.fill();
+  tag(T(S.sel), BK.x+BK.w/2, BK.y+BK.h-26, 14);
 }
 
-/* Mode 3: stand, burette, beaker and thermometer on the left; graph on the right */
-function drawMode3(){
-  label(T("m3full"), SX, 18, { align:"left", size:16, bold:true });
-  const tit = S.tit;
-  const addingBase = tit.startAs==="acid";
-  /* Stand */
-  ctx.fillStyle = css("--c-wood");
-  ctx.fillRect(180, 434, 220, 14);
-  ctx.fillStyle = css("--text-2");
-  ctx.fillRect(206, 34, 10, 400);
-  ctx.fillRect(206, 120, 74, 6);
-  /* Burette */
-  ctx.fillStyle = rgbCss(addingBase ? [180,200,230] : [240,210,160]);
-  ctx.fillRect(280, 44, 36, 210);
-  ctx.strokeStyle = css("--c-glass"); ctx.lineWidth=2.5;
-  ctx.strokeRect(280, 34, 36, 230);
-  ctx.fillStyle = css("--text-2");
-  ctx.fillRect(288, 264, 20, 18);
-  ctx.fillRect(294, 282, 8, 14);
-  /* Beaker with LIVE universal-indicator colour — follows pH past 7 */
-  const rgb = phToRGB(tit.phShow);
-  drawGlassBeaker(218, 264, 160, 180, rgb, rgb, [], true, kindLabel(tit.phShow), "pH "+tit.phShow.toFixed(2));
-  /* Thermometer */
-  ctx.fillStyle = css("--c-card");
-  roundRect(410, 284, 36, 150, 8); ctx.fill();
-  ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1; ctx.stroke();
-  const th = clamp((tit.temp-20)/20, 0, 1);
-  ctx.fillStyle = css("--crit");
-  ctx.fillRect(422, 414 - th*110, 12, th*110+10);
-  ctx.beginPath(); ctx.arc(428, 422, 12, 0, 7); ctx.fill();
-  label(tit.temp.toFixed(1)+"°C", 428, 274, { size:12, bold:true });
-  /* On-stage graph: pH vs drops, line at 7, continues PAST 7 */
-  const gx=470, gy=34, gw=290, gh=400;
-  ctx.fillStyle = css("--c-card");
-  roundRect(gx, gy, gw, gh, 10); ctx.fill();
-  ctx.strokeStyle = css("--c-hair"); ctx.lineWidth=1;
-  roundRect(gx, gy, gw, gh, 10); ctx.stroke();
-  const padL=40, padB=34, padT=24, padR=12;
-  const pw=gw-padL-padR, ph=gh-padT-padB;
-  const maxD = Math.max(20, tit.drops, 60);
-  const xOf = d => gx+padL + (d/maxD)*pw;
-  const yOf = p => gy+padT + (1-p/14)*ph;
-  ctx.strokeStyle = css("--text-3");
-  ctx.beginPath(); ctx.moveTo(gx+padL, gy+padT); ctx.lineTo(gx+padL, gy+padT+ph); ctx.lineTo(gx+padL+pw, gy+padT+ph); ctx.stroke();
-  /* pH 7 reference — a guide, NOT a ceiling */
-  ctx.setLineDash([5,5]);
-  ctx.strokeStyle = css("--indicator");
-  ctx.beginPath(); ctx.moveTo(gx+padL, yOf(7)); ctx.lineTo(gx+padL+pw, yOf(7)); ctx.stroke();
-  ctx.setLineDash([]);
-  label("pH 7", gx+padL+pw-4, yOf(7)-10, { align:"right", size:12, fill:css("--indicator"), bold:true });
-  if(tit.graph.length>1){
-    ctx.lineWidth=2.8; ctx.lineJoin="round";
-    for(let i=1;i<tit.graph.length;i++){
-      const a=tit.graph[i-1], b=tit.graph[i];
-      ctx.strokeStyle = rgbCss(phToRGB(b.ph));
-      ctx.beginPath(); ctx.moveTo(xOf(a.d), yOf(a.ph)); ctx.lineTo(xOf(b.d), yOf(b.ph)); ctx.stroke();
-    }
-    const last = tit.graph[tit.graph.length-1];
-    ctx.fillStyle = rgbCss(phToRGB(last.ph));
-    ctx.beginPath(); ctx.arc(xOf(last.d), yOf(last.ph), 6, 0, 7); ctx.fill();
-  }
-  label("drops →", gx+padL+pw/2, gy+gh-12, { size:12.5, fill:css("--text-3") });
-  label("pH", gx+10, gy+padT-10, { size:12.5, fill:css("--text-3"), align:"left" });
-  label("0", gx+padL-8, yOf(0), { size:11, fill:css("--text-3"), align:"right" });
-  label("7", gx+padL-8, yOf(7), { size:11, fill:css("--text-3"), align:"right" });
-  label("14", gx+padL-8, yOf(14), { size:11, fill:css("--text-3"), align:"right" });
-}
-
-/* Mode 4: five cards, 2 + 2 + 1 */
-function cardRect(i){
-  const w=284, h=112;
-  if(i>=4) return { x:SX+148, y:58+2*122, w, h };
-  return { x:SX+(i%2)*296, y:58+Math.floor(i/2)*122, w, h };
-}
-
-function drawMode4(){
-  label(T("m4full"), SX, 22, { align:"left", size:16, bold:true });
-  SCENARIOS.forEach((s,i)=>{
-    const r = cardRect(i);
-    const c = S.cards[s.id];
-    ctx.fillStyle = css("--c-card");
-    roundRect(r.x, r.y, r.w, r.h, 10); ctx.fill();
-    ctx.strokeStyle = c.correct ? css("--good") : (S.selected==="sc:"+s.id ? css("--c-sel") : css("--panel-border"));
-    ctx.lineWidth = c.correct || S.selected==="sc:"+s.id ? 3 : 1.5;
-    roundRect(r.x, r.y, r.w, r.h, 10); ctx.stroke();
-    label(T(s.key), r.x+14, r.y+20, { align:"left", size:15, bold:true });
-    label(kindLabel(c.pH)+"  ·  pH "+c.pH.toFixed(1), r.x+14, r.y+40, { align:"left", size:13, fill:css("--text-2") });
-    const bx=r.x+14, by=r.y+56, bw=r.w-28, bh=20;
-    ctx.fillStyle = phGrad(bx,0,bx+bw,0);
-    roundRect(bx, by, bw, bh, 8); ctx.fill();
-    ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=1;
-    roundRect(bx, by, bw, bh, 8); ctx.stroke();
-    const mx = bx + (c.pH/14)*bw;
-    ctx.fillStyle = css("--text");
-    ctx.fillRect(mx-2, by-4, 4, bh+8);
-    /* Danger: far from 7 */
-    const danger = Math.abs(c.pH-7) > 1.2;
-    label(danger ? (c.pH<7? T("kindAcid"):T("kindBase")) : T("kindNeut"), r.x+14, r.y+96, {
-      align:"left", size:13, bold:true,
-      fill: c.pH<CONFIG.NEUTRAL_LO ? css("--acid") : (c.pH>CONFIG.NEUTRAL_HI ? css("--base") : css("--indicator"))
-    });
-    if(c.correct) label("✓", r.x+r.w-22, r.y+22, { size:20, fill:css("--good"), bold:true });
-  });
-}
-
-function drawFx(){
-  S.fx.forEach(p=>{
-    if(p.kind!=="drop") return;
-    const t = clamp(p.t,0,1);
-    const x = lerp(p.x, p.x2, t);
-    const y = lerp(p.y, p.y2, t*t);
-    ctx.fillStyle = rgbCss(p.rgb);
-    ctx.globalAlpha = 1-Math.max(0, t-0.7)/0.3;
-    ctx.beginPath(); ctx.ellipse(x, y, 5, 7, 0, 0, Math.PI*2); ctx.fill();
+function drawMix(){
+  const m = S.mix, acidStart = m.start==="acid", cx = BK.x+BK.w/2;
+  beaker(0.34 + 0.55*m.n/CONFIG.MAX_SQUIRTS, phRGB(m.show), 0.88);
+  /* burette of the other reagent */
+  const left = 1 - m.n/CONFIG.MAX_SQUIRTS;
+  box(cx-12, 6+(1-left)*48, 24, left*48, 3, acidStart ? "rgba(150,190,240,.9)" : "rgba(245,195,120,.9)");
+  rr(cx-12,4,24,52,4); ctx.strokeStyle=P.glass; ctx.lineWidth=2.5; ctx.stroke();
+  box(cx-8,56,16,9,2,P.glass); box(cx-3,65,6,13,1,P.glass); box(cx+8,58,14,5,2,"#f7a11a");
+  tag(T(acidStart?"nBase":"nAcid"), cx+50, 28, 12);
+  S.fx.forEach(f => { const surf = BK.y+BK.h-BK.h*(0.34+0.55*m.n/CONFIG.MAX_SQUIRTS); oval(cx, 82+f.t*f.t*(surf-82), 5, 8, rgb(f.rgb)); });
+  /* thermometer */
+  const tx = 436, up = clamp((m.temp-20)/12, 0, 1)*132;
+  box(tx-7,128,14,148,7,P.lens); disc(tx,282,13,"#d8343f"); box(tx-3,272-up,6,up+8,3,"#d8343f");
+  rr(tx-7,128,14,148,7); ctx.strokeStyle=P.glass; ctx.lineWidth=1.5; ctx.stroke();
+  tag(m.temp.toFixed(1)+" °C", tx+4, 112, 12.5);
+  if(m.glow>0 && !REDUCED) for(let i=0;i<3;i++){        // heat shimmer
+    const x = BK.x+34+i*46, y = BK.y-4-(1-m.glow)*22;
+    ctx.globalAlpha = m.glow*0.8;
+    line([[x,y],[x+5,y-8],[x-4,y-16],[x+2,y-24]], "#ee7a2a", 3);
     ctx.globalAlpha = 1;
-  });
+  }
+  tag("pH "+m.show.toFixed(1), cx, BK.y+BK.h-26, 14);
+}
+
+/* Real-life pictures. h = 0 (problem) … 1 (solved). */
+const SCENES = {
+  stomach(h){
+    ctx.beginPath(); ctx.moveTo(300,62);
+    ctx.bezierCurveTo(300,110,300,118,276,132); ctx.bezierCurveTo(226,160,226,270,310,274);
+    ctx.bezierCurveTo(400,278,444,200,418,142); ctx.bezierCurveTo(400,104,356,116,342,136);
+    ctx.bezierCurveTo(330,130,328,100,328,62); ctx.closePath();
+    ctx.fillStyle="#f0a3a0"; ctx.fill(); ctx.strokeStyle="#b4565a"; ctx.lineWidth=5; ctx.stroke();
+    ctx.save(); ctx.clip();
+    ctx.beginPath(); ctx.moveTo(220,290);
+    for(let i=0;i<=12;i++) ctx.lineTo(220+i*19, 188+Math.sin(TT*(4-2.5*h)+i)*(7-5*h));
+    ctx.lineTo(450,290); ctx.fillStyle=rgb(phRGB(S.life.stomach.show),.85); ctx.fill(); ctx.restore();
+    if(h<0.6) for(let i=0;i<3;i++){ ctx.globalAlpha=(1-h)*(0.55+0.45*Math.sin(TT*5+i)); line([[420+i*4,120+i*34],[440+i*4,112+i*38]],"#e23b2e",4); ctx.globalAlpha=1; }
+  },
+  soil(h){
+    box(228,214,220,76,10,"#7a5334");
+    for(let i=0;i<26;i++) disc(238+(i*53)%200, 226+(i*29)%58, 2.5, "#5d3d24");
+    const leaf = [lerp(176,60,h), lerp(150,160,h), lerp(60,70,h)];
+    for(const [x,k] of [[268,0],[338,1],[408,2]]){
+      const sway = Math.sin(TT*1.3+k*2)*3, ht = 56+46*h, droop = (1-h)*22;
+      line([[x,214],[x+sway*0.5,214-ht*0.6],[x+sway+droop*0.6,214-ht]], rgb(leaf), 5);
+      oval(x-18, 214-ht*0.55+droop*0.5, 19, 8, rgb(leaf), 0.35-h*0.8);
+      oval(x+18, 214-ht*0.7+droop*0.5, 19, 8, rgb(leaf), -0.35+h*0.8);
+      if(h>0.7){ disc(x+sway, 214-ht-6, 7*(h-0.7)/0.3, "#f2c230"); }
+    }
+    box(228,274,220,16,8,rgb(phRGB(S.life.soil.show),.75));
+  },
+  waste(h){
+    box(228,96,76,104,4,"#8d98a3"); box(240,50,16,50,2,"#6b7580"); box(270,66,16,34,2,"#6b7580");
+    for(let i=0;i<4;i++){ const u=(TT*0.25+i/4)%1; disc(248+u*30, 46-u*34, 6+u*10, `rgba(150,160,170,${0.5*(1-u)})`); }
+    for(let i=0;i<3;i++) box(238+i*22,130,12,16,2,"#dbe7f0");
+    box(300,168,44,16,3,"#59636d");
+    const c = phRGB(S.life.waste.show);
+    box(228,214,224,78,12,"#4f9fd0"); box(228,214,224,78,12,rgb(c,.55));
+    for(let i=0;i<5;i++){ const u=(TT*1.2+i/5)%1; disc(346+u*8, 180+u*u*36, 5, rgb(c)); }
+    for(let i=0;i<2;i++){                            // fish: belly-up until the water is safe
+      const x = 262+i*92+Math.sin(TT*0.9+i*3)*22*h, y = lerp(224, 252+i*14, h)+Math.sin(TT*2+i)*2;
+      ctx.save(); ctx.translate(x,y); ctx.scale(Math.cos(TT*0.9+i*3)<0&&h>0.5?-1:1, h<0.5?-1:1);
+      oval(0,0,17,9,"#f59d2a"); ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(-27,-8); ctx.lineTo(-27,8); ctx.fill();
+      disc(8,-2,2.2,"#201000"); ctx.restore();
+    }
+  },
+  teeth(h){
+    box(238,226,208,44,18,"#e98289");
+    ctx.beginPath(); ctx.moveTo(280,98);
+    ctx.bezierCurveTo(306,72,328,104,342,100); ctx.bezierCurveTo(360,92,396,72,408,112);
+    ctx.bezierCurveTo(420,160,394,190,390,250); ctx.bezierCurveTo(384,284,364,272,360,236);
+    ctx.bezierCurveTo(354,204,334,204,328,236); ctx.bezierCurveTo(322,274,302,284,296,250);
+    ctx.bezierCurveTo(292,190,262,150,280,98); ctx.closePath();
+    ctx.fillStyle="#fbfbf4"; ctx.fill(); ctx.strokeStyle="#8d9ba6"; ctx.lineWidth=3; ctx.stroke();
+    [[308,130],[372,148],[336,176]].forEach(([x,y],i)=>{
+      const r = (1-h)*(13+Math.sin(TT*3+i)*2);
+      if(r>1){ disc(x,y,r,rgb(phRGB(S.life.teeth.show),.8)); disc(x-r*.3,y-r*.2,2,"#3a2200"); disc(x+r*.3,y-r*.2,2,"#3a2200"); }
+    });
+    if(h>0.6) [[296,112],[392,106],[380,196]].forEach(([x,y],i)=>{ const r=9*Math.abs(Math.sin(TT*2+i*1.7)); line([[x-r,y],[x+r,y]],"#f2b400",3); line([[x,y-r],[x,y+r]],"#f2b400",3); });
+  },
+  hair(h){
+    disc(340,168,66,"#e8b48c");
+    ctx.beginPath(); ctx.moveTo(262,262);
+    ctx.bezierCurveTo(240,60,300,66,340,68); ctx.bezierCurveTo(400,66,442,80,418,262);
+    ctx.lineTo(392,262); ctx.bezierCurveTo(410,150,386,128,340,124); ctx.bezierCurveTo(292,130,272,150,288,262);
+    ctx.closePath(); ctx.fillStyle="#4a2d1c"; ctx.fill();
+    for(let i=0;i<14;i++){                            // frizzy ends that smooth out
+      const side = i%2?1:-1, y = 104+i*11, x = 340+side*(68-Math.abs(i-7));
+      line([[x,y],[x+side*(1-h)*(12+Math.sin(TT*2+i)*4), y-8*(1-h)]], "#4a2d1c", 2.5);
+    }
+    if(h>0.4) line([[300,92],[330,82],[366,84]], `rgba(255,235,200,${(h-0.4)*1.2})`, 7);
+    disc(316,168,5,"#2b1a10"); disc(364,168,5,"#2b1a10");
+    ctx.beginPath(); ctx.arc(340,198-8*h, 16, lerp(3.6,0.4,h), lerp(5.8,2.74,h)); ctx.strokeStyle="#8c3b2c"; ctx.lineWidth=3.5; ctx.stroke();
+    for(let i=0;i<7;i++) if(h<0.7){ ctx.beginPath(); ctx.arc(272+i*23, 90+Math.sin(i*2.1)*14+Math.sin(TT*2+i)*2, 8+i%3*2, 0, 6.283); ctx.fillStyle=`rgba(230,242,255,${0.9*(1-h)})`; ctx.fill(); ctx.strokeStyle="rgba(90,130,170,.6)"; ctx.lineWidth=1; if(h<0.5) ctx.stroke(); }
+  }
+};
+function drawLife(){
+  const c = CASES.find(c => c.id===S.cas), L = S.life[c.id];
+  const h = c.goal===c.pH0 ? 1 : clamp((L.show-c.pH0)/(c.goal-c.pH0), 0, 1);
+  ctx.save(); SCENES[c.id](h); ctx.restore();
+  S.fx.forEach(f => { for(let i=0;i<3;i++) oval(324+i*16, 14+((f.t+i*0.12)%1)*84, 6, 8, rgb(f.rgb)); });
+  tag(T(c.id), 340, 296, 14);
+}
+
+function drawParticle(q){
+  const x = LENS.x+q.x, y = LENS.y+q.y;
+  if(q.type==="h"){ disc(x,y,11,"#e0453a"); label("H⁺",x,y+.5,{size:11,fill:"#fff"}); }
+  else if(q.type==="o"){ disc(x,y,13,"#7a4cc2"); label("OH⁻",x,y+.5,{size:10,fill:"#fff"}); }
+  else if(q.type==="w"){
+    if(q.flash>0) disc(x,y,12+(1-q.flash)*20, `rgba(255,205,60,${q.flash*0.7})`);
+    disc(x-8,y+5,5,"#cfe0ec"); disc(x+8,y+5,5,"#cfe0ec"); disc(x,y,9,"#2f9bd6");
+  } else {
+    disc(x,y,8, q.type==="p" ? "#8d99a2" : "#aab4bb");
+    label(q.type==="p"?"+":"−",x,y+.5,{size:12,fill:"#fff"});
+  }
+}
+function drawLens(){
+  const {x,y,r} = LENS;
+  /* zoom cone from the liquid to the magnifier */
+  const from = S.mode==="life" ? [350,200] : [336,232];
+  ctx.beginPath(); ctx.moveTo(from[0],from[1]-9); ctx.lineTo(x-r*0.55,y-r*0.83); ctx.lineTo(x-r*0.55,y+r*0.83); ctx.lineTo(from[0],from[1]+9); ctx.closePath();
+  ctx.fillStyle="rgba(120,160,200,.14)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(from[0],from[1],10,0,6.283); ctx.strokeStyle=P.ink2; ctx.lineWidth=2; ctx.stroke();
+  disc(x,y,r+3,P.lens);
+  ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.clip();
+  disc(x,y,r,P.water);
+  for(let i=0;i<38;i++){                              // the crowd of ordinary water, kept faint
+    const px = x+((i*83)%230)-115+Math.sin(TT*0.8+i)*5, py = y+((i*47)%230)-115+Math.cos(TT*0.7+i*2)*5;
+    ctx.globalAlpha=0.18; disc(px,py,6,"#3f9fd8"); disc(px-5,py+3,3,"#9bc3df"); disc(px+5,py+3,3,"#9bc3df"); ctx.globalAlpha=1;
+  }
+  activeSoup().forEach(drawParticle);
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(x,y,r+3,0,6.283); ctx.strokeStyle=P.glass; ctx.lineWidth=6; ctx.stroke();
+  label(T("zoom"), x, y+r+17, {size:LANG==="ur"?12.5:11, fill:P.ink2, bold:false});
+}
+
+function drawScale(){
+  const {x,w,y,h} = SCALE;
+  const g = ctx.createLinearGradient(x,0,x+w,0);
+  CONFIG.UI_STOPS.forEach(s => g.addColorStop(s[0]/14, rgb(s.slice(1))));
+  box(x,y,w,h,10,g);
+  for(let n=0;n<=14;n++) label(String(n), xOf(n), y+h+12, {size:n===7?13:11.5, fill:n===7?P.ink:P.ink2, bold:n===7});
+  label("← "+T("acid"), x, y+h+30, {align:"left", size:12.5});
+  label(T("neut"), x+w/2, y+h+30, {size:12.5});
+  label(T("base")+" →", x+w, y+h+30, {align:"right", size:12.5});
+  label("pH", x-14, y+h/2, {size:13});
+  /* pins: what universal indicator has revealed (Test), or where the mixture has been (Neutralise) */
+  if(S.mode==="test"){
+    const rows = [-1e9,-1e9,-1e9];
+    CONFIG.LIQUIDS.filter(L => S.beakers[L.id].strips.ui).forEach(L=>{
+      const px = xOf(L.pH);
+      ctx.font = "700 11px "+FONT;
+      const half = ctx.measureText(T(L.id).replace(/­/g,"")).width/2+(LANG==="ur"?7:4);
+      let r = rows.findIndex(end => px-half > end);
+      if(r<0) r = rows.indexOf(Math.min(...rows));
+      rows[r] = px+half;
+      const ly = y-15-r*(LANG==="ur"?20:17);
+      line([[px,y+3],[px,ly+7]], P.ink2, 1); disc(px,y+4,3.5,P.ink);
+      box(px-half,ly-8,half*2,16,8,P.pill); label(T(L.id),px,ly+.5,{size:11});
+    });
+  } else if(S.mode==="mix"){
+    const m = S.mix;
+    for(let n=0;n<=m.n;n++){
+      const pH = m.start==="acid" ? titrationPH(need(),n) : titrationPH(n,need());
+      disc(xOf(pH), y-8, 4, rgb(phRGB(pH)));
+    }
+    label(T(m.start==="acid"?"addBase":"addAcid")+" × "+m.n, x+w/2, y-30, {size:12, fill:P.ink2});
+  }
+  if(known()){
+    const mx = xOf(marker);
+    box(mx-6,y-4,12,h+8,6,"rgba(255,255,255,.35)");
+    rr(mx-6,y-4,12,h+8,6); ctx.strokeStyle=P.ink; ctx.lineWidth=3; ctx.stroke();
+  }
 }
 
 function draw(){
-  ctx.setTransform(K, 0, 0, K, 0, 0);
-  ctx.fillStyle = css("--stage");
-  ctx.fillRect(0,0,W,H);
-  if(S.mode===1) drawMode1();
-  else if(S.mode===2) drawMode2();
-  else if(S.mode===3) drawMode3();
-  else drawMode4();
-  drawFx();
+  ctx.setTransform(K,0,0,K,0,0);
+  ctx.fillStyle=P.sky; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=P.floor; ctx.fillRect(0,414,W,H-414);
+  drawLens();
+  if(S.mode==="test") drawTest(); else if(S.mode==="mix") drawMix(); else drawLife();
+  drawScale();
 }
 
-/* Small chart in the right panel: pH curve (Mode 3) or marks on the 0–14 bar */
-function drawChart(){
-  const g = gctx;
-  g.setTransform(K,0,0,K,0,0); g.clearRect(0,0,CW,CH);
-  if(S.mode===3){
-    const tit=S.tit, padL=8, padR=8, padT=4, padB=14, pw=CW-padL-padR, ph=CH-padT-padB;
-    g.strokeStyle=css("--text-3"); g.lineWidth=1;
-    g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
-    const maxD=Math.max(20, tit.drops, 60);
-    const xOf=dv=>padL+(dv/maxD)*pw, yOf=p=>padT+(1-p/14)*ph;
-    g.setLineDash([4,4]); g.strokeStyle=css("--indicator");
-    g.beginPath(); g.moveTo(padL,yOf(7)); g.lineTo(padL+pw,yOf(7)); g.stroke();
-    g.setLineDash([]);
-    if(tit.graph.length>1){
-      g.lineWidth=2.2;
-      for(let i=1;i<tit.graph.length;i++){
-        const a=tit.graph[i-1], b=tit.graph[i];
-        g.strokeStyle=rgbCss(phToRGB(b.ph));
-        g.beginPath(); g.moveTo(xOf(a.d), yOf(a.ph)); g.lineTo(xOf(b.d), yOf(b.ph)); g.stroke();
-      }
-    }
-    g.fillStyle=css("--text-3"); g.font="11px "+css("--font"); g.textAlign="center"; g.textBaseline="alphabetic";
-    g.fillText("drops →", padL+pw/2, CH-2);
-    return;
+function setText(id,s){ const n = el(id); if(n.textContent!==s) n.textContent = s; }
+function narrKey(){
+  if(S.mode==="test") return S.narr || { acid:"nPickA", base:"nPickB", neut:"nPickN" }[kindOf(liq(S.sel).pH)];
+  if(S.mode==="mix"){
+    const m = S.mix, a = m.start==="acid";
+    if(m.n===0) return a ? "mStartA" : "mStartB";
+    if(m.n>=CONFIG.MAX_SQUIRTS) return "mFull";
+    if(m.n===need()) return "mNeut";
+    if(m.n>need()) return a ? "mOverB" : "mOverA";
+    return m.n>=need()-3 ? "mNear" : "mPair";
   }
-  const padL=10, pw=CW-20, by=14, bh=14;
-  const grad = g.createLinearGradient(padL,0,padL+pw,0);
-  CONFIG.UI_STOPS.forEach(s => grad.addColorStop(s.pH/14, rgbCss(s.rgb)));
-  g.fillStyle = grad; g.fillRect(padL, by, pw, bh);
-  g.strokeStyle=css("--panel-border"); g.lineWidth=1; g.strokeRect(padL, by, pw, bh);
-  const mark = (pH, name, yOff)=>{
-    if(pH==null) return;
-    const x = padL + (clamp(pH,0,14)/14)*pw;
-    g.fillStyle = css("--text");
-    g.fillRect(x-1, by-4, 2, bh+8);
-    g.font="10.5px "+css("--font"); g.textAlign="center"; g.textBaseline="alphabetic";
-    g.fillText(name, clamp(x, padL+14, padL+pw-14), by+bh+16+yOff);
-  };
-  if(S.mode===1){
-    CONFIG.LIQUIDS.forEach((L,i)=>{
-      if(S.beakers[L.id].tests.ui) mark(L.pH, S.labelled?T(L.id):String.fromCharCode(65+i), (i%2)*12);
-    });
-    if(S.beakers.mix.tests.ui) mark(S.mixPH, T("mix"), 0);
-  } else if(S.mode===2){
-    Object.keys(S.placed).forEach((id,i)=> mark(S.placed[id].pH, T(id), (i%2)*12));
-    if(S.probe.reading!=null) mark(S.probe.reading, "pH", 0);
-  } else {
-    SCENARIOS.forEach((s,i)=> mark(S.cards[s.id].pH, T(s.key), (i%2)*12));
-  }
-  g.fillStyle=css("--text-3"); g.font="11px "+css("--mono"); g.textBaseline="alphabetic";
-  g.textAlign="left"; g.fillText("0", padL, 10);
-  g.textAlign="center"; g.fillText("7", padL+pw/2, 10);
-  g.textAlign="right"; g.fillText("14", padL+pw, 10);
+  const L = S.life[S.cas], c = CASES.find(c => c.id===S.cas);
+  if(!L.last) return "q_"+S.cas;
+  return L.fixed ? "ok_"+S.cas : L.last===c.bad ? "badMove" : "waterMove";
 }
-
-function livePH(){
-  if(S.mode===3) return S.tit.phShow;
-  if(S.mode===2 && S.probe.reading!=null) return S.probe.reading;
-  if(S.mode===4 && S.selected && S.selected.startsWith("sc:")) return S.cards[S.selected.slice(3)].pH;
-  if(S.mode===1 || S.mode===2) return samplePH(S.selected) ?? 7;
-  if(S.mode===4) return S.cards.stomach.pH;
-  return 7;
-}
-
-/* Push state into every readout and control, so Reset and "Show me" never leave one lying. */
-let needDraw = true;
+/* Push state into every readout and control. */
 function sync(){
-  needDraw = true;
-  const pH = livePH();
-  el("rSwatch").style.background = rgbCss(phToRGB(pH));
-  /* Mix-your-own shows the slider value; litmus-only household beakers hide the number so UI can teach HOW much. */
-  const bk = S.beakers[S.selected];
-  const showNum = !(S.mode===1 && S.selected!=="mix" && bk && !bk.tests.ui);
-  el("rPH").textContent = showNum ? pH.toFixed(2) : "—";
-  const kind = el("rKind");
-  const k = phKind(pH);
-  kind.textContent = showNum ? kindLabel(pH) : (bk && (bk.tests.red||bk.tests.blue) ? kindLabel(pH) : "—");
-  kind.className = "kind "+(k==="base"?"base": k==="acid"?"acid":"neut");
-  if(S.mode===3){
-    el("tSample").textContent = T("dropsLab");
-    el("rSample").textContent = String(S.tit.drops);
-    el("tExtraK").textContent = T("tempLab");
-    el("rExtra").textContent = S.tit.temp.toFixed(1)+"°C";
-  } else if(S.mode===4 && S.selected && S.selected.startsWith("sc:")){
-    el("tSample").textContent = T("sample");
-    el("rSample").textContent = T(SCENARIOS.find(s=>s.id===S.selected.slice(3)).key);
-    el("tExtraK").textContent = T("tempLab");
-    el("rExtra").textContent = "—";
-  } else {
-    el("tSample").textContent = T("sample");
-    el("rSample").textContent = S.selected && samplePH(S.selected)!=null ? (S.labelled || S.selected==="mix" ? T(S.selected) : liquidCaption(S.selected)) : "—";
-    el("tExtraK").textContent = T("tempLab");
-    el("rExtra").textContent = "—";
-  }
-  el("phLegMark").style.left = (clamp(pH,0,14)/14*100)+"%";
-  const eq = el("eqStrip");
-  eq.textContent = S.tit.crossed7 ? T("eqOn") : T("eq");
-  eq.className = "eq"+(S.tit.eqOn>0 || (S.mode===3 && S.tit.crossed7) ? " on" : "");
-  eq.hidden = S.mode!==3;
-  el("narr").textContent = T(S.narr);
-  el("tGraphNote").textContent = T("graph"+S.mode);
-  /* controls */
-  document.querySelectorAll("input[name=mode]").forEach(r=>{ r.checked = +r.value===S.mode; });
-  document.querySelectorAll("input[name=opt]").forEach(r=>{ r.checked = S.mode===1 ? (r.value==="1")===S.labelled : r.value===S.tit.startAs; });
-  document.querySelectorAll("#tray .part").forEach(b=>{
-    const id=b.dataset.id, kd=b.dataset.kind;
-    b.setAttribute("aria-pressed", String(kd==="ind" ? S.selInd===id : kd==="rem" ? S.selRem===id : S.selected===id));
+  setText("narr", T(narrKey()));
+  const pH = livePH(), k = kindOf(pH), strips = S.mode==="test" ? S.beakers[S.sel].strips : null;
+  /* litmus alone may reveal the group, never the number */
+  const group = known() || (k==="acid" && strips.blue) || (k==="base" && (strips.red||strips.tur||(strips.phe&&pH>=CONFIG.PHENO_PH))) || (k==="neut" && strips.red && strips.blue);
+  setText("rPH", "pH "+(known() ? pH.toFixed(1) : "?"));
+  setText("rKind", T(group ? k : "unknown"));
+  el("rSw").style.background = known() ? rgb(phRGB(pH)) : "repeating-linear-gradient(45deg,#9aa5ad 0 5px,#c5ccd2 5px 10px)";
+  const soup = activeSoup(), mix = S.mode==="mix";
+  setText("cH", String(count(soup,"h"))); setText("cO", String(count(soup,"o")));
+  setText("cW", String(count(soup,"w"))); setText("cS", String(count(soup,"n")+count(soup,"p")));
+  el("rowW").hidden = el("rowS").hidden = !mix;
+  el("eq").hidden = S.mode==="test";
+  el("eq").classList.toggle("on", mix ? S.mix.n>0 && S.mix.n<=need() : S.mode==="life" && S.life[S.cas].fixed);
+  el("addHit").hidden = !mix;
+  const add = el("addBtn"); if(add) add.disabled = S.mix.n>=CONFIG.MAX_SQUIRTS;
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = r.value===S.mode);
+  document.querySelectorAll("#shelf button").forEach(b=>{
+    const id = b.dataset.id;
+    b.setAttribute("aria-pressed", String(S.mode==="test" ? S.sel===id : S.mode==="mix" ? S.mix.start===id : S.cas===id));
+    b.classList.toggle("done", S.mode==="life" && S.life[id].fixed);
   });
-  for(const id in CTLS){
-    const s = el("s_"+id); if(!s) continue;
-    s.value = CTLS[id].get(); el("o_"+id).textContent = CTLS[id].get().toFixed(1)+CTLS[id].unit;
-  }
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  readouts();
-  drawChart();
-}
-function readouts(){
-  el("playBtn").innerHTML = S.running
-    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
+  document.querySelectorAll("#ctrl [data-ind]").forEach(b => b.setAttribute("aria-pressed", String(!!S.beakers[S.sel].strips[b.dataset.ind])));
+  stage.setAttribute("aria-label", T("stageDesc")+" "+(S.mode==="test" ? T(S.sel) : S.mode==="life" ? T(S.cas) : "")+" "+(known() ? "pH "+pH.toFixed(1) : ""));
+  checkGuide();
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
-const CTLS = {
-  mix:  { key:"mixOwn",   min:0, max:14, step:0.1, unit:"", get:()=>S.mixPH,
-          set:v=>{ S.mixPH=v; S.selected="mix"; S.beakers.mix=emptyBeaker(); } },
-  drip: { key:"dripRate", min:0, max:CONFIG.DRIP_MAX, step:0.5, unit:" /s", get:()=>S.tit.drip,
-          set:v=>{ S.tit.drip=v; } }
+const svg = inner => `<svg viewBox="0 0 40 36" aria-hidden="true">${inner}</svg>`;
+const OL = 'stroke="#34424e" stroke-width="1.2"';
+const ICONS = {
+  lemon:`<ellipse cx="20" cy="19" rx="14" ry="11" fill="#f7d935" ${OL}/><path d="M4 19l4-2v4zM36 19l-4-2v4z" fill="#d9b91c"/><path d="M22 8q6-8 12-4-4 7-12 4z" fill="#4a9a3c"/>`,
+  vinegar:`<path d="M16 3h8v7l5 7v16H11V17l5-7z" fill="#ece2be" ${OL}/><rect x="11" y="20" width="18" height="8" fill="#b8574a"/>`,
+  softdrink:`<rect x="12" y="4" width="16" height="29" rx="3" fill="#c8332c" ${OL}/><path d="M12 22q8-10 16-6v5q-8-3-16 6z" fill="#fff"/>`,
+  milk:`<path d="M11 6h18l-3 27H14z" fill="#e3eef4" ${OL}/><path d="M12 12h16l-2.4 20h-11z" fill="#fdfcf6"/>`,
+  water:`<path d="M20 3C28 15 31 19 31 24a11 11 0 01-22 0c0-5 3-9 11-21z" fill="#5fb2e6" ${OL}/>`,
+  paste:`<path d="M4 12l24 3v10L4 28z" fill="#8fd9bd" ${OL}/><rect x="28" y="16" width="6" height="8" fill="#4b6a80"/><path d="M34 20q4-1 4-7" fill="none" stroke="#3bb58e" stroke-width="3"/>`,
+  soda:`<rect x="9" y="8" width="22" height="25" rx="2" fill="#e8a33a" ${OL}/><rect x="13" y="15" width="14" height="10" fill="#fff"/><path d="M14 8l2-5h8l2 5z" fill="#f4f1ea" ${OL}/>`,
+  antacid:`<circle cx="15" cy="21" r="10" fill="#f4c6c6" ${OL}/><path d="M8 21h14" ${OL}/><circle cx="29" cy="14" r="8" fill="#fbe3e3" ${OL}/><path d="M23 14h12" ${OL}/>`,
+  soap:`<rect x="6" y="16" width="28" height="16" rx="8" fill="#9cc0f0" ${OL}/><circle cx="13" cy="10" r="5" fill="#fff" ${OL}/><circle cx="24" cy="7" r="3.5" fill="#fff" ${OL}/>`,
+  lime:`<path d="M5 32q3-18 12-18 5-8 11 2 7 3 7 16z" fill="#f1efe6" ${OL}/><circle cx="17" cy="24" r="2" fill="#c9c6b8"/><circle cx="27" cy="27" r="2" fill="#c9c6b8"/>`,
+  stomach:`<path d="M15 2h6v9c4-5 15-4 15 8S24 35 14 33 3 20 9 15c4-3 6-3 6-6z" fill="#f0a3a0" ${OL}/>`,
+  waste:`<rect x="4" y="9" width="12" height="16" fill="#8d98a3" ${OL}/><rect x="7" y="2" width="5" height="7" fill="#6b7580"/><path d="M2 28q6-4 12 0t12 0 12 0v7H2z" fill="#4f9fd0"/><path d="M16 17h8v8" fill="none" stroke="#59636d" stroke-width="3"/>`,
+  teeth:`<path d="M8 8q6-7 12-1 6-6 12 1 3 8-3 15-1 12-5 11-1-10-4-10t-4 10q-4 1-5-11-6-7-3-15z" fill="#fbfbf4" ${OL}/>`,
+  hair:`<circle cx="20" cy="20" r="11" fill="#e8b48c"/><path d="M6 34C2-4 38-4 34 34h-5c3-26-21-26-18 0z" fill="#4a2d1c"/><circle cx="16" cy="21" r="1.6"/><circle cx="24" cy="21" r="1.6"/>`
 };
-function sliderCtl(id){
-  const c = CTLS[id];
-  return `<div class="ctl">
-    <div class="between"><h3 id="h_${id}">${T(c.key)}</h3><span class="vbox" id="o_${id}" dir="ltr"></span></div>
-    <div class="ends arrows" dir="ltr"><span>${c.min}</span><span>${c.max}</span></div>
-    <div class="row" dir="ltr"><button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="−">◀</button>
-      <input type="range" id="s_${id}" data-ctl="${id}" min="${c.min}" max="${c.max}" step="${c.step}" aria-labelledby="h_${id}">
-      <button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+">▶</button></div></div>`;
-}
-function radio(name, value, checked, text){
-  return `<label class="chk"><input type="radio" name="${name}" value="${value}"${checked?" checked":""}><span>${text}</span></label>`;
-}
-/* Mode radios are built once per language (rebuilding them would steal keyboard focus) */
-function buildModes(){
-  el("modeGroup").innerHTML = [1,2,3,4].map(m=>radio("mode", m, S.mode===m, T("m"+m))).join("");
-  el("modeGroup").setAttribute("aria-label", T("modes"));
-}
-function buildOpts(){
-  const og = el("optGroup");
-  og.innerHTML = S.mode===1 ? radio("opt","1",S.labelled,T("labelled"))+radio("opt","0",!S.labelled,T("unlabelled"))
-    : S.mode===3 ? radio("opt","acid",S.tit.startAs==="acid",T("startAcid"))+radio("opt","base",S.tit.startAs==="base",T("startBase"))
-    : "";
-  og.hidden = !og.innerHTML;
-}
+ICONS.acid  = `<path d="M13 4h14v8l7 18q1 3-3 3H9q-4 0-3-3l7-18z" fill="#f08a3c" ${OL}/>`;
+ICONS.base  = `<path d="M13 4h14v8l7 18q1 3-3 3H9q-4 0-3-3l7-18z" fill="#6a52c0" ${OL}/>`;
+const PIC = { soil:`<path d="M2 26h36v9H2z" fill="#7a5334"/><path d="M20 26V10" stroke="#4a9a3c" stroke-width="3"/><path d="M20 16q-10 0-11-9 10 0 11 9zM20 13q9 0 11-9-10 0-11 9z" fill="#5cb04a"/>` };
+const IND_DOT = { blue:"#345cbe", red:"#d2323c", tur:"#ecc824", phe:"#ec4696", ui:"linear-gradient(90deg,#dc301c,#e6c814,#28a848,#205abe,#8c28a0)" };
 
-function icoInd(id){
-  if(id==="red") return `<svg width="14" height="18" viewBox="0 0 14 18"><rect x="1" y="1" width="12" height="16" rx="1" fill="#C42832" stroke="#14202A" stroke-width=".8"/></svg>`;
-  if(id==="blue") return `<svg width="14" height="18" viewBox="0 0 14 18"><rect x="1" y="1" width="12" height="16" rx="1" fill="#2850B4" stroke="#14202A" stroke-width=".8"/></svg>`;
-  if(id==="tur") return `<svg width="14" height="18" viewBox="0 0 14 18"><rect x="1" y="1" width="12" height="16" rx="1" fill="#E6C828" stroke="#14202A" stroke-width=".8"/></svg>`;
-  if(id==="phe") return `<svg width="14" height="18" viewBox="0 0 14 18"><rect x="5" y="1" width="5" height="10" fill="#9AA4AA"/><path d="M3 11 h9 l-1 6 h-7 z" fill="#C9D0D4" stroke="#14202A" stroke-width=".7"/></svg>`;
-  return `<svg width="14" height="18" viewBox="0 0 14 18"><defs><linearGradient id="uig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C41020"/><stop offset=".5" stop-color="#28A848"/><stop offset="1" stop-color="#8C28A0"/></linearGradient></defs><rect x="3" y="1" width="8" height="16" rx="2" fill="url(#uig)" stroke="#14202A" stroke-width=".8"/></svg>`;
-}
-function part(kind, id, inner){ return `<button type="button" class="part" data-kind="${kind}" data-id="${id}">${inner}</button>`; }
-function buildTray(){
-  let cap = "", html = "";
-  if(S.mode===1){ cap = T("trayInd"); html = INDICATORS.map(I=>part("ind", I.id, icoInd(I.id)+`<span>${T(I.key)}</span>`)).join(""); }
-  else if(S.mode===2){ cap = T("trayLiq"); html = CONFIG.LIQUIDS.map(L=>part("token", L.id, `<span class="dot" style="background:${rgbCss(L.appear)}"></span><span>${T(L.id)}</span>`)).join(""); }
-  else if(S.mode===4){ cap = T("trayRem"); html = REMEDIES.map(R=>part("rem", R.id, `<span>${T(R.key)}</span>`)).join(""); }
-  el("trayCap").textContent = cap; el("tray").innerHTML = html;
-  el("trayPanel").hidden = !html;
-}
-function buildExtra(){
-  const host = el("extra");
-  if(S.mode===1) host.innerHTML = `<button class="wide" id="btnApply" type="button">${T("applySel")}</button>${sliderCtl("mix")}`;
-  else if(S.mode===3) host.innerHTML = `<button class="wide" id="btnDrop" type="button">${T("addDrop")}</button>${sliderCtl("drip")}<p class="note">${T("eqHouse")}</p>`;
-  else host.innerHTML = "";
-  host.hidden = !host.innerHTML;
+const card = (id, icon, name, wide) => `<button type="button" class="card${wide?" wide":""}" data-id="${id}">${svg(icon)}<span>${name}</span></button>`;
+function build(){
+  const ctrl = el("ctrl"), shelf = el("shelf");
+  if(S.mode==="test"){
+    ctrl.innerHTML = INDS.map(i => `<button type="button" class="tool" data-ind="${i}"><i class="dot" style="background:${IND_DOT[i]}"></i><span>${T(i)}</span></button>`).join("");
+    shelf.innerHTML = CONFIG.LIQUIDS.map(L => card(L.id, ICONS[L.id], T(L.id))).join("");
+  } else if(S.mode==="mix"){
+    ctrl.innerHTML = `<button type="button" class="tool go" id="addBtn">＋ ${T(S.mix.start==="acid"?"addBase":"addAcid")}</button><button type="button" class="tool" id="againMix">${T("again")}</button>`;
+    shelf.innerHTML = card("acid", ICONS.acid, T("startAcid"), true) + card("base", ICONS.base, T("startBase"), true);
+  } else {
+    const c = CASES.find(c => c.id===S.cas);
+    const rems = ["water", c.fix, c.bad];
+    if(CASES.indexOf(c)%2) rems.reverse(); else rems.push(rems.shift());   // the right answer is not always in one place
+    ctrl.innerHTML = rems.map(r => `<button type="button" class="tool" data-rem="${r}">＋ ${T(r)}</button>`).join("");
+    shelf.innerHTML = CASES.map(c => card(c.id, ICONS[c.id] || PIC[c.id], T(c.id), true)).join("");
+  }
+  ctrl.dir = shelf.dir = LANG==="ur" ? "rtl" : "ltr";
+  shelf.setAttribute("aria-label", T(S.mode==="test" ? "liquids" : S.mode==="mix" ? "mMix" : "problems"));
+  ctrl.setAttribute("role","group"); ctrl.setAttribute("aria-label", T(S.mode==="test" ? "indicators" : "modes"));
 }
 function setMode(m){
-  S.mode = m;
-  if(m===1) S.selected = S.selected && S.beakers[S.selected] ? S.selected : "lemon";
-  if(m===3) S.selected = "tit";
-  buildOpts(); buildTray(); buildExtra();
-  sync(); checkGuide();
+  S.mode = m; S.fx = []; marker = null;
+  marker = livePH();
+  build(); sync();
 }
+function newMix(start){ S.mix = freshMix(start); S.fx = []; build(); sync(); }
 
-el("modeGroup").addEventListener("change", e=>{ setMode(+e.target.value); });
-el("optGroup").addEventListener("change", e=>{
-  if(S.mode===1) S.labelled = e.target.value==="1";
-  else { S.tit = seedTitration(e.target.value); S.narr="nar0"; }
-  sync(); checkGuide();
-});
-el("tray").addEventListener("pointerdown", e=>{
-  const b = e.target.closest(".part"); if(!b) return;
-  selectPart(b); startDrag(b.dataset.kind, b.dataset.id, e);
-});
-el("tray").addEventListener("click", e=>{ const b = e.target.closest(".part"); if(b) selectPart(b); });
-function selectPart(b){
-  const id = b.dataset.id, kd = b.dataset.kind;
-  if(kd==="ind") S.selInd=id; else if(kd==="rem") S.selRem=id; else S.selected=id;
-  sync();
-}
-el("extra").addEventListener("click", e=>{
+el("modeGroup").addEventListener("change", e => setMode(e.target.value));
+el("ctrl").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
-  if(b.id==="btnApply") applyIndicator(S.selected, S.selInd);
-  else if(b.id==="btnDrop") addDrop();
-  else if(b.dataset.for){ const c=CTLS[b.dataset.for]; c.set(clamp(+(c.get() + Number(b.dataset.d)*c.step).toFixed(4), c.min, c.max)); }
-  sync(); checkGuide();
+  if(b.dataset.ind) applyIndicator(b.dataset.ind);
+  else if(b.dataset.rem) applyRemedy(b.dataset.rem);
+  else if(b.id==="addBtn") addSquirt();
+  else if(b.id==="againMix") return newMix(S.mix.start);
+  sync();
 });
-el("extra").addEventListener("input", e=>{ const c = CTLS[e.target.dataset.ctl]; if(c){ c.set(Number(e.target.value)); sync(); } });
-
-el("playBtn").addEventListener("click", ()=>{ S.running = !S.running; readouts(); });
-el("stepBtn").addEventListener("click", ()=>{ step(0.25); if(S.mode===3) addDrop(); sync(); checkGuide(); });
-el("spdN").addEventListener("change", ()=>{ S.slow=false; });
-el("spdS").addEventListener("change", ()=>{ S.slow=true; });
+el("addHit").addEventListener("click", ()=>{ addSquirt(); sync(); });
+el("shelf").addEventListener("click", e=>{
+  const id = e.target.closest("button")?.dataset.id; if(!id) return;
+  if(S.mode==="test") pickLiquid(id);
+  else if(S.mode==="mix") return newMix(id);
+  else { S.cas = id; S.fx = []; build(); el("shelf").querySelector(`[data-id="${id}"]`).focus(); }
+  sync();
+});
 el("resetBtn").addEventListener("click", ()=>{
-  const fresh=seed();
-  Object.keys(S).forEach(k=>{ delete S[k]; });
-  Object.assign(S, fresh);
-  applyLang();
-});
-
-/* Dragging a tool from the tray onto the stage: an eased ghost follows the pointer */
-function startDrag(kind, id, e){
-  drag.kind=kind; drag.id=id; drag.moved=false;
-  drag.x=drag.tx=drag.gx=e.clientX; drag.y=drag.ty=drag.gy=e.clientY;
-  const g=el("ghost");
-  g.classList.add("on");
-  g.textContent = kind==="ind" ? T(INDICATORS.find(I=>I.id===id).key)
-    : kind==="token" ? T(id)
-    : T(REMEDIES.find(R=>R.id===id).key);
-  g.style.transform = `translate(${e.clientX+10}px, ${e.clientY+10}px)`;
-  try{ e.target.closest(".part").setPointerCapture(e.pointerId); }catch(_){}
-}
-
-function hitBeaker(p){
-  if(S.mode===1){
-    for(const L of CONFIG.LIQUIDS){
-      const r=beakerRect(L.id);
-      if(p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h) return L.id;
-    }
-    const m=mixRect();
-    if(p.x>m.x && p.x<m.x+m.w && p.y>m.y && p.y<m.y+MIXH) return "mix";
-  }
-  if(S.mode===2){
-    for(const L of CONFIG.LIQUIDS){
-      const r=probeBeakerRect(L.id);
-      if(p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h) return L.id;
-    }
-  }
-  return null;
-}
-function hitCard(p){
-  for(let i=0;i<SCENARIOS.length;i++){
-    const r=cardRect(i);
-    if(p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h) return SCENARIOS[i].id;
-  }
-  return null;
-}
-function onScale(p){
-  const g=scaleGeom();
-  return p.x>g.x-10 && p.x<g.x+g.w+10 && p.y>g.y-50 && p.y<g.y+g.h+40;
-}
-function pHFromX(x){
-  const g=scaleGeom();
-  return clamp(((x-g.x)/g.w)*14, 0, 14);
-}
-function mixFromX(x){ const m=mixRect(); return clamp(((x-(m.x+24))/(m.w-48))*14, 0, 14); }
-function setProbe(x, y){ S.probe.tx = clamp(x, SX+30, SX+SW-30); S.probe.ty = clamp(y, 90, 420); }
-
-addEventListener("pointermove", e=>{
-  if(!drag.kind) return;
-  if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y)>6) drag.moved=true;
-  drag.tx=e.clientX; drag.ty=e.clientY;
-  const p=worldPtr(e);
-  if(drag.kind==="probe") setProbe(p.x, p.y);
-  if(drag.kind==="mix"){ CTLS.mix.set(mixFromX(p.x)); sync(); }
-});
-function endDrag(e){
-  if(!drag.kind) return;
-  el("ghost").classList.remove("on");
-  const over = document.elementFromPoint(e.clientX, e.clientY);
-  if(over===stage){
-    const p = worldPtr(e);
-    if(drag.kind==="ind"){
-      const id=hitBeaker(p);
-      if(id) applyIndicator(id, drag.id);
-    } else if(drag.kind==="token"){
-      if(onScale(p)) placeToken(drag.id, pHFromX(p.x));
-    } else if(drag.kind==="rem"){
-      const sc=hitCard(p);
-      if(sc) applyRemedy(sc, drag.id);
-    }
-  }
-  drag.kind=null; drag.id=null;
-  stage.style.cursor = "crosshair";
-  sync(); checkGuide();
-}
-addEventListener("pointerup", endDrag);
-addEventListener("pointercancel", endDrag);
-
-stage.addEventListener("pointerdown", e=>{
-  const p=worldPtr(e);
-  if(S.mode===1){
-    const m=mixRect();
-    const sx=m.x+24, sy=m.y+MIXH+6, sw=m.w-48;
-    if(p.x>sx-8 && p.x<sx+sw+8 && p.y>sy && p.y<sy+44){
-      drag.kind="mix"; CTLS.mix.set(mixFromX(p.x));
-      try{ stage.setPointerCapture(e.pointerId); }catch(_){}
-      sync(); return;
-    }
-    const id=hitBeaker(p);
-    if(id){
-      S.selected=id;
-      if(S.selInd) applyIndicator(id, S.selInd);
-      sync(); checkGuide();
-    }
-  }
-  if(S.mode===2){
-    if(Math.hypot(p.x-S.probe.x, p.y-S.probe.y+20)<44){
-      drag.kind="probe"; stage.style.cursor="grabbing";
-      try{ stage.setPointerCapture(e.pointerId); }catch(_){}
-      return;
-    }
-    const id=hitBeaker(p);
-    if(id){ S.selected=id; setProbe(p.x, p.y); S.narr="narProbe"; sync(); checkGuide(); return; }
-    if(onScale(p) && S.selected && liq(S.selected)){ placeToken(S.selected, pHFromX(p.x)); sync(); checkGuide(); }
-  }
-  if(S.mode===4){
-    const sc=hitCard(p);
-    if(sc){
-      S.selected="sc:"+sc;
-      if(S.selRem) applyRemedy(sc, S.selRem);
-      sync(); checkGuide();
-    }
-  }
-});
-stage.addEventListener("pointermove", e=>{
-  if(drag.kind) return;
-  const p=worldPtr(e);
-  const over = S.mode===1 ? (hitBeaker(p) || (p.y>mixRect().y+MIXH && p.y<mixRect().y+MIXH+50 && p.x>mixRect().x && p.x<mixRect().x+mixRect().w))
-    : S.mode===2 ? Math.hypot(p.x-S.probe.x, p.y-S.probe.y+20)<44 || hitBeaker(p)
-    : S.mode===4 ? hitCard(p) : null;
-  stage.style.cursor = over ? (S.mode===2 && Math.hypot(p.x-S.probe.x, p.y-S.probe.y+20)<44 ? "grab" : "pointer") : "crosshair";
-});
-
-stage.addEventListener("keydown", e=>{
-  const ids = CONFIG.LIQUIDS.map(L=>L.id).concat(["mix"]);
-  if(S.mode===1){
-    const i = Math.max(0, ids.indexOf(S.selected));
-    if(e.key==="ArrowRight"){ S.selected=ids[Math.min(ids.length-1,i+1)]; e.preventDefault(); }
-    if(e.key==="ArrowLeft"){ S.selected=ids[Math.max(0,i-1)]; e.preventDefault(); }
-    if(e.key==="Enter" || e.key===" "){ applyIndicator(S.selected, S.selInd); e.preventDefault(); }
-    if(e.key>="1" && e.key<="5"){ S.selInd=INDICATORS[+e.key-1].id; }
-  }
-  if(S.mode===2){
-    const stepN = e.shiftKey?20:8, pr=S.probe;
-    if(e.key==="ArrowLeft"){ setProbe(pr.tx-stepN, pr.ty); e.preventDefault(); }
-    if(e.key==="ArrowRight"){ setProbe(pr.tx+stepN, pr.ty); e.preventDefault(); }
-    if(e.key==="ArrowUp"){ setProbe(pr.tx, pr.ty-stepN); e.preventDefault(); }
-    if(e.key==="ArrowDown"){ setProbe(pr.tx, pr.ty+stepN); e.preventDefault(); }
-  }
-  if(S.mode===3){
-    if(e.key==="Enter" || e.key===" "){ addDrop(); e.preventDefault(); }
-  }
-  if(S.mode===4){
-    const i = SCENARIOS.findIndex(s=>("sc:"+s.id)===S.selected);
-    if(e.key==="ArrowRight"){ const n=SCENARIOS[Math.min(SCENARIOS.length-1,(i<0?0:i)+1)]; S.selected="sc:"+n.id; e.preventDefault(); }
-    if(e.key==="ArrowLeft"){ const n=SCENARIOS[Math.max(0,(i<0?0:i)-1)]; S.selected="sc:"+n.id; e.preventDefault(); }
-    if((e.key==="Enter"||e.key===" ") && S.selected.startsWith("sc:")){ applyRemedy(S.selected.slice(3), S.selRem); e.preventDefault(); }
-  }
-  sync(); checkGuide();
+  const mode = S.mode;
+  S = freshState(); setMode(mode);
 });
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
-const TASKS = [
-  { keys:["t1","t1h","t1p"], mode:1,
-    fix:()=>{
-      setMode(1); S.labelled=false;
-      CONFIG.TASK_SET.forEach(id=> applyIndicator(id, "blue", true));
-      applyIndicator("lemon","red", true);
-    },
-    done:()=> CONFIG.TASK_SET.filter(id=>S.litmusIds[id]).length >= 3
-  },
-  { keys:["t2","t2h","t2p"], mode:1,
-    fix:()=>{
-      setMode(1);
-      CONFIG.TASK_SET.forEach(id=> applyIndicator(id, "ui", true));
-    },
-    done:()=> CONFIG.TASK_SET.filter(id=>S.uiIds[id]).length>=3
-  },
-  { keys:["t3","t3h","t3p"], mode:2,
-    fix:()=>{
-      setMode(2);
-      ["lemon","vinegar","water","soap"].forEach(id=> placeToken(id, liq(id).pH));
-      Object.keys(S.placed).forEach(id=> S.placed[id].snap=1);
-    },
-    done:()=>{
-      /* Count the student's GIVEN guess, not the snapped true pH — otherwise
-         every drop onto the scale would auto-complete after the slide. */
-      const good = Object.keys(S.placed).filter(id=>{
-        const p=S.placed[id];
-        return Math.abs(p.guess - p.pH) <= CONFIG.PLACE_TOL;
-      });
-      return good.length >= CONFIG.PLACE_N;
-    }
-  },
-  { keys:["t4","t4h","t4p"], mode:3,
-    fix:()=>{
-      setMode(3); S.tit = seedTitration("acid");
-      const need = Math.ceil((CONFIG.START_VOL_ML * CONFIG.REAGENT_N) / (CONFIG.DROP_ML * CONFIG.REAGENT_N));
-      for(let i=0;i<need+8;i++) addDrop();
-      S.tit.phShow = S.tit.ph;
-    },
-    done:()=> S.tit.hitNeutral && S.tit.overshot
-  },
-  { keys:["t5","t5h","t5p"], mode:4,
-    fix:()=>{
-      setMode(4);
-      applyRemedy("stomach","antacid");
-      applyRemedy("soil","lime");
-      applyRemedy("bee","soda");
-      Object.keys(S.cards).forEach(id=>{ const c=S.cards[id]; if(c.correct) c.pH=c.pHT; });
-    },
-    done:()=> SCENARIOS.filter(s=>S.cards[s.id].correct).length >= 3
+function litmusFound(){
+  const found = {};
+  for(const L of CONFIG.LIQUIDS){
+    const s = S.beakers[L.id].strips, k = kindOf(L.pH);
+    if((k==="acid" && s.blue) || (k==="base" && s.red) || (k==="neut" && s.red && s.blue)) found[k] = true;
   }
+  return Object.keys(found).length===3;
+}
+function dip(id, inds){ pickLiquid(id); inds.forEach(applyIndicator); }
+const TASKS = [
+  { check:litmusFound, show(){ setMode("test"); dip("soap",["red"]); dip("water",["red","blue"]); dip("lemon",["blue"]); } },
+  { check:()=> !!(S.beakers.lemon.strips.ui && S.beakers.vinegar.strips.ui), show(){ setMode("test"); dip("vinegar",["ui"]); dip("lemon",["ui"]); } },
+  { check:()=> S.mix.hit, show(){ S.mix = freshMix("acid"); setMode("mix"); while(S.mix.n<need()) addSquirt(); } },
+  { check:()=> S.mix.over, show(){ if(!S.mix.hit || S.mix.n>need()) S.mix = freshMix("acid"); setMode("mix"); while(S.mix.n<need()+3) addSquirt(); } },
+  { check:()=> CASES.filter(c => S.life[c.id].fixed).length>=3,
+    show(){ setMode("life"); for(const id of ["soil","teeth","stomach"]){ S.cas = id; applyRemedy(CASES.find(c=>c.id===id).fix); } build(); } }
 ];
-
-function renderGuide(){
-  const G = S.guide, all = G.i >= TASKS.length, n = Math.min(G.i+1, TASKS.length), t = TASKS[G.i];
-  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
-  el("tBadge").innerHTML = T("task") + ` <span dir="ltr">${n}/${TASKS.length}</span>`;
-  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T(t.keys[0]);
-  el("tHint").textContent = all ? T("allDoneHint") : T(t.keys[G.done ? 2 : 1]);
-  el("task").title = el("tTask").textContent + "\n" + el("tHint").textContent;
-  el("gBtn").hidden = all;
-  el("gBtn").textContent = G.done ? (n === TASKS.length ? T("finish") : T("next")) : T("showMe");
-}
 function checkGuide(){
-  const G = S.guide;
-  if(G.done || G.i >= TASKS.length) return;
-  if(TASKS[G.i].done()){ G.done = true; renderGuide(); }
+  if(!G.done && G.i<TASKS.length && TASKS[G.i].check()){ G.done = true; renderGuide(); }
 }
-function showMe(){
-  if(S.guide.i >= TASKS.length) return;
-  TASKS[S.guide.i].fix(); sync(); checkGuide();
+function renderGuide(){
+  const all = G.i>=TASKS.length, n = G.i+1;
+  el("tBadge").className = "badge"+(G.done||all ? " done" : "");
+  el("tBadge").innerHTML = T("task")+` <bdi dir="ltr">${all?TASKS.length:n}/${TASKS.length}</bdi>`;
+  el("tTask").textContent = all ? T("allDone") : (G.done?"✓ ":"")+T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((G.done?"p":"h")+n);
+  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
+  el("gBtn").hidden = all;
+  el("gBtn").textContent = T(G.done ? (n===TASKS.length?"finish":"next") : "showMe");
 }
 el("gBtn").addEventListener("click", ()=>{
-  const G = S.guide;
   if(G.done){
     G.i++; G.done = false;
-    if(G.i >= TASKS.length) openQuiz();
-    else setMode(TASKS[G.i].mode);
+    if(G.i>=TASKS.length) el("quizDlg").showModal();
+    else setMode(["test","test","mix","mix","life"][G.i]);
     renderGuide(); sync();
-  } else showMe();
+  } else { TASKS[G.i].show(); sync(); }
 });
 
 /* ======================================================================
    QUIZ
    ====================================================================== */
-const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c","q1d"], a:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c","q2d"], a:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c","q3d"], a:1, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c","q4d"], a:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
-];
+const ANSWERS = [1,0,2,0,1];
+let score = 0;
+const showScore = () => el("score").innerHTML = T("score")+`: <bdi dir="ltr">${score} / ${ANSWERS.length}</bdi>`;
 function buildQuiz(){
-  const body = el("quizBody"); body.innerHTML = ""; const KEYS=["A","B","C","D"];
-  let answered = 0, score = 0;
-  const upd = ()=>{
-    const left = QUESTIONS.length - answered;
-    el("score").innerHTML = `<bdi dir="ltr">${score} / ${QUESTIONS.length}</bdi> — ` +
-      (left ? left+" "+T("left") : (score===5 ? T("scoreAll") : score>=3 ? T("scoreMid") : T("scoreLow")));
-  };
-  QUESTIONS.forEach((Q, qi)=>{
-    const fs = document.createElement("fieldset"); fs.className = "q";
-    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` +
-      Q.opts.map((o, oi)=>`<button type="button" data-o="${oi}"><b>${KEYS[oi]}</b><span>${T(o)}</span></button>`).join("") +
-      `<p aria-live="polite"></p>`;
+  score = 0; const body = el("quizBody"); body.innerHTML = "";
+  ANSWERS.forEach((ans, i)=>{
+    const q = "q"+(i+1), fs = document.createElement("fieldset"); fs.className = "q";
+    fs.innerHTML = `<legend><bdi dir="ltr">${i+1}.</bdi> ${T(q)}</legend>`
+      + ["a","b","c"].map((o,oi)=>`<button type="button" data-o="${oi}">${T(q+o)}</button>`).join("")
+      + `<p aria-live="polite"></p>`;
     fs.addEventListener("click", ev=>{
-      const b = ev.target.closest("button[data-o]");
-      if(!b || fs.dataset.done) return;
-      fs.dataset.done = "1"; answered++;
-      const ok = Number(b.dataset.o) === Q.a; if(ok) score++;
-      b.classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.a].classList.add("right");
-      fs.querySelectorAll("button").forEach(x => x.disabled = true);
-      fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
-      upd();
+      const b = ev.target.closest("button"); if(!b || fs.dataset.done) return;
+      fs.dataset.done = "1";
+      const ok = +b.dataset.o===ans; if(ok) score++;
+      const bs = fs.querySelectorAll("button");
+      b.classList.add(ok?"right":"wrong"); bs[ans].classList.add("right");
+      bs.forEach(x => x.disabled = true);
+      fs.querySelector("p").textContent = (ok?"✓ ":"✗ ")+T(q+"w");
+      showScore();
     });
     body.appendChild(fs);
   });
-  upd();
+  showScore();
 }
-function openQuiz(){ if(!el("quizDlg").open) el("quizDlg").showModal(); }
-el("quizBtn").addEventListener("click", openQuiz);
+el("quizBtn").addEventListener("click", ()=> el("quizDlg").showModal());
 el("quizClose").addEventListener("click", ()=> el("quizDlg").close());
 el("againBtn").addEventListener("click", buildQuiz);
 
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
-  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
-  stage.style.width = W + "px"; stage.style.height = H + "px";
-  pChart.width = Math.round(CW * K); pChart.height = Math.round(CH * K);
-  needDraw = true; drawChart();
+  const s = Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform = `translate(${(innerWidth-1024*s)/2}px, ${(innerHeight-618*s)/2}px) scale(${s})`;
+  K = s*Math.min(2, devicePixelRatio||1);
+  stage.width = Math.round(W*K); stage.height = Math.round(H*K);
+  draw();
 }
 function applyLang(){
-  const ur = LANG === "ur";
+  const ur = LANG==="ur";
   document.documentElement.lang = LANG;
-  for(const id of ["nav", "quizDlg", "colL", "colR", "extra"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll(".panel, #nav, #quizDlg").forEach(n => n.dir = ur?"rtl":"ltr");
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  stage.setAttribute("aria-label", T("stageLabel"));
-  el("boardDesc").textContent = T("boardDesc");
-  pChart.setAttribute("aria-label", T("graph"));
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  el("modeGroup").setAttribute("aria-label", T("modes"));
   document.title = T("title");
-  buildModes(); buildOpts(); buildTray(); buildExtra();
-  renderGuide(); buildQuiz(); sync(); themeLabel();
+  build(); renderGuide(); buildQuiz(); sync(); themeLabel();
 }
-el("langBtn").addEventListener("click", ()=>{ LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
+el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
 
-/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
 const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel(); sync();
+  P = PAL[t]||PAL.light; themeLabel(); draw();
 }
 function themeLabel(){
-  const dark = document.documentElement.dataset.theme === "dark";
+  const dark = document.documentElement.dataset.theme==="dark";
   el("themeBtn").innerHTML = dark
     ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
     : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
-  const lbl = T(dark ? "light" : "dark");
+  const lbl = T(dark?"light":"dark");
   el("themeBtn").setAttribute("aria-label", lbl); el("themeBtn").title = lbl;
 }
-el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+el("themeBtn").addEventListener("click", ()=> setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
 {
   let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
-  document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const t = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.dataset.theme = t; P = PAL[t]||PAL.light;
 }
-
 const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
+REDUCED = mqReduce.matches;
 mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let last = 0, lastDraw = 0, syncT = 0;
-document.addEventListener("visibilitychange", () => { last = performance.now(); });
+let last = 0, lastDraw = 0, lastSync = 0;
+document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
 function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if(S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt);
-  syncT += dt; if(syncT > 0.12){ syncT = 0; sync(); checkGuide(); }
-  if(!REDUCED || needDraw || now - lastDraw > 250){ draw(); lastDraw = now; needDraw = false; }   // reduced motion: redraw on change only
+  const dt = Math.min(1/30, Math.max(0,(now-last)/1000)); last = now;
+  tick(dt);
+  if(!REDUCED || now-lastDraw>250){ draw(); lastDraw = now; }
+  if(now-lastSync>100){ sync(); lastSync = now; }
   requestAnimationFrame(frame);
 }
-el("phLegBar").style.background = "linear-gradient(90deg, "+phGradientCSS()+")";
-layout(); applyLang();
+/* self-check: the chemistry the lesson rests on */
+console.assert(Math.abs(titrationPH(10,0)-CONFIG.START_ACID_PH)<0.01, "start is acidic");
+console.assert(titrationPH(10,10)===7 && titrationPH(10,11)>=CONFIG.OVERSHOOT_PH && titrationPH(11,10)<=14-CONFIG.OVERSHOOT_PH, "7 when matched, past 7 with extra");
+console.assert([...Array(20).keys()].every(n => titrationPH(10,n+1)>titrationPH(10,n)), "more base, higher pH");
+console.assert(CASES.every(c => Math.abs(c.goal-7)<Math.abs(c.pH0-7)), "right remedy moves toward 7");
+marker = livePH();
+applyLang(); layout();
 addEventListener("resize", layout);
-requestAnimationFrame(t => { last = t; frame(t); });
+requestAnimationFrame(t=>{ last = t; frame(t); });
 </script>
 </body>
 </html>
