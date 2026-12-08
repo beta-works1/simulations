@@ -9,103 +9,75 @@
  PHOTOSYNTHESIS & GAS EXCHANGE IN PLANTS  ·  Sim 9
  PCTB / SNC Class 8 General Science — Nutrition in Plants
 
- Layout follows the "lab bench" style of the Pendulum Lab: a fixed
- 1024×618 bench scaled to the window, a white (or dark) stage, floating
- control panels, and a black task bar along the bottom.
+ One magnified leaf cell with a chloroplast, a mitochondrion and a pore.
+ Gases pass straight from one worker to the other inside the cell; only
+ what is left over (or missing) crosses the pore. The right panel shows
+ that balance. A second mode is the school pondweed bubble experiment.
 
  LEARNING OBJECTIVES
-   1. Photosynthesis makes glucose from CO2 + water + light (chlorophyll
-      captures the light) and releases O2. It needs light.
-   2. Respiration runs day AND night: O2 + glucose → CO2 + energy.
-   3. Stomata are the pores that gate gas exchange; they open and close.
-   4. Bright light: photosynthesis faster than respiration → net CO2 in,
-      O2 out (net oxygen producer).
-   5. Darkness: only respiration’s exchange is visible → net O2 in, CO2 out.
-   6. Compensation point: the two rates match. Net flow through stomata is
-      zero, but BOTH processes are still running.
-   7. Light, CO2, and temperature can each be the limiting factor.
+   1. Photosynthesis needs light; it makes food and releases O2.
+   2. Respiration runs day AND night; it releases energy from food.
+   3. What crosses the stomata is only the difference of the two.
+   4. At the balance (compensation) point both run, nothing crosses.
+   5. Stomata open and close.
+   6. Light, CO2 or temperature can each be the limiting factor.
 
- MISCONCEPTIONS (quiz)
-   - Plants only respire at night.
-   - Plants always take in CO2 and give out O2.
-   - More light always means more photosynthesis.
-   - Food/mass comes mainly from the soil.
-   - Stomata are always open.
-
- SIMPLIFICATIONS
-   - Word equation only. No Calvin cycle, no spectra, no minerals, no xylem.
-   - Compensation point is a felt balance, not a number to memorise.
+ SIMPLIFICATIONS (say them in class)
+   - One cell, one chloroplast, one mitochondrion, one pore; not to scale.
+     Real cells have many of each, and gases cross air spaces to the pore.
+   - Dots show the NET direction at the pore; real molecules jostle both ways.
+   - Closed pores let STOMA_SHUT of the net flow leak. Photosynthesis then
+     has little more CO2 than respiration supplies.
+   - The bubble experiment leaves respiration out.
 
  TEACHER: CONFIG. R_RATE is always-on respiration. P_MAX is photosynthesis
-   at full light. COMP is the light slider value where they match.
-   COMP_BAND is the “balanced” meter zone. If both particle streams vanish
-   at the compensation point, that is the send-back bug — they must both
-   stay visible and roughly equal. Everything works with no internet:
-   save this one file.
-
- Gas flow is not a single arrow that reverses. Two streams, always.
+   at full light. COMP is the light value where they match. Everything
+   works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-chart:#fff; --c-axis:#000; --c-text-3:#5d6d77; --c-ptext:#fff;
-  --co2:#C45C12; --o2:#1F6FD0; --c-leaf:#3D8B4A; --c-leaf-fill:#cfe6c6; --c-chloro:#7CB342; --c-eq:#237A46;
-  --c-water:#d7eaf4; --c-tank:#8A8A8A; --c-bench:#46565F; --c-plant:rgba(80,160,80,.85); --c-night:#0c182c;
-  --c-resp:#71828C; --c-good:#237A46; --c-mark:#1F6FD0;
+  --bg:#dfe9ee; --panel:rgb(238,241,243); --panel-border:#8b979f; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --bg:#0b0f14; --panel:#18212c; --panel-border:#46566a; --text:#e8eef4; --text-2:#aebbc8;
+  --field:#0e141a; --field-border:#4a5870; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-chart:#0e141a; --c-axis:#e8eef4; --c-text-3:#95A4AD; --c-ptext:#10161c;
-  --co2:#F0A040; --o2:#5aa6ff; --c-leaf:#4FB27A; --c-leaf-fill:#1f3a26; --c-chloro:#A7D36A; --c-eq:#7fd08f;
-  --c-water:#14303f; --c-tank:#6b7a8b; --c-bench:#5a6878; --c-plant:rgba(90,180,95,.85); --c-night:#000;
-  --c-resp:#95A4AD; --c-good:#4FB27A; --c-mark:#9fb0ff;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+[hidden]{ display:none !important; }
 
 /* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
 #stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:156px; }
-.col-r{ right:12px; top:12px; width:168px; }
+.col-l{ left:12px; top:12px; width:176px; }
+.col-r{ right:12px; top:12px; width:172px; }
 .dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
 .dock-r{ right:12px; bottom:66px; }
+.sky{ left:312px; top:10px; width:400px; padding:5px 12px 3px; }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.panel + .panel{ margin-top:8px; }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
-.panel h3.sm{ font-size:12px; line-height:16px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:64px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.vbox.wide{ display:block; width:100%; height:auto; min-height:20px; line-height:16px; padding:1px 6px; text-align:start; white-space:normal; font-weight:700; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.ctl .row, .ends{ direction:ltr; }
-.ctl .vbox{ min-width:54px; }   /* "Temperature" + "40 °C" must fit the 146px column */
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-.ctl + .ctl, .ctl + #m1Ctl, #m1Ctl + .ctl{ margin-top:10px; }
-.panel + .panel{ margin-top:8px; }
-hr{ border:0; border-top:1px solid var(--panel-border); margin:6px 0 8px; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; height:20px; line-height:18px; padding:0 6px; min-width:50px; text-align:center; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; }
+.note{ margin:6px 0 0; font-size:11px; line-height:1.3; color:var(--text-2); }
 label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.sbtn{ height:26px; padding:0 10px; border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); cursor:pointer; font-size:12.5px; font-weight:700; flex:1; }
-.sbtn[aria-pressed="true"]{ border:2px solid var(--text); }
+.pbtn{ min-height:30px; width:100%; padding:3px 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-weight:700; font-size:12.5px; cursor:pointer; }
+#opts{ margin-bottom:8px; }
+.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
+.ctl{ margin-bottom:4px; }
 
 /* Sliders: thin track, upright thumb with a white centre line */
 input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
@@ -120,15 +92,24 @@ input.sun::-moz-range-thumb{ background:linear-gradient(90deg,#e0a400 0 42%,#fff
 input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 
-/* Readings */
-.rk{ font-size:11.5px; color:var(--text-2); margin:6px 0 2px; }
-.meter{ height:14px; border-radius:7px; border:1px solid var(--panel-border); background:linear-gradient(90deg,var(--co2),var(--field),var(--o2)); position:relative; margin:10px 0 2px; }
-.meter__n{ position:absolute; top:-4px; left:50%; width:8px; height:20px; border-radius:3px; background:var(--text); border:1px solid var(--field); transform:translateX(-50%); }
-.narr{ font-size:11.5px; line-height:15px; margin:8px 0 0; }
-.note{ font-size:11px; line-height:13px; color:var(--text-2); margin:4px 0 0; }
-.callout{ left:50%; top:58px; transform:translateX(-50%); background:var(--panel); border:2px solid var(--c-good); color:var(--c-good);
-  font-weight:700; font-size:13px; padding:5px 12px; border-radius:8px; pointer-events:none; white-space:nowrap; }
-.callout[hidden]{ display:none; }
+
+/* The light control is a strip of sky from night to bright day */
+#s_light::-webkit-slider-runnable-track{ height:8px; border-radius:4px; background:linear-gradient(90deg,#101a3a,#3b5c9a 30%,#8fd0f5 65%,#ffe27a); }
+#s_light::-moz-range-track{ height:8px; border-radius:4px; background:linear-gradient(90deg,#101a3a,#3b5c9a 30%,#8fd0f5 65%,#ffe27a); }
+#s_light::-webkit-slider-thumb{ width:24px; height:24px; margin-top:-9px; border-radius:50%; border:2px solid #9a6a00; background:radial-gradient(circle at 40% 35%,#fffbe0,#ffd24a 55%,#f39a12); }
+#s_light::-moz-range-thumb{ width:24px; height:24px; border-radius:50%; border:2px solid #9a6a00; background:radial-gradient(circle at 40% 35%,#fffbe0,#ffd24a 55%,#f39a12); }
+.ends{ display:flex; justify-content:space-between; font-size:11px; line-height:14px; color:var(--text-2); }
+
+/* Balance bars */
+.bar{ margin-top:7px; }
+.bar .k{ font-size:11.5px; line-height:15px; }
+.bar .t{ height:12px; border-radius:6px; background:var(--field); border:1px solid var(--field-border); overflow:hidden; direction:ltr; }
+.bar .f{ display:block; height:100%; width:0; }
+.bar.low .t{ border:2px solid #e0453a; }
+.bar.low .k{ color:#c02a20; font-weight:700; }
+:root[data-theme="dark"] .bar.low .k{ color:#ff8d82; }
+.result{ margin-top:9px; padding:6px 8px; border-radius:8px; background:var(--field); border:2px solid var(--field-border); text-align:center; font-weight:700; font-size:12.5px; line-height:1.35; }
+.big{ text-align:center; font-weight:700; font-size:30px; line-height:34px; font-variant-numeric:tabular-nums; }
 
 /* Bottom bar */
 .sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
@@ -162,56 +143,62 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+
+.round{ box-shadow:0 4px 12px rgba(0,0,0,.35); }
+.speed{ height:34px; padding:0 12px; border-radius:17px; }
+#task .badge{ grid-auto-flow:column; gap:4px; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] .result{ line-height:1.8; }
+[dir="rtl"] .bar .k{ line-height:20px; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 </style>
 </head>
 <body>
 <div id="sim">
-  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
-  <p class="sr" id="boardDesc"></p>
-  <div class="abs callout" id="compNote" hidden></div>
+  <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: live readings -->
-  <div class="abs col-l" id="colL">
+  <div class="panel abs sky">
+    <div class="between"><h3 id="hLight"></h3><span class="vbox" id="oLight"></span></div>
+    <input type="range" id="s_light" min="0" max="1" step="0.01" aria-labelledby="hLight" dir="ltr">
+    <div class="ends" dir="ltr"><span id="loLight"></span><span id="hiLight"></span></div>
+  </div>
+
+  <div class="abs col-l">
+    <div class="panel" role="radiogroup" id="modeGroup">
+      <label class="chk"><input type="radio" name="mode" value="leaf"><span data-t="m1"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="weed"><span data-t="m2"></span></label>
+    </div>
     <div class="panel">
-      <h3 data-t="readings"></h3>
-      <div aria-live="polite">
-        <div class="rk" id="kA"></div><div class="vbox wide" id="rA"></div>
-        <div class="rk" id="kB"></div><div class="vbox wide" id="rB"></div>
-        <div class="rk" id="kC"></div><div class="vbox wide" id="rC"></div>
-        <div class="rk" id="kD"></div><div class="vbox wide" id="rD"></div>
+      <div id="opts">
+        <button type="button" class="pbtn" id="stomaBtn"></button>
+        <div id="weedCtls"></div>
       </div>
-      <div class="meter" id="netMeter" role="meter" aria-label="Net gas exchange" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><span class="meter__n" id="netNeedle"></span></div>
       <p class="narr" id="narr" aria-live="polite"></p>
     </div>
   </div>
 
-  <!-- top right: mode + controls, then the rates graph -->
-  <div class="abs col-r" id="colR">
-    <div class="panel" id="cPanel">
-      <div role="radiogroup" id="modeGroup">
-        <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
-        <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
-      </div>
-      <hr>
-      <div id="ctls"></div>
+  <div class="abs col-r">
+    <div class="panel" id="leafPanel">
+      <h3 data-t="budget"></h3>
+      <div class="bar"><div class="k" data-t="made"></div><div class="t"><span class="f" id="fMade" style="background:#2f9e57"></span></div></div>
+      <div class="bar"><div class="k" data-t="used"></div><div class="t"><span class="f" id="fUsed" style="background:#d9622b"></span></div></div>
+      <div class="result" id="result" aria-live="polite"></div>
+      <div class="bar"><div class="k" data-t="store"></div><div class="t"><span class="f" id="fStore" style="background:#c99a2e"></span></div></div>
     </div>
-    <div class="panel">
-      <h3 class="sm" id="tGraph"></h3>
-      <canvas id="gCvs" role="img" style="display:block; width:146px; height:64px; margin-top:4px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px"></canvas>
-      <p class="note" id="tGraphNote"></p>
+    <div class="panel" id="weedPanel">
+      <h3 data-t="bpm"></h3>
+      <div class="big" id="rBpm" dir="ltr" aria-live="polite"></div>
+      <div class="bar" id="bL"><div class="k" id="kL"></div><div class="t"><span class="f" style="background:#e0a400"></span></div></div>
+      <div class="bar" id="bC"><div class="k" id="kC"></div><div class="t"><span class="f" style="background:#8a6fd1"></span></div></div>
+      <div class="bar" id="bT"><div class="k" id="kT"></div><div class="t"><span class="f" style="background:#d9622b"></span></div></div>
+      <p class="note" data-t="weedNote"></p>
     </div>
   </div>
 
-  <!-- bottom centre: play/step, speed -->
   <div class="abs row dock-c" style="gap:8px">
     <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed" role="radiogroup" id="speedGroup">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="spdNormal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="spdSlow"></span></label>
-    </div>
+    <div class="row speed panel"><label class="chk"><input type="checkbox" id="cSlow"><span data-t="slow"></span></label></div>
   </div>
 
   <button type="button" class="round abs dock-r" id="resetBtn">
@@ -242,184 +229,170 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 "use strict";
 /* ======================================================================
    CONFIG — teachers may edit these numbers
-   Respiration never turns off. Photosynthesis scales with light.
-   At light = COMP they are equal. Both particle streams stay alive.
    ====================================================================== */
 const CONFIG = {
   R_RATE: 1.0,         // always-on respiration (relative)
   P_MAX: 3.333,        // photosynthesis at light = 1. P_MAX × COMP = R_RATE
-  COMP: 0.30,          // = R_RATE/P_MAX — slider value of the balance
+  COMP: 0.30,          // = R_RATE/P_MAX — light value of the balance
   COMP_BAND: 0.045,    // “balanced” zone around COMP
-  STOMA_SHUT: 0.10,    // gas through closed stomata (not zero — a leak)
-  BUBBLE_MAX: 48,      // Mode 2 bubbles / min at full factors
-  SPAWN: 14,           // particles per second at rate = 1
-  MAX_P: 90,
-  DARK_S: 0.7,         // seconds near-zero light to count task 1
-  SAMPLE_DT: 0.12,
+  STOMA_SHUT: 0.10,    // share of the net flow that leaks through closed pores
+  BUBBLE_MAX: 48,      // pondweed bubbles / min at full factors
+  SPAWN: 1.3,          // gas dots per second at rate = 1
+  TRIP: 3,             // seconds for a dot to finish its journey
+  DARK_S: 0.7,         // seconds a state must be held to count for a task
   SLOW: 0.25,          // "Slow" speed factor
-  NUDGE: 0.05          // ◀ ▶ buttons and arrow keys move a slider this much
+  NUDGE: 0.05          // arrow keys move a slider this much
 };
-
-const CHLORO = [
-  {x:250,y:168},{x:310,y:152},{x:370,y:170},{x:430,y:148},{x:500,y:166},{x:560,y:150},
-  {x:280,y:230},{x:350,y:242},{x:430,y:228},{x:510,y:238},{x:580,y:224},
-  {x:320,y:300},{x:400,y:312},{x:480,y:298},{x:545,y:308}
-];
-const STOMA = [{x:300,y:378},{x:450,y:382},{x:600,y:376}];
 
 /* ======================================================================
    STRINGS — every word the student sees
    ====================================================================== */
 const STRINGS = {
   en: {
-    title:"Photosynthesis & Gas Exchange in Plants",
-    sub:"Two processes in the same leaf, often at the same time. Light decides which gas wins — and at one point they cancel.",
-    navTitle:"Photosynthesis", quiz:"Quiz", lang:"اردو", themeDark:"Dark mode", themeLight:"Light mode", close:"Close",
-    finish:"Finish", allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    air:"air", bpm:"bubbles / min", spdNormal:"Normal", spdSlow:"Slow", modeLabel:"Experiment",
-    graphLabel:"Graph of photosynthesis and respiration rates, or of bubble rate",
-    stageLabel:"Leaf and gas exchange scene. Left and right arrow keys change the light; space plays or pauses.",
-    play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset",
-    readings:"Live readings", graph:"Rates over the light slider",
-    graph2:"Bubbles / min vs the slider you last moved",
-    graphNote:"Green line = photosynthesis. Grey line = respiration (flat — it does not wait for night). They cross at the compensation point.",
-    graphNote2:"The curve levels off when another factor is holding the rate back — that is the limiting factor.",
-    boardDesc:"Orange particles are CO2, blue are O2. Photosynthesis sends CO2 in and O2 out. Respiration does the reverse, all the time. At the compensation point both streams are still there.",
+    title:"Photosynthesis & Gas Exchange in Plants", navTitle:"Photosynthesis",
+    quiz:"Quiz", lang:"اردو", themeDark:"Dark mode", themeLight:"Light mode", close:"Close",
+    play:"Play", pause:"Pause", reset:"Reset", slow:"Slow", modeLabel:"Experiment",
+    m1:"Inside a leaf", m2:"Pondweed bubbles",
+    sun:"Sunlight", lamp:"Lamp brightness", night:"Night", off:"Off", bright:"Bright",
+    close_s:"Close the pore", open_s:"Open the pore",
+    budget:"Oxygen budget", made:"Made by photosynthesis", used:"Used by respiration", store:"Food stored in the plant",
+    rOut:"Extra O₂ goes OUT. CO₂ comes in.", rIn:"O₂ comes IN. CO₂ goes out.", rZero:"Made = used. No net gas crosses.",
+    rShut:"Pore closed: hardly any gas crosses.",
+    chl:"Chloroplast", mito:"Mitochondrion", psOff:"Photosynthesis: stopped", psOn:"Photosynthesis: working", respOn:"Respiration: always working",
+    eqP1:"CO₂ + water + light →", eqP2:"food (glucose) + O₂", eqR1:"food (glucose) + O₂ →", eqR2:"CO₂ + water + energy",
+    food:"food", air:"Air outside the leaf", scaleNote:"One leaf cell, hugely magnified. Not to scale.",
+    pOpen:"Pore (stoma): open", pShut:"Pore (stoma): closed",
+    gOut:"Through the pore: O₂ out, CO₂ in", gIn:"Through the pore: O₂ in, CO₂ out", gZero:"Through the pore: no net flow", gShut:"Pore closed: only a tiny leak",
+    swap:"The two swap gases inside the cell",
+    stageLeaf:"A magnified leaf cell with a chloroplast, a mitochondrion and one pore. Tap the pore to open or close it. Left and right arrow keys change the light; space plays or pauses.",
+    stageWeed:"Pondweed in a beaker beside a lamp, giving off oxygen bubbles into a test tube. Left and right arrow keys change the lamp; space plays or pauses.",
+    bpm:"Bubbles per minute", co2:"CO₂ in water", temp:"Temperature", fLight:"Light", limit:"holds it back",
+    weedNote:"The shortest bar sets the speed. (Respiration is left out here.)", oxygen:"oxygen collects", stopped:"no bubbles",
+    nDark:"Night: the chloroplast has stopped, but respiration carries on. So the leaf takes in O₂ and gives out CO₂.",
+    nLow:"Dim light: some oxygen is made, but not enough. The rest still comes in through the pore.",
+    nComp:"Balance point! Both are working, and they swap all their gases inside the cell.",
+    nHigh:"Bright light: more O₂ is made than the cell uses, so the extra leaves. Respiration has not stopped.",
+    nShut:"The pore is closed. The cell can only reuse its own gases, so photosynthesis slows down.",
+    nShutDark:"Pore closed at night: respiration goes on, and CO₂ is trapped inside the leaf.",
+    nBub:"Each bubble is oxygen. Change the lamp, CO₂ or temperature and watch which bar is shortest.",
+    nNone:"No light, no bubbles. The pondweed is still respiring.",
+    nCold:"Cold water holds it back. More light will not help until the water is warmer.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next task", show:"Show me", task:"Task",
-    m1:"Inside the leaf", m2:"Bubble-counter lab",
-    photo:"Photosynthesis", resp:"Respiration", net:"Net gas", limit:"Limiting factor",
-    light:"Light", co2:"CO2", temp:"Temperature", stoma:"Stomata",
-    open:"Open", shut:"Closed", day:"Day", night:"Night",
-    producer:"O2 out (producer)", consumer:"O2 in (consumer)", balanced:"balanced",
-    none:"none yet", limL:"light", limC:"CO2", limT:"temperature",
-    alwaysOn:"always on", off:"off", slow:"slow", fast:"fast",
-    compTag:"Compensation point — both still running, net zero",
-    eq:"carbon dioxide + water + light energy → glucose + oxygen",
-    eqResp:"glucose + oxygen → carbon dioxide + water + energy",
-    nDark:"Darkness. Photosynthesis has stopped. Respiration never stopped — O2 trickles in, CO2 trickles out. The plant is a net oxygen consumer.",
-    nLow:"Light is still below the balance point. Respiration’s gas flow is winning. Photosynthesis has started, but it is the smaller stream.",
-    nComp:"Compensation point. Photosynthesis equals respiration. Both streams are still running — they cancel, so net flow through the stomata is zero.",
-    nHigh:"Light is high enough that photosynthesis is outpacing respiration — more oxygen is leaving this leaf than is coming in, even though both processes are still running.",
-    nShut:"Stomata are nearly shut. Both processes can still run inside the cells, but very little gas can pass. Pores are gates, not always-open holes.",
-    nBub:"Each bubble is oxygen from photosynthesis. Raise light, CO2, or warmth — until one of them is the bottleneck.",
-    nLim:"Temperature is holding the rate down. Light and CO2 are already high. Extra sun will not help until the leaf is warmer. That is a limiting factor.",
-    nCap:"You pushed all three up. The bubble rate is as high as this pondweed can go in this lab.",
-    t1:"Set the light to full darkness and read the net gas direction.",
-    h1:"Slide Light to the left, or tap Night. Stay there a moment — you do not press “I’m done”.",
-    p1:"Only respiration’s exchange is visible. Photosynthesis needs light. Respiration did not “start at night” — it was running all along.",
-    t2:"Raise the light to bright and watch the net direction flip.",
-    h2:"From dark (or night) up to bright sun. Watch the meter swing from O2-in to O2-out.",
-    p2:"The same leaf, the same stomata. Net flow flipped because photosynthesis overtook respiration — it did not replace it.",
-    t3:"Find the compensation point where the meter reads balanced.",
-    h3:"Hunt the middle of the slider. Both particle streams should still be visible and roughly equal — not gone.",
-    p3:"Balanced does not mean “nothing is happening.” Both processes cancel. That is the whole lesson.",
-    t4:"In the bubble lab, raise the rate using all three sliders.",
-    h4:"Nudge light, CO2, and temperature. The counter is bubbles per minute, like the school Hydrilla experiment.",
-    p4:"Three separate dials. Any one of them can help — until another one is the limit.",
-    t5:"Keep light and CO2 high, drop temperature, and watch the rate cap.",
-    h5:"Sun and CO2 up, temperature down. Bubbles stall even though two dials are generous.",
-    p5:"More light cannot fix a cold leaf. The slowest factor sets the pace.",
+    tryAgain:"Try again", score:"Score", next:"Next task", finish:"Finish", show:"Show me", task:"Task",
+    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
+    t1:"Make it night. Which gas does the leaf take in?",
+    h1:"Slide the sunlight all the way to the left.",
+    p1:"O₂ in, CO₂ out. Respiration did not start at night: it never stopped.",
+    t2:"Now make it bright and watch the pore flip.",
+    h2:"Slide the sunlight far to the right.",
+    p2:"Now O₂ leaves. Respiration still runs; photosynthesis simply makes more.",
+    t3:"Find the light where no gas crosses the pore.",
+    h3:"Try dim light. Hold it where the two oxygen bars match.",
+    p3:"Not “nothing happening”: both work, and swap gases inside the cell.",
+    t4:"In bright light, close the pore.",
+    h4:"Tap the pore under the cell, or use the button.",
+    p4:"Stomata are gates. Closed, they cut the plant off from CO₂ in the air.",
+    t5:"Pondweed: bright lamp, lots of CO₂, but cold water.",
+    h5:"Choose Pondweed. Raise lamp and CO₂, lower the temperature.",
+    p5:"The slowest factor sets the pace. That is the limiting factor.",
     q1:"Do plants only respire at night, and only photosynthesise in the day?",
     q1a:"Yes — they switch from one process to the other at sunset.",
     q1b:"No. Respiration runs 24 hours a day. Photosynthesis is the one that needs light. At night you only see respiration’s gases because photosynthesis has stopped, not because respiration just began.",
     q1c:"They respire only when stomata are open.",
-    q1w:"Watch Mode 1 in darkness: the respiration trickle is there. It was also there in bright light, underneath the bigger photosynthesis stream.",
-    q2:"Plants breathe in CO2 and breathe out O2, full stop. What’s wrong with that?",
+    q1w:"Make it night: the mitochondrion works just as before. It was working in bright light too.",
+    q2:"Plants breathe in CO₂ and breathe out O₂, full stop. What’s wrong with that?",
     q2a:"Nothing — that is exactly what a leaf does.",
     q2b:"That is only the NET effect in good light. Both exchanges run at once, and in darkness the net direction fully reverses.",
-    q2c:"Leaves never take in CO2.",
-    q2w:"The meter in Mode 1 flips with light. A slogan that ignores darkness and ignores respiration is only half a leaf.",
+    q2c:"Leaves never take in CO₂.",
+    q2w:"Slide from bright to night and watch the pore: the gases change direction.",
     q3:"If you keep adding light, does photosynthesis always keep rising?",
     q3a:"Yes — more light always means more food, no matter what.",
-    q3b:"No. Rate is capped by whichever of light, CO2, or temperature is currently limiting, even if light itself is unlimited.",
+    q3b:"No. Rate is capped by whichever of light, CO₂, or temperature is currently limiting, even if light itself is unlimited.",
     q3c:"Only temperature can ever limit it.",
-    q3w:"Mode 2: high light and high CO2 with a cold slider still give a slow bubble count. The cold factor is the bottleneck.",
+    q3w:"Pondweed: bright lamp and lots of CO₂ in cold water still gives few bubbles. The cold holds it back.",
     q4:"Where does a plant’s food (the glucose, the mass) mainly come from?",
     q4a:"Mostly from the soil — that is why we water and fertilise.",
     q4b:"The food is built in the leaf from carbon dioxide and water using light energy. Soil supplies water and minerals, not the glucose itself.",
     q4c:"From oxygen in the air.",
-    q4w:"The word equation is the recipe: CO2 + water + light → glucose + oxygen. Soil is not an ingredient of the food.",
+    q4w:"The word equation is the recipe: CO₂ + water + light → glucose + oxygen. Soil is not an ingredient of the food.",
     q5:"Are stomata always open so gas can flow freely?",
     q5a:"Yes — pores cannot close.",
     q5b:"No. Stomata open and close. When they shut, very little gas can pass even if photosynthesis and respiration are still running inside.",
     q5c:"They open only at night.",
-    q5w:"Close the stomata in Mode 1. The streams thin out. The gates, not the processes, decide how much exchange is possible."
+    q5w:"Tap the pore shut in the leaf. Very little gas can cross, although the cell keeps working."
   },
   ur: {
-    title:"فوتوسنتھیسس اور پودوں میں گیس کا تبادلہ",
-    sub:"ایک ہی پتے میں دو عمل، اکثر ایک ساتھ۔ روشنی فیصلہ کرتی ہے کون سی گیس جیتے — اور ایک نقطے پر دونوں کٹ جاتی ہیں۔",
-    navTitle:"فوتوسنتھیسس", quiz:"سوالات", lang:"English", themeDark:"تاریک موڈ", themeLight:"روشن موڈ", close:"بند کریں",
-    finish:"مکمل", allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    air:"ہوا", bpm:"بلبلے / منٹ", spdNormal:"عام", spdSlow:"آہستہ", modeLabel:"تجربہ",
-    graphLabel:"فوتوسنتھیسس اور تنفس کی شرحوں، یا بلبلوں کی شرح کا گراف",
-    stageLabel:"پتے اور گیس کے تبادلے کا منظر۔ دائیں بائیں تیر روشنی بدلتے ہیں؛ اسپیس چلاتا یا روکتا ہے۔",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"ری سیٹ",
-    readings:"لائیو ریڈنگز", graph:"روشنی کے سلائیڈر پر شرحیں",
-    graph2:"بلبلے / منٹ بمقابلہ آخری سلائیڈر",
-    graphNote:"سبز لکییر = فوتوسنتھیسس۔ سرمئی = تنفس (سپاٹ — رات کا انتظار نہیں)۔ توازن کے نقطے پر کٹتی ہیں۔",
-    graphNote2:"جب کوئی اور عامل روکے تو منحنی ہموار ہو جاتی ہے — وہی محدود کنندہ عامل ہے۔",
-    boardDesc:"نارنجی CO2، نیلی O2۔ فوتوسنتھیسس CO2 اندر O2 باہر۔ تنفس الٹ، ہمیشہ۔ توازن پر دونوں دھارے موجود رہتے ہیں۔",
+    title:"فوتوسنتھیسس اور پودوں میں گیس کا تبادلہ", navTitle:"فوتوسنتھیسس",
+    quiz:"سوالات", lang:"English", themeDark:"تاریک موڈ", themeLight:"روشن موڈ", close:"بند کریں",
+    play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", slow:"آہستہ", modeLabel:"تجربہ",
+    m1:"پتے کے اندر", m2:"آبی پودے کے بلبلے",
+    sun:"دھوپ", lamp:"لیمپ کی روشنی", night:"رات", off:"بند", bright:"تیز",
+    close_s:"مسام بند کریں", open_s:"مسام کھولیں",
+    budget:"آکسیجن کا حساب", made:"فوتوسنتھیسس نے بنائی", used:"تنفس نے استعمال کی", store:"پودے میں جمع خوراک",
+    rOut:"فالتو O₂ باہر۔ CO₂ اندر۔", rIn:"O₂ اندر۔ CO₂ باہر۔", rZero:"بنی = استعمال۔ خالص گیس نہیں گزرتی۔",
+    rShut:"مسام بند: گیس بہت کم گزرتی ہے۔",
+    chl:"کلوروپلاسٹ", mito:"مائٹوکونڈریا", psOff:"فوتوسنتھیسس: رکا ہوا", psOn:"فوتوسنتھیسس: جاری", respOn:"تنفس: ہمیشہ جاری",
+    eqP1:"CO₂ + پانی + روشنی ←", eqP2:"خوراک (گلوکوز) + O₂", eqR1:"خوراک (گلوکوز) + O₂ ←", eqR2:"CO₂ + پانی + توانائی",
+    food:"خوراک", air:"پتے کے باہر کی ہوا", scaleNote:"پتے کا ایک خلیہ، بہت بڑا کر کے۔ پیمانے پر نہیں۔",
+    pOpen:"مسام (سٹوما): کھلا", pShut:"مسام (سٹوما): بند",
+    gOut:"مسام سے: O₂ باہر، CO₂ اندر", gIn:"مسام سے: O₂ اندر، CO₂ باہر", gZero:"مسام سے: خالص بہاؤ صفر", gShut:"مسام بند: ذرا سا رساؤ",
+    swap:"دونوں خلیے کے اندر ہی گیسیں بدلتے ہیں",
+    stageLeaf:"پتے کا بڑا کیا ہوا خلیہ: کلوروپلاسٹ، مائٹوکونڈریا اور ایک مسام۔ مسام دبا کر کھولیں یا بند کریں۔ دائیں بائیں تیر روشنی بدلتے ہیں؛ اسپیس چلاتا یا روکتا ہے۔",
+    stageWeed:"بیکر میں آبی پودا اور ساتھ لیمپ، آکسیجن کے بلبلے ٹیسٹ ٹیوب میں جاتے ہیں۔ دائیں بائیں تیر لیمپ بدلتے ہیں؛ اسپیس چلاتا یا روکتا ہے۔",
+    bpm:"بلبلے فی منٹ", co2:"پانی میں CO₂", temp:"درجہ حرارت", fLight:"روشنی", limit:"روک رہا ہے",
+    weedNote:"سب سے چھوٹی پٹی رفتار طے کرتی ہے۔ (یہاں تنفس شامل نہیں۔)", oxygen:"آکسیجن جمع ہوتی ہے", stopped:"کوئی بلبلہ نہیں",
+    nDark:"رات: کلوروپلاسٹ رک گیا مگر تنفس جاری ہے۔ اس لیے پتا O₂ لیتا اور CO₂ چھوڑتا ہے۔",
+    nLow:"مدھم روشنی: کچھ آکسیجن بنتی ہے مگر کافی نہیں۔ باقی مسام سے اندر آتی ہے۔",
+    nComp:"توازنی نقطہ! دونوں کام کر رہے ہیں اور ساری گیسیں خلیے کے اندر ہی بدلتے ہیں۔",
+    nHigh:"تیز روشنی: ضرورت سے زیادہ O₂ بنتی ہے، فالتو باہر جاتی ہے۔ تنفس رکا نہیں۔",
+    nShut:"مسام بند ہے۔ خلیہ صرف اپنی گیسیں دوبارہ استعمال کرتا ہے، فوتوسنتھیسس سست ہو جاتا ہے۔",
+    nShutDark:"رات کو مسام بند: تنفس جاری ہے اور CO₂ پتے کے اندر پھنس جاتی ہے۔",
+    nBub:"ہر بلبلہ آکسیجن ہے۔ لیمپ، CO₂ یا درجہ حرارت بدلیں اور دیکھیں کون سی پٹی سب سے چھوٹی ہے۔",
+    nNone:"روشنی نہیں تو بلبلے نہیں۔ آبی پودا پھر بھی تنفس کر رہا ہے۔",
+    nCold:"ٹھنڈا پانی روک رہا ہے۔ پانی گرم ہوئے بغیر زیادہ روشنی کام نہیں آئے گی۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
-    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"آگے", show:"دکھاؤ", task:"کام",
-    m1:"پتے کے اندر", m2:"بلبلہ گننے کی لیبارٹری",
-    photo:"فوتوسنتھیسس", resp:"تنفس", net:"خالص گیس", limit:"محدود کنندہ عامل",
-    light:"روشنی", co2:"CO2", temp:"درجہ حرارت", stoma:"مسام",
-    open:"کھلے", shut:"بند", day:"دن", night:"رات",
-    producer:"O2 باہر (پیداوار)", consumer:"O2 اندر (صرف)", balanced:"متوازن",
-    none:"ابھی نہیں", limL:"روشنی", limC:"CO2", limT:"درجہ حرارت",
-    alwaysOn:"ہمیشہ چالو", off:"بند", slow:"سست", fast:"تیز",
-    compTag:"توازنی نقطہ — دونوں چل رہے ہیں، خالص صفر",
-    eq:"کاربن ڈائی آکسائیڈ + پانی + روشنی کی توانائی → گلوکوز + آکسیجن",
-    eqResp:"گلوکوز + آکسیجن → کاربن ڈائی آکسائیڈ + پانی + توانائی",
-    nDark:"اندھیرا۔ فوتوسنتھیسس رک گیا۔ تنفس کبھی نہیں رکا — O2 اندر، CO2 باہر۔ پودا خالص آکسیجن استعمال کر رہا ہے۔",
-    nLow:"روشنی اب بھی توازن سے نیچے۔ تنفس کی دھار جیت رہی ہے۔ فوتوسنتھیسس شروع ہو گیا مگر چھوٹی دھار ہے۔",
-    nComp:"توازنی نقطہ۔ دونوں شرحیں برابر۔ دونوں دھاریں چل رہی ہیں — کٹ جاتی ہیں، مسام سے خالص بہاؤ صفر۔",
-    nHigh:"روشنی اتنی ہے کہ فوتوسنتھیسس تنفس سے آگے ہے — زیادہ آکسیجن نکل رہی ہے، حالانکہ دونوں عمل چل رہے ہیں۔",
-    nShut:"مسام تقریباً بند۔ خلیوں میں عمل چل سکتے ہیں مگر گیس کم گزرتی ہے۔ سوراخ دروازے ہیں، ہمیشہ کھلے سوراخ نہیں۔",
-    nBub:"ہر بلبلہ فوتوسنتھیسس کی آکسیجن ہے۔ روشنی، CO2 یا گرمی بڑھائیں — جب تک ایک رکاوٹ نہ بنے۔",
-    nLim:"درجہ حرارت شرح دبا رہا ہے۔ روشنی اور CO2 پہلے سے زیادہ ہیں۔ مزید دھوپ تب تک کام نہیں جب تک پتا گرم نہ ہو۔ یہ محدود کنندہ عامل ہے۔",
-    nCap:"تینوں اوپر کیے۔ اس لیب میں تالاب کی جڑی جتنی تیز ہو سکتی تھی۔",
-    t1:"روشنی مکمل اندھیرے پر رکھیں اور خالص گیس کی سمت پڑھیں۔",
-    h1:"سلائیڈر بائیں کریں، یا رات دبائیں۔ ایک لمحہ ٹھہریں — 'میں ہو گیا' نہیں دبانا۔",
-    p1:"صرف تنفس کا تبادلہ نظر آتا ہے۔ فوتوسنتھیسس کو روشنی چاہیے۔ تنفس رات کو 'شروع' نہیں ہوا — پہلے سے چل رہا تھا۔",
-    t2:"روشنی تیز کریں اور خالص سمت الٹتے دیکھیں۔",
-    h2:"اندھیرے سے تیز دھوپ تک۔ میٹر O2-اندر سے O2-باہر ہو۔",
-    p2:"وہی پتا، وہی مسام۔ خالص بہاؤ الٹا کیونکہ فوتوسنتھیسس تنفس سے آگے نکل گیا — اس کی جگہ نہیں لی۔",
-    t3:"وہ توازنی نقطہ ڈھونڈیں جہاں میٹر متوازن ہو۔",
-    h3:"سلائیڈر کے بیچ میں ڈھونڈیں۔ دونوں دھاریں نظر آئیں اور تقریباً برابر ہوں — غائب نہ ہوں۔",
-    p3:"متوازن کا مطلب 'کچھ نہیں ہو رہا' نہیں۔ دونوں عمل کٹ رہے ہیں۔ یہی سبق ہے۔",
-    t4:"بلبلہ لیب میں تینوں سلائیڈر سے شرح بڑھائیں۔",
-    h4:"روشنی، CO2 اور درجہ حرارت ہلائیں۔ گنتی اسکول کے ہائیڈریلا تجربے کی طرح بلبلے فی منٹ ہے۔",
-    p4:"تین الگ ڈائل۔ کوئی بھی مدد کر سکتا ہے — جب تک دوسرا حد نہ بنے۔",
-    t5:"روشنی اور CO2 زیادہ رکھیں، درجہ حرارت گرائیں، شرح رکتی دیکھیں۔",
-    h5:"دھوپ اور CO2 اوپر، درجہ حرارت نیچے۔ دو ڈائل فیاض ہوں تب بھی بلبلے رک جائیں۔",
-    p5:"زیادہ روشنی ٹھنڈے پتے کو ٹھیک نہیں کرتی۔ سب سے سست عامل رفتار رکھتا ہے۔",
+    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", finish:"مکمل", show:"دکھاؤ", task:"کام",
+    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    t1:"رات کر دیں۔ پتا کون سی گیس اندر لیتا ہے؟",
+    h1:"دھوپ کا سلائیڈر بالکل بائیں لے جائیں۔",
+    p1:"O₂ اندر، CO₂ باہر۔ تنفس رات کو شروع نہیں ہوا: کبھی رکا ہی نہیں تھا۔",
+    t2:"اب تیز روشنی کریں اور مسام کی سمت الٹتے دیکھیں۔",
+    h2:"دھوپ کا سلائیڈر دور دائیں لے جائیں۔",
+    p2:"اب O₂ باہر جاتی ہے۔ تنفس جاری ہے؛ فوتوسنتھیسس بس زیادہ بنا رہا ہے۔",
+    t3:"وہ روشنی ڈھونڈیں جہاں مسام سے کوئی گیس نہ گزرے۔",
+    h3:"مدھم روشنی آزمائیں۔ جہاں آکسیجن کی دونوں پٹیاں برابر ہوں وہاں رکیں۔",
+    p3:"یعنی ”کچھ نہیں ہو رہا“ نہیں: دونوں جاری ہیں اور اندر ہی گیسیں بدلتے ہیں۔",
+    t4:"تیز روشنی میں مسام بند کریں۔",
+    h4:"خلیے کے نیچے مسام دبائیں، یا بٹن استعمال کریں۔",
+    p4:"مسام دروازے ہیں۔ بند ہوں تو پودا ہوا کی CO₂ سے کٹ جاتا ہے۔",
+    t5:"آبی پودا: تیز لیمپ، زیادہ CO₂، مگر ٹھنڈا پانی۔",
+    h5:"آبی پودا چنیں۔ لیمپ اور CO₂ بڑھائیں، درجہ حرارت گھٹائیں۔",
+    p5:"سب سے سست عامل رفتار طے کرتا ہے۔ یہی محدود کنندہ عامل ہے۔",
     q1:"کیا پودے صرف رات کو تنفس کرتے ہیں اور صرف دن کو فوتوسنتھیسس؟",
     q1a:"ہاں — غروب پر ایک عمل دوسرے سے بدل جاتا ہے۔",
     q1b:"نہیں۔ تنفس چوبیس گھنٹے چلتا ہے۔ فوتوسنتھیسس وہ ہے جسے روشنی چاہیے۔ رات کو صرف تنفس کی گیسیں نظر آتی ہیں کیونکہ فوتوسنتھیسس رک گیا، اس لیے نہیں کہ تنفس اب شروع ہوا۔",
     q1c:"صرف جب مسام کھلے ہوں تب تنفس ہوتا ہے۔",
-    q1w:"موڈ 1 اندھیرے میں دیکھیں: تنفس کی بوند ہے۔ تیز روشنی میں بھی تھی، بڑی فوتوسنتھیسس دھار کے نیچے۔",
-    q2:"پودے CO2 لیتے اور O2 چھوڑتے ہیں، بس۔ اس میں کیا غلط ہے؟",
+    q1w:"رات کر کے دیکھیں: مائٹوکونڈریا پہلے کی طرح کام کرتا ہے۔ تیز روشنی میں بھی کر رہا تھا۔",
+    q2:"پودے CO₂ لیتے اور O₂ چھوڑتے ہیں، بس۔ اس میں کیا غلط ہے؟",
     q2a:"کچھ نہیں — پتا یہی کرتا ہے۔",
     q2b:"یہ صرف اچھی روشنی میں خالص اثر ہے۔ دونوں تبادلے ایک ساتھ چلتے ہیں، اور اندھیرے میں خالص سمت الٹ جاتی ہے۔",
-    q2c:"پتے کبھی CO2 نہیں لیتے۔",
-    q2w:"موڈ 1 کا میٹر روشنی سے الٹتا ہے۔ جو نعرہ اندھیرا اور تنفس نظرانداز کرے وہ آدھا پتا ہے۔",
+    q2c:"پتے کبھی CO₂ نہیں لیتے۔",
+    q2w:"تیز روشنی سے رات تک سلائیڈ کریں اور مسام دیکھیں: گیسوں کی سمت بدل جاتی ہے۔",
     q3:"اگر روشنی بڑھاتے رہیں تو کیا فوتوسنتھیسس ہمیشہ بڑھتی رہے گی؟",
     q3a:"ہاں — زیادہ روشنی ہمیشہ زیادہ خوراک، کچھ بھی ہو۔",
-    q3b:"نہیں۔ شرح اس عامل سے رکتی ہے جو اس وقت محدود ہے — روشنی، CO2 یا درجہ حرارت — چاہے روشنی لامحدود ہو۔",
+    q3b:"نہیں۔ شرح اس عامل سے رکتی ہے جو اس وقت محدود ہے — روشنی، CO₂ یا درجہ حرارت — چاہے روشنی لامحدود ہو۔",
     q3c:"صرف درجہ حرارت کبھی محدود کر سکتا ہے۔",
-    q3w:"موڈ 2: زیادہ روشنی اور CO2 کے ساتھ ٹھنڈا سلائیڈر پھر بھی کم بلبلے۔ ٹھنڈ رکاوٹ ہے۔",
+    q3w:"آبی پودا: تیز لیمپ اور زیادہ CO₂ کے باوجود ٹھنڈے پانی میں کم بلبلے۔ ٹھنڈ روک رہی ہے۔",
     q4:"پودے کی خوراک (گلوکوز، کمیت) زیادہ تر کہاں سے آتی ہے؟",
     q4a:"زیادہ تر مٹی سے — اسی لیے پانی اور کھاد دیتے ہیں۔",
     q4b:"خوراک پتے میں کاربن ڈائی آکسائیڈ اور پانی سے روشنی کی توانائی سے بنتی ہے۔ مٹی پانی اور معدنیات دیتی ہے، خود گلوکوز نہیں۔",
     q4c:"ہوا کی آکسیجن سے۔",
-    q4w:"لفظی مساوات ترکیب ہے: CO2 + پانی + روشنی → گلوکوز + آکسیجن۔ مٹی خوراک کا جز نہیں۔",
+    q4w:"لفظی مساوات ترکیب ہے: CO₂ + پانی + روشنی → گلوکوز + آکسیجن۔ مٹی خوراک کا جز نہیں۔",
     q5:"کیا مسام ہمیشہ کھلے رہتے ہیں تاکہ گیس آزاد بہے؟",
     q5a:"ہاں — سوراخ بند نہیں ہو سکتے۔",
     q5b:"نہیں۔ مسام کھلتے اور بند ہوتے ہیں۔ بند ہوں تو اندر عمل چلے تب بھی گیس بہت کم گزرتی ہے۔",
     q5c:"صرف رات کو کھلتے ہیں۔",
-    q5w:"موڈ 1 میں مسام بند کریں۔ دھاریں پتلی پڑ جائیں۔ دروازے فیصلہ کرتے ہیں کتنا تبادلہ ممکن ہے۔"
+    q5w:"پتے میں مسام دبا کر بند کریں۔ بہت کم گیس گزرتی ہے، حالانکہ خلیہ کام کرتا رہتا ہے۔"
   }
 };
 let LANG = "en";
@@ -428,315 +401,359 @@ const el = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const lerp = (a,b,t) => a + (b-a)*t;
 const ltr = s => "⁦" + s + "⁩";   // keeps numbers left-to-right inside Urdu text
-function setTxt(id, s){ const n = el(id); if (n.textContent !== s) n.textContent = s; }   // no repeat screen-reader chatter
+function setTxt(id, s){ const n = el(id); if (n.textContent !== s) n.textContent = s; }
 
 /* ======================================================================
    STATE
    ====================================================================== */
 function initial(){
   return {
-    mode: 1,
-    running: true,
-    slow: false,
-    light: 0.55,
-    co2: 0.42,
-    temp: 0.55,
-    stoma: true,
-    particles: [],
-    bubbles: [],
-    bubbleAcc: 0,
-    bpmShow: 0,
-    samples: [],
-    lastVar: "light",
-    darkT: 0,
-    tSim: 0,
-    origin: { light:0.55, co2:0.42, temp:0.55 },
-    seen: { dark:false, low:false, high:false, flip:false, comp:false, sliders:{light:false,co2:false,temp:false}, cap:false },
-    guide: { i:0, done:false }
+    mode:"leaf", running:true, slow:false,
+    light:0.7, co2:0.45, temp:0.55, stoma:true,
+    dots:[], bubbles:[], acc:{}, gas:0, food:0.5,
+    hold:{ dark:0, comp:0, shut:0, cap:0 }
   };
 }
 let S = initial();
-const V = { light:S.light, stoma:1, needle:0.5 };   // eased copies, used only for drawing
+const G = { i:0, done:false };
+const SEEN = { dark:false, flip:false, comp:false, shut:false, cap:false };
+const V = { light:S.light, stoma:1, co2:S.co2, temp:S.temp };   // eased copies for drawing
+let TT = 0;                                                    // scenery clock
 
 /* ======================================================================
    MODEL
    ====================================================================== */
+/* Leaf: P grows with light, R never changes. Only the difference crosses the pore. */
+function rates(light = S.light, stoma = S.stoma){
+  const R = CONFIG.R_RATE, raw = CONFIG.P_MAX * light;
+  const comp = stoma && Math.abs(light - CONFIG.COMP) <= CONFIG.COMP_BAND;
+  let net = comp ? 0 : raw - R;
+  if (!stoma) net *= CONFIG.STOMA_SHUT;
+  // closed pore in light: only recycled CO2 plus the leak is left to use
+  const P = comp ? R : (stoma || raw <= R) ? raw : R + net;
+  const trapped = (!stoma && raw < R) ? (R - raw) * (1 - CONFIG.STOMA_SHUT) : 0;
+  return { P, R, net, comp, loop: Math.min(P, R), trapped };
+}
 function fTemp(t){
   const C = 8 + t*32; /* 8–40 °C */
-  if(C < 12) return lerp(0.10, 0.35, (C-8)/4);
-  if(C < 26) return lerp(0.35, 1, (C-12)/14);
-  if(C < 34) return 1;
+  if (C < 12) return lerp(0.10, 0.35, (C-8)/4);
+  if (C < 26) return lerp(0.35, 1, (C-12)/14);
+  if (C < 34) return 1;
   return lerp(1, 0.42, (C-34)/6);
 }
-function tempC(){ return Math.round(8 + S.temp*32); }
-
-/* Mode 1: P scales with light; R is constant. P == R at CONFIG.COMP. */
-function rates1(){
-  const gate = S.stoma ? 1 : CONFIG.STOMA_SHUT;
-  const P = CONFIG.P_MAX * S.light * gate;
-  const R = CONFIG.R_RATE * gate;
-  const net = P - R;
-  const comp = Math.abs(S.light - CONFIG.COMP) <= CONFIG.COMP_BAND && S.stoma;
-  return { P, R, net, gate, comp };
-}
-/* Mode 2: photosynthesis rate = min of the three factors (limiting factor). */
-function rates2(){
-  const fL = S.light, fC = S.co2, fT = fTemp(S.temp);
-  const lim = Math.min(fL, fC, fT);
-  const which = (fT<=fL && fT<=fC) ? "T" : (fC<=fL ? "C" : "L");
-  const bpm = CONFIG.BUBBLE_MAX * lim;
-  return { fL, fC, fT, lim, which, bpm };
+const tempC = () => Math.round(8 + S.temp*32);
+/* Pondweed: the rate is set by the lowest of the three factors. */
+function weed(){
+  const f = { L:S.light, C:S.co2, T:fTemp(S.temp) };
+  const lim = Math.min(f.L, f.C, f.T);
+  const which = f.T <= lim ? "T" : f.C <= lim ? "C" : "L";
+  return { ...f, lim, which, bpm: CONFIG.BUBBLE_MAX * lim };
 }
 
-function lerp2(a,b,t){ return { x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t }; }
-function bezier(a,b,c,t){ return lerp2(lerp2(a,b,t), lerp2(b,c,t), t); }
-function spawnGas(kind){
-  const st = STOMA[Math.floor(Math.random()*STOMA.length)];
-  const ch = CHLORO[Math.floor(Math.random()*CHLORO.length)];
-  const air = { x: st.x + (Math.random()-0.5)*36, y: 455 + Math.random()*30 };
-  const cell = { x: ch.x + (Math.random()-0.5)*10, y: ch.y + (Math.random()-0.5)*10 };
-  const inward = (kind==="pCO2" || kind==="rO2");
-  const gas = (kind==="pCO2" || kind==="rCO2") ? "CO2" : "O2";
-  const from = inward ? air : cell;
-  const to = inward ? cell : air;
-  return { kind, gas, t:0, speed: 0.35 + Math.random()*0.2, a:from, b:{x:st.x, y:st.y-8}, c:to };
+/* Gas journeys, as chains of curves [start, bend, end] in stage pixels */
+const PORE = [512, 388];
+const LANE_L = [498, 388], LANE_R = [526, 388];   // in and out side by side, so dots do not hide each other
+const j = n => (Math.random() - 0.5) * n;
+const outPt = x => [x + j(80), 458 + j(40)];
+const PATHS = {
+  loopO2:  () => [[[420,205],[512,128],[622,205]]],
+  loopCO2: () => [[[622,252],[512,318],[420,262]]],
+  chlOut:  () => [[[400,272],[498,300],LANE_L], [LANE_L,[498,445],outPt(340)]],
+  chlIn:   () => [[outPt(390),[526,445],LANE_R], [LANE_R,[500,300],[420,252]]],
+  mitoIn:  () => [[outPt(640),[526,445],LANE_R], [LANE_R,[526,310],[612,254]]],
+  mitoOut: () => [[[628,268],[498,300],LANE_L], [LANE_L,[498,445],outPt(385)]],
+  trapped: () => [[[630,266],[580,330],[512+j(130),355+j(14)]]],
+  food:    () => [[[428,232],[512,222+j(8)],[610,232]]]
+};
+function pointAt(path, t){
+  const n = path.length, i = Math.min(n-1, Math.floor(t*n)), u = clamp(t*n - i, 0, 1), [a,b,c] = path[i], v = 1-u;
+  return [v*v*a[0] + 2*v*u*b[0] + u*u*c[0], v*v*a[1] + 2*v*u*b[1] + u*u*c[1]];
 }
-
+function emit(key, rate, dt, gas, path){
+  S.acc[key] = (S.acc[key] ?? ({ lc:0.1, ci:0.1, mo:0.1 }[key] ?? 0.6)) + rate * CONFIG.SPAWN * dt;
+  while (S.acc[key] >= 1){ S.acc[key]--; S.dots.push({ gas, path: PATHS[path](), t:0, dur: CONFIG.TRIP * (path.startsWith("loop") || path === "food" ? 0.8 : 1) }); }
+}
+/* Everything the experiment does in dt seconds */
 function step(dt){
-  S.tSim += dt;
-  if(S.mode===1){
-    const r = rates1();
-    if(S.light <= 0.04) S.darkT += dt; else S.darkT = 0;
-    if(S.darkT >= CONFIG.DARK_S) S.seen.dark = true;
-    if(S.light < 0.18) S.seen.low = true;
-    if(S.light > 0.78 && S.seen.low) S.seen.flip = true;
-    if(S.light > 0.78) S.seen.high = true;
-    if(r.comp) S.seen.comp = true;
-
-    /* Spawn BOTH streams independently. At compensation P≈R so both keep appearing. */
-    S._accP = (S._accP||0) + r.P * CONFIG.SPAWN * dt;
-    S._accR = (S._accR||0) + r.R * CONFIG.SPAWN * dt;
-    while(S._accP>=1){ S._accP--; S.particles.push(spawnGas("pCO2")); S.particles.push(spawnGas("pO2")); }
-    while(S._accR>=1){ S._accR--; S.particles.push(spawnGas("rO2")); S.particles.push(spawnGas("rCO2")); }
-    S.particles.forEach(p=>{ p.t += p.speed*dt; });
-    S.particles = S.particles.filter(p=> p.t<1);
-    /* Never let the busier photosynthesis stream erase respiration particles. */
-    if(S.particles.length>CONFIG.MAX_P){
-      const resp = S.particles.filter(p=> p.kind[0]==="r");
-      const photo = S.particles.filter(p=> p.kind[0]==="p");
-      const keepR = resp.slice(-Math.min(resp.length, 36));
-      const keepP = photo.slice(-(CONFIG.MAX_P - keepR.length));
-      S.particles = keepP.concat(keepR);
-    }
+  if (S.mode === "leaf"){
+    const r = rates();
+    emit("lo", r.loop, dt, "O2", "loopO2");
+    emit("lc", r.loop, dt, "CO2", "loopCO2");
+    if (r.net > 0){ emit("co", r.net, dt, "O2", "chlOut"); emit("ci", r.net, dt, "CO2", "chlIn"); }
+    if (r.net < 0){ emit("mi", -r.net, dt, "O2", "mitoIn"); emit("mo", -r.net, dt, "CO2", "mitoOut"); }
+    if (r.trapped) emit("tr", r.trapped, dt, "CO2", "trapped");
+    emit("fd", r.R * 0.35, dt, "food", "food");
+    S.food = clamp(S.food + (r.P - r.R) * dt * 0.025, 0.08, 1);   // never starves within a lesson
   } else {
-    const r = rates2();
-    S.bpmShow = r.bpm;
-    S.bubbleAcc += (r.bpm/60) * dt;
-    while(S.bubbleAcc>=1){
-      S.bubbleAcc--;
-      S.bubbles.push({ x: 430+Math.random()*40, y: 340, v: 40+Math.random()*30, r: 3+Math.random()*3, t:0 });
-    }
-    S.bubbles.forEach(b=>{ b.y -= b.v*dt; b.t += dt; });
-    S.bubbles = S.bubbles.filter(b=> b.y>70 && b.t<6);
-    if(S.light>0.75 && S.co2>0.75 && S.temp<0.28 && r.which==="T") S.seen.cap = true;
-    S.samples.push({ t:S.tSim, bpm:r.bpm, x: S.lastVar==="light"?S.light: S.lastVar==="co2"?S.co2: S.temp });
-    if(S.samples.length>80) S.samples.shift();
+    const w = weed();
+    S.acc.b = (S.acc.b ?? 0.8) + w.bpm / 60 * dt;
+    while (S.acc.b >= 1){ S.acc.b--; S.bubbles.push({ y:352, p:Math.random()*6.3, r:4 + Math.random()*2.5 }); }
+    const top = tubeLevel();
+    for (const b of S.bubbles) b.y -= 70 * dt;
+    const arrived = S.bubbles.filter(b => b.y <= top).length;
+    S.bubbles = S.bubbles.filter(b => b.y > top);
+    if (arrived) S.gas = (S.gas + arrived) % 40;   // tube is emptied when full
   }
+  for (const d of S.dots) d.t += dt / d.dur;
+  S.dots = S.dots.filter(d => d.t < 1);
 }
-/* A slider moved by the student: remember which, and whether it moved far enough for task 4. */
-function touch(key, v){
-  S.lastVar = key;
-  if(Math.abs(v - S.origin[key]) > 0.08) S.seen.sliders[key] = true;
-}
-function setMode(m){
-  if(S.mode===m) return;
-  S.mode=m; S.particles=[]; S.bubbles=[]; S.samples=[];
-  sync();
-}
-function needleTarget(){
-  if(S.mode===1) return clamp(0.5 + rates1().net/CONFIG.P_MAX*0.48, 0.04, 0.96);
-  return 0.5 + (rates2().bpm/CONFIG.BUBBLE_MAX-0.5)*0.8;
-}
-/* Things that glide even while paused: sun brightness, stomata opening, the meter needle. */
-function animate(dt){
-  const k = REDUCED ? 1 : 1 - Math.exp(-dt*8);
-  V.light += (S.light - V.light) * k;
-  V.stoma += ((S.stoma ? 1 : 0) - V.stoma) * k;
-  V.needle += (needleTarget() - V.needle) * k;
-  el("netNeedle").style.left = (V.needle*100).toFixed(2) + "%";
+const tubeLevel = () => 110 + S.gas * 2;
+function prefill(){ for (let i = 0; i < 100; i++) step(1/30); }
+/* Tasks: a state has to be held for a moment, so sweeping past does not count. */
+function observe(dt){
+  const leaf = S.mode === "leaf";
+  const now = {
+    dark: leaf && S.light <= 0.04,
+    comp: leaf && rates().comp,
+    shut: leaf && !S.stoma && S.light > 0.6,
+    cap:  !leaf && S.light > 0.75 && S.co2 > 0.75 && S.temp < 0.28
+  };
+  for (const k in now){
+    S.hold[k] = now[k] ? S.hold[k] + dt : 0;
+    if (S.hold[k] >= CONFIG.DARK_S) SEEN[k] = true;
+  }
+  if (leaf && SEEN.dark && S.stoma && S.light > 0.78) SEEN.flip = true;
 }
 
 /* ======================================================================
-   RENDER
-   The leaf and tank are drawn in their original 900×500 picture space,
-   placed in the middle of the 1024×564 stage between the side panels.
+   RENDER — the scene shows day and night itself; the theme restyles the panels
    ====================================================================== */
-const W = 1024, H = 564, OX = 69, OY = 16, SC = 0.95;
-const sx = x => OX + x*SC, sy = y => OY + y*SC;
+const W = 1024, H = 564, FONT = "Arial,Helvetica,sans-serif";
 const stage = el("stage"), ctx = stage.getContext("2d");
-const gCan = el("gCvs"), gctx = gCan.getContext("2d"), GW = 146, GH = 64;
-const FONT = "Arial,Helvetica,sans-serif";
-let C = {}, K = 1;
-const CVARS = ["stage","panel","panel-border","text","text-2","c-text-3","c-ptext","co2","o2","c-leaf","c-leaf-fill","c-chloro","c-eq",
-  "c-water","c-tank","c-bench","c-plant","c-night","c-chart","c-axis","c-resp","c-good","c-mark"];
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of CVARS) C[k] = cs.getPropertyValue("--"+k).trim();
-}
-function scene(){ ctx.setTransform(K*SC, 0, 0, K*SC, K*OX, K*OY); }
-function flat(){ ctx.setTransform(K, 0, 0, K, 0, 0); }
+let K = 1;
+const GAS = { O2:["#1769d1","O₂"], CO2:["#b4530f","CO₂"] };
+const rnd = (() => { let s = 90812; return () => (s = (s*1664525 + 1013904223) >>> 0) / 4294967296; })();
+const STARS = Array.from({length:70}, () => ({ x:rnd()*W, y:rnd()*150, r:0.5+rnd(), p:rnd()*6.3 }));
+const GRAINS = Array.from({length:40}, () => [rnd(), rnd()]);
 
-function label(text,x,y,opt){
-  opt=opt||{};
-  ctx.font=(opt.bold?"700 ":"")+(opt.size||13)+"px "+FONT;
-  ctx.fillStyle=opt.fill||C.text;
-  ctx.textAlign=opt.align||"center";
-  ctx.textBaseline=opt.base||"middle";
-  ctx.fillText(text,x,y);
+function mix(a, b, t){
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)), x = p(a), y = p(b);
+  return `rgb(${x.map((v,i) => Math.round(lerp(v, y[i], t))).join(",")})`;
 }
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+function box(x, y, w, h, r, fill, stroke, lw){
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r);
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
 }
-function lerpCol(u){
-  const a=[255,214,90], b=[255,244,170], t=clamp(u,0,1);
-  return "rgb("+Math.round(lerp(a[0],b[0],t))+","+Math.round(lerp(a[1],b[1],t))+","+Math.round(lerp(a[2],b[2],t))+")";
+function oval(x, y, rx, ry, fill, stroke, lw, rot){
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI*2);
+  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
 }
-/* Word equation(s) on a small panel-coloured card at the top of the stage */
-function eqCard(lines){
-  flat();
-  let w = 0;
-  for (const [s, f] of lines){ ctx.font = f; w = Math.max(w, ctx.measureText(s).width); }
-  w += 24; const h = 10 + lines.length*18;
-  roundRect(W/2 - w/2, 6, w, h, 8);
-  ctx.fillStyle = C.panel; ctx.fill(); ctx.strokeStyle = C["panel-border"]; ctx.lineWidth = 1; ctx.stroke();
-  lines.forEach(([s, f, col], i) => { ctx.font = f; ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s, W/2, 20 + i*18); });
+function text(s, x, y, size, fill, bold){
+  ctx.font = (bold ? "700 " : "600 ") + size + "px " + FONT;
+  ctx.direction = LANG === "ur" ? "rtl" : "ltr";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = fill; ctx.fillText(s, x, y);
 }
-function dot(x, y, r, fill){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fillStyle = fill; ctx.fill(); }
-
-function drawLeaf(){
-  flat(); ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
-  scene();
-  /* leaf body */
-  ctx.beginPath();
-  ctx.moveTo(160, 90);
-  ctx.bezierCurveTo(200, 70, 720, 70, 760, 110);
-  ctx.lineTo(780, 360);
-  ctx.bezierCurveTo(700, 410, 200, 410, 140, 360);
-  ctx.closePath();
-  ctx.fillStyle = C["c-leaf-fill"]; ctx.fill();
-  ctx.strokeStyle = C["c-leaf"]; ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle = "rgba(61,139,74,0.18)"; ctx.fillRect(180, 120, 560, 80);    /* palisade */
-  ctx.fillStyle = "rgba(61,139,74,0.10)"; ctx.fillRect(180, 200, 560, 140);   /* spongy */
-  ctx.fillStyle = "rgba(80,110,70,0.25)"; ctx.fillRect(180, 340, 560, 42);    /* lower epidermis */
-  ctx.globalAlpha = 0.45 + 0.55*V.light;
-  CHLORO.forEach(c=> dot(c.x, c.y, 7, C["c-chloro"]));
+/* a label on its own card, readable by day and night */
+function tag(s, x, y, size, ink, edge){
+  ctx.font = "700 " + size + "px " + FONT;
+  const w = ctx.measureText(s).width + 16, h = size + (LANG === "ur" ? 14 : 9);
+  box(x - w/2, y - h/2, w, h, h/2, "rgba(255,255,255,.93)", edge);
+  text(s, x, y + 0.5, size, ink || "#10202a", true);
+}
+function sunAndSky(){
+  const L = V.light, d = clamp(L / 0.5, 0, 1);
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, mix("#070d24", "#79c4f2", d));
+  g.addColorStop(1, mix("#16213f", "#e4f5fb", d));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#fff";
+  for (const s of STARS){ ctx.globalAlpha = (1 - clamp(L/0.25, 0, 1)) * (0.5 + 0.4*Math.sin(TT*1.3 + s.p)); oval(s.x, s.y, s.r, s.r, "#fff"); }
   ctx.globalAlpha = 1;
-  STOMA.forEach(s=>{
-    ctx.beginPath();
-    ctx.ellipse(s.x, s.y, lerp(4,16,V.stoma), lerp(8,7,V.stoma), 0, 0, Math.PI*2);
-    ctx.fillStyle = C.stage; ctx.fill();
-    ctx.strokeStyle = C.text; ctx.lineWidth=2; ctx.stroke();
-  });
-  /* darkness falls over the scene as the light slider goes to zero */
-  flat();
-  const night = clamp(1 - V.light/0.15, 0, 1);
-  if (night > 0){ ctx.globalAlpha = 0.5*night; ctx.fillStyle = C["c-night"]; ctx.fillRect(0,0,W,H); ctx.globalAlpha = 1; }
-  /* sun, or moon in darkness */
-  if (V.light < 0.08) dot(232, 52, 16, "#d9e2ea");
-  else dot(232, 52, 14 + 12*V.light, lerpCol(V.light));
-  /* gas particles */
-  scene();
-  ctx.font = "700 8px "+FONT; ctx.textAlign="center"; ctx.textBaseline="middle";
-  S.particles.forEach(p=>{
-    const pos = bezier(p.a, p.b, p.c, clamp(p.t,0,1));
-    dot(pos.x, pos.y, 6.5, p.gas==="CO2" ? C.co2 : C.o2);
-    ctx.fillStyle = C["c-ptext"]; ctx.fillText(p.gas==="CO2"?"C":"O", pos.x, pos.y);
-  });
-  flat();
-  label(T("stoma"), sx(215), sy(420), { size:12, align:"left", fill:C["c-text-3"] });
-  label(T("air"), sx(215), sy(470), { size:12, align:"left", fill:C["c-text-3"] });
-  /* particle key, clear of the stomata streams */
-  dot(706, sy(470), 6, C.co2); label("CO2", 716, sy(470), { size:12, align:"left", fill:C["c-text-3"] });
-  dot(764, sy(470), 6, C.o2);  label("O2", 774, sy(470), { size:12, align:"left", fill:C["c-text-3"] });
-  eqCard([[T("eq"), "700 13px "+FONT, C["c-eq"]], [T("eqResp"), "12px "+FONT, C["text-2"]]]);
 }
-function drawLab(){
-  flat(); ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
-  scene();
-  roundRect(220, 80, 460, 360, 18);   /* tank */
-  ctx.fillStyle = C["c-water"]; ctx.fill();
-  ctx.strokeStyle = C["c-tank"]; ctx.lineWidth=3; ctx.stroke();
-  ctx.fillStyle = C["c-plant"];       /* pondweed */
+function skyBody(x, y){
+  const L = V.light;
+  if (L < 0.08){
+    oval(x, y, 24, 24, "#e6edf5"); oval(x+10, y-7, 20, 20, "#0b1330");
+    return;
+  }
+  const R = 18 + 14*L;
+  const g = ctx.createRadialGradient(x, y, R*0.6, x, y, R + 30*L + 6);
+  g.addColorStop(0, "rgba(255,214,90,.8)"); g.addColorStop(1, "rgba(255,214,90,0)");
+  oval(x, y, R + 30*L + 6, R + 30*L + 6, g);
+  oval(x, y, R, R, "#ffd24a", "#f0a41c", 2);
+}
+/* streaks of light falling from (x,y) onto a target */
+function rays(x, y, tx, ty, spread){
+  if (V.light < 0.05) return;
+  ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = "#ffcf2e";
+  const n = 2 + Math.round(V.light * 6);
+  for (let i = 0; i < n; i++){
+    const ex = tx + ((i*0.618) % 1 - 0.5) * spread, ey = ty + ((i*0.381) % 1 - 0.5) * 26;
+    for (let k = 0; k < 3; k++){
+      const u = (TT*0.55 + i*0.17 + k/3) % 1;
+      ctx.globalAlpha = (0.35 + 0.55*V.light) * Math.min(1, 4*u*(1-u) + 0.2);
+      ctx.lineWidth = 2.5 + 1.5*V.light;
+      ctx.beginPath(); ctx.moveTo(lerp(x,ex,u), lerp(y,ey,u)); ctx.lineTo(lerp(x,ex,u+0.07), lerp(y,ey,u+0.07)); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function chloroplast(glow){
+  const x = 342, y = 232;
+  if (glow > 0){
+    const g = ctx.createRadialGradient(x, y, 40, x, y, 125);
+    g.addColorStop(0, `rgba(255,240,90,${0.75*glow})`); g.addColorStop(1, "rgba(255,240,90,0)");
+    oval(x, y, 125, 95, g);
+  }
+  oval(x, y, 92, 56, "#5cae3c", "#2c6e22", 4);
+  oval(x, y, 83, 48, "#8fd05c");
+  for (const [dx, dy] of [[-50,-8],[-18,14],[14,-16],[46,10],[-14,-26],[22,24]])      // grana: stacked discs
+    for (let k = 0; k < 4; k++) box(x+dx-15, y+dy-9+k*5, 30, 4, 2, "#2f7d28");
+}
+function mitochondrion(){
+  const x = 686, y = 232, beat = 1 + 0.025*Math.sin(TT*3);
+  for (let i = 0; i < 7; i++){                      // energy released, day and night
+    const u = (TT*0.45 + i/7) % 1, a = i*0.9 + 0.4;
+    const px = x + Math.cos(a)*(78 + 30*u), py = y + Math.sin(a)*(46 + 26*u);
+    ctx.globalAlpha = 1 - u; ctx.strokeStyle = "#ff9d00"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(px-3, py-5); ctx.lineTo(px+2, py-1); ctx.lineTo(px-2, py+1); ctx.lineTo(px+3, py+5); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  oval(x, y, 80*beat, 47*beat, "#e9825a", "#9c3d22", 4);
+  oval(x, y, 70*beat, 38*beat, "#f7b594");
+  ctx.strokeStyle = "#b8502e"; ctx.lineWidth = 5; ctx.lineCap = "round";
   ctx.beginPath();
-  ctx.moveTo(390, 340); ctx.lineTo(410, 200); ctx.lineTo(430, 250); ctx.lineTo(455, 170);
-  ctx.lineTo(470, 240); ctx.lineTo(500, 190); ctx.lineTo(515, 340);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = C["c-leaf"]; ctx.fillRect(430, 340, 24, 70);
-  ctx.fillStyle = C["c-bench"]; ctx.fillRect(200, 430, 500, 18);
-  S.bubbles.forEach(b=>{
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
-    ctx.globalAlpha = 0.18; ctx.fillStyle = C.o2; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.strokeStyle = C.o2; ctx.lineWidth=2; ctx.stroke();
-  });
-  flat();
-  label(Math.round(rates2().bpm)+" "+T("bpm"), sx(450), 68, { size:18, bold:true, fill:C.o2 });
-  eqCard([[T("eq"), "700 13px "+FONT, C["c-eq"]]]);
+  for (let i = 0; i < 6; i++){                      // folds of the inner membrane
+    const dx = -50 + i*20, h = 34*Math.sqrt(1 - (dx/72)**2), s = i % 2 ? 1 : -1;
+    ctx.moveTo(x+dx, y + s*h); ctx.quadraticCurveTo(x+dx+9, y + s*h*0.3, x+dx, y - s*h*0.25);
+  }
+  ctx.stroke(); ctx.lineCap = "butt";
+}
+function guardCells(){
+  const [x, y] = PORE, open = V.stoma, gap = 3 + 27*open;
+  box(x - gap - 4, y - 18, 2*gap + 8, 36, 4, mix("#f3fbfd", "#33425f", 1 - clamp(V.light/0.4, 0, 1)));
+  for (const s of [-1, 1]){
+    const cx = x + s*(gap + 15);
+    oval(cx, y, 20, 25, mix("#6fae55", "#86c95f", open), "#2f6a2a", 3, s*0.18*open);
+    for (const [dx,dy] of [[-4,-9],[5,3],[-3,12]]) oval(cx+dx, y+dy, 4, 3, "#2f7d28");
+  }
+}
+function drawLeaf(){
+  const r = rates(), dim = 1 - clamp(V.light/0.45, 0, 1);
+  sunAndSky(); skyBody(246, 62);
+  /* leaf slice: top skin, one cell, bottom skin with the pore */
+  box(206, 104, 612, 300, 26, "#5f9e48");
+  box(214, 130, 596, 244, 22, "#dcf2c8", "#8cbf6e", 4);
+  for (let i = 0; i < 9; i++) box(212 + i*67, 108, 62, 18, 8, "#9ccc7c");
+  for (const x of [212, 280, 348, 678, 746]) box(x, 378, x === 348 ? 74 : 62, 22, 9, "#9ccc7c");
+  box(602, 378, 70, 22, 9, "#9ccc7c");
+  if (dim > 0){ ctx.globalAlpha = 0.58*dim; box(206, 104, 612, 300, 26, "#0a1433"); ctx.globalAlpha = 1; }
+  guardCells();
+  rays(246, 62, 342, 220, 130);
+  chloroplast(clamp(r.P / CONFIG.P_MAX * 1.3, 0, 1));
+  if (dim > 0){ ctx.globalAlpha = 0.45*dim; oval(342, 232, 94, 58, "#0a1433"); ctx.globalAlpha = 1; }   // idle without light
+  mitochondrion();
+
+  for (const d of S.dots){
+    const [x, y] = pointAt(d.path, d.t);
+    ctx.globalAlpha = clamp(Math.min(d.t*8, (1-d.t)*6), 0, 1);
+    if (d.gas === "food"){
+      ctx.beginPath(); for (let k = 0; k < 6; k++) ctx.lineTo(x + 9*Math.cos(k*Math.PI/3), y + 9*Math.sin(k*Math.PI/3));
+      ctx.closePath(); ctx.fillStyle = "#f2c14e"; ctx.fill(); ctx.strokeStyle = "#8a6410"; ctx.lineWidth = 1.5; ctx.stroke();
+    } else {
+      oval(x, y, 12.5, 12.5, GAS[d.gas][0], "#fff", 1.5);
+      ctx.direction = "ltr"; ctx.font = "700 10px " + FONT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff"; ctx.fillText(GAS[d.gas][1], x, y + 0.5);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  tag(T("chl"), 306, 150, 13, "#1f5c17");
+  tag(T("mito"), 718, 150, 13, "#8a3016");
+  tag(T(r.P > 0.02 ? "psOn" : "psOff"), 320, 305, 12, r.P > 0.02 ? "#1f5c17" : "#68707a", r.P > 0.02 ? "#2f9e57" : "#9aa3ad");
+  tag(T("respOn"), 708, 305, 12, "#8a3016", "#d9622b");
+  const ink = dim > 0.5 ? "#eaf3ff" : "#1d3b18";
+  text(T("eqP1"), 316, 335, 12, ink); text(T("eqP2"), 316, 355, 12, ink);
+  text(T("eqR1"), 710, 335, 12, ink); text(T("eqR2"), 710, 355, 12, ink);
+  text(T("food"), 512, 210, 11, ink, true);
+  if (r.comp) tag(T("swap"), 512, 120, 13, "#14663a", "#2f9e57");
+
+  tag(T(S.stoma ? "pOpen" : "pShut"), 702, 420, 12, "#1d3b18", "#2f6a2a");
+  tag(T(!S.stoma ? "gShut" : r.comp ? "gZero" : r.net > 0 ? "gOut" : "gIn"), 512, 484, 13,
+      !S.stoma ? "#8a3016" : r.comp ? "#14663a" : r.net > 0 ? GAS.O2[0] : GAS.CO2[0]);
+  const air = dim > 0.5 ? "#dbe6ff" : "#2b4d63";
+  text(T("air"), 276, 424, 12, air, true);
+  text(T("scaleNote"), 512, 554, 11, air);
+}
+function drawWeed(){
+  const w = weed(), d = clamp(V.light, 0, 1);
+  ctx.fillStyle = mix("#1b2338", "#eef4f6", d); ctx.fillRect(0, 0, W, H);
+  box(0, 462, W, 102, 0, mix("#3a2c22", "#b98a5e", d));
+
+  /* lamp and its light */
+  box(214, 450, 76, 12, 5, "#46525c"); box(247, 270, 9, 182, 3, "#6a7782");
+  if (d > 0.02){
+    const g = ctx.createLinearGradient(278, 0, 520, 0);
+    g.addColorStop(0, `rgba(255,222,90,${0.65*d})`); g.addColorStop(1, `rgba(255,222,90,${0.12*d})`);
+    ctx.beginPath(); ctx.moveTo(272, 250); ctx.lineTo(530, 190); ctx.lineTo(530, 430); ctx.lineTo(272, 290); ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+  }
+
+  /* beaker of water */
+  box(380, 140, 264, 320, 14, mix("#16405c", "#bfe6f5", d));
+  const co2 = Math.round(V.co2 * GRAINS.length);
+  for (let i = 0; i < co2; i++){
+    const [a, b] = GRAINS[i];
+    oval(392 + a*240 + 4*Math.sin(TT*0.9 + i), 156 + b*292 + 4*Math.cos(TT*0.7 + i*2), 3.4, 3.4, "#8a6fd1");
+  }
+  rays(276, 270, 490, 360, 90);
+
+  /* pondweed, swaying */
+  for (const [x0, h, ph] of [[472, 66, 0], [512, 100, 2], [552, 74, 4]]){
+    const sway = u => x0 + 7*u*Math.sin(TT*1.1 + ph + u*2);
+    ctx.strokeStyle = "#2f7d28"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, 452);
+    for (let u = 0.1; u <= 1.001; u += 0.1) ctx.lineTo(sway(u), 452 - h*u);
+    ctx.stroke();
+    for (let u = 0.12; u < 1; u += 0.145) for (const s of [-1, 1])
+      oval(sway(u) + s*13, 452 - h*u - 4, 15, 4.5, "#4fae45", "#2f7d28", 1, -s*0.45);
+  }
+
+  /* upside-down funnel and test tube, filled with water until oxygen pushes it out */
+  ctx.strokeStyle = mix("#9fc4da", "#3c5a6e", d); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(452, 372); ctx.lineTo(500, 292); ctx.lineTo(500, 250); ctx.moveTo(572, 372); ctx.lineTo(524, 292); ctx.lineTo(524, 250); ctx.stroke();
+  const top = tubeLevel();
+  ctx.beginPath(); ctx.roundRect(492, 96, 40, 176, [20, 20, 0, 0]); ctx.fillStyle = "rgba(150,210,240,.45)"; ctx.fill();
+  ctx.save(); ctx.clip(); ctx.fillStyle = mix("#394152", "#fbfdff", d); ctx.fillRect(492, 96, 40, top - 96); ctx.restore();
+  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(493, top); ctx.lineTo(531, top); ctx.strokeStyle = GAS.O2[0]; ctx.lineWidth = 2; ctx.stroke();
+
+  for (const b of S.bubbles) oval(512 + 4*Math.sin(b.y*0.07 + b.p), b.y, b.r, b.r, "rgba(255,255,255,.75)", GAS.O2[0], 2);
+
+  /* beaker glass */
+  ctx.beginPath(); ctx.moveTo(380, 118); ctx.lineTo(380, 446); ctx.arcTo(380, 460, 396, 460, 14); ctx.lineTo(628, 460); ctx.arcTo(644, 460, 644, 446, 14); ctx.lineTo(644, 118);
+  ctx.strokeStyle = "#6d8794"; ctx.lineWidth = 4; ctx.stroke();
+
+  /* lamp head */
+  ctx.beginPath(); ctx.moveTo(230, 248); ctx.lineTo(276, 238); ctx.lineTo(276, 302); ctx.lineTo(230, 292); ctx.closePath(); ctx.fillStyle = "#46525c"; ctx.fill();
+  oval(276, 270, 9, 31, mix("#59606a", "#ffe76a", d));
+
+  /* thermometer */
+  box(668, 170, 16, 262, 8, "#fff", "#6d8794", 2);
+  const th = 232 * V.temp + 12;
+  box(672, 428 - th, 8, th, 4, "#d9362b"); oval(676, 440, 15, 15, "#d9362b", "#6d8794", 2);
+  tag(ltr(tempC() + " °C"), 736, 428 - th, 13, "#a3231b");
+
+  tag(T("oxygen"), 612, 100, 12, GAS.O2[0]);
+  ctx.beginPath(); ctx.moveTo(560, 104); ctx.lineTo(536, 112); ctx.strokeStyle = GAS.O2[0]; ctx.lineWidth = 1.5; ctx.stroke();
+  if (w.bpm < 0.5) tag(T("stopped"), 512, 436, 13, "#68707a");
+  oval(718, 480, 4, 4, "#8a6fd1"); tag("CO₂", 750, 480, 12, "#5a43a0");
 }
 function draw(){
-  if(S.mode===1) drawLeaf(); else drawLab();
+  ctx.setTransform(K, 0, 0, K, 0, 0);
+  if (S.mode === "leaf") drawLeaf(); else drawWeed();
 }
 
-function drawGraph(){
-  const c = gctx;
-  c.clearRect(0,0,GW,GH);
-  const padL=8, padB=8, padT=6, padR=6, pw=GW-padL-padR, ph=GH-padT-padB;
-  c.strokeStyle=C["c-axis"]; c.lineWidth=1;
-  c.beginPath(); c.moveTo(padL,padT); c.lineTo(padL,padT+ph); c.lineTo(padL+pw,padT+ph); c.stroke();
-  if(S.mode===1){
-    const gate = S.stoma ? 1 : CONFIG.STOMA_SHUT;
-    c.beginPath(); c.strokeStyle = C["c-leaf"]; c.lineWidth=2;
-    c.moveTo(padL, padT+ph); c.lineTo(padL+pw, padT+ph - gate*ph); c.stroke();      /* photosynthesis: straight line with light */
-    const Ry = padT+ph - (CONFIG.R_RATE*gate/CONFIG.P_MAX)*ph;
-    c.beginPath(); c.strokeStyle = C["c-resp"]; c.moveTo(padL, Ry); c.lineTo(padL+pw, Ry); c.stroke();   /* respiration: flat */
-    const cx = padL + CONFIG.COMP*pw;
-    c.setLineDash([3,3]); c.strokeStyle = C["c-good"]; c.lineWidth=1;
-    c.beginPath(); c.moveTo(cx, padT); c.lineTo(cx, padT+ph); c.stroke();
-    c.setLineDash([]);
-    c.beginPath(); c.fillStyle = C["c-mark"];
-    c.arc(padL + S.light*pw, padT+ph - S.light*gate*ph, 4, 0, Math.PI*2); c.fill();
-  } else {
-    const pts=S.samples;
-    if(pts.length<2) return;
-    c.beginPath(); c.strokeStyle=C.o2; c.lineWidth=2;
-    pts.forEach((p,i)=>{
-      const x=padL+p.x*pw, y=padT+ph-(p.bpm/CONFIG.BUBBLE_MAX)*ph;
-      if(i===0) c.moveTo(x,y); else c.lineTo(x,y);
-    });
-    c.stroke();
+function narrKey(){
+  if (S.mode === "weed"){
+    const w = weed();
+    if (S.light < 0.02) return "nNone";
+    return w.which === "T" && S.temp < 0.3 ? "nCold" : "nBub";
   }
-}
-
-function netWord(r){
-  if(r.comp) return T("balanced");
-  if(r.net>0.08) return T("producer");
-  if(r.net<-0.08) return T("consumer");
-  return T("balanced");
-}
-function narrFor(){
-  if(S.mode===2){
-    const r=rates2();
-    if(S.seen.cap && r.which==="T" && S.temp<0.3) return T("nLim");
-    if(r.lim>0.85) return T("nCap");
-    return T("nBub");
-  }
-  const r=rates1();
-  if(!S.stoma) return T("nShut");
-  if(S.light<=0.05) return T("nDark");
-  if(r.comp) return T("nComp");
-  if(r.net<0) return T("nLow");
-  return T("nHigh");
+  const r = rates();
+  if (!S.stoma) return S.light <= CONFIG.COMP ? "nShutDark" : "nShut";
+  if (S.light <= 0.05) return "nDark";
+  return r.comp ? "nComp" : r.net < 0 ? "nLow" : "nHigh";
 }
 let playShown = null;
 function playIcon(){
@@ -745,7 +762,6 @@ function playIcon(){
     ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
     : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
   el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
 }
 
 /* ======================================================================
@@ -753,129 +769,104 @@ function playIcon(){
    ====================================================================== */
 const pct = v => Math.round(v*100) + "%";
 const CTLS = [
-  { id:"L", key:"light", cls:"sun", lo:"0%", hi:"100%", get:()=>S.light, set:v=>{ S.light=v; touch("light", v); },
-    fmt:v=> S.mode===1 && v<0.06 ? T("night") : pct(v) },
-  { id:"C", key:"co2", m2:1, lo:"0%", hi:"100%", get:()=>S.co2, set:v=>{ S.co2=v; touch("co2", v); }, fmt:pct },
-  { id:"T", key:"temp", m2:1, cls:"red", lo:"8 °C", hi:"40 °C", get:()=>S.temp, set:v=>{ S.temp=v; touch("temp", v); }, fmt:()=>tempC()+" °C" },
+  { key:"co2", fmt:() => pct(S.co2) },
+  { key:"temp", cls:"red", fmt:() => tempC() + " °C" }
 ];
-function sliderCtl(c){
-  return `<div class="ctl" id="row_${c.id}">
-    <div class="between"><h3 id="h_${c.id}"></h3><span class="vbox" id="o_${c.id}"></span></div>
-    <div class="ends arrows"><span id="lo_${c.id}"></span><span id="hi_${c.id}"></span></div>
-    <div class="row"><button type="button" class="arrowbtn" data-d="-1" data-for="${c.id}" aria-label="−">◀</button>
-      <input type="range" id="s_${c.id}" class="${c.cls||""}" min="0" max="1" step="0.01" aria-labelledby="h_${c.id}">
-      <button type="button" class="arrowbtn" data-d="1" data-for="${c.id}" aria-label="+">▶</button></div></div>`;
+el("weedCtls").innerHTML = CTLS.map(c => `<div class="ctl">
+  <div class="between"><h3 id="h_${c.key}"></h3><span class="vbox" id="o_${c.key}"></span></div>
+  <div class="row" dir="ltr"><button type="button" class="arrowbtn" data-k="${c.key}" data-d="-1" aria-label="−">◀</button>
+  <input type="range" id="s_${c.key}" class="${c.cls||""}" min="0" max="1" step="0.01" aria-labelledby="h_${c.key}">
+  <button type="button" class="arrowbtn" data-k="${c.key}" data-d="1" aria-label="+">▶</button></div></div>`).join("");
+function setVal(key, v){ S[key] = clamp(+v.toFixed(4), 0, 1); sync(); }
+for (const k of ["light","co2","temp"]) el("s_"+k).addEventListener("input", e => setVal(k, +e.target.value));
+document.querySelectorAll(".arrowbtn").forEach(b => b.addEventListener("click", () => setVal(b.dataset.k, S[b.dataset.k] + b.dataset.d * CONFIG.NUDGE)));
+
+function toggleStoma(){ S.stoma = !S.stoma; S.dots = S.dots.filter(d => d.path.length < 2); sync(); }
+function setMode(m){
+  if (S.mode === m) return;
+  S.mode = m; S.dots = []; S.bubbles = []; S.acc = {};
+  prefill(); sync();
 }
-function buildControls(){
-  el("ctls").innerHTML = sliderCtl(CTLS[0]) +
-    `<div id="m1Ctl">
-      <div class="row"><button type="button" class="sbtn" id="dayBtn"></button><button type="button" class="sbtn" id="nightBtn"></button></div>
-      <label class="chk" style="margin-top:6px"><input type="checkbox" id="cStoma"><span id="lStoma"></span></label>
-    </div>` + sliderCtl(CTLS[1]) + sliderCtl(CTLS[2]);
-  for (const c of CTLS){
-    const s = el("s_"+c.id);
-    s.addEventListener("input", () => { c.set(Number(s.value)); sync(); });
-    c.row = el("row_"+c.id);
-  }
-  document.querySelectorAll(".arrowbtn[data-for]").forEach(b => b.addEventListener("click", () => {
-    const c = CTLS.find(x => x.id === b.dataset.for);
-    c.set(clamp(+(c.get() + Number(b.dataset.d) * CONFIG.NUDGE).toFixed(4), 0, 1)); sync();
-  }));
-  el("dayBtn").addEventListener("click", ()=>{ S.light=0.85; S.seen.high=true; if(S.seen.low) S.seen.flip=true; sync(); });
-  el("nightBtn").addEventListener("click", ()=>{ S.light=0; sync(); });
-  el("cStoma").addEventListener("change", e=>{ S.stoma = e.target.checked; sync(); });
-}
-/* Push state into every control and readout, so Reset and "Show me" never leave a slider lying. */
+/* Push state into every control and readout, so Reset and "Show me" never leave one lying. */
 function sync(){
-  for (const c of CTLS){
-    el("s_"+c.id).value = c.get();
-    setTxt("o_"+c.id, ltr(c.fmt(c.get())));
-    c.row.hidden = !!c.m2 && S.mode!==2;
+  const leaf = S.mode === "leaf";
+  el("s_light").value = S.light; el("s_co2").value = S.co2; el("s_temp").value = S.temp;
+  setTxt("hLight", T(leaf ? "sun" : "lamp"));
+  setTxt("oLight", leaf && S.light <= 0.04 ? T("night") : ltr(pct(S.light)));
+  setTxt("loLight", T(leaf ? "night" : "off"));
+  for (const c of CTLS) setTxt("o_"+c.key, ltr(c.fmt()));
+  document.querySelectorAll("input[name=mode]").forEach(i => i.checked = i.value === S.mode);
+  el("cSlow").checked = S.slow;
+  el("stomaBtn").hidden = !leaf; el("weedCtls").hidden = leaf;
+  el("leafPanel").hidden = !leaf; el("weedPanel").hidden = leaf;
+  setTxt("stomaBtn", T(S.stoma ? "close_s" : "open_s"));
+  const r = rates(), w = weed();
+  el("fMade").style.width = (r.P / CONFIG.P_MAX * 100) + "%";
+  el("fUsed").style.width = (r.R / CONFIG.P_MAX * 100) + "%";
+  el("fStore").style.width = (S.food * 100) + "%";
+  setTxt("result", T(!S.stoma ? "rShut" : r.comp ? "rZero" : r.net > 0 ? "rOut" : "rIn"));
+  el("result").style.borderColor = !S.stoma ? "#d9622b" : r.comp ? "#2f9e57" : r.net > 0 ? GAS.O2[0] : GAS.CO2[0];
+  setTxt("rBpm", String(Math.round(w.bpm)));
+  for (const [k, name] of [["L","fLight"], ["C","co2"], ["T","temp"]]){
+    const low = w.which === k && w[k] < 0.999;
+    el("b"+k).classList.toggle("low", low);
+    el("b"+k).querySelector(".f").style.width = (w[k] * 100) + "%";
+    setTxt("k"+k, T(name) + (low ? " — " + T("limit") : ""));
   }
-  el("m1Ctl").hidden = S.mode!==1;
-  document.querySelector(`input[name=mode][value="${S.mode}"]`).checked = true;
-  el("cStoma").checked = S.stoma;
-  setTxt("lStoma", T("stoma") + ": " + T(S.stoma ? "open" : "shut"));
-  el("dayBtn").setAttribute("aria-pressed", String(S.light>0.5));
-  el("nightBtn").setAttribute("aria-pressed", String(S.light<0.1));
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  if(S.mode===1){
-    const r=rates1();
-    setTxt("kA", T("photo")); setTxt("kB", T("resp")); setTxt("kC", T("net")); setTxt("kD", T("stoma"));
-    setTxt("rA", S.light<=0.02 ? T("off") : (S.light<0.4 ? T("slow") : T("fast")));
-    setTxt("rB", T("alwaysOn"));
-    setTxt("rC", netWord(r));
-    setTxt("rD", S.stoma ? T("open") : T("shut"));
-    el("netMeter").setAttribute("aria-valuenow", String(r.net.toFixed(2)));
-    el("compNote").hidden = !r.comp;
-    setTxt("tGraph", T("graph")); setTxt("tGraphNote", T("graphNote"));
-  } else {
-    const r=rates2();
-    setTxt("kA", T("bpm")); setTxt("kB", T("limit")); setTxt("kC", T("light")); setTxt("kD", T("temp"));
-    setTxt("rA", ltr(String(Math.round(r.bpm))));
-    setTxt("rB", r.which==="L"?T("limL"): r.which==="C"?T("limC"):T("limT"));
-    setTxt("rC", ltr(pct(S.light)));
-    setTxt("rD", ltr(tempC()+" °C"));
-    el("netMeter").setAttribute("aria-valuenow", String((r.bpm/CONFIG.BUBBLE_MAX).toFixed(2)));
-    el("compNote").hidden = true;
-    setTxt("tGraph", T("graph2")); setTxt("tGraphNote", T("graphNote2"));
-  }
-  setTxt("narr", narrFor());
+  setTxt("narr", T(narrKey()));
+  stage.setAttribute("aria-label", T(leaf ? "stageLeaf" : "stageWeed"));
   playIcon();
   checkGuide();
 }
-document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
+document.querySelectorAll("input[name=mode]").forEach(i => i.addEventListener("change", () => setMode(i.value)));
+el("stomaBtn").addEventListener("click", toggleStoma);
 el("playBtn").addEventListener("click", () => { S.running = !S.running; playIcon(); });
-el("stepBtn").addEventListener("click", () => { step(0.25); sync(); draw(); drawGraph(); });
-el("spdN").addEventListener("change", () => { S.slow = false; });
-el("spdS").addEventListener("change", () => { S.slow = true; });
+el("cSlow").addEventListener("change", e => { S.slow = e.target.checked; });
 el("resetBtn").addEventListener("click", () => {
-  const mode=S.mode, guide=S.guide, seen=S.seen;   // reset the bench, not the student's progress
-  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
-  sync();
+  const mode = S.mode;
+  S = initial(); S.mode = mode;   // resets the bench, not the student's progress
+  prefill(); sync();
 });
-/* Keyboard on the stage: arrows change the light, space plays or pauses */
+/* Tap the pore itself */
+function onPore(e){
+  const b = stage.getBoundingClientRect();
+  const x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
+  return S.mode === "leaf" && Math.abs(x - PORE[0]) < 75 && Math.abs(y - PORE[1]) < 34;
+}
+stage.addEventListener("pointerdown", e => { if (onPore(e)) toggleStoma(); });
+stage.addEventListener("pointermove", e => { stage.style.cursor = onPore(e) ? "pointer" : "default"; });
 stage.addEventListener("keydown", e => {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
-    e.preventDefault();
-    CTLS[0].set(clamp(+(S.light + (e.key === "ArrowRight" ? 1 : -1) * CONFIG.NUDGE).toFixed(4), 0, 1));
-  } else if (e.key === " "){ e.preventDefault(); S.running = !S.running; }
-  sync();
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight"){ e.preventDefault(); setVal("light", S.light + (e.key === "ArrowRight" ? 1 : -1) * CONFIG.NUDGE); }
+  else if (e.key === " "){ e.preventDefault(); el("playBtn").click(); }
+  else if (e.key === "Enter" && S.mode === "leaf"){ e.preventDefault(); toggleStoma(); }
 });
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  { done:()=> S.seen.dark, show:()=>{ S.mode=1; S.light=0; S.stoma=true; S.seen.dark=true; S.darkT=CONFIG.DARK_S; } },
-  { done:()=> S.seen.flip, show:()=>{ S.mode=1; S.light=0.9; S.seen.low=true; S.seen.high=true; S.seen.flip=true; } },
-  { done:()=> S.seen.comp, show:()=>{ S.mode=1; S.light=CONFIG.COMP; S.stoma=true; S.seen.comp=true; } },
-  { done:()=> S.seen.sliders.light && S.seen.sliders.co2 && S.seen.sliders.temp,
-    show:()=>{ S.mode=2; S.light=0.9; S.co2=0.9; S.temp=0.8; S.seen.sliders={light:true,co2:true,temp:true}; } },
-  { done:()=> S.seen.cap, show:()=>{ S.mode=2; S.light=0.9; S.co2=0.9; S.temp=0.12; S.seen.cap=true; } }
+  { key:"dark", show(){ setMode("leaf"); S.stoma = true; S.light = 0; } },
+  { key:"flip", show(){ setMode("leaf"); S.stoma = true; S.light = 0.9; SEEN.dark = true; } },
+  { key:"comp", show(){ setMode("leaf"); S.stoma = true; S.light = CONFIG.COMP; } },
+  { key:"shut", show(){ setMode("leaf"); S.light = 0.9; if (S.stoma) toggleStoma(); } },
+  { key:"cap",  show(){ setMode("weed"); S.light = 0.9; S.co2 = 0.9; S.temp = 0.12; } }
 ];
 function renderGuide(){
-  const g = S.guide, all = g.i >= TASKS.length, n = g.i + 1;
-  el("tBadge").className = "badge" + (g.done || all ? " done" : "");
+  const all = G.i >= TASKS.length, n = G.i + 1;
+  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
   el("tBadge").textContent = T("task") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
-  el("tTask").textContent = all ? T("allDone") : (g.done ? "✓ " : "") + T("t"+n);
-  el("tHint").textContent = all ? T("allDoneHint") : T((g.done ? "p" : "h") + n);
+  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h") + n);
+  el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
   el("gBtn").hidden = all;
-  el("gBtn").textContent = T(g.done ? (n === TASKS.length ? "finish" : "next") : "show");
+  el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "show");
 }
 function checkGuide(){
-  const g = S.guide;
-  if (g.i < TASKS.length && !g.done && TASKS[g.i].done()){ g.done = true; renderGuide(); }
-}
-function showMe(){
-  const m = S.mode;
-  TASKS[S.guide.i].show();
-  if (S.mode !== m){ S.particles=[]; S.bubbles=[]; S.samples=[]; }
-  sync();
+  if (!G.done && G.i < TASKS.length && SEEN[TASKS[G.i].key]){ G.done = true; renderGuide(); }
 }
 el("gBtn").addEventListener("click", () => {
-  if (S.guide.done){ S.guide.i++; S.guide.done = false; }
-  else showMe();
+  if (G.done){ G.i++; G.done = false; }
+  else TASKS[G.i].show();
   renderGuide(); sync();
 });
 
@@ -884,10 +875,10 @@ el("gBtn").addEventListener("click", () => {
    ====================================================================== */
 const QUESTIONS = [
   { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c"], ans:1, why:"q3w" },
+  { q:"q2", opts:["q2b","q2a","q2c"], ans:0, why:"q2w" },
+  { q:"q3", opts:["q3a","q3c","q3b"], ans:2, why:"q3w" },
   { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
+  { q:"q5", opts:["q5c","q5a","q5b"], ans:2, why:"q5w" }
 ];
 let score = 0;
 function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + QUESTIONS.length); }
@@ -916,32 +907,23 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  const scale = Math.min(innerWidth / 1024, innerHeight / 618);
   el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
   K = scale * Math.min(2, devicePixelRatio || 1);
   stage.width = Math.round(W * K); stage.height = Math.round(H * K);
-  stage.style.width = W + "px"; stage.style.height = H + "px";
-  gCan.width = Math.round(GW * K); gCan.height = Math.round(GH * K); gctx.setTransform(K,0,0,K,0,0);
+  draw();
 }
 function applyLang(){
   const ur = LANG === "ur";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "colL", "colR", "compNote"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll(".panel, #nav, #quizDlg").forEach(n => n.dir = ur ? "rtl" : "ltr");
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  for (const c of CTLS){
-    el("h_"+c.id).textContent = T(c.key);
-    el("lo_"+c.id).textContent = c.lo; el("hi_"+c.id).textContent = c.hi;
-  }
-  el("dayBtn").textContent = T("day"); el("nightBtn").textContent = T("night");
-  el("compNote").textContent = T("compTag");
+  for (const c of CTLS) el("h_"+c.key).textContent = T(c.key);
+  el("hiLight").textContent = T("bright");
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  el("speedGroup").setAttribute("aria-label", T("speed")); el("modeGroup").setAttribute("aria-label", T("modeLabel"));
-  el("gCvs").setAttribute("aria-label", T("graphLabel"));
-  stage.setAttribute("aria-label", T("stageLabel"));
-  el("boardDesc").textContent = T("sub") + " " + T("boardDesc");
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  el("modeGroup").setAttribute("aria-label", T("modeLabel"));
   document.title = T("title");
   playShown = null;
   renderGuide(); buildQuiz(); sync(); themeLabel();
@@ -953,7 +935,7 @@ const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel();
+  themeLabel();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -969,20 +951,36 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let last = 0, lastDraw = 0, syncT = 0;
+const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED = mqReduce.matches;
+mqReduce.addEventListener("change", () => { REDUCED = mqReduce.matches; });
+/* One tick of everything that moves. Split out so it can be driven by hand in tests. */
+function tick(dt){
+  if (!REDUCED) TT += dt;
+  if (S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
+  const k = REDUCED ? 1 : 1 - Math.exp(-dt*6);
+  V.light += (S.light - V.light) * k;
+  V.stoma += ((S.stoma ? 1 : 0) - V.stoma) * k;
+  V.co2 += (S.co2 - V.co2) * k;
+  V.temp += (S.temp - V.temp) * k;
+  observe(dt);
+}
+let last = 0, lastDraw = 0, lastSync = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
   const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if (S.running){
-    step(dt * (S.slow ? CONFIG.SLOW : 1));
-    syncT += dt; if (syncT > CONFIG.SAMPLE_DT){ syncT = 0; sync(); }
-  }
-  animate(dt);
-  if (!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
+  tick(dt);
+  if (!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: fewer redraws
+  if (now - lastSync > 100){ sync(); lastSync = now; }
   requestAnimationFrame(frame);
 }
-readTheme(); buildControls(); layout(); applyLang();
+/* self-check: the science the lesson rests on */
+console.assert(Math.abs(CONFIG.P_MAX * CONFIG.COMP - CONFIG.R_RATE) < 0.01, "balance light");
+console.assert(rates(0, true).P === 0 && rates(0, true).net < 0 && rates(1, true).net > 0, "night takes O2, day gives O2");
+console.assert(rates(CONFIG.COMP, true).net === 0 && rates(CONFIG.COMP, true).loop === CONFIG.R_RATE, "balance: both run, nothing crosses");
+console.assert(rates(0, false).R === CONFIG.R_RATE && rates(1, false).P < rates(1, true).P, "closed pore: respiration carries on, photosynthesis slows");
+console.assert(fTemp(0.12) < 0.5 && fTemp(0.6) === 1, "temperature curve");
+prefill(); applyLang(); layout();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
