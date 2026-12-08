@@ -9,59 +9,42 @@
  HEAT TRANSFER & THERMAL EQUILIBRIUM  ·  Sim 6
  PCTB / SNC Class 8 General Science — Heat and Temperature
 
- Layout follows the "lab bench" style shared by these sims: one stage,
- floating control panels, a black task bar along the bottom.
+ Three scenes, each acted on directly:
+   Hot meets cold  two blocks joined by a bar (conduction, equilibrium),
+                   plus a touch test on a metal and a wooden spoon
+   Convection      drag the flame; then heat the water from the top
+   Radiation       drag a thermometer; pump the air out of the glass jar
 
- LEARNING OBJECTIVES (all reachable by manipulating the stage)
-   1. Temperature is average particle motion — hotter = faster vibration/speed.
-   2. Heat always flows hot → cold until both sides match (equilibrium).
-      Net flow then stops; particles keep moving.
-   3. Conduction: particle-to-particle bumps in a solid. Fast in metals,
-      slow in wood/plastic.
-   4. Convection: hot fluid rises, cool fluid sinks — a circulating current.
-   5. Radiation: heat as waves. Needs no medium. Crosses empty space.
-   6. Materials conduct at different rates (metal spoon vs wooden spoon).
-   7. One real object can use all three at once (a pot on a stove).
+ LEARNING OBJECTIVES
+   1. Heat flows from hot to cold until both are at the same temperature.
+      Then there is no NET flow, but particles keep moving and swapping energy.
+   2. Conduction passes energy particle to particle. Metals are fast, wood and
+      plastic are slow.
+   3. Metal feels colder than wood at the same temperature because it takes
+      heat from your finger faster.
+   4. Convection: warm fluid rises, cool fluid sinks. Heat from the top and
+      no current forms.
+   5. Radiation needs no particles in between.
 
- MISCONCEPTIONS TARGETED BY THE QUIZ
-   - "Cold flows into a warm object"
-   - "Heat always needs matter to travel"
-   - "Metal is inherently colder than wood"
-   - "At equilibrium particles stop moving"
-   - "Convection happens in solids too"
+ MISCONCEPTIONS (quiz): cold flows in; metal is colder; particles stop at
+   equilibrium; radiation needs air; convection happens in solids.
 
- SIMPLIFICATIONS FOR CLASS 8
-   - No Q=mcΔT, no joules, no specific heat numbers — qualitative only.
-   - Radiation is "waves, no medium" — no IR / wavelength / spectrum.
-   - No latent heat or boiling plateau. Flame stays below boiling.
-   - Particles are simple dots. Colour = temperature on one shared scale.
+ SIMPLIFICATIONS: no joules or specific heat; particle jiggle and the waves
+   are drawn exaggerated; the blocks are wrapped so no heat escapes; no boiling.
 
- TEACHER: tunables live in CONFIG. Safe to adjust: T_ROOM, T_FLAME, K_*,
-   ROD_N, CONV_N, RAD_FALLOFF, LOOP_SPEED. One file, works with no internet.
-
- Heat is NEVER blocked. Insert a barrier and convection stalls. Empty the
- gap and radiation still crosses. Productive failure is the lesson.
+ TEACHER: tunables live in CONFIG. One file, works with no internet.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-text:#000; --c-label:#333; --c-muted:#666; --c-chip:rgba(255,255,255,.94); --c-chip-text:#14202A; --c-chip-border:#999;
-  --c-water:rgba(80,140,200,.16); --c-wall:#333; --c-stove:#3a3a3a; --c-barrier:#777; --c-arrow:#1F6FD0;
-  --c-hot:#C4320A; --c-warm:#E07A12; --c-cold:#2B6CB0; --c-glass:rgba(140,190,220,.22); --c-air:rgba(160,185,200,.14);
-  --c-thermo:#fff; --c-grid:#bbb; --c-chart:#fff;
+  --bg:#eef3f7; --panel:rgb(236,239,243); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --bg:#0c121c; --panel:#161d2b; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --btn:#222c3c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-text:#e8eef4; --c-label:#aebbc8; --c-muted:#8d9aa8; --c-chip:rgba(226,232,238,.94); --c-chip-text:#0b0f14; --c-chip-border:#6b7a8b;
-  --c-water:rgba(90,150,220,.18); --c-wall:#c8d2dc; --c-stove:#5a6470; --c-barrier:#8f9eae; --c-arrow:#8fb4ff;
-  --c-hot:#F2572A; --c-warm:#F0A040; --c-cold:#6BA3E8; --c-glass:rgba(140,190,220,.2); --c-air:rgba(180,200,210,.08);
-  --c-thermo:#0e141a; --c-grid:#4a5868; --c-chart:#0e141a;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 [hidden]{ display:none !important; }
@@ -78,66 +61,55 @@ button{ display:inline-grid; place-items:center; font-family:inherit; color:inhe
 .abs{ position:absolute; }
 /* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
 .col-l{ left:12px; top:12px; width:176px; }
-.col-r{ right:12px; top:12px; width:210px; }
-.dock-l{ left:12px; bottom:66px; width:176px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.col-r{ right:12px; top:12px; width:168px; }
+.dock-c{ left:516px; bottom:66px; height:44px; transform:translateX(-50%); }
 .dock-r{ right:12px; bottom:66px; }
+.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 4px; }
 
 /* Panels */
 .panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:64px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; direction:ltr; unicode-bidi:isolate; flex:none; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:13px; flex:none; }
-.ctl + .ctl{ margin-top:10px; }
 .panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; line-height:15px; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.rd{ min-height:24px; font-size:12px; color:var(--text-2); line-height:14px; }
-.legend{ display:flex; align-items:center; gap:6px; margin-top:6px; font-size:11px; color:var(--text-2); }
-.legend i{ flex:1; height:10px; border-radius:5px; border:1px solid var(--panel-border);
-  background:linear-gradient(90deg,rgb(43,108,176),rgb(60,179,113),rgb(232,197,71),rgb(224,122,18),rgb(196,50,10)); }
-.note{ margin:5px 0 0; font-size:11px; line-height:14px; color:var(--text-2); }
-#narr{ margin:0; font-size:12.5px; line-height:17px; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; }
+.note{ margin:0; font-size:11px; line-height:1.35; color:var(--text-2); }
+.big{ font-size:30px; font-weight:700; line-height:38px; text-align:center; font-variant-numeric:tabular-nums; }
+.pname{ text-align:center; font-weight:700; font-size:14px; line-height:20px; min-height:20px; }
+.sw{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-inline-end:6px; vertical-align:-1px; border:1px solid var(--panel-border); }
+.scale{ height:10px; border-radius:5px; border:1px solid var(--panel-border); background:linear-gradient(90deg,rgb(45,110,225),rgb(50,175,190) 25%,rgb(238,188,50) 54%,rgb(235,115,30) 78%,rgb(205,40,30)); direction:ltr; }
+.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin:2px 0 6px; }
+.temp{ position:absolute; width:150px; height:28px; margin:0; top:262px; direction:ltr; cursor:pointer; accent-color:#e0701a; }
+.hit{ position:absolute; top:352px; width:260px; height:136px; border:0; border-radius:12px; background:transparent; cursor:pointer; padding:0; }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
-input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
-
-/* Bottom dock */
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+/* Bottom controls */
+.tog{ height:40px; min-width:76px; padding:0 14px; grid-auto-flow:column; gap:6px; border:1px solid var(--btn-border); border-radius:20px; background:var(--btn); color:var(--text); font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; transition:background .2s, transform .15s; }
+.tog:hover{ transform:translateY(-2px); }
+.tog[aria-pressed="true"]{ background:#f7a11a; border-color:#a35b00; color:#000; }
+.tog.cool[aria-pressed="true"]{ background:#6cc7ff; border-color:#1c6ea8; }
 .round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:14px; line-height:14px; }
-.speed label.chk input{ width:13px; height:13px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
-#tTask{ font-weight:700; font-size:13px; line-height:16px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+
+[dir="rtl"] h3{ line-height:30px; }
+[dir="rtl"] label.chk{ line-height:24px; min-height:25px; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
@@ -149,85 +121,53 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ body, .tog{ transition:none; } }
 </style>
 </head>
 <body>
 <div id="sim">
-  <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
-  <p class="sr" id="boardDesc"></p>
+  <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: heat route + the controls for that route -->
+  <!-- controls that sit on the scene itself -->
+  <input type="range" class="abs temp m-meet" id="sL" style="left:215px" min="2" max="82" step="1">
+  <input type="range" class="abs temp m-meet" id="sR" style="left:679px" min="2" max="82" step="1">
+  <button type="button" class="hit m-meet" id="spoonMetal" style="left:235px"></button>
+  <button type="button" class="hit m-meet" id="spoonWood" style="left:549px"></button>
+
   <div class="abs col-l">
-    <div class="panel" role="radiogroup" aria-labelledby="hRoute">
-      <h3 id="hRoute" data-t="route"></h3>
-      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="meet"><span data-t="vMeet"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="conv"><span data-t="vConv"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="rad"><span data-t="vRad"></span></label>
     </div>
-    <div class="panel" id="pMat">
-      <h3 data-t="materials"></h3>
-      <label class="chk"><input type="checkbox" data-mat="copper"><span data-t="copper"></span></label>
-      <label class="chk"><input type="checkbox" data-mat="iron"><span data-t="iron"></span></label>
-      <label class="chk"><input type="checkbox" data-mat="wood"><span data-t="wood"></span></label>
-      <label class="chk"><input type="checkbox" data-mat="plastic"><span data-t="plastic"></span></label>
-    </div>
-    <div class="panel" id="pFlame">
-      <label class="chk" id="iceRow" style="margin-top:6px"><input type="checkbox" id="cIce"><span data-t="ice"></span></label>
-    </div>
-    <div class="panel" id="pConv">
-      <label class="chk"><input type="checkbox" id="cArrows"><span data-t="arrows"></span></label>
-      <label class="chk"><input type="checkbox" id="cBarrier"><span data-t="barrier"></span></label>
-    </div>
-    <div class="panel" id="pRad">
-      <div role="radiogroup" aria-labelledby="hGap" style="margin-bottom:8px">
-        <h3 id="hGap" data-t="gapFill"></h3>
-        <label class="chk"><input type="radio" name="med" value="vac"><span data-t="vac"></span></label>
-        <label class="chk"><input type="radio" name="med" value="air"><span data-t="air"></span></label>
-        <label class="chk"><input type="radio" name="med" value="glass"><span data-t="glass"></span></label>
-      </div>
-    </div>
-    <div class="panel" id="pPot">
-      <h3 data-t="potParts"></h3>
-      <label class="chk"><input type="checkbox" data-pot="cond"><span data-t="condOn"></span></label>
-      <label class="chk"><input type="checkbox" data-pot="conv"><span data-t="convOn"></span></label>
-      <label class="chk"><input type="checkbox" data-pot="rad"><span data-t="radOn"></span></label>
-    </div>
+    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
   </div>
 
-  <!-- top right: readings + graph -->
   <div class="abs col-r">
     <div class="panel" aria-live="polite">
-      <h3 data-t="readings"></h3>
-      <div class="between rd"><span id="kA"></span><span class="vbox" id="rA"></span></div>
-      <div class="between rd"><span id="kB"></span><span class="vbox" id="rB"></span></div>
-      <div class="between rd"><span id="kC"></span><span class="vbox" id="rC"></span></div>
-      <div class="between rd"><span id="kD"></span><span class="vbox" id="rD"></span></div>
-      <div class="legend"><span data-t="cold"></span><i role="img" aria-label="Temperature colour from cold to hot"></i><span data-t="hot"></span></div>
+      <h3 id="hRead"></h3>
+      <div class="big" id="rT" dir="ltr"></div>
+      <div class="pname" id="rS"></div>
     </div>
     <div class="panel">
-      <h3 data-t="graph"></h3>
-      <canvas id="gChart" width="188" height="110" role="img" aria-label="Graph of temperatures over time" style="width:188px; height:110px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px; display:block"></canvas>
-      <p class="note" data-t="graphNote"></p>
+      <div class="scale"></div>
+      <div class="ends" dir="ltr"><span data-t="cold"></span><span data-t="hot"></span></div>
+      <p class="note" data-t="legNote"></p>
     </div>
   </div>
 
-  <!-- bottom left: what is happening, in words -->
-  <div class="panel abs dock-l" id="narrBox"><p id="narr" aria-live="polite"></p></div>
-
-  <!-- bottom centre: play/step, speed -->
   <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
+    <button type="button" class="tog m-meet" data-bar="copper" data-t="copper"></button>
+    <button type="button" class="tog m-meet" data-bar="iron" data-t="iron"></button>
+    <button type="button" class="tog m-meet" data-bar="wood" data-t="wood"></button>
+    <button type="button" class="tog m-meet" data-bar="plastic" data-t="plastic"></button>
+    <button type="button" class="tog m-conv" id="belowBtn" data-t="below"></button>
+    <button type="button" class="tog m-conv" id="topBtn" data-t="top"></button>
+    <button type="button" class="tog cool m-rad" id="pumpBtn"></button>
     <span class="sep"></span>
-    <div class="speed" role="radiogroup" aria-label="Speed">
-      <label class="chk"><input type="radio" name="spd" value="2"><span data-t="fast"></span></label>
-      <label class="chk"><input type="radio" name="spd" value="1"><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" value="0.25"><span data-t="slow"></span></label>
-    </div>
+    <button type="button" class="tog" id="pauseBtn"></button>
   </div>
-
   <button type="button" class="round abs dock-r" id="resetBtn">
     <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
 
@@ -254,87 +194,128 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <script>
 "use strict";
 /* ======================================================================
-   CONFIG
-   Heat flows hot → cold. k is relative conductivity, not SI.
-   Flame stays below boiling so we never need latent heat.
+   CONFIG — teachers may edit these numbers
    ====================================================================== */
 const CONFIG = {
-  T_ROOM: 22,          // °C starting / room
+  T_ROOM: 22,          // °C room
   T_FLAME: 82,         // °C — below boiling on purpose
   T_ICE: 2,
-  ROD_N: 28,           // cells along a rod
-  ROD_ROWS: 3,         // particle lattice rows
-  K: { copper: 22, iron: 9, wood: 0.55, plastic: 0.22 },
-  FLAME_RATE: 6.5,     // how fast the hot end is pulled toward T_FLAME
-  LOSS: 0.04,          // slow leak to room along the rod
-  CONV_N: 86,
-  BUOY: 42,            // hotter particles rise (canvas y grows downward)
-  DRAG: 1.6,
-  LOOP_SPEED: 38,      // closed-loop field so convection is a real circuit
-  HEAT_RATE: 28,
-  COOL_RATE: 6,
-  RAD_SRC: 90,         // source glow (not boiling water)
-  RAD_FALLOFF: 1.15,   // intensity vs distance — qualitative 1/r-ish
-  RAD_GAIN: 1.8,
-  SAMPLE_DT: 0.18
+  T_SKIN: 33,
+  BAR_N: 14,           // cells along the joining bar
+  BLOCK_C: 8,          // a block stores as much heat as this many bar cells
+  K: { copper: 22, iron: 9, wood: 0.55, plastic: 0.22 },   // relative conductivity, not SI
+  TOUCH: { metal: { T: 23.5, rate: 3 }, wood: { T: 30, rate: 0.7 } },  // where the fingertip settles
+  CONV_N: 130,
+  FLOW: 70,            // px/s, speed of the convection current
+  HEAT_RATE: 34,
+  RAD_SRC: 90,         // heater glow
+  RAD_FALLOFF: 1.15,   // weaker farther away
+  RAD_GAIN: 1.2,
+  PUMP_S: 2.5          // seconds to empty the jar
 };
 
-const MATS = ["copper","iron","wood","plastic"];
-
 /* ======================================================================
-   STRINGS
+   STRINGS — every word the student sees
    ====================================================================== */
 const STRINGS = {
   en: {
     title:"Heat Transfer & Thermal Equilibrium",
-    navTitle:"Heat Transfer", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
-    play:"Play", pause:"Pause", step:"Step", reset:"Reset all",
-    normal:"Normal", slow:"Slow", fast:"Fast", low:"Low", high:"High", on:"On", off:"Off",
-    route:"Heat route", materials:"Materials (up to 3)", gapFill:"What fills the gap", potParts:"Pot on a stove",
-    readings:"Live readings", graph:"Temperature over time",
-    graphNote:"Lines meet when both sides reach the same temperature — that is equilibrium.",
-    boardDesc:"Dots are particles. Colour shows temperature: blue cooler, red hotter. Heat flows from hot toward cold until both match.",
-    stageLabel:"Heat transfer bench. Arrow keys change the flame, or the distance in Radiation. Space plays or pauses. In Radiation, drag the thermometer.",
-    quizTitle:"Check what you have learned", close:"Close", again:"Try again", score:"Score: {n} / 5",
-    task:"Task", showMe:"Show me", next:"Next task", finish:"Finish",
-    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    m1:"Conduction", m2:"Convection", m3:"Radiation", m4:"All three",
-    copper:"Copper", iron:"Iron", wood:"Wood", plastic:"Plastic",
-    flame:"Flame", ice:"Ice / free end",
-    near:"Near flame", mid:"Middle", far:"Far end",
-    srcT:"Hot source", bulkT:"Average water", recT:"Receiver", loop:"Loop", blocked:"Blocked",
-    gap:"Still apart", equal:"Equilibrium",
-    cold:"cold", hot:"hot",
-    arrows:"Show flow arrows", barrier:"Insert barrier",
-    vac:"Empty (vacuum)", air:"Air in the gap", glass:"Glass in the gap",
-    dist:"Distance",
-    condOn:"Conduction (pot wall)", convOn:"Convection (water)", radOn:"Radiation (into the room)",
-    t1:"Race copper against wood on the same flame. Watch which far end warms first.",
-    h1:"Leave the flame on. You do not press “I’m done” — the sim notices the race.",
-    p1:"Same flame, different materials. Copper’s far end warms much sooner. Wood barely moves.",
-    t2:"Turn on the flow arrows and watch one full convection loop.",
-    h2:"Hot water rises, crosses the top, sinks, and comes back along the bottom.",
-    p2:"That closed loop is convection. The water is carrying heat by actually moving.",
-    t3:"Slide the barrier into the beaker while it is heating. Watch the loop stall.",
-    h3:"A solid wall is not a fluid — convection needs space to flow.",
-    p3:"The barrier broke the loop. Heat now struggles to travel. That is productive failure.",
-    t4:"Set the gap to empty. Heat still reaches the far thermometer.",
-    h4:"Nothing is in the gap. If heat still arrives, it cannot need a medium.",
-    p4:"Radiation crossed empty space. That is how the Sun warms Earth.",
-    t5:"On the pot, turn each mechanism on by itself — conduction, then convection, then radiation.",
-    h5:"Isolate one at a time so you can name it in a real kitchen object.",
-    p5:"One pot, three routes. Same rule: heat still flows hot → cold.",
-    nRace:"Copper’s particles pass the vibration along fast. Wood’s barely moved.",
-    nEq:"The two ends are almost the same temperature. Net heat flow has nearly stopped — particles still jiggle.",
-    nConv:"Hot water rises, cool water sinks. That circulating current is convection.",
-    nBar:"The barrier blocks the loop. Convection stalls. Heat now has a harder path.",
-    nRad:"The gap is empty. Heat still arrives as waves. No particles carried it.",
-    nPot:"The stove heats the pot by conduction, the water swirls by convection, and the pot glows heat into the room.",
+    navTitle:"Heat Transfer",
+    quiz:"Quiz",
+    lang:"اردو",
+    dark:"Dark mode",
+    light:"Light mode",
+    pause:"Pause",
+    play:"Play",
+    reset:"Reset all",
+    quizTitle:"Check what you have learned",
+    close:"Close",
+    again:"Try again",
+    score:"Score",
+    task:"Task",
+    showMe:"Show me",
+    next:"Next task",
+    finish:"Finish",
+    allDone:"All 5 tasks done!",
+    allDoneHint:"Open the quiz to check your understanding.",
+    mode:"Explore",
+    vMeet:"Hot meets cold",
+    vConv:"Convection",
+    vRad:"Radiation",
+    copper:"Copper",
+    iron:"Iron",
+    wood:"Wood",
+    plastic:"Plastic",
+    below:"Heat from below",
+    top:"Heat from the top",
+    pumpOut:"Pump air out",
+    pumpIn:"Let air in",
+    cold:"cold",
+    hot:"hot",
+    legNote:"Dots are particles. Their jiggle and the waves are drawn bigger than real.",
+    hDiff:"Difference",
+    equal:"Equilibrium",
+    flowing:"Heat is moving",
+    apart:"Not touching",
+    hTB:"Top − bottom",
+    current:"Current flowing",
+    still:"No current",
+    hThermo:"Thermometer",
+    vac:"Empty jar",
+    airIn:"Air in the jar",
+    leftT:"Left block temperature",
+    rightT:"Right block temperature",
+    pick:"Pick a bar below to join them",
+    wrapped:"Wrapped: no heat escapes",
+    flow:"Heat flows",
+    noNet:"No net flow",
+    touchHead:"Touch test: both spoons have been in this room all day",
+    touchMetal:"Touch the metal spoon",
+    touchWood:"Touch the wooden spoon",
+    metalSpoon:"Metal spoon",
+    woodSpoon:"Wooden spoon",
+    skin:"Fingertip",
+    feelsCold:"feels cold!",
+    feelsMild:"feels mild",
+    dragFlame:"Drag the flame",
+    heater:"Heater",
+    topW:"Top",
+    botW:"Bottom",
+    lamp:"Heater",
+    dragTh:"Drag me",
+    boardMeet:"Two blocks of particles. Use the sliders to set their temperatures and the buttons below to join them with a bar. Tap a spoon for the touch test.",
+    boardConv:"A beaker of water heated by a flame. Drag the flame, or use the left and right arrow keys.",
+    boardRad:"A glass jar with a heater and a thermometer. Drag the thermometer, or use the left and right arrow keys.",
+    nApart:"Hotter particles jiggle faster. Pick a bar to join the two blocks.",
+    nFlow:"Fast particles bump slower ones. Energy goes both ways, but more goes from hot to cold.",
+    nSlow:"Wood and plastic pass the bumps on very slowly. Try a metal bar.",
+    nEq:"Same temperature: equilibrium. Particles still jiggle and swap energy, equally both ways.",
+    nTouchMetal:"The spoon is at room temperature. Metal takes heat from your finger fast, so it feels cold.",
+    nTouchWood:"Also at room temperature. Wood takes heat slowly, so your finger stays warm.",
+    nConv:"Warm water gets lighter and rises. Cooler, heavier water sinks to take its place.",
+    nTop:"Hot water is already on top, so it stays there. No current: the bottom hardly warms.",
+    nAir:"The heater sends out invisible waves. Drag the thermometer nearer and farther.",
+    nVac:"No air at all, yet heat still arrives. Radiation needs no particles.",
+    t1:"Join the hot and cold blocks, then wait for equilibrium.",
+    h1:"Pick a bar below. Metal is quickest.",
+    p1:"Both ends match. Heat went from hot to cold until there was no difference.",
+    t2:"Make heat flow the other way: right to left.",
+    h2:"With a bar in place, use the sliders to make the right block much hotter.",
+    p2:"Heat always goes from the hotter side to the colder side, whichever side that is.",
+    t3:"Do the touch test on both spoons.",
+    h3:"Read each spoon's temperature, then tap the metal one and the wooden one.",
+    p3:"Same temperature, different feel. Metal just takes your heat faster.",
+    t4:"Heat the water from the top. Does a current form?",
+    h4:"Open Convection and press “Heat from the top”.",
+    p4:"No loop. Convection needs the warm water to start below the cool water.",
+    t5:"Take all the air out of the jar. Does heat still arrive?",
+    h5:"Open Radiation and press “Pump air out”.",
+    p5:"It does. That is how the Sun's heat reaches Earth across empty space.",
     q1:"A metal spoon and a wooden spoon sit in the same room. The metal feels colder. Why?",
     q1a:"Metal is always at a lower temperature than wood.",
     q1b:"Metal conducts heat away from your hand faster — both are actually the same temperature.",
     q1c:"Wood contains more heat energy.",
-    q1w:"Both spoons are at room temperature. Metal only *feels* colder because it conducts heat out of your skin quickly.",
+    q1w:"Both spoons are at room temperature. Metal only feels colder because it conducts heat out of your skin quickly.",
     q2:"Heat flows from a hot mug into the cooler air. Which statement is true?",
     q2a:"Cold from the air flows into the mug.",
     q2b:"Heat flows out of the mug into the air — cold is not a substance that flows.",
@@ -348,7 +329,7 @@ const STRINGS = {
     q4:"Two blocks have been touching for a long time and now read the same temperature. What is happening?",
     q4a:"The particles have stopped moving.",
     q4b:"Particles still move. Net heat flow has stopped because there is no hot-to-cold difference left.",
-    q4c:"Heat is now flowing both ways equally, so it feels frozen.",
+    q4c:"The hotter block has run out of moving particles.",
     q4w:"Equilibrium means no *net* flow, not no motion. Particles keep jiggling at that shared temperature.",
     q5:"Why does convection not happen inside a copper rod?",
     q5a:"Copper is too shiny.",
@@ -358,49 +339,97 @@ const STRINGS = {
   },
   ur: {
     title:"حرارت کی منتقلی اور حرارتی توازن",
-    navTitle:"حرارت کی منتقلی", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-    play:"چلائیں", pause:"روکیں", step:"قدم", reset:"سب دوبارہ",
-    normal:"عام", slow:"آہستہ", fast:"تیز", low:"کم", high:"زیادہ", on:"چالو", off:"بند",
-    route:"حرارت کا راستہ", materials:"مادے (زیادہ سے زیادہ 3)", gapFill:"درمیان میں کیا ہے", potParts:"چولہے پر دیگ",
-    readings:"لائیو ریڈنگز", graph:"وقت کے ساتھ درجہ حرارت",
-    graphNote:"جب دونوں طرف ایک جیسا درجہ حرارت ہو جائے تو لکیریں مل جاتی ہیں — یہ توازن ہے۔",
-    boardDesc:"نقطے ذرات ہیں۔ رنگ درجہ حرارت بتاتا ہے: نیلا ٹھنڈا، سرخ گرم۔ حرارت گرم سے ٹھنڈے کی طرف بہتی ہے۔",
-    stageLabel:"حرارت کی منتقلی کا بینچ۔ تیر والے بٹن شعلہ، یا شعاع ریزی میں فاصلہ بدلتے ہیں۔ اسپیس چلاتا یا روکتا ہے۔ شعاع ریزی میں تھرمامیٹر کھینچیں۔",
-    quizTitle:"جو سیکھا ہے جانچیں", close:"بند کریں", again:"دوبارہ کوشش", score:"اسکور: {n} / 5",
-    task:"کام", showMe:"دکھاؤ", next:"اگلا کام", finish:"مکمل",
-    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    m1:"ایصال", m2:"حمل", m3:"شعاع ریزی", m4:"تینوں",
-    copper:"تانبا", iron:"لوہا", wood:"لکڑی", plastic:"پلاسٹک",
-    flame:"شعلہ", ice:"برف / کھلا سرا",
-    near:"شعلے کے پاس", mid:"درمیان", far:"دور کا سرا",
-    srcT:"گرم ذریعہ", bulkT:"اوسط پانی", recT:"وصول کنندہ", loop:"چکر", blocked:"رکا ہوا",
-    gap:"ابھی فرق", equal:"توازن",
-    cold:"ٹھنڈا", hot:"گرم",
-    arrows:"بہاؤ کے تیر", barrier:"رکاوٹ ڈالیں",
-    vac:"خالی (خلا)", air:"ہوا درمیان میں", glass:"شیشہ درمیان میں",
-    dist:"فاصلہ",
-    condOn:"ایصال (دیگ کی دیوار)", convOn:"حمل (پانی)", radOn:"شعاع ریزی (کمرے میں)",
-    t1:"ایک ہی شعلے پر تانبے اور لکڑی کی دوڑ۔ دیکھیں کون سا دور کا سرا پہلے گرم ہوتا ہے۔",
-    h1:"شعلہ جلتا رہے۔ آپ کو 'میں ہو گیا' دبانے کی ضرورت نہیں۔",
-    p1:"ایک ہی شعلہ، مختلف مادے۔ تانبے کا دور سرا بہت جلدی گرم ہوتا ہے۔ لکڑی بمشکل ہلتی ہے۔",
-    t2:"بہاؤ کے تیر چالو کریں اور ایک پورا حمل کا چکر دیکھیں۔",
-    h2:"گرم پانی اوپر جاتا ہے، ٹھنڈا نیچے آتا ہے، اور نیچے سے واپس آتا ہے۔",
-    p2:"یہ بند چکر حمل ہے۔ پانی حرکت کر کے حرارت لے جا رہا ہے۔",
-    t3:"گرم کرتے ہوئے رکاوٹ اندر کریں۔ چکر رک جائے گا۔",
-    h3:"ٹھوس دیوار سیال نہیں — حمل کو بہنے کی جگہ چاہیے۔",
-    p3:"رکاوٹ نے چکر توڑ دیا۔ حرارت کا راستہ مشکل ہو گیا۔",
-    t4:"درمیانی جگہ خالی کریں۔ حرارت پھر بھی دور کے تھرمامیٹر تک پہنچتی ہے۔",
-    h4:"درمیان میں کچھ نہیں۔ اگر حرارت آئے تو اسے واسطے کی ضرورت نہیں۔",
-    p4:"شعاع ریزی نے خالی جگہ پار کی۔ سورج زمین کو اسی طرح گرم کرتا ہے۔",
-    t5:"دیگ پر ہر طریقہ الگ الگ چالو کریں — ایصال، پھر حمل، پھر شعاع ریزی۔",
-    h5:"ایک وقت میں ایک، تاکہ باورچی خانے کی چیز میں پہچان سکیں۔",
-    p5:"ایک دیگ، تین راستے۔ ایک ہی قاعدہ: حرارت گرم → ٹھنڈا۔",
-    nRace:"تانبے کے ذرات کمپن تیزی سے آگے دیتے ہیں۔ لکڑی بمشکل ہلی۔",
-    nEq:"دونوں سرے تقریباً ایک جیسے ہیں۔ خالص بہاؤ رک سا گیا — ذرات اب بھی ہل رہے ہیں۔",
-    nConv:"گرم پانی اوپر، ٹھنڈا نیچے۔ یہ چکر حمل ہے۔",
-    nBar:"رکاوٹ نے چکر روک دیا۔ حمل رک گیا۔",
-    nRad:"جگہ خالی ہے۔ حرارت لہروں کی صورت میں پہنچی۔ کسی ذرے نے نہیں اٹھایا۔",
-    nPot:"چولہا دیوار سے ایصال کرتا ہے، پانی حمل سے گھومتا ہے، دیگ کمرے میں شعاعیں بھیجتی ہے۔",
+    navTitle:"حرارت کی منتقلی",
+    quiz:"سوالات",
+    lang:"English",
+    dark:"تاریک موڈ",
+    light:"روشن موڈ",
+    pause:"روکیں",
+    play:"چلائیں",
+    reset:"سب دوبارہ",
+    quizTitle:"جو سیکھا ہے جانچیں",
+    close:"بند کریں",
+    again:"دوبارہ کوشش",
+    score:"اسکور",
+    task:"کام",
+    showMe:"دکھاؤ",
+    next:"اگلا کام",
+    finish:"مکمل",
+    allDone:"پانچوں کام مکمل!",
+    allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    mode:"دیکھیں",
+    vMeet:"گرم اور ٹھنڈا",
+    vConv:"حمل",
+    vRad:"شعاع ریزی",
+    copper:"تانبا",
+    iron:"لوہا",
+    wood:"لکڑی",
+    plastic:"پلاسٹک",
+    below:"نیچے سے گرم کریں",
+    top:"اوپر سے گرم کریں",
+    pumpOut:"ہوا نکالیں",
+    pumpIn:"ہوا واپس بھریں",
+    cold:"ٹھنڈا",
+    hot:"گرم",
+    legNote:"نقطے ذرات ہیں۔ ان کا ہلنا اور لہریں اصل سے بڑی دکھائی گئی ہیں۔",
+    hDiff:"فرق",
+    equal:"توازن",
+    flowing:"حرارت چل رہی ہے",
+    apart:"جڑے ہوئے نہیں",
+    hTB:"اوپر − نیچے",
+    current:"بہاؤ جاری",
+    still:"کوئی بہاؤ نہیں",
+    hThermo:"تھرمامیٹر",
+    vac:"خالی مرتبان",
+    airIn:"مرتبان میں ہوا",
+    leftT:"بائیں بلاک کا درجہ حرارت",
+    rightT:"دائیں بلاک کا درجہ حرارت",
+    pick:"جوڑنے کے لیے نیچے سے سلاخ چنیں",
+    wrapped:"لپٹے ہوئے: حرارت باہر نہیں جاتی",
+    flow:"حرارت کا بہاؤ",
+    noNet:"خالص بہاؤ صفر",
+    touchHead:"چھونے کا امتحان: دونوں چمچ سارا دن اسی کمرے میں رہے ہیں",
+    touchMetal:"دھات کا چمچ چھوئیں",
+    touchWood:"لکڑی کا چمچ چھوئیں",
+    metalSpoon:"دھات کا چمچ",
+    woodSpoon:"لکڑی کا چمچ",
+    skin:"انگلی",
+    feelsCold:"ٹھنڈا لگتا ہے!",
+    feelsMild:"معتدل لگتا ہے",
+    dragFlame:"شعلہ کھینچیں",
+    heater:"ہیٹر",
+    topW:"اوپر",
+    botW:"نیچے",
+    lamp:"ہیٹر",
+    dragTh:"کھینچیں",
+    boardMeet:"ذرات کے دو بلاک۔ سلائیڈر سے درجہ حرارت بدلیں اور نیچے کے بٹنوں سے سلاخ جوڑیں۔ چھونے کے امتحان کے لیے چمچ دبائیں۔",
+    boardConv:"شعلے پر پانی کا بیکر۔ شعلہ کھینچیں، یا بائیں اور دائیں تیر والے بٹن دبائیں۔",
+    boardRad:"شیشے کے مرتبان میں ہیٹر اور تھرمامیٹر۔ تھرمامیٹر کھینچیں، یا بائیں اور دائیں تیر والے بٹن دبائیں۔",
+    nApart:"گرم ذرات تیز ہلتے ہیں۔ دونوں بلاک جوڑنے کے لیے سلاخ چنیں۔",
+    nFlow:"تیز ذرات سست ذرات سے ٹکراتے ہیں۔ توانائی دونوں طرف جاتی ہے، مگر گرم سے ٹھنڈے کی طرف زیادہ۔",
+    nSlow:"لکڑی اور پلاسٹک ٹکر بہت آہستہ آگے دیتے ہیں۔ دھات کی سلاخ آزمائیں۔",
+    nEq:"ایک جیسا درجہ حرارت: توازن۔ ذرات اب بھی ہلتے اور توانائی بدلتے ہیں، دونوں طرف برابر۔",
+    nTouchMetal:"چمچ کمرے کے درجہ حرارت پر ہے۔ دھات انگلی سے حرارت تیزی سے لیتی ہے، اس لیے ٹھنڈی لگتی ہے۔",
+    nTouchWood:"یہ بھی کمرے کے درجہ حرارت پر ہے۔ لکڑی حرارت آہستہ لیتی ہے، اس لیے انگلی گرم رہتی ہے۔",
+    nConv:"گرم پانی ہلکا ہو کر اوپر اٹھتا ہے۔ ٹھنڈا بھاری پانی اس کی جگہ لینے نیچے آتا ہے۔",
+    nTop:"گرم پانی پہلے ہی اوپر ہے، اس لیے وہیں رہتا ہے۔ بہاؤ نہیں: نیچے کا پانی مشکل سے گرم ہوتا ہے۔",
+    nAir:"ہیٹر نظر نہ آنے والی لہریں بھیجتا ہے۔ تھرمامیٹر قریب اور دور لے جائیں۔",
+    nVac:"ہوا بالکل نہیں، پھر بھی حرارت پہنچتی ہے۔ شعاع ریزی کو ذرات کی ضرورت نہیں۔",
+    t1:"گرم اور ٹھنڈے بلاک جوڑیں اور توازن کا انتظار کریں۔",
+    h1:"نیچے سے سلاخ چنیں۔ دھات سب سے تیز ہے۔",
+    p1:"دونوں سرے برابر۔ حرارت گرم سے ٹھنڈے کو گئی جب تک فرق ختم نہ ہوا۔",
+    t2:"حرارت الٹی طرف بہائیں: دائیں سے بائیں۔",
+    h2:"سلاخ لگا کر سلائیڈر سے دائیں بلاک کو بہت گرم کریں۔",
+    p2:"حرارت ہمیشہ گرم طرف سے ٹھنڈی طرف جاتی ہے، چاہے وہ کوئی بھی ہو۔",
+    t3:"دونوں چمچوں پر چھونے کا امتحان کریں۔",
+    h3:"درجہ حرارت پڑھیں، پھر دھات اور لکڑی کا چمچ دبائیں۔",
+    p3:"درجہ حرارت ایک، احساس الگ۔ دھات بس آپ کی حرارت تیزی سے لیتی ہے۔",
+    t4:"پانی اوپر سے گرم کریں۔ کیا بہاؤ بنتا ہے؟",
+    h4:"حمل کھولیں اور “اوپر سے گرم کریں” دبائیں۔",
+    p4:"کوئی چکر نہیں۔ حمل کے لیے گرم پانی ٹھنڈے پانی کے نیچے ہونا چاہیے۔",
+    t5:"مرتبان سے ساری ہوا نکالیں۔ کیا حرارت پھر بھی پہنچتی ہے؟",
+    h5:"شعاع ریزی کھولیں اور “ہوا نکالیں” دبائیں۔",
+    p5:"پہنچتی ہے۔ سورج کی حرارت خالی خلا پار کر کے زمین تک اسی طرح آتی ہے۔",
     q1:"دھاتی اور لکڑی کا چمچ ایک ہی کمرے میں ہیں۔ دھات ٹھنڈی لگتی ہے۔ کیوں؟",
     q1a:"دھات ہمیشہ لکڑی سے کم درجہ حرارت پر ہوتی ہے۔",
     q1b:"دھات آپ کے ہاتھ سے حرارت تیزی سے نکال لیتی ہے — دونوں اصل میں ایک جیسے درجہ حرارت پر ہیں۔",
@@ -419,7 +448,7 @@ const STRINGS = {
     q4:"دو بلاک دیر سے چھو رہے ہیں اور اب ایک جیسا درجہ حرارت دکھاتے ہیں۔ کیا ہو رہا ہے؟",
     q4a:"ذرات رک گئے ہیں۔",
     q4b:"ذرات اب بھی ہل رہے ہیں۔ خالص حرارت کا بہاؤ رک گیا کیونکہ گرم-ٹھنڈا فرق ختم ہو گیا۔",
-    q4c:"حرارت اب برابر دونوں طرف بہہ رہی ہے اس لیے جمی ہوئی لگتی ہے۔",
+    q4c:"گرم بلاک میں ہلنے والے ذرات ختم ہو گئے ہیں۔",
     q4w:"توازن کا مطلب خالص بہاؤ نہیں، حرکت کا نہ ہونا نہیں۔ ذرات اسی درجہ حرارت پر ہلتے رہتے ہیں۔",
     q5:"تانبے کی سلاخ کے اندر حمل کیوں نہیں ہوتا؟",
     q5a:"تانبا بہت چمکدار ہے۔",
@@ -429,584 +458,497 @@ const STRINGS = {
   }
 };
 let LANG = "en";
-function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
+const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
 const el = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const lerp = (a,b,t) => a + (b-a)*t;
+const iso = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu text
+const deg = t => Math.round(t) + "°C";
 
-/* Shared cold→hot colour. Same map in every mode — temperature literacy. */
+/* One cold→hot colour scale for every scene */
+const STOPS = [[2,45,110,225],[22,50,175,190],[45,238,188,50],[64,235,115,30],[82,205,40,30]];
 function tempColor(t){
-  const u = clamp((t - CONFIG.T_ROOM) / (CONFIG.T_FLAME - CONFIG.T_ROOM), 0, 1);
-  const stops = [ [43,108,176], [60,179,113], [232,197,71], [224,122,18], [196,50,10] ];
-  const x = u * (stops.length-1);
-  const i = Math.min(stops.length-2, Math.floor(x));
-  const f = x - i, a = stops[i], b = stops[i+1];
-  return "rgb("+Math.round(lerp(a[0],b[0],f))+","+Math.round(lerp(a[1],b[1],f))+","+Math.round(lerp(a[2],b[2],f))+")";
+  const u = clamp(t, 2, 82);
+  let i = 1; while(u > STOPS[i][0]) i++;
+  const a = STOPS[i-1], b = STOPS[i], f = (u-a[0])/(b[0]-a[0]);
+  return `rgb(${[1,2,3].map(j => Math.round(lerp(a[j],b[j],f))).join(",")})`;
 }
 
 /* ======================================================================
    STATE
    ====================================================================== */
-const W = 1024, H = 564;
-/* where things sit on the stage — clear of the side panels and the bottom dock */
-const ROD = { x0:262, dx:19, y0:60, gap:130 };
-const BEAKER = { x:250, y:50, w:500, h:320 };
-const RAD = { srcX:240, srcY:240 };
-const POT = { x:392, y:130, w:240, h:160 };
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const BL = { x:215, y:100, s:150 }, BR = { x:679, y:100, s:150 };   // the two blocks
+const BAR = { x:365, w:314, y:151 };
+const WATER = { x:262, w:470, top:104, floor:382 };
+const JAR = { x0:210, x1:822, y0:62, y1:412, srcX:270, y:240 };
+const POOL = { x:516, y:438 };                                       // pump pipe mouth
+let seed = 1;
+const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 4294967296;
 
-function freshRod(mat){ return { mat, T: Float64Array.from({length:CONFIG.ROD_N}, ()=> CONFIG.T_ROOM) }; }
-function freshRods(){ return ["copper","iron","wood"].map(freshRod); }
-function freshConv(){
-  const b = BEAKER, pts = [];
-  for(let i=0;i<CONFIG.CONV_N;i++){
-    pts.push({ x: b.x + 20 + Math.random()*(b.w-40), y: b.y + 20 + Math.random()*(b.h-40), vx:0, vy:0,
-      T: CONFIG.T_ROOM + Math.random()*4, quad:0, seen:0 });
-  }
-  return pts;
-}
+const freshBar = () => Array(CONFIG.BAR_N).fill(CONFIG.T_ROOM);
 function initial(){
+  seed = 7;
   return {
-    mode: 1, running: true, speed: 1,
-    flame: 0.85, iceEnd: false,
-    rods: freshRods(), conv: freshConv(),
-    arrows: false, barrier: false, looped: false, heatOn: true,
-    radMed: "vac", radDist: 0.55, recT: CONFIG.T_ROOM, wave: 0,
-    pot: { cond:true, conv:true, rad:true },
-    seen: { condSolo:false, convSolo:false, radSolo:false },
-    samples: [], tSim: 0, ff: 0,
-    /* eased copies of the controls, so the picture glides instead of jumping */
-    flameShow: 0.85, rd: 0.55, barShow: 0, potA: { cond:1, conv:1, rad:1 },
+    mode:"meet", paused:false, TT:0,
+    TL:80, TR:10, bar:null, barT:freshBar(), joinGap:0, barIn:0,
+    touch:null, touched:{ metal:false, wood:false },
+    fx:0.28, fxShow:0.28, heatTop:false, flow:1, topTime:0,
+    water: Array.from({length:CONFIG.CONV_N}, () => ({ x:WATER.x + 8 + rnd()*(WATER.w-16), h:8 + rnd()*(WATER.floor-WATER.top-16), T:CONFIG.T_ROOM, vx:0, vh:0, ph:rnd()*7 })),
+    dist:0.35, distShow:0.35, pump:false, air:1, recT:CONFIG.T_ROOM, vacTime:0,
+    gas: Array.from({length:60}, () => ({ x:JAR.x0+20+rnd()*(JAR.x1-JAR.x0-40), y:JAR.y0+30+rnd()*(JAR.y1-JAR.y0-50), vx:(rnd()-.5)*90, vy:(rnd()-.5)*90, out:0 }))
   };
 }
 let S = initial();
-const G = { i:0, done:false };
+const G = { i:0, done:false };   // guided-task progress survives Reset
 
 /* ======================================================================
-   MODEL — step(dt) only mutates. Draw never does.
-   1-D diffusion on the rod: dT/dt = k (T_left + T_right − 2T).
-   That IS conduction: a hot cell speeds its cooler neighbour.
+   MODEL
    ====================================================================== */
-function stepRods(dt){
-  const n = CONFIG.ROD_N;
-  const Tf = lerp(CONFIG.T_ROOM, CONFIG.T_FLAME, S.flame);
-  S.rods.forEach(rod=>{
-    const k = CONFIG.K[rod.mat] * dt;
-    const next = new Float64Array(n);
-    for(let i=0;i<n;i++){
-      const L = i===0 ? Tf : rod.T[i-1];
-      const R = i===n-1 ? (S.iceEnd ? CONFIG.T_ICE : rod.T[i]) : rod.T[i+1];
-      let t = rod.T[i] + k * (L + R - 2*rod.T[i]);
-      t += (CONFIG.T_ROOM - t) * CONFIG.LOSS * dt;
-      if(i===0) t += (Tf - t) * CONFIG.FLAME_RATE * dt * S.flame;
-      if(S.iceEnd && i===n-1) t += (CONFIG.T_ICE - t) * 4 * dt;
-      next[i] = clamp(t, CONFIG.T_ICE, CONFIG.T_FLAME+4);
-    }
-    rod.T = next;
-  });
+/* Conduction: each cell gives energy to a cooler neighbour. The blocks are the
+   two ends and hold BLOCK_C cells' worth, so total energy never changes. */
+function stepBar(st, dt){
+  const k = CONFIG.K[st.bar] * dt, n = CONFIG.BAR_N, a = st.barT;
+  const next = a.map((t,i) => t + k * ((i ? a[i-1] : st.TL) + (i < n-1 ? a[i+1] : st.TR) - 2*t));
+  st.TL += k * (a[0] - st.TL) / CONFIG.BLOCK_C;
+  st.TR += k * (a[n-1] - st.TR) / CONFIG.BLOCK_C;
+  st.barT = next;
 }
+const atEquilibrium = () => !!S.bar && Math.abs(S.TL-S.TR) < 1 && S.barT.every(t => Math.abs(t - S.TL) < 1.5);
 
-function stepConv(dt){
-  if(!S.heatOn) return;
-  const b = BEAKER;
-  const cx = b.x + b.w*0.42, cy = b.y + b.h*0.52;
-  const rx = b.w*0.38, ry = b.h*0.36;
-  const heatX = b.x + 70, heatY = b.y + b.h - 28;
-  const barX = b.x + b.w*0.5;
-  const barTop = b.y + 20, barBot = b.y + 20 + b.h*0.55*S.barShow;   // matches the drawn barrier as it slides in
-  S.conv.forEach(p=>{
-    /* Closed circulation: up on the heated (left) side, across the top,
-       down on the far side, back along the bottom. Not jitter that vanishes. */
-    const vxF = ((cy - p.y) / ry) * CONFIG.LOOP_SPEED * S.flame;
-    const vyF = ((p.x - cx) / rx) * CONFIG.LOOP_SPEED * S.flame;
-    const hot = p.T - CONFIG.T_ROOM;
-    p.vy -= CONFIG.BUOY * (hot/60) * dt;          // hotter → up (smaller y)
-    p.vx += vxF * dt;
-    p.vy += vyF * dt;
-    p.vx *= Math.exp(-CONFIG.DRAG*dt);
-    p.vy *= Math.exp(-CONFIG.DRAG*dt);
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    if(S.barShow > 0.02 && p.x > barX-8 && p.x < barX+8 && p.y > barTop && p.y < barBot){
-      if(p.vx>0) p.x = barX-8; else p.x = barX+8;
-      p.vx *= -0.4;
+/* Convection: up above the flame, out across the top, down at the sides, back
+   along the bottom. Two rolls, one each side of the flame (no flow through walls). */
+function velocity(x, h, fx){
+  const Ht = WATER.floor - WATER.top, flameX = fx*WATER.w, local = x - WATER.x;
+  const right = local > flameX, w = right ? WATER.w - flameX : flameX;
+  const s = (right ? local - flameX : local) / w, side = right ? -1 : 1;
+  const A = CONFIG.FLOW * Math.min(w, Ht) / Math.PI;
+  return { vx: side * A*Math.PI/Ht * Math.cos(Math.PI*h/Ht) * Math.sin(Math.PI*s),
+           vh: -side * A*Math.PI/w * Math.cos(Math.PI*s) * Math.sin(Math.PI*h/Ht) };
+}
+function stepWater(dt){
+  const Ht = WATER.floor - WATER.top, flameX = WATER.x + S.fxShow*WATER.w;
+  S.flow += ((S.heatTop ? 0 : 1) - S.flow) * (1 - Math.exp(-dt*1.4));
+  for(const p of S.water){
+    const a = velocity(p.x, p.h, S.fxShow);
+    const m = velocity(p.x + a.vx*S.flow*dt/2, p.h + a.vh*S.flow*dt/2, S.fxShow);   // midpoint keeps loops closed
+    p.vx = m.vx*S.flow; p.vh = m.vh*S.flow;
+    p.x = clamp(p.x + p.vx*dt + (rnd()-.5)*14*dt*S.flow*3, WATER.x+7, WATER.x+WATER.w-7);
+    p.h = clamp(p.h + p.vh*dt + (rnd()-.5)*14*dt*S.flow*3, 7, Ht-7);
+    if(S.heatTop){
+      if(p.h > Ht-62) p.T += CONFIG.HEAT_RATE*0.5*dt;
+      p.T += (CONFIG.T_ROOM - p.T) * 0.06*dt;
+    } else {
+      if(p.h < 62 && Math.abs(p.x - flameX) < 70) p.T += CONFIG.HEAT_RATE*3*dt;
+      if(p.h > Ht-48) p.T += (CONFIG.T_ROOM - p.T) * 0.9*dt;      // gives heat to the air at the surface
+      p.T += (CONFIG.T_ROOM - p.T) * 0.07*dt;
     }
-    if(p.x < b.x+16){ p.x=b.x+16; p.vx=Math.abs(p.vx)*0.4; }
-    if(p.x > b.x+b.w-16){ p.x=b.x+b.w-16; p.vx=-Math.abs(p.vx)*0.4; }
-    if(p.y < b.y+20){ p.y=b.y+20; p.vy=Math.abs(p.vy)*0.4; }
-    if(p.y > b.y+b.h-18){ p.y=b.y+b.h-18; p.vy=-Math.abs(p.vy)*0.4; }
-    const dHeat = Math.hypot(p.x-heatX, p.y-heatY);
-    if(dHeat < 90) p.T += CONFIG.HEAT_RATE * (1-dHeat/90) * S.flame * dt;
-    if(p.y < b.y+50) p.T += (CONFIG.T_ROOM - p.T) * CONFIG.COOL_RATE * dt;
-    p.T += (CONFIG.T_ROOM - p.T) * 0.15 * dt;
     p.T = clamp(p.T, CONFIG.T_ROOM, CONFIG.T_FLAME);
-    /* Loop detector: quadrants 1=BL, 2=TL, 3=TR, 4=BR. Need 1-2-3-4. */
-    const left = p.x < cx, top = p.y < cy;
-    const q = top ? (left?2:3) : (left?1:4);
-    if(q !== p.quad){
-      if(p.seen===0 && q===1) p.seen=1;
-      else if(p.seen===1 && q===2) p.seen=2;
-      else if(p.seen===2 && q===3) p.seen=3;
-      else if(p.seen===3 && q===4){ p.seen=4; S.looped=true; }
-      p.quad = q;
-    }
-  });
-}
-
-const radDistPx = d => lerp(140, 520, d);
-function stepRad(dt){
-  const dist = radDistPx(S.rd);
-  const trans = S.radMed==="glass" ? 0.72 : S.radMed==="air" ? 0.96 : 1;
-  /* Intensity falls with distance. Vacuum still transmits — that is the point. */
-  const I = trans / Math.pow(dist/180, CONFIG.RAD_FALLOFF);
-  const Teq = CONFIG.T_ROOM + (CONFIG.RAD_SRC - CONFIG.T_ROOM) * clamp(I, 0, 1);
-  S.recT += (Teq - S.recT) * CONFIG.RAD_GAIN * dt;
-}
-
-function stepPot(dt){
-  /* Lightweight: reuse conv particles in a smaller bowl if convection is on. */
-  if(S.pot.conv) stepConv(dt*0.6);
-}
-
-/* Fixed-step integration: same result at any frame rate or speed. */
-const STEP_H = 1/120;
-let stepAcc = 0;
-function stepOnce(h){
-  S.tSim += h;
-  if(S.mode===1) stepRods(h);
-  else if(S.mode===2) stepConv(h);
-  else if(S.mode===3) stepRad(h);
-  else stepPot(h);
-  if(S.mode>=3) S.wave += h*50;
-  if(S.mode===4){
-    if(S.pot.cond && !S.pot.conv && !S.pot.rad) S.seen.condSolo = true;
-    if(S.pot.conv && !S.pot.cond && !S.pot.rad) S.seen.convSolo = true;
-    if(S.pot.rad && !S.pot.cond && !S.pot.conv) S.seen.radSolo = true;
   }
 }
-function step(dt){
-  stepAcc += dt;
-  let n = 0;
-  while(stepAcc >= STEP_H && n++ < 1200){ stepOnce(STEP_H); stepAcc -= STEP_H; }
-}
-/* Things that glide even while paused: flame size, barrier, thermometer distance, pot parts. */
-function animate(dt){
-  const e = r => REDUCED ? 1 : 1 - Math.exp(-dt * r);
-  S.flameShow += (S.flame - S.flameShow) * e(8);
-  S.rd += (S.radDist - S.rd) * e(10);
-  S.barShow += ((S.barrier ? 1 : 0) - S.barShow) * e(6);
-  for(const k of ["cond","conv","rad"]) S.potA[k] += ((S.pot[k] ? 1 : 0) - S.potA[k]) * e(8);
+function waterTemps(){
+  const Ht = WATER.floor - WATER.top;
+  const avg = list => list.reduce((n,p) => n+p.T, 0) / (list.length || 1);
+  return { top: avg(S.water.filter(p => p.h > Ht*0.75)), bot: avg(S.water.filter(p => p.h < Ht*0.25)) };
 }
 
-function rodRead(rod, frac){
-  const i = clamp(Math.round(frac*(CONFIG.ROD_N-1)), 0, CONFIG.ROD_N-1);
-  return rod.T[i];
+/* Radiation: strength depends on distance, not on there being air. */
+const thermoX = d => JAR.srcX + lerp(180, 470, d);
+function radTarget(d, air){
+  const I = (1 - 0.04*air) / Math.pow(lerp(180,470,d)/180, CONFIG.RAD_FALLOFF);
+  return CONFIG.T_ROOM + (CONFIG.RAD_SRC - CONFIG.T_ROOM) * clamp(I, 0, 1);
 }
-function convStats(){
-  if(!S.conv.length) return { src:CONFIG.T_ROOM, bulk:CONFIG.T_ROOM };
-  let src=0, ns=0, bulk=0;
-  const b = BEAKER;
-  S.conv.forEach(p=>{
-    bulk+=p.T;
-    if(p.x<b.x+120 && p.y>b.y+b.h-70){ src+=p.T; ns++; }
-  });
-  return { src: ns?src/ns:CONFIG.T_FLAME, bulk: bulk/S.conv.length };
-}
-function raceRods(){
-  return { cu: S.rods.find(r=>r.mat==="copper") || S.rods[0], wd: S.rods.find(r=>r.mat==="wood") || S.rods[S.rods.length-1] };
-}
-/* One point on the temperature graph; also the moment the guide checks the task. */
-function sample(){
-  let A, B, C;
-  if(S.mode===1){ const { cu, wd } = raceRods(); A = rodRead(cu,0.05); B = rodRead(cu,0.92); C = rodRead(wd,0.92); }
-  else if(S.mode===2){ const st = convStats(); A = st.src; B = st.bulk; C = st.src; }
-  else if(S.mode===3){ A = CONFIG.RAD_SRC; B = S.recT; C = S.recT; }
-  else { const st = convStats(); A = st.src; B = st.bulk; C = S.recT; }
-  S.samples.push({ t:S.tSim, A, B, C });
-  if(S.samples.length>80) S.samples.shift();
-  drawGraph();
+
+function tick(dt){
+  const ease = r => REDUCED ? 1 : 1 - Math.exp(-dt*r);
+  S.fxShow += (S.fx - S.fxShow) * ease(8);
+  S.distShow += (S.dist - S.distShow) * ease(10);
+  if(S.paused) return;
+  S.TT += dt;
+  if(S.mode === "meet"){
+    if(S.bar){
+      S.barIn = Math.min(1, S.barIn + dt*(REDUCED ? 100 : 3));
+      if(S.barIn >= 1) for(let i=0;i<4;i++) stepBar(S, dt/4);   // small steps keep copper stable
+    }
+    const t = S.touch;
+    if(t){
+      const m = CONFIG.TOUCH[t.id];
+      t.age += dt; t.skin += (m.T - t.skin) * (1 - Math.exp(-dt*m.rate));
+      if(t.age > 6) S.touch = null;
+    }
+  } else if(S.mode === "conv"){
+    stepWater(dt);
+    const w = waterTemps();
+    S.topTime = S.heatTop && w.top - w.bot > 20 ? S.topTime + dt : 0;
+  } else {
+    S.air = clamp(S.air + (S.pump ? -1 : 1) * dt / CONFIG.PUMP_S, 0, 1);
+    S.recT += (radTarget(S.distShow, S.air) - S.recT) * (1 - Math.exp(-dt*CONFIG.RAD_GAIN));
+    S.vacTime = S.air === 0 && S.recT > CONFIG.T_ROOM+10 ? S.vacTime + dt : 0;
+    const n = Math.round(S.air*S.gas.length);
+    S.gas.forEach((p,i) => {
+      p.out = clamp(p.out + (i < n ? -1.6 : 1.6)*dt, 0, 1);
+      p.x += p.vx*dt; p.y += p.vy*dt;
+      if(p.x < JAR.x0+12 || p.x > JAR.x1-12){ p.vx *= -1; p.x = clamp(p.x, JAR.x0+12, JAR.x1-12); }
+      if(p.y < JAR.y0+30 || p.y > JAR.y1-10){ p.vy *= -1; p.y = clamp(p.y, JAR.y0+30, JAR.y1-10); }
+    });
+  }
   checkGuide();
 }
 
 /* ======================================================================
    RENDER
    ====================================================================== */
+const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
 const stage = el("stage"), ctx = stage.getContext("2d");
-let C = {}, K = 1;
-const FONT = 'Arial, system-ui, "Noto Nastaliq Urdu", sans-serif';
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of ["stage","c-text","c-label","c-muted","c-chip","c-chip-text","c-chip-border","c-water","c-wall","c-stove","c-barrier","c-arrow","c-hot","c-warm","c-cold","c-glass","c-air","c-thermo","c-grid","c-chart"])
-    C[k] = cs.getPropertyValue("--"+k).trim();
-  drawGraph();
+let K = 1, P;
+const LIGHT = { bg0:"#f7fbff", bg1:"#dde8f1", bench:"#c3b39b", ink:"#14202a", muted:"#52646f", glass:"#6d8496", card:"#ffffff", line:"#b6c4d0", water:"rgba(70,150,220,.16)", energy:"#d97a00", wave:"#e0521a" };
+const DARK  = { bg0:"#0d1420", bg1:"#162131", bench:"#3a332b", ink:"#e8eef6", muted:"#9db0c0", glass:"#90a9bd", card:"#101926", line:"#34465c", water:"rgba(80,160,235,.14)", energy:"#ffd45a", wave:"#ff8a4a" };
+const MAT = { copper:"#d98555", iron:"#98a2ad", wood:"#b58250", plastic:"#8f7ad6" };
+
+function box(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function fill(c){ ctx.fillStyle = c; ctx.fill(); }
+function line(c,w){ ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
+function dot(x,y,r,c){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); fill(c); }
+function text(s,x,y,size,color,bold){
+  ctx.font = (bold ? "bold " : "") + size + "px " + FONT;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.direction = LANG === "ur" ? "rtl" : "ltr";
+  ctx.fillStyle = color || P.ink; ctx.fillText(s,x,y);
 }
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
-  else { ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); }
+function chip(s,x,y,size,edge){
+  ctx.font = "bold "+size+"px "+FONT;
+  const w = ctx.measureText(s).width + 18, h = size + 11;
+  box(x-w/2, y-h/2, w, h, h/2); fill(P.card); line(edge || P.line, edge ? 2.5 : 1);
+  text(s, x, y+1, size, P.ink, true);
 }
-/* Labels sit on a light chip in both themes so the temperature colours stay readable. */
-const CHIP_HOT = "#C4320A";
-function chip(text,x,y,color,align){
-  ctx.save();
-  ctx.font = "bold 12.5px "+FONT;
-  ctx.textAlign = align||"center"; ctx.textBaseline="middle";
-  const w = ctx.measureText(text).width, h=20;
-  const bx = align==="right"?x-w : align==="left"?x : x-w/2;
-  ctx.fillStyle = C["c-chip"]; roundRect(bx-6, y-h/2, w+12, h, 6); ctx.fill();
-  ctx.strokeStyle = C["c-chip-border"]; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = color || C["c-chip-text"];
-  ctx.fillText(text, x, y);
-  ctx.restore();
+function glow(x,y,r,color,a){
+  const g = ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0, color); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x-r,y-r,2*r,2*r); ctx.restore();
 }
 function flame(x,y,s){
-  ctx.save();
-  ctx.fillStyle = C["c-hot"];
-  ctx.beginPath(); ctx.moveTo(x, y-38*s); ctx.quadraticCurveTo(x+18*s,y-8*s,x,y+8); ctx.quadraticCurveTo(x-18*s,y-8*s,x,y-38*s); ctx.fill();
-  ctx.fillStyle = C["c-warm"];
-  ctx.beginPath(); ctx.moveTo(x, y-24*s); ctx.quadraticCurveTo(x+9*s,y-4*s,x,y+4); ctx.quadraticCurveTo(x-9*s,y-4*s,x,y-24*s); ctx.fill();
-  ctx.restore();
+  const t = REDUCED ? 0 : S.TT;
+  glow(x, y-14*s, 46*s, "#ff9a2a", .5);
+  for(const [c,k,ph] of [["#f0541e",1,0],["#ffa21f",.68,2],["#ffe27a",.38,4]]){
+    const h = 46*s*k*(1 + .12*Math.sin(t*13+ph)), w = 17*s*k, sway = 3*Math.sin(t*9+ph)*k;
+    ctx.beginPath(); ctx.moveTo(x+sway, y-h);
+    ctx.bezierCurveTo(x+w*.5, y-h*.5, x+w*1.3, y, x, y+3);
+    ctx.bezierCurveTo(x-w*1.3, y, x-w*.5, y-h*.5, x+sway, y-h); fill(c);
+  }
 }
-
-function drawMode1(){
-  flame(225, 236, S.flameShow*1.1);
-  chip(T("flame"), 225, 262, CHIP_HOT);
-  const n = CONFIG.ROD_N, rows = CONFIG.ROD_ROWS;
-  S.rods.forEach((rod, ri)=>{
-    const y0 = ROD.y0 + ri*ROD.gap;
-    ctx.fillStyle = C["c-label"]; ctx.font = "bold 14px "+FONT; ctx.textAlign="left"; ctx.textBaseline="alphabetic";
-    ctx.fillText(T(rod.mat), ROD.x0-4, y0-16);
-    for(let i=0;i<n;i++){
-      const Tcell = rod.T[i];
-      for(let r=0;r<rows;r++){
-        const jig = REDUCED ? 0 : Math.sin(S.tSim*24 + i*0.7 + r) * (0.4 + 2.4*(Tcell-CONFIG.T_ROOM)/(CONFIG.T_FLAME-CONFIG.T_ROOM));
-        ctx.beginPath(); ctx.arc(ROD.x0 + i*ROD.dx, y0 + r*16 + jig, 4.2, 0, 7);
-        ctx.fillStyle = tempColor(Tcell); ctx.fill();
+/* A particle in a solid: held in place, jiggling harder when hotter (never still) */
+function atom(x,y,t,r,i){
+  const a = REDUCED ? 0 : 0.5 + 3*(t-CONFIG.T_ICE)/80, w = S.TT*(14 + t*0.12);
+  x += a*Math.sin(w + i*2.4); y += a*Math.cos(w*1.17 + i*1.7);
+  dot(x, y, r, tempColor(t));
+  dot(x-r*.3, y-r*.35, r*.3, "rgba(255,255,255,.55)");
+}
+function block(b, t, label){
+  glow(b.x+b.s/2, b.y+b.s/2, 130, tempColor(t), .3);
+  box(b.x, b.y, b.s, b.s, 10); fill(P.card); line(tempColor(t), 4);
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++) atom(b.x+12+c*18, b.y+12+r*18, t, 6.2, r*8+c);
+  chip(iso(deg(t)), b.x+b.s/2, b.y-28, 22, tempColor(t));
+}
+function arrow(x, y, dir, len, w){
+  const x0 = x - dir*len/2, x1 = x + dir*len/2;
+  ctx.beginPath();
+  ctx.moveTo(x0, y-w/2); ctx.lineTo(x1-dir*w*1.4, y-w/2); ctx.lineTo(x1-dir*w*1.4, y-w*1.2);
+  ctx.lineTo(x1, y); ctx.lineTo(x1-dir*w*1.4, y+w*1.2); ctx.lineTo(x1-dir*w*1.4, y+w/2); ctx.lineTo(x0, y+w/2);
+  ctx.closePath(); fill(P.energy);
+}
+function drawMeet(){
+  block(BL, S.TL); block(BR, S.TR);
+  text(T("wrapped"), 516, 22, 12, P.muted);
+  const mid = BAR.x + BAR.w/2;
+  if(!S.bar){
+    ctx.setLineDash([7,6]); box(BAR.x+8, BAR.y-6, BAR.w-16, 58, 10); line(P.muted, 1.5); ctx.setLineDash([]);
+    text(T("pick"), mid, BAR.y+23, 14, P.muted, true);
+  } else {
+    const dy = -(1-S.barIn)*40, n = CONFIG.BAR_N, step = BAR.w/n;
+    ctx.save(); ctx.globalAlpha = S.barIn; ctx.translate(0, dy);
+    box(BAR.x, BAR.y-6, BAR.w, 58, 3); fill(P.card); ctx.globalAlpha = S.barIn*.35; fill(MAT[S.bar]); ctx.globalAlpha = S.barIn; line(MAT[S.bar], 3);
+    for(let i=0;i<n;i++) for(let r=0;r<3;r++) atom(BAR.x+step*(i+.5), BAR.y+2+r*21, S.barT[i], 6, i*3+r);
+    /* hand-offs inside the bar go BOTH ways, more of them from the hotter end */
+    const speed = 0.4*clamp(Math.sqrt(CONFIG.K[S.bar]/22), .16, 1);
+    for(const [dir, t, y] of [[1, S.TL, BAR.y+12.5], [-1, S.TR, BAR.y+33.5]]){
+      const count = 1 + Math.round(t/9);
+      for(let i=0;i<count;i++){
+        const u = (i/count + S.TT*speed) % 1, x = dir > 0 ? BAR.x + u*BAR.w : BAR.x + (1-u)*BAR.w;
+        dot(x, y, 3.4, P.energy); ctx.beginPath(); ctx.moveTo(x-dir*10, y); ctx.lineTo(x-dir*4, y); line(P.energy, 2);
       }
     }
-    const idx = [1, Math.floor(n/2), n-2], labs = [T("near"), T("mid"), T("far")];
-    idx.forEach((i,k)=>{
-      const x = ROD.x0 + i*ROD.dx;
-      chip(Math.round(rod.T[i])+"°C", x, y0+64, tempColor(rod.T[i]));
-      ctx.fillStyle=C["c-muted"]; ctx.font="12.5px "+FONT; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
-      ctx.fillText(labs[k], x, y0+86);
-    });
-  });
+    ctx.restore();
+    chip(T(S.bar), mid, BAR.y+72, 13, MAT[S.bar]);
+    /* outside the bar: only the NET flow */
+    const d = S.TL - S.TR;
+    if(Math.abs(d) >= 1){
+      const dir = Math.sign(d), w = 4 + 12*Math.min(1, Math.abs(d)/70);
+      arrow(mid + dir*(REDUCED ? 0 : 6*Math.sin(S.TT*4)), 112, dir, 150, w);
+      text(T("flow"), mid, 82, 14, P.ink, true);
+    } else chip("⇄ " + T("noNet"), mid, 108, 14, "#2fa35a");
+  }
+  /* touch test */
+  box(200, 308, 632, 188, 14); fill(P.card); line(P.line, 1);
+  text(T("touchHead"), 516, 328, 13, P.ink, true);
+  spoon("metal", 365); spoon("wood", 679);
 }
-
-function drawMode2(){
-  const b = BEAKER;
-  ctx.fillStyle = C["c-water"]; roundRect(b.x, b.y, b.w, b.h, 16); ctx.fill();
-  ctx.strokeStyle = C["c-wall"]; ctx.lineWidth=3; roundRect(b.x, b.y, b.w, b.h, 16); ctx.stroke();
-  flame(b.x+70, b.y+b.h+8, S.flameShow);
-  chip(T("flame"), b.x+70, b.y+b.h+28, CHIP_HOT);
-  if(S.barShow > 0.01){
-    ctx.fillStyle = C["c-barrier"];
-    ctx.fillRect(b.x+b.w*0.5-6, b.y+20, 12, b.h*0.55*S.barShow);
-    ctx.globalAlpha = S.barShow; chip(T("barrier"), b.x+b.w*0.5, b.y+12); ctx.globalAlpha = 1;
+function spoon(id, cx){
+  const y = 432, c = id === "metal" ? "#aeb9c6" : "#b58250", t = S.touch && S.touch.id === id ? S.touch : null;
+  box(cx-40, y-6, 140, 12, 6); fill(c); line("rgba(0,0,0,.3)", 1);
+  ctx.beginPath(); ctx.ellipse(cx-62, y, 36, 20, 0, 0, Math.PI*2); fill(c); line("rgba(0,0,0,.3)", 1);
+  ctx.beginPath(); ctx.ellipse(cx-66, y-3, 22, 10, 0, 0, Math.PI*2); fill("rgba(255,255,255,.28)");
+  chip(T(id+"Spoon") + " · " + iso(deg(CONFIG.T_ROOM)), cx, 474, 12.5, tempColor(CONFIG.T_ROOM));
+  const down = t ? (REDUCED ? 1 : Math.min(1, t.age*5, (6-t.age)*4)) : 0, fx = cx+20, tip = y - 8 - (1-down)*26;
+  ctx.save(); ctx.globalAlpha = t ? 1 : .45;
+  box(fx-14, tip-52, 28, 52, 14); fill("#e8b48c"); line("#a9714b", 1.5);
+  if(t) glow(fx, tip-8, 17, tempColor(t.skin < 26 ? 8 : t.skin < 31 ? 55 : 70), .85);
+  ctx.restore();
+  if(!t) return;
+  /* heat leaves the warm finger: fast and far through metal, little through wood */
+  const metal = id === "metal", n = metal ? 12 : 3, reach = metal ? 85 : 22;
+  for(let i=0;i<n;i++){
+    const u = (i/n + S.TT*(metal ? 1.1 : .35)) % 1;
+    ctx.globalAlpha = (1-u)*down; dot(fx + (i%2 ? 1 : -1)*u*reach, y-6 + Math.min(1,u*4)*6, 3.5, P.energy); ctx.globalAlpha = 1;
   }
-  S.conv.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x, p.y, 4.4, 0, 7); ctx.fillStyle = tempColor(p.T); ctx.fill(); });
-  if(S.arrows){
-    const cx=b.x+b.w*0.42, cy=b.y+b.h*0.52, rx=b.w*0.32, ry=b.h*0.3;
-    ctx.strokeStyle=C["c-arrow"]; ctx.lineWidth=2.2; ctx.setLineDash([6,4]);
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    /* arrow heads along the loop: up-left, right-top, down-right, left-bottom */
-    [[cx-rx,cy,0,-1],[cx,cy-ry,1,0],[cx+rx,cy,0,1],[cx,cy+ry,-1,0]].forEach(([x,y,dx,dy])=>{
-      ctx.beginPath(); ctx.moveTo(x,y);
-      ctx.lineTo(x-dx*10-dy*6, y-dy*10+dx*6);
-      ctx.lineTo(x-dx*10+dy*6, y-dy*10-dx*6);
-      ctx.closePath(); ctx.fillStyle=C["c-arrow"]; ctx.fill();
-    });
-  }
+  text(T("skin") + " " + iso(deg(t.skin)), cx+100, 362, 13, P.ink, true);
+  text(T(metal ? "feelsCold" : "feelsMild"), cx+100, 382, 13, P.muted, true);
 }
-
-function recPos(){ return { x: RAD.srcX + radDistPx(S.rd), y: RAD.srcY }; }
-function drawMode3(){
-  const { srcX, srcY } = RAD, dist = radDistPx(S.rd), rec = recPos();
-  /* Explicitly empty gap — no particles. That is the misconception target. */
-  if(S.radMed!=="vac"){ ctx.fillStyle = S.radMed==="glass" ? C["c-glass"] : C["c-air"]; ctx.fillRect(srcX+30, 80, dist-60, 320); }
-  if(S.radMed==="vac"){
-    ctx.setLineDash([3,8]); ctx.strokeStyle=C["c-muted"]; ctx.lineWidth=1;
-    for(let x=srcX+40;x<rec.x-30;x+=28){ ctx.beginPath(); ctx.moveTo(x,90); ctx.lineTo(x+14, 390); ctx.stroke(); }
-    ctx.setLineDash([]);
-  }
-  chip(T(S.radMed), (srcX+rec.x)/2, 62);
-  /* Radiation waves — no medium required. */
-  for(let i=0;i<7;i++){
-    const r = 24 + ((S.wave + i*28) % (dist-40));
-    ctx.beginPath(); ctx.arc(srcX, srcY, r, -0.5, 0.5);
-    ctx.strokeStyle=C["c-warm"]; ctx.globalAlpha = 0.15 + 0.55*(1-r/dist);
-    ctx.lineWidth=2.4; ctx.stroke(); ctx.globalAlpha=1;
-  }
-  flame(srcX, srcY+20, 1);
-  chip(Math.round(CONFIG.RAD_SRC)+"°C", srcX, srcY+56, CHIP_HOT);
-  /* receiver thermometer — drag it nearer or farther */
-  const f = (S.recT-CONFIG.T_ROOM)/(CONFIG.T_FLAME-CONFIG.T_ROOM);
-  ctx.fillStyle=C["c-thermo"]; ctx.strokeStyle= drag ? "rgba(255,200,0,.95)" : C["c-text"]; ctx.lineWidth = drag ? 3 : 2;
-  roundRect(rec.x-18, rec.y-50, 36, 100, 6); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = tempColor(S.recT);
-  ctx.fillRect(rec.x-12, rec.y+40 - f*80, 24, f*80);
-  chip(Math.round(S.recT)+"°C", rec.x, rec.y+68, tempColor(S.recT));
-}
-
-function drawMode4(){
-  const { x:px, y:py, w:pw, h:ph } = POT, a = S.potA;
-  /* stove */
-  ctx.fillStyle=C["c-stove"]; roundRect(px-20, py+ph-8, pw+40, 28, 6); ctx.fill();
-  flame(px+pw/2, py+ph+18, 1);
-  /* pot wall — conduction lattice */
-  if(a.cond > 0.01){
-    ctx.globalAlpha = a.cond;
-    for(let i=0;i<18;i++) for(let r=0;r<3;r++){
-      ctx.beginPath(); ctx.arc(px+10+i*12, py+8+r*8, 3.4, 0, 7);
-      ctx.fillStyle=tempColor(lerp(CONFIG.T_FLAME-8, 50, r/2)); ctx.fill();
+function drawConv(){
+  const x = WATER.x, w = WATER.w, top = WATER.top, floor = WATER.floor, fx = x + S.fxShow*w;
+  box(x, top, w, floor-top, [0,0,18,18]); fill(P.water);
+  ctx.beginPath(); ctx.moveTo(x-8, top-34); ctx.lineTo(x, top-24); ctx.lineTo(x, floor-18);
+  ctx.quadraticCurveTo(x, floor, x+18, floor); ctx.lineTo(x+w-18, floor); ctx.quadraticCurveTo(x+w, floor, x+w, floor-18);
+  ctx.lineTo(x+w, top-34); line(P.glass, 4);
+  ctx.beginPath();
+  for(let i=0;i<=w;i+=10) ctx.lineTo(x+i, top + (REDUCED ? 0 : 1.6*Math.sin(i*.07 + S.TT*3)));
+  line(P.glass, 1.5);
+  /* the loop, as marching dashes, once the current is going */
+  if(S.flow > .1){
+    ctx.save(); ctx.globalAlpha = .45*S.flow; ctx.setLineDash([14,10]); ctx.lineDashOffset = -S.TT*40;
+    const cy = (top+floor)/2, ry = (floor-top)*.34;
+    for(const [a,b,ccw] of [[x, fx, false], [fx, x+w, true]]){
+      if(b-a < 90) continue;
+      ctx.beginPath(); ctx.ellipse((a+b)/2, cy, (b-a)*.34, ry, 0, 0, Math.PI*2, ccw); line(P.ink, 3);
+      const mx = (a+b)/2, d = ccw ? -1 : 1;        // arrow head on the top of each roll: away from the flame
+      ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(mx-d*9, cy-ry); ctx.lineTo(mx+d*7, cy-ry-9); ctx.lineTo(mx+d*7, cy-ry+9); ctx.closePath(); fill(P.ink);
+      ctx.setLineDash([14,10]);
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
-  ctx.strokeStyle=C["c-wall"]; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(px, py+ph); ctx.lineTo(px, py); ctx.lineTo(px+pw, py); ctx.lineTo(px+pw, py+ph); ctx.stroke();
-  /* water convection */
-  ctx.fillStyle=C["c-water"]; ctx.fillRect(px+8, py+8, pw-16, ph-16);
-  if(a.conv > 0.01){
-    ctx.globalAlpha = a.conv;
-    const b = BEAKER;
-    S.conv.slice(0,40).forEach(p=>{
-      const x = px+20 + (p.x-b.x)/b.w*(pw-40), y = py+20 + (p.y-b.y)/b.h*(ph-40);
-      ctx.beginPath(); ctx.arc(x,y,3.6,0,7); ctx.fillStyle=tempColor(p.T); ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-  }
-  /* radiation waves off the pot */
-  if(a.rad > 0.01) for(let i=0;i<5;i++){
-    const r = 20 + ((S.wave*0.6 + i*18)%80);
-    ctx.beginPath(); ctx.arc(px+pw+6, py+40, r, -1.1, 0.4);
-    ctx.strokeStyle=C["c-warm"]; ctx.globalAlpha=0.35*a.rad; ctx.lineWidth=2; ctx.stroke(); ctx.globalAlpha=1;
-  }
-  chip(T("m4"), px+pw/2, py-18);
-}
-
-function draw(){
-  ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
-  if(S.mode===1) drawMode1();
-  else if(S.mode===2) drawMode2();
-  else if(S.mode===3) drawMode3();
-  else drawMode4();
-}
-
-const gCan = el("gChart"), gctx = gCan.getContext("2d"), GW = 188, GH = 110;
-function drawGraph(){
-  const c = gctx;
-  c.clearRect(0,0,GW,GH);
-  const padL=8, padB=8, padT=8, padR=8, pw=GW-padL-padR, ph=GH-padT-padB;
-  c.strokeStyle=C["c-grid"]; c.lineWidth=1;
-  c.beginPath(); c.moveTo(padL,padT); c.lineTo(padL,padT+ph); c.lineTo(padL+pw,padT+ph); c.stroke();
-  const pts=S.samples; if(pts.length<2) return;
-  const t0=pts[0].t, t1=pts[pts.length-1].t, span=Math.max(0.5, t1-t0);
-  const ymin=CONFIG.T_ROOM-2, ymax=CONFIG.T_FLAME+4;
-  const X=t=> padL + (t-t0)/span*pw;
-  const Y=v=> padT+ph - clamp((v-ymin)/(ymax-ymin), 0, 1)*ph;
-  [["A",C["c-hot"]],["B",C["c-cold"]],["C",C["c-warm"]]].forEach(([k,col])=>{
-    c.beginPath(); c.strokeStyle=col; c.lineWidth=2;
-    pts.forEach((p,i)=>{ const x=X(p.t), y=Y(p[k]); if(i===0) c.moveTo(x,y); else c.lineTo(x,y); });
-    c.stroke();
+  S.water.forEach(p => {
+    const j = REDUCED ? 0 : 0.6 + (p.T-20)/30;
+    const px = p.x + j*Math.sin(S.TT*17+p.ph), py = floor - p.h + j*Math.cos(S.TT*19+p.ph);
+    const c = tempColor(p.T);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - p.vx*.16, py + p.vh*.16); ctx.lineCap = "round";
+    ctx.globalAlpha = .45; line(c, 6); ctx.globalAlpha = 1; ctx.lineCap = "butt";
+    dot(px, py, 5, c);
   });
+  if(S.heatTop){
+    ctx.beginPath(); ctx.moveTo(fx-62, top-50); ctx.lineTo(fx-62, top+14);
+    for(let i=0;i<=120;i+=4) ctx.lineTo(fx-60+i, top+14 + 7*Math.sin(i*Math.PI/20));
+    ctx.lineTo(fx+62, top-50); line("#e0521a", 5);
+    glow(fx, top+14, 80, "#ff7a2a", .35);
+    chip(T("heater"), fx, top-56, 12.5);
+  } else {
+    box(fx-26, floor+38, 52, 12, 4); fill("#7b8794");
+    box(fx-8, floor+46, 16, 22, 2); fill("#5f6b78");
+    flame(fx, floor+34, 1);
+  }
+  if(!S.heatTop) chip("◀ " + T("dragFlame") + " ▶", clamp(fx, 330, 660), floor+84, 12.5);
+  const t = waterTemps();
+  chip(T("topW") + " " + iso(deg(t.top)), 785, top+30, 13, tempColor(t.top));
+  chip(T("botW") + " " + iso(deg(t.bot)), 785, floor-30, 13, tempColor(t.bot));
+}
+function drawRad(){
+  const { x0, x1, y0, y1, srcX, y } = JAR, rx = thermoX(S.distShow);
+  /* pipe to the pump */
+  box(POOL.x-12, y1, 24, 40, 3); fill(P.card); line(P.glass, 2);
+  box(POOL.x-46, y1+36, 92, 36, 8); fill("#6c7a89"); ctx.save(); ctx.translate(POOL.x, y1+54); ctx.rotate(S.air > 0 && S.air < 1 && !REDUCED ? S.TT*12 : 0);
+  ctx.fillStyle = "#cfd8e2"; ctx.fillRect(-12,-2,24,4); ctx.fillRect(-2,-12,4,24); ctx.restore();
+  box(x0, y0, x1-x0, y1-y0, [90,90,8,8]); fill(P.water.replace(/[\d.]+\)$/, (.04+.1*S.air)+")")); line(P.glass, 4);
+  box(x0-16, y1, x1-x0+32, 8, 3); fill(P.glass);
+  S.gas.forEach(p => {
+    if(p.out >= 1) return;
+    ctx.globalAlpha = .75*(1-p.out); dot(lerp(p.x, POOL.x, p.out), lerp(p.y, y1, p.out), 4, P.muted); ctx.globalAlpha = 1;
+  });
+  /* waves spread out from the heater, whether or not there is air */
+  const span = rx - srcX - 40;
+  for(const slope of [-.2, 0, .2]){
+    for(let i=0;i<4;i++){
+      const u = ((i/4 + S.TT*.28) % 1)*span, len = 46;
+      ctx.beginPath();
+      for(let s=0;s<=len;s+=2){
+        const d = u+s; if(d > span) break;
+        ctx.lineTo(srcX+34+d, y + slope*d + 6*Math.sin(s*Math.PI/11));
+      }
+      ctx.globalAlpha = 1 - .5*u/span; line(P.wave, 3); ctx.globalAlpha = 1;
+    }
+  }
+  /* heater */
+  glow(srcX, y, 90, "#ff6a1a", .7);
+  box(srcX-30, y-62, 52, 124, 12); fill("#59636f");
+  for(let i=0;i<6;i++){ box(srcX-20, y-52+i*19, 44, 9, 4); fill("#ff7a2a"); }
+  chip(T("lamp"), srcX, y+88, 13);
+  /* thermometer */
+  const level = clamp((S.recT-0)/100, 0, 1), c = tempColor(S.recT);
+  glow(rx, y+52, 50, c, .35);
+  box(rx-11, y-70, 22, 118, 11); fill(P.card); line(P.ink, 2);
+  dot(rx, y+56, 19, c); ctx.beginPath(); ctx.arc(rx, y+56, 19, 0, Math.PI*2); line(P.ink, 2);
+  box(rx-5, y+46 - level*108, 10, level*108+6, 5); fill(c);
+  for(let i=0;i<6;i++){ ctx.beginPath(); ctx.moveTo(rx+11, y-56+i*18); ctx.lineTo(rx+18, y-56+i*18); line(P.muted, 1.5); }
+  chip(iso(deg(S.recT)), rx, y-92, 18, c);
+  chip("◀ " + T("dragTh") + " ▶", clamp(rx, 330, 740), y+98, 12.5);
+  chip(T(S.air === 0 ? "vac" : "airIn"), 516, y0+26, 13);
+}
+function draw(){
+  P = document.documentElement.dataset.theme === "dark" ? DARK : LIGHT;
+  ctx.setTransform(K,0,0,K,0,0);
+  const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, P.bg0); g.addColorStop(1, P.bg1);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = P.bench; ctx.fillRect(0, 506, W, H-506);
+  S.mode === "meet" ? drawMeet() : S.mode === "conv" ? drawConv() : drawRad();
 }
 
-/* Text readouts: only touch the DOM when something changed, so screen readers are not flooded. */
-function put(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }
-function readouts(){
-  let kA=T("near"), kB=T("far"), kC=T("mid"), kD=T("gap"), a="—", b="—", c="—", d="—", narr=T("nRace");
-  if(S.mode===1){
-    const { cu } = raceRods();
-    const near = rodRead(cu,0.05), farC = rodRead(cu,0.92), mid = rodRead(cu,0.5);
-    a = Math.round(near)+"°C"; b = Math.round(farC)+"°C"; c = Math.round(mid)+"°C";
-    const gap = Math.abs(near-farC);
-    d = gap<1.2 ? T("equal") : Math.round(gap)+"°C";
-    narr = gap<2 ? T("nEq") : T("nRace");
-  } else if(S.mode===2){
-    kA=T("srcT"); kB=T("bulkT"); kC=T("loop");
-    const st = convStats();
-    a = Math.round(st.src)+"°C"; b = Math.round(st.bulk)+"°C"; c = S.looped ? "↻" : "…";
-    const gap = Math.abs(st.src-st.bulk);
-    d = S.barrier ? T("blocked") : (gap<2 ? T("equal") : Math.round(gap)+"°C");
-    narr = S.barrier ? T("nBar") : T("nConv");
-  } else if(S.mode===3){
-    kA=T("srcT"); kB=T("recT"); kC=T("dist");
-    a = Math.round(CONFIG.RAD_SRC)+"°C"; b = Math.round(S.recT)+"°C";
-    c = Math.round(lerp(14,52,S.rd))+" cm";
-    d = Math.round(CONFIG.RAD_SRC - S.recT)+"°C";
-    narr = T("nRad");
-  } else {
-    kA=T("condOn"); kB=T("convOn"); kC=T("radOn"); kD="";
-    a = T(S.pot.cond?"on":"off"); b = T(S.pot.conv?"on":"off"); c = T(S.pot.rad?"on":"off");
-    narr = T("nPot");
+function put(id, v){ if(el(id).textContent !== v) el(id).textContent = v; }
+function narrKey(){
+  if(S.mode === "conv") return S.heatTop ? "nTop" : "nConv";
+  if(S.mode === "rad") return S.air === 0 ? "nVac" : "nAir";
+  if(S.touch) return S.touch.id === "metal" ? "nTouchMetal" : "nTouchWood";
+  if(!S.bar) return "nApart";
+  if(atEquilibrium()) return "nEq";
+  return CONFIG.K[S.bar] < 1 ? "nSlow" : "nFlow";
+}
+/* Push state into every control, so Reset and "Show me" never leave one lying */
+function sync(){
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = r.value === S.mode);
+  for(const m of ["meet","conv","rad"]) document.querySelectorAll(".m-"+m).forEach(n => n.hidden = S.mode !== m);
+  document.querySelectorAll("[data-bar]").forEach(b => b.setAttribute("aria-pressed", S.bar === b.dataset.bar));
+  el("belowBtn").setAttribute("aria-pressed", !S.heatTop); el("topBtn").setAttribute("aria-pressed", S.heatTop);
+  el("pumpBtn").setAttribute("aria-pressed", S.pump); put("pumpBtn", T(S.pump ? "pumpIn" : "pumpOut"));
+  el("pauseBtn").setAttribute("aria-pressed", S.paused); put("pauseBtn", T(S.paused ? "play" : "pause"));
+  for(const [id,t] of [["sL",S.TL],["sR",S.TR]]){
+    const v = String(Math.round(t));
+    if(el(id).value !== v) el(id).value = v;
   }
-  put("kA",kA); put("kB",kB); put("kC",kC); put("kD",kD);
-  put("rA",a); put("rB",b); put("rC",c); put("rD",d); el("rD").hidden = S.mode===4;
-  put("narr",narr);
-  el("playBtn").innerHTML = S.running
-    ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
+  if(S.mode === "meet"){
+    put("hRead", T("hDiff")); put("rT", deg(Math.abs(Math.round(S.TL) - Math.round(S.TR))));
+    put("rS", T(!S.bar ? "apart" : atEquilibrium() ? "equal" : "flowing"));
+  } else if(S.mode === "conv"){
+    const w = waterTemps();
+    put("hRead", T("hTB")); put("rT", deg(w.top - w.bot)); put("rS", T(S.flow > .5 ? "current" : "still"));
+  } else {
+    put("hRead", T("hThermo")); put("rT", deg(S.recT)); put("rS", T(S.air === 0 ? "vac" : "airIn"));
+  }
+  put("narr", T(narrKey()));
+  const board = T(S.mode === "meet" ? "boardMeet" : S.mode === "conv" ? "boardConv" : "boardRad");
+  if(stage.getAttribute("aria-label") !== board) stage.setAttribute("aria-label", board);
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
-function sliderCtl(c){
-  const id = c.id;
-  return `<div class="ctl">
-    <div class="between"><h3 id="h_${id}"></h3><span class="vbox" id="o_${id}"></span></div>
-    <div class="ends arrows"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
-    <div class="row"><button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="−">−</button>
-      <input type="range" id="s_${id}" class="${c.cls||""}" min="${c.min}" max="${c.max}" step="${c.step}" aria-labelledby="h_${id}">
-      <button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+">+</button></div></div>`;
+function setMode(m){ S.mode = m; S.touch = null; drag = false; stage.style.cursor = "default"; sync(); }
+function setBar(m){
+  S.bar = m; S.barT = freshBar(); S.barIn = 0;       // a fresh bar is at room temperature
+  S.joinGap = Math.abs(S.TL - S.TR); sync();
 }
-const CTLS = [
-  { id:"fl", host:"pFlame", where:"afterbegin", key:"flame", min:0.2, max:1, step:0.05, cls:"red",
-    lo:()=>T("low"), hi:()=>T("high"), fmt:()=>Math.round(S.flame*100)+"%", get:()=>S.flame, set:v=>{ S.flame=v; } },
-  { id:"ds", host:"pRad", where:"beforeend", key:"dist", min:0, max:1, step:0.02,
-    lo:()=>"14 cm", hi:()=>"52 cm", fmt:()=>Math.round(lerp(14,52,S.radDist))+" cm", get:()=>S.radDist, set:v=>{ S.radDist=v; } },
-];
-function nudge(c, dir){ c.set(clamp(+(c.get() + dir*c.step).toFixed(4), c.min, c.max)); sync(); }
-function buildControls(){
-  for (const c of CTLS){
-    el(c.host).insertAdjacentHTML(c.where, sliderCtl(c));
-    const s = el("s_"+c.id);
-    s.addEventListener("input", () => { c.set(Number(s.value)); sync(); });
-  }
-  document.querySelectorAll(".arrowbtn[data-for]").forEach(b => b.addEventListener("click", () => nudge(CTLS.find(x => x.id === b.dataset.for), Number(b.dataset.d))));
-}
-function setMode(m){
-  S.mode = m;
-  if(m!==2 && m!==4) S.looped = false;
+function setBlock(side, t){
+  S["T"+side] = t;
+  if(S.bar) S.joinGap = Math.max(S.joinGap, Math.abs(S.TL - S.TR));
   sync();
 }
-/* Push state into every control, so Reset and "Show me" never leave a control lying. */
-function sync(){
-  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value) === S.mode);
-  el("pMat").hidden = S.mode !== 1; el("iceRow").hidden = S.mode !== 1;
-  el("pFlame").hidden = S.mode > 2; el("pConv").hidden = S.mode !== 2;
-  el("pRad").hidden = S.mode !== 3; el("pPot").hidden = S.mode !== 4;
-  document.querySelectorAll("input[data-mat]").forEach(i => i.checked = S.rods.some(r => r.mat === i.dataset.mat));
-  el("cIce").checked = S.iceEnd; el("cArrows").checked = S.arrows; el("cBarrier").checked = S.barrier;
-  document.querySelectorAll("input[name=med]").forEach(r => r.checked = r.value === S.radMed);
-  document.querySelectorAll("input[data-pot]").forEach(i => i.checked = S.pot[i.dataset.pot]);
-  document.querySelectorAll("input[name=spd]").forEach(r => r.checked = Number(r.value) === S.speed);
-  for (const c of CTLS){ el("s_"+c.id).value = c.get(); el("o_"+c.id).textContent = c.fmt(); }
-  readouts();
-  checkGuide();
-}
-document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
-document.querySelectorAll("input[data-mat]").forEach(i => i.addEventListener("change", () => {
-  const m = i.dataset.mat, on = S.rods.some(r => r.mat === m);
-  if(on && S.rods.length > 1) S.rods = S.rods.filter(r => r.mat !== m);   // keep at least one rod
-  else if(!on && S.rods.length < 3) S.rods.push(freshRod(m));            // at most three rods fit
-  sync();
-}));
-el("cIce").addEventListener("change", e => { S.iceEnd = e.target.checked; sync(); });
-el("cArrows").addEventListener("change", e => { S.arrows = e.target.checked; sync(); });
-el("cBarrier").addEventListener("change", e => { S.barrier = e.target.checked; sync(); });
-document.querySelectorAll("input[name=med]").forEach(r => r.addEventListener("change", () => { S.radMed = r.value; sync(); }));
-document.querySelectorAll("input[data-pot]").forEach(i => i.addEventListener("change", () => { S.pot[i.dataset.pot] = i.checked; sync(); }));
-document.querySelectorAll("input[name=spd]").forEach(r => r.addEventListener("change", () => { S.speed = Number(r.value); }));
-el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
-el("stepBtn").addEventListener("click", () => { step(0.25); sample(); readouts(); });
-el("resetBtn").addEventListener("click", () => {
-  const mode = S.mode; S = initial(); S.mode = mode; stepAcc = 0; sync(); drawGraph();
-});
+function touchSpoon(id){ S.touch = { id, age:0, skin:CONFIG.T_SKIN }; S.touched[id] = true; checkGuide(); sync(); }
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(r.value)));
+document.querySelectorAll("[data-bar]").forEach(b => b.addEventListener("click", () => setBar(S.bar === b.dataset.bar ? null : b.dataset.bar)));
+el("sL").addEventListener("input", e => setBlock("L", Number(e.target.value)));
+el("sR").addEventListener("input", e => setBlock("R", Number(e.target.value)));
+el("spoonMetal").addEventListener("click", () => touchSpoon("metal"));
+el("spoonWood").addEventListener("click", () => touchSpoon("wood"));
+el("belowBtn").addEventListener("click", () => { S.heatTop = false; sync(); });
+el("topBtn").addEventListener("click", () => { S.heatTop = true; sync(); });
+el("pumpBtn").addEventListener("click", () => { S.pump = !S.pump; sync(); });
+el("pauseBtn").addEventListener("click", () => { S.paused = !S.paused; sync(); });
+el("resetBtn").addEventListener("click", () => { const mode = S.mode; S = initial(); S.mode = mode; sync(); });
 
-/* Stage: drag the receiver thermometer (Radiation), keyboard for everything else */
+/* Drag the flame or the thermometer */
 let drag = false;
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
+function stagePoint(e){ const r = stage.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H }; }
+const canGrab = p => S.mode === "conv" ? (p.y > WATER.floor-20 && p.y < 500) || (S.heatTop && p.y < WATER.top+40)
+                   : S.mode === "rad" && Math.abs(p.x - thermoX(S.distShow)) < 45 && p.y > JAR.y-110 && p.y < JAR.y+115;
+function dragTo(p){
+  if(S.mode === "conv") S.fx = clamp((p.x - WATER.x)/WATER.w, .15, .85);
+  else S.dist = clamp((p.x - JAR.srcX - 180)/290, 0, 1);
 }
-function overRec(q){ const p = recPos(); return S.mode === 3 && Math.abs(q.x - p.x) < 30 && Math.abs(q.y - p.y) < 60; }
-function dragRec(e){ S.radDist = clamp((worldPtr(e).x - RAD.srcX - 140) / 380, 0, 1); sync(); }   // eased toward by animate()
-stage.addEventListener("pointerdown", e => {
-  if(!overRec(worldPtr(e))) return;
-  drag = true; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragRec(e);
-});
-stage.addEventListener("pointermove", e => {
-  if(drag) dragRec(e);
-  else stage.style.cursor = overRec(worldPtr(e)) ? "grab" : "default";
-});
-function endDrag(){ if(drag){ drag = false; stage.style.cursor = "grab"; } }
-stage.addEventListener("pointerup", endDrag);
-stage.addEventListener("pointercancel", endDrag);
-stage.addEventListener("keydown", e => {
-  if(e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown"){
-    e.preventDefault();
-    const dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : -1;
-    if(S.mode <= 2) nudge(CTLS[0], dir);
-    else if(S.mode === 3) nudge(CTLS[1], dir);
-  } else if(e.key === " "){ e.preventDefault(); S.running = !S.running; readouts(); }
+stage.addEventListener("pointerdown", e => { const p = stagePoint(e); if(!canGrab(p)) return; drag = true; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragTo(p); });
+stage.addEventListener("pointermove", e => { const p = stagePoint(e); if(drag) dragTo(p); else stage.style.cursor = canGrab(p) ? "grab" : "default"; });
+for(const ev of ["pointerup","pointercancel"]) stage.addEventListener(ev, () => { drag = false; stage.style.cursor = "default"; });
+addEventListener("keydown", e => {
+  if(e.target.closest("input,button,dialog")) return;
+  if(e.key === " "){ e.preventDefault(); S.paused = !S.paused; sync(); return; }
+  const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+  if(!dir) return;
+  e.preventDefault();
+  if(S.mode === "conv") S.fx = clamp(S.fx + dir*.07, .15, .85);
+  else if(S.mode === "rad") S.dist = clamp(S.dist + dir*.08, 0, 1);
 });
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  { check:()=>{ const cu=S.rods.find(r=>r.mat==="copper"), wd=S.rods.find(r=>r.mat==="wood");
-      return !!(cu && wd) && rodRead(cu,0.92) - rodRead(wd,0.92) > 8; },
-    show(){ S.mode=1; S.rods=freshRods(); S.flame=1; S.iceEnd=false; S.running=true; S.ff=7; } },   // fast-forward 7 s of heating (race is won at ~6 s), played out quickly
-  { check:()=> S.mode===2 && S.looped,
-    show(){ S.mode=2; S.arrows=true; S.barrier=false; S.heatOn=true; S.flame=1; S.running=true; } },
-  { check:()=> S.mode===2 && S.barrier && S.heatOn,
-    show(){ S.mode=2; S.barrier=true; S.arrows=true; S.flame=1; S.running=true; } },
-  { check:()=> S.mode===3 && S.radMed==="vac" && S.recT > CONFIG.T_ROOM+4,
-    show(){ S.mode=3; S.radMed="vac"; S.radDist=0.45; S.running=true; } },
-  { check:()=> S.seen.condSolo && S.seen.convSolo && S.seen.radSolo,
-    show(){ S.mode=4; S.pot={cond:true,conv:false,rad:false}; S.seen.condSolo=true; S.running=true; } },
+  { done:() => S.joinGap >= 20 && atEquilibrium(), show:() => { setMode("meet"); S.paused = false; S.TL = 80; S.TR = 10; setBar("copper"); } },
+  { done:() => !!S.bar && S.TR - S.TL > 15, show:() => { setMode("meet"); S.paused = false; S.TL = 10; S.TR = 80; setBar(S.bar || "copper"); } },
+  { done:() => S.touched.metal && S.touched.wood, show:() => { setMode("meet"); S.paused = false; S.touched.metal = true; touchSpoon("wood"); } },
+  { done:() => S.topTime > 2, show:() => { setMode("conv"); S.paused = false; S.heatTop = true; } },
+  { done:() => S.vacTime > 1.5, show:() => { setMode("rad"); S.paused = false; S.pump = true; } }
 ];
-function checkGuide(){
-  if(!G.done && G.i < TASKS.length && TASKS[G.i].check()){ G.done = true; renderGuide(); }
-}
-function showMe(){ TASKS[G.i].show(); sync(); }
+function checkGuide(){ if(!G.done && G.i < TASKS.length && TASKS[G.i].done()){ G.done = true; renderGuide(); } }
 function renderGuide(){
   const all = G.i >= TASKS.length, n = G.i + 1;
   el("tBadge").className = "badge" + (G.done || all ? " done" : "");
-  el("tBadge").textContent = T("task") + " " + (all ? TASKS.length : n) + "/" + TASKS.length;
-  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
-  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h") + n);
-  el("tHint").title = el("tHint").textContent;
+  el("tBadge").textContent = T("task") + " " + iso((all ? TASKS.length : n) + "/" + TASKS.length);
+  const task = all ? T("allDone") : (G.done ? "✓ " : "") + T("t"+n);
+  const hint = all ? T("allDoneHint") : T((G.done ? "p" : "h") + n);
+  el("tTask").textContent = task; el("tTask").title = task;
+  el("tHint").textContent = hint; el("tHint").title = hint;
   el("gBtn").hidden = all;
   el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "showMe");
 }
 el("gBtn").addEventListener("click", () => {
-  if (G.done){ G.i++; G.done = false; renderGuide(); sync(); }
-  else showMe();
+  if(G.done){   // the next task starts from a fresh action
+    G.i++; G.done = false; S.joinGap = 0; S.touched = { metal:false, wood:false }; S.topTime = S.vacTime = 0;
+  } else TASKS[G.i].show();
+  renderGuide(); sync();
 });
 
 /* ======================================================================
    QUIZ
    ====================================================================== */
-const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c"], ans:2, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
+const QUESTIONS = [      // "order" mixes where the right answer sits
+  { q:"q1", opts:["q1a","q1b","q1c"], order:[0,1,2], ans:"q1b", why:"q1w" },
+  { q:"q2", opts:["q2a","q2b","q2c"], order:[1,0,2], ans:"q2b", why:"q2w" },
+  { q:"q3", opts:["q3a","q3b","q3c"], order:[0,1,2], ans:"q3c", why:"q3w" },
+  { q:"q4", opts:["q4a","q4b","q4c"], order:[1,2,0], ans:"q4b", why:"q4w" },
+  { q:"q5", opts:["q5a","q5b","q5c"], order:[2,0,1], ans:"q5b", why:"q5w" }
 ];
 let score = 0;
+const scoreText = () => T("score") + ": " + iso(score + " / " + QUESTIONS.length);
 function buildQuiz(){
   score = 0; const body = el("quizBody"); body.innerHTML = "";
   QUESTIONS.forEach((Q, qi) => {
     const fs = document.createElement("fieldset"); fs.className = "q";
-    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.opts.map((o, oi) => `<button type="button" data-o="${oi}">${T(o)}</button>`).join("") + `<p aria-live="polite"></p>`;
+    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` + Q.order.map(i => `<button type="button" data-o="${Q.opts[i]}">${T(Q.opts[i])}</button>`).join("") + `<p aria-live="polite"></p>`;
     fs.addEventListener("click", ev => {
       const o = ev.target.dataset.o; if (o === undefined || fs.dataset.done) return;
-      fs.dataset.done = "1"; const ok = Number(o) === Q.ans; if (ok) score++;
-      ev.target.classList.add(ok ? "right" : "wrong"); fs.querySelectorAll("button")[Q.ans].classList.add("right");
+      fs.dataset.done = "1"; const ok = o === Q.ans; if (ok) score++;
+      ev.target.classList.add(ok ? "right" : "wrong"); fs.querySelector(`[data-o="${Q.ans}"]`).classList.add("right");
       fs.querySelectorAll("button").forEach(b => b.disabled = true);
       fs.querySelector("p").textContent = (ok ? "✓ " : "✗ ") + T(Q.why);
-      el("score").textContent = T("score", { n:score });
+      el("score").textContent = scoreText();
     });
     body.appendChild(fs);
   });
-  el("score").textContent = T("score", { n:0 });
+  el("score").textContent = scoreText();
 }
 el("quizBtn").addEventListener("click", () => el("quizDlg").showModal());
 el("quizClose").addEventListener("click", () => el("quizDlg").close());
@@ -1015,28 +957,21 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
+  const scale = Math.min(innerWidth / 1024, innerHeight / 618);
   el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
   K = scale * Math.min(2, devicePixelRatio || 1);
   stage.width = Math.round(W * K); stage.height = Math.round(H * K);
-  stage.style.width = W + "px"; stage.style.height = H + "px";
-  gCan.width = Math.round(GW * K); gCan.height = Math.round(GH * K); gctx.setTransform(K,0,0,K,0,0);
-  drawGraph();
 }
 function applyLang(){
   const ur = LANG === "ur";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "narrBox"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll("#sim .panel, #nav, #quizDlg, .dock-c").forEach(n => n.dir = ur ? "rtl" : "ltr");
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  for (const c of CTLS){
-    el("h_"+c.id).textContent = T(c.key);
-    el("lo_"+c.id).textContent = c.lo(); el("hi_"+c.id).textContent = c.hi();
-  }
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("step"));
-  stage.setAttribute("aria-label", T("stageLabel")); el("boardDesc").textContent = T("boardDesc");
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  el("sL").setAttribute("aria-label", T("leftT")); el("sR").setAttribute("aria-label", T("rightT"));
+  el("spoonMetal").setAttribute("aria-label", T("touchMetal")); el("spoonWood").setAttribute("aria-label", T("touchWood"));
   document.title = T("title");
   renderGuide(); buildQuiz(); sync(); themeLabel();
 }
@@ -1047,7 +982,7 @@ const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel();
+  themeLabel(); draw();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -1063,26 +998,31 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let last = 0, lastDraw = 0, lastRead = 0, sampT = 0;
+let last = 0, lastDraw = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
   const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if (S.running){
-    let sim = dt * S.speed;
-    if (S.ff > 0){ const extra = Math.min(S.ff, dt * 5); S.ff -= extra; sim += extra; }   // "Show me" fast-forward
-    step(sim);
-    sampT += dt;
-    if (sampT > CONFIG.SAMPLE_DT){ sampT = 0; sample(); }
-  }
-  animate(dt);
-  if (!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: still pictures
-  if (now - lastRead > 200){ readouts(); lastRead = now; }
+  tick(dt);
+  if(!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: still pictures
+  sync();
   requestAnimationFrame(frame);
 }
-readTheme(); buildControls(); layout(); applyLang();
+layout(); applyLang(); draw();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
+
+/* self-checks of the core science */
+{
+  const st = { bar:"copper", barT:freshBar(), TL:80, TR:10 };
+  const energy = () => CONFIG.BLOCK_C*(st.TL+st.TR) + st.barT.reduce((n,t) => n+t, 0);
+  const e0 = energy();
+  for(let i=0;i<120*30;i++) stepBar(st, 1/120);
+  console.assert(Math.abs(energy()-e0) < 1e-6, "heat is only moved, never made or lost");
+  console.assert(Math.abs(st.TL-st.TR) < 0.1 && st.TL > 10 && st.TL < 80, "joined blocks end at one temperature in between");
+  console.assert(CONFIG.K.copper > CONFIG.K.iron && CONFIG.K.iron > CONFIG.K.wood, "metals conduct best");
+  console.assert(velocity(WATER.x + 0.3*WATER.w - 1, 100, 0.3).vh > 0 && velocity(WATER.x+2, 100, 0.3).vh < 0, "water rises over the flame, sinks away from it");
+  console.assert(radTarget(0.5, 0) >= radTarget(0.5, 1) && radTarget(0.5, 0) > CONFIG.T_ROOM+10, "radiation crosses a vacuum");
+}
 </script>
 </body>
 </html>
