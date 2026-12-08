@@ -103,3 +103,9 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 - If anything auto-plays, check that no task completes without student input.
 - Check every picker option can actually succeed (one old load could never be lifted).
 - Search Urdu strings for stray non-Urdu characters (Devanagari had slipped in).
+
+### Wave 3 (pH)
+- These labs follow a school textbook. Do NOT delete a textbook example because the real science is more
+  nuanced: keep it, word it carefully, and flag it in your report for the teacher.
+- Pick quantities so the picture is one-to-one (10 squirts cancel 10 particles).
+- In Urdu strings wrap chemical symbols and "(2 mL)" in U+2066 ... U+2069.
