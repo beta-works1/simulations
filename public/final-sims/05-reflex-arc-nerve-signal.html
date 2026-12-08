@@ -9,211 +9,145 @@
  REFLEX ARC & NERVE SIGNAL  ·  Sim 5
  PCTB / SNC Class 8 General Science — Nervous system: reflex action
 
- Layout follows the "lab bench" style of the Pendulum Lab: a fixed
- 1024×618 bench scaled to the window, a plain stage, floating control
- panels, and a black task bar along the bottom (task, Show me, Quiz,
- light/dark, اردو).
+ Two linked views: the person (what you can observe) and a magnified cut
+ through the spinal cord (what really happens). A draggable time bar replays
+ the signal in slow motion.
 
- LEARNING OBJECTIVES (all reachable by watching / building the arc)
-   1. Neuron: dendrites receive, cell body, axon sends. A synapse is a
-      small GAP — a chemical hand-off, not a soldered wire.
-   2. Sensory / afferent: receptor → CNS. Motor / efferent: CNS → effector.
-      Relay / interneuron sits in the spinal cord.
-   3. A reflex is fast, automatic, protective. It does NOT wait for the
-      conscious brain — the spinal cord handles it.
-   4. Strict order: Stimulus → Receptor → Sensory Neuron → Spinal Cord
-      (relay / synapse) → Motor Neuron → Effector → Response.
-   5. A SEPARATE, slower branch goes up to the brain. Awareness (pain /
-      "Ouch!") arrives AFTER the arm has already pulled back.
-   6. Reflexes exist because waiting for conscious processing would be
-      too slow to protect you.
-   7. Voluntary action routes through the brain and takes measurably longer.
+ LEARNING OBJECTIVES
+   1. Receptor → sensory neuron → relay neuron (spinal cord) → motor neuron
+      → effector (muscle). One way only.
+   2. In the cord a SECOND message sets off up to the brain. The arm moves
+      first; pain is felt after.
+   3. A synapse is a tiny gap: a chemical carries the message across.
+   4. A voluntary action goes through the thinking brain and takes longer.
+   5. Reflex = automatic and protective, no decision. Fast alone is not enough.
 
- MISCONCEPTIONS TARGETED BY THE QUIZ
-   - "Feeling pain is what makes you pull away"     (pull first, pain after)
-   - "The brain must approve a reflex"              (spinal cord, no wait)
-   - "Any fast response is a reflex"                (catching a seen ball is voluntary)
-   - "A synapse is a direct wired connection"       (real gap + small delay)
-   - "Sensory and motor do the same job both ways"  (one direction each)
+ MISCONCEPTIONS (quiz)
+   - "I feel pain and then I pull away."
+   - "The brain must order every movement."
+   - "Anything fast is a reflex."
+   - "Neurons are joined like wires."
+   - "Sensory and motor neurons carry messages both ways."
 
- THE ONE BUG THIS FILE MUST NEVER SHIP
-   In Mode 2 the arm MUST physically move BEFORE the "Ouch!" bubble.
-   Two independent clocks at the spinal split: (a) motor → muscle → arm,
-   (b) longer brain path. Ouch is gated on armMoved already being true
-   from a PREVIOUS step, plus OUCH_AFTER_ARM_MS. Same-instant arrival
-   is a failed lesson.
+ RULE THIS FILE MUST KEEP: the arm moves BEFORE "Ouch!" (asserted at the end).
 
- SIMPLIFICATIONS FOR CLASS 8
-   - No neurotransmitter names, ion channels, or action-potential voltage.
-   - Synapse = tiny visible gap, chemical jump, small delay. Nothing deeper.
-   - No real conduction velocity (m/s) and no myelination.
-   - No ANS (sympathetic / parasympathetic). No cerebrum / cerebellum /
-     medulla lesson — "brain" here means "where you become aware."
-   - Stylised diagrammatic neurons (dots, lines, pulses), not cell art.
-   - Mode 3 reaction timer is HONESTLY voluntary (routes through the brain).
+ SIMPLIFICATIONS: no ions, chemicals' names or speeds in m/s. Times on the bar
+ are slowed-down teaching times, not measurements. Not to scale. Blink, sneeze
+ and cough reflexes go through the lower brain (brain stem), not the cord.
 
- TEACHER: every tunable lives in CONFIG. Safe to adjust: SYNAPSE_MS,
-   MOTOR_MS, BRAIN_*_MS, OUCH_AFTER_ARM_MS, DEFAULT_SPEED, KNEE_JERK_MS,
-   REACTION_ROUNDS, REACTION_TASK_N, SORT_NEED. Timings are pedagogical
-   milliseconds, not metres per second.
-   One file, double-click to run. No server, no build, no internet.
+ TEACHER: CONFIG. Safe to change: SPEED_SLOW, SPEED_NORMAL, the *_MS times,
+ KNEE_JERK_MS, REACTION_TASK_N, SORT_NEED.
+ One file, works with no internet.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333; --text-3:#5c666e;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --on-accent:#fff; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  --good:#237A46; --warn:#8C5A05; --crit:#A0173F; --hairline:#c9cfd3; --panel-2:#f4f5f6;
-  /* domain colours (also read by the drawing code) */
-  --sensory:#C45C14; --relay:#6B3AA0; --motor:#0F7A6B; --aware:#A0173F;
-  --skin:#E8C4A0; --skin-2:#C9986E; --hot:#C4320A; --glow:#FFB020;
-  --font:Arial,Helvetica,sans-serif;
+  --bg:#dfe8f1; --panel:rgb(236,239,243); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --btn:#fff; --btn-border:#667; --accent:#1F4FD0;
+  --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8; --text-3:#8d9aa8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
-  --accent:#9fb0ff; --on-accent:#0b0f14; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --good:#4FB27A; --warn:#D0A03A; --crit:#E0648F; --hairline:#3B464D; --panel-2:#161d25;
-  --sensory:#E8893A; --relay:#B07AE0; --motor:#3CB8A4; --aware:#E0648F;
-  --skin:#C49A78; --skin-2:#A87C5C; --hot:#F2572A; --glow:#FFC44D;
+  --bg:#070b14; --panel:#161d2b; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --btn:#222c3c; --btn-border:#6b7a8b; --accent:#9fb0ff;
+  --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:var(--font); color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
+[hidden]{ display:none !important; }
+button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1.2; }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
 
-/* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
-#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; direction:ltr; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:168px; }
-.col-r{ right:12px; top:12px; width:228px; }
-.dock-l{ left:12px; bottom:66px; width:168px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
-.dock-r{ right:12px; bottom:66px; }
+.col-l{ left:12px; top:12px; width:176px; }
+.dock{ left:200px; right:12px; bottom:66px; height:106px; display:flex; align-items:center; gap:10px; direction:ltr; }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 5px 16px rgba(0,0,0,.2); }
 .panel + .panel{ margin-top:8px; }
-.row{ display:flex; align-items:center; gap:6px; }
-.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:56px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; line-height:1.2; }
+.panel h3{ margin:0 0 4px; font-size:13px; line-height:20px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:24px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.cap{ margin:0 0 6px; font-size:11.5px; line-height:14px; color:var(--text-2); }
-.sbtn{ width:100%; min-height:26px; margin-top:6px; padding:4px 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:pointer; font-size:12.5px; font-weight:700; text-align:center; }
+.narr{ margin:0; font-size:13px; line-height:1.45; }
+.pick{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+.pick button{ grid-template-rows:30px auto; gap:2px; padding:5px 2px; border:1px solid var(--field-border); border-radius:8px; background:var(--field); cursor:pointer; font-size:11.5px; font-weight:700; }
+.pick button[aria-pressed="true"]{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.25); }
+.go{ width:100%; min-height:38px; margin-bottom:8px; border:1px solid #a35b00; border-radius:8px; background:#f7a11a; color:#000; font-weight:700; font-size:13.5px; cursor:pointer; }
+.go.live{ background:#2fbf5b; border-color:#176b30; }
+.bar{ display:grid; grid-template-columns:1fr auto; gap:1px 6px; font-size:11.5px; line-height:15px; margin-top:5px; }
+.bar b{ font-variant-numeric:tabular-nums; }
+.bar i{ grid-column:1/-1; display:block; height:7px; border-radius:4px; transition:width .35s; }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; direction:ltr; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+/* bottom dock: time bar, part tray or sort progress, plus Reset */
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; flex:none; }
+#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#resetBtn{ width:40px; height:40px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
+#watchDock,#buildDock,#sortDock{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
+.tlwrap{ position:relative; width:620px; height:88px; flex:none; }
+.tlwrap canvas{ position:absolute; left:0; top:0; width:620px; height:88px; }
+.tlwrap input{ position:absolute; left:0; top:0; width:620px; height:88px; margin:0; opacity:0; cursor:ew-resize; direction:ltr; }
+.tlwrap:focus-within{ outline:3px solid #f7a11a; border-radius:8px; }
+.side{ display:grid; justify-items:center; gap:6px; font-size:11.5px; flex:none; width:62px; }
+#buildDock{ flex-direction:column; align-items:stretch; justify-content:center; gap:8px; }
+.tray{ display:flex; gap:6px; }
+.part{ flex:1; min-width:0; height:46px; padding:2px 4px; border:2px solid var(--btn-border); border-radius:8px; background:var(--btn); cursor:grab; font-size:12px; font-weight:700; touch-action:none; user-select:none; -webkit-user-select:none; }
+.part[aria-pressed="true"]{ border-color:#f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.3); }
+.part:disabled{ opacity:.32; cursor:default; }
+.cap{ margin:0; font-size:12px; color:var(--text-2); text-align:center; }
+#sortDock{ justify-content:center; gap:9px; }
+.dot{ width:22px; height:22px; border-radius:50%; border:2px solid var(--field-border); background:var(--field); }
+.dot.cur{ border-color:#f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.3); }
+.dot.ok{ background:#2fa35a; border-color:#1d6e3b; }
 
-/* Part buttons (Mode 1 tray) */
-.part{ display:inline-grid; grid-auto-flow:column; place-items:center; justify-content:start; gap:7px; width:100%; height:20px; padding:0 8px;
-  border:1px solid var(--btn-border); border-radius:5px; background:var(--btn); cursor:grab; font-size:12px; font-weight:700;
-  touch-action:none; user-select:none; -webkit-user-select:none; }
-.part + .part{ margin-top:2px; }
-.part[aria-pressed="true"]{ border:2px solid var(--text); }
-.part.used{ opacity:.38; cursor:default; }
-.part .dot{ width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.35); }
+/* drop spots over the scene (Build) */
+.slot{ position:absolute; width:118px; height:36px; margin:-18px 0 0 -59px; padding:0 4px; border:2px dashed var(--text-2); border-radius:18px; background:var(--field); cursor:pointer; font-size:12px; font-weight:700; transition:border-color .2s; }
+.slot.ok{ border:3px solid; cursor:default; }
+.slot.no{ border-color:#d0335f; animation:shake .45s; }
+@keyframes shake{ 25%{ transform:translateX(-7px); } 75%{ transform:translateX(7px); } }
+#ghost{ position:fixed; z-index:80; pointer-events:none; padding:6px 10px; border:2px solid #f7a11a; border-radius:8px; background:var(--btn); color:var(--text); font-weight:700; font-size:12.5px; }
 
-/* Legend */
-.legend__row{ display:flex; align-items:flex-start; gap:6px; font-size:10.5px; line-height:12px; font-weight:700; }
-.legend__row + .legend__row{ margin-top:4px; }
-.legend__sw{ width:12px; height:12px; border-radius:50%; flex:0 0 12px; border:1px solid rgba(0,0,0,.4); }
+/* sort card */
+#sortCard{ left:600px; top:26px; width:392px; height:416px; display:flex; flex-direction:column; gap:10px; direction:ltr; }
+#sortCard > *{ direction:inherit; }
+[dir="rtl"] #sortCard > *{ direction:rtl; }
+#card{ height:118px; display:grid; place-items:center; text-align:center; padding:10px 16px; border-radius:12px; background:var(--field); border:2px solid var(--field-border); font-size:19px; font-weight:700; line-height:1.5; }
+#card.in{ animation:cardin .35s; }
+#card.no{ border-color:#d0335f; animation:shake .45s; }
+#card.ok{ border-color:#2fa35a; }
+@keyframes cardin{ from{ transform:translateX(60px); opacity:0; } }
+.bins{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.bins button{ min-height:62px; border:2px solid; border-radius:10px; background:var(--btn); font-size:14px; font-weight:700; cursor:pointer; padding:4px 8px; }
+.bins button:disabled{ opacity:.45; cursor:default; }
+#binR{ border-color:#c0285a; }
+#binV{ border-color:#c4761a; }
+#sortMsg{ margin:0; flex:1; font-size:13.5px; line-height:1.5; }
 
-/* Instruments */
-.steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:6px; }
-.step{ display:grid; place-items:center; text-align:center; min-height:24px; padding:2px 3px; border:1px solid var(--hairline); border-radius:4px;
-  background:var(--field); font-size:10.5px; line-height:11px; font-weight:700; color:var(--text-3); transition:background .2s, border-color .2s; }
-.step.on{ color:var(--text); border:2px solid var(--accent); }
-.step.done{ color:var(--good); border-color:var(--good); }
-.clocks{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
-.clock{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:3px 6px; }
-.clock.win{ border:2px solid var(--good); }
-.k{ font-size:11px; line-height:13px; color:var(--text-2); font-weight:700; }
-.clock .v{ font-size:15px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; }
-.reads{ margin-top:6px; }
-.reads .between + .between{ margin-top:4px; }
-.honest{ margin:6px 0 0; padding:5px 7px; border-radius:4px; border:1px solid var(--warn); background:var(--field); font-size:11.5px; line-height:14px; }
-.narr{ margin:6px 0 0; min-height:64px; font-size:12.5px; line-height:16px; }
-#pChart{ display:block; width:206px; height:84px; margin-top:4px; border:1px solid var(--panel-border); border-radius:4px; }
-.note{ margin:4px 0 0; font-size:11.5px; line-height:14px; color:var(--text-2); }
-
-/* Bottom-centre dock */
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#btnPlay{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#btnStep{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#btnReset{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speedctl h3{ margin:0; font-size:13px; }
-.speedctl .ends{ margin-top:0; margin-bottom:5px; }
-.speed label.chk{ min-height:20px; }
-
-/* Mode 4: HTML sort overlay inside the scene area */
-.sort{ position:absolute; left:192px; top:12px; width:580px; height:430px; display:flex; flex-direction:column; gap:8px; }
-.sort[hidden]{ display:none; }
-.sort__deck{ display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); align-content:start; }
-.scard{ display:inline-grid; place-items:center; text-align:center; min-width:0; width:100%; min-height:50px; margin:0; padding:6px;
-  border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:grab; touch-action:none;
-  user-select:none; -webkit-user-select:none; transition:border-color .2s, background .2s; }
-.scard.is-ok{ border:2px solid var(--good); }
-.scard.is-no{ border:2px solid var(--warn); }
-.scard.is-sel{ box-shadow:0 0 0 3px var(--accent); }
-.scard.is-drag{ opacity:.42; cursor:grabbing; pointer-events:none; }
-.scard__label{ pointer-events:none; font-size:12px; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
-.sort__msg{ margin:0; min-height:32px; font-size:12.5px; line-height:16px; text-align:center; }
-.sort__bins{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.sort__bin{ min-height:120px; padding:6px; border-radius:8px; border:2px solid; background:var(--panel); }
-.sort__bin--r{ border-color:var(--crit); }
-.sort__bin--v{ border-color:var(--sensory); }
-.sort__binTitle{ font-size:13px; font-weight:700; text-align:center; line-height:20px; margin-bottom:4px; }
-.sort__bin--r .sort__binTitle{ color:var(--crit); }
-.sort__bin--v .sort__binTitle{ color:var(--sensory); }
-.sort__binDeck{ display:grid; gap:5px; grid-template-columns:1fr 1fr; }
-.sort__binDeck .scard{ min-height:40px; padding:4px; }
-
-#ghost{ position:fixed; pointer-events:none; z-index:80; display:none; max-width:220px; padding:6px 10px;
-  border:2px solid var(--text); border-radius:6px; background:var(--btn); color:var(--text);
-  font-family:var(--font); font-weight:700; font-size:12.5px; line-height:1.3; text-align:center; }
-#ghost.on{ display:block; }
-
-/* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
 #tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
+[dir="rtl"] .narr{ line-height:1.9; font-size:12.5px; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
+[dir="rtl"] #sortMsg{ line-height:2; }
 
-/* Quiz dialog */
-dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:580px; width:92vw; max-height:88vh; font-family:var(--font); background:var(--dlg); color:var(--dlg-text); }
-dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
+dialog::backdrop{ background:rgba(0,0,0,.6); }
 dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
 .q{ border:0; padding:0; margin:0 0 14px; }
 .q legend{ font-weight:700; margin-bottom:6px; padding:0; }
-.q button{ display:grid; grid-template-columns:1.4em 1fr; gap:6px; align-items:start; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
-.q button b{ color:var(--dlg-2); }
+.q button{ display:block; width:100%; text-align:start; font:inherit; line-height:1.35; margin-bottom:5px; padding:8px 12px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--dlg-text); cursor:pointer; }
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
@@ -223,87 +157,56 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <body>
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img" aria-describedby="boardDesc"></canvas>
-  <p class="sr" id="boardDesc"></p>
+  <p class="sr" id="boardDesc" data-t="boardDesc"></p>
 
-  <!-- Mode 4 only: cards and bins as real buttons over the scene area -->
-  <div class="sort" id="sortUI" hidden tabindex="0" role="application" aria-label="Sort reflex or voluntary">
-    <div class="sort__deck" id="sortDeck"></div>
-    <p class="sort__msg" id="sortMsg" aria-live="polite"></p>
-    <div class="sort__bins">
-      <div class="sort__bin sort__bin--r" data-bin="r">
-        <div class="sort__binTitle" id="binRTitle"></div>
-        <div class="sort__binDeck" id="binRDeck"></div>
-      </div>
-      <div class="sort__bin sort__bin--v" data-bin="v">
-        <div class="sort__binTitle" id="binVTitle"></div>
-        <div class="sort__binDeck" id="binVDeck"></div>
-      </div>
-    </div>
-  </div>
+  <div id="slots"></div>
 
-  <!-- top left: mode + the tools of that mode -->
   <div class="abs col-l">
-    <div class="panel" id="modeTray" role="radiogroup" aria-label="Modes"></div>
-    <div class="panel">
-      <p class="cap" id="toolCap"></p>
-      <div id="toolTray"></div>
-      <div id="extraCtrls"></div>
-      <div id="modeOpts"></div>
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="watch"><span data-t="mWatch"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="build"><span data-t="mBuild"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="sort"><span data-t="mSort"></span></label>
     </div>
-  </div>
-
-  <!-- top right: live instruments + chart -->
-  <div class="abs col-r">
-    <div class="panel">
-      <h3 id="tReadings"></h3>
-      <div class="steps" id="stepTrack" aria-live="polite"></div>
-      <div class="clocks" id="clocks">
-        <div class="clock" id="clkRef"><div class="k" id="tClkRef"></div><div class="v" id="vClkRef">—</div></div>
-        <div class="clock" id="clkVol"><div class="k" id="tClkVol"></div><div class="v" id="vClkVol">—</div></div>
-      </div>
-      <div class="reads">
-        <div class="between"><span class="k" id="tSample"></span><span class="vbox" id="rSample">—</span></div>
-        <div class="between"><span class="k" id="tExtraK"></span><span class="vbox" id="rExtra">—</span></div>
-      </div>
-      <p class="honest" id="honest" hidden></p>
-      <p class="narr" id="narr" aria-live="polite">—</p>
-    </div>
-    <div class="panel">
-      <h3 id="tGraph"></h3>
-      <canvas id="pChart" role="img" aria-label="Motor vs brain arrival chart"></canvas>
-      <p class="note" id="tGraphNote"></p>
-    </div>
-  </div>
-
-  <!-- bottom left: neuron colour key -->
-  <div class="panel abs dock-l" id="neuronLeg" role="group"></div>
-
-  <!-- bottom centre: play/step, speed -->
-  <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="btnPlay"></button>
-    <button type="button" class="round" id="btnStep"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="row speedctl">
-      <h3 id="tSpeed"></h3>
-      <div style="width:170px">
-        <div class="ends arrows"><span id="lo_speed"></span><span id="hi_speed"></span></div>
-        <div class="row">
-          <button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>
-          <input type="range" id="speed">
-          <button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button>
+    <div class="panel" id="narrPanel">
+      <div id="watchOpts">
+        <div class="pick">
+          <button type="button" id="pFlame"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2C23 12 23 19 15 22 7 19 7 12 15 2z" fill="#f0561d"/><path d="M15 10c4 5 4 9 0 11-4-2-4-6 0-11z" fill="#ffc63d"/><rect x="11" y="23" width="8" height="6" fill="#8a8f99"/></svg><span data-t="sFlame"></span></button>
+          <button type="button" id="pLight"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="12" r="10" fill="#2fbf5b"/><circle cx="12" cy="9" r="3" fill="#c9f5d6"/><rect x="11" y="23" width="8" height="6" fill="#8a8f99"/></svg><span data-t="sLight"></span></button>
         </div>
+        <button type="button" class="go" id="goBtn"></button>
       </div>
-      <span class="vbox" id="speedVal"></span>
+      <p class="narr" id="narr" aria-live="polite"></p>
     </div>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN"><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
+    <div class="panel" id="timesPanel" aria-live="polite">
+      <div class="bar"><span data-t="yours"></span><b id="vYou" dir="ltr">—</b><i id="bYou" style="background:#2fbf5b;width:0"></i></div>
+      <div class="bar"><span data-t="best"></span><b id="vBest" dir="ltr">—</b><i id="bBest" style="background:#1f8a43;width:0"></i></div>
+      <div class="bar"><span data-t="knee"></span><b id="vKnee" dir="ltr"></b><i id="bKnee" style="background:#c0285a;width:0"></i></div>
     </div>
   </div>
 
-  <button type="button" class="round abs dock-r" id="btnReset">
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+  <div class="panel abs" id="sortCard" hidden>
+    <div id="card" aria-live="polite"></div>
+    <div class="bins">
+      <button type="button" id="binR" data-t="binR"></button>
+      <button type="button" id="binV" data-t="binV"></button>
+    </div>
+    <p id="sortMsg" aria-live="polite"></p>
+    <button type="button" class="go" id="nextCard" data-t="nextCard"></button>
+  </div>
+
+  <div class="panel abs dock">
+    <div id="watchDock">
+      <button type="button" class="round" id="playBtn"></button>
+      <div class="tlwrap"><canvas id="tl" aria-hidden="true"></canvas><input type="range" id="time" step="20"></div>
+      <div class="side">
+        <label class="chk"><input type="checkbox" id="slow"><span data-t="slow"></span></label>
+      </div>
+    </div>
+    <div id="buildDock" hidden><div class="tray" id="tray"></div><p class="cap" data-t="trayCap"></p></div>
+    <div id="sortDock" hidden></div>
+    <button type="button" class="round" id="resetBtn"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
+  </div>
 
   <nav id="nav">
     <span class="title" data-t="navTitle"></span>
@@ -323,1806 +226,938 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
     <button type="button" class="nbtn" id="quizClose" data-t="close"></button></div>
   <p data-t="quizSub" style="margin:4px 0 12px; color:var(--dlg-2)"></p>
   <div id="quizBody"></div>
-  <div class="between"><span><b id="score"></b> <span id="scoreMsg" style="color:var(--dlg-2)"></span></span>
+  <div class="between"><span><b id="score" dir="ltr"></b> <span id="scoreMsg" style="color:var(--dlg-2)"></span></span>
     <button type="button" class="nbtn" id="againBtn" data-t="tryAgain"></button></div>
 </dialog>
-<div id="ghost" aria-hidden="true"></div>
+<div id="ghost" aria-hidden="true" hidden></div>
 
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG — pedagogical milliseconds, not metres per second.
+   1. CONFIG — slowed-down teaching milliseconds, not measurements.
    ====================================================================== */
 const CONFIG = {
-  WORLD_W: 900,
-  WORLD_H: 540,
+  SPEED_SLOW: 0.35,        // playback rate with "Slow" ticked (the default)
+  SPEED_NORMAL: 1,
 
-  /* Slow-motion default so every hop — especially the synapse gap — is visible. */
-  DEFAULT_SPEED: 0.35,
-  SPEED_MIN: 0.2,
-  SPEED_MAX: 2,
+  APPROACH_MS: 900,        // hand moving to the flame, before any signal
+  RECEPTOR_MS: 180,
+  SENSORY_MS: 720,         // fingertip → spinal cord
+  SYNAPSE_MS: 280,         // a real gap: a short wait
+  RELAY_MS: 220,           // relay neuron inside the cord
+  MOTOR_MS: 560,           // cord → muscle
+  ARM_PULL_MS: 420,
 
-  /* Shared inbound path (receptor → sensory → spinal synapses). */
-  APPROACH_MS: 900,       // hand moving toward the flame (before any pulse)
-  RECEPTOR_MS: 180,       // receptor fires
-  SENSORY_MS: 720,        // fingertip → spinal cord along the sensory axon
-  SYNAPSE_MS: 280,        // pause + spark across a REAL gap. Not a wire.
-  RELAY_MS: 220,          // short interneuron hop inside the cord
+  BRAIN_UP_MS: 680,        // cord → brain: further, with more gaps
+  BRAIN_CORTEX_MS: 820,
+  BRAIN_ARRIVE_MS: 200,
 
-  /* Motor branch after the split: short. This is why the reflex is fast. */
-  MOTOR_MS: 560,          // ventral horn → muscle
-  ARM_PULL_MS: 420,       // muscle shortens; arm visibly withdraws
-
-  /* Brain branch after the SAME split: more distance + more synapses.
-     That is the whole scientific reason awareness is late.
-     These numbers are relative teaching times, not real conduction m/s. */
-  BRAIN_UP_MS: 680,       // up the cord toward the brain
-  BRAIN_CORTEX_MS: 820,   // remaining distance to awareness
-  BRAIN_ARRIVE_MS: 200,   // "arrives" at the bit that feels pain
-  /* Hard floor so ouch cannot appear in the same moment as the arm,
-     even if a huge dt tries to finish both branches at once. */
-  OUCH_AFTER_ARM_MS: 450,
-
-  /* Voluntary: the signal MUST go up, the brain DECIDES, then down.
-     Extra synapses + extra distance → stopwatch is longer. */
-  VOL_UP_MS: 920,
-  VOL_DECIDE_MS: 480,
+  VOL_DECIDE_MS: 480,      // "you decide" route
   VOL_DOWN_MS: 920,
+  TAIL_MS: 450,            // quiet time at the end of a replay
 
-  KNEE_JERK_MS: 50,       // Class 8 honesty fact for Mode 3
-  REACTION_ROUNDS: 5,
+  KNEE_JERK_MS: 50,        // textbook figure: about 50 ms
   REACTION_TASK_N: 3,
+  GUESS_MS: 100,           // quicker than this is a guess, not a reaction
   REACTION_WAIT_MIN: 900,
   REACTION_WAIT_MAX: 2800,
-
-  NUDGE_MS: 480,
-  SLOT_R: 34,
-  SORT_NEED: 6,
-  SPARK_N: 9,
-  TRACE_MAX: 220
+  SORT_NEED: 6
 };
 
-const PIECES = [
-  { id:"receptor", slot:"receptor", color:"sensory" },
-  { id:"sensory",  slot:"sensory",  color:"sensory" },
-  { id:"spinal",   slot:"spinal",   color:"relay" },
-  { id:"motor",    slot:"motor",    color:"motor" },
-  { id:"effector", slot:"effector", color:"motor" },
-  { id:"brain",    slot:"brain",    color:"aware" }
+const PARTS = [
+  { id:"motor",    col:"motor" },
+  { id:"receptor", col:"sensory" },
+  { id:"brain",    col:"aware" },     // distractor: not part of the arc
+  { id:"relay",    col:"relay" },
+  { id:"effector", col:"motor" },
+  { id:"sensory",  col:"sensory" }
 ];
+const ARC = ["receptor","sensory","relay","motor","effector"];
+const COL = { sensory:"#e07318", relay:"#8a4fd0", motor:"#0f9482", aware:"#d02f68" };
 
-const SORT_CARDS = [
-  { id:"knee",    reflex:true  },
-  { id:"blink",   reflex:true  },
-  { id:"hotpan",  reflex:true  },
-  { id:"sneeze",  reflex:true  },
-  { id:"cough",   reflex:true  },
-  { id:"pin",     reflex:true  },
-  { id:"wave",    reflex:false },
-  { id:"ball",    reflex:false },
-  { id:"laces",   reflex:false },
-  { id:"pen",     reflex:false }
+/* route: how the message goes, drawn on the body once the card is sorted */
+const CARDS = [
+  { id:"knee",   reflex:true,  route:"leg"  },
+  { id:"wave",   reflex:false, route:"will" },
+  { id:"blink",  reflex:true,  route:"eye"  },
+  { id:"hotpan", reflex:true,  route:"hand" },
+  { id:"ball",   reflex:false, route:"will" },
+  { id:"sneeze", reflex:true,  route:"nose" },
+  { id:"laces",  reflex:false, route:"will" },
+  { id:"pin",    reflex:true,  route:"leg"  },
+  { id:"pen",    reflex:false, route:"will" },
+  { id:"cough",  reflex:true,  route:"nose" }
 ];
-
-const TRACK = ["stimulus","receptor","sensory","spinal","motor","effector"];
 
 /* ======================================================================
    2. STRINGS
    ====================================================================== */
 const STRINGS = {
 en:{
-  title:"Reflex Arc & Nerve Signal",
-  sub:"The arm pulls back first. Pain arrives later — the brain was not asked.",
-  navTitle:"Reflex Arc & Nerve Signal", bench:"Bench", quiz:"Quiz",
-  lang:"اردو", dim:"Dark mode", bright:"Light mode",
+  navTitle:"Reflex Arc & Nerve Signal", title:"Reflex Arc & Nerve Signal", lang:"اردو",
+  mode:"Explore", mWatch:"Watch the signal", mBuild:"Build the arc", mSort:"Reflex or not?",
+  sFlame:"Hot flame", sLight:"Green light",
+  touch:"Touch the flame", again:"Touch it again", start:"Start my turn", waitBtn:"Wait for green…", tapNow:"TAP NOW!",
+  slow:"Slow", play:"Play", pause:"Pause", reset:"Reset", time:"Time in the replay",
+  dim:"Dark mode", bright:"Light mode",
   step:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
   allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-  normal:"Normal", slow:"Slow", close:"Close", best:"Best",
-  readings:"Live instruments",
-  speed:"Speed", play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
-  graph:"Two clocks after the split",
-  graph1:"Place every part. A wrong slot nudges — it does not scold.",
-  graph2:"Motor path (short) vs brain path (longer). Arm mark sits LEFT of Ouch.",
-  graph3:"This click goes through your brain. A spinal reflex is faster than this.",
-  graph4:"Fast + protective + no decision = reflex. Seeing it coming = voluntary.",
-  quizTitle:"Check what you have learned",
-  quizSub:"Five questions, with the answer explained straight away.",
-  tryAgain:"Try again", left:"questions left.",
-  scoreAll:"Five out of five — you can teach the delay.",
-  scoreMid:"Solid. Replay Mode 2 and watch the arm move before Ouch.",
-  scoreLow:"Open Mode 2 at slow speed. The split is the whole lesson.",
-  boardDesc:"A stylised body. A hot flame. Colour-coded neurons. The arm pulls back before the brain feels pain.",
-  sample:"Now", extraK:"Delay",
-  m1:"Build arc", m2:"Watch impulse", m3:"Reaction", m4:"Sort",
-  m1full:"Build the reflex arc", m2full:"Watch the impulse", m3full:"Reaction timer", m4full:"Reflex or voluntary?",
-  trayPieces:"Drag a labelled part onto an empty spot on the body",
-  trayWatch:"Watch the pulse. Toggle voluntary to send it through the brain.",
-  trayReact:"Wait for the icon. Then tap as fast as you can.",
-  traySort:"Drag each card into Reflex or Voluntary",
-  legSensory:"Sensory / afferent — receptor → CNS",
-  legRelay:"Relay / interneuron — inside the spinal cord",
-  legMotor:"Motor / efferent — CNS → muscle",
-  legAware:"Brain path / awareness — slower, after the split",
-  clkRef:"Reflex pull", clkVol:"Voluntary pull",
-  volToggle:"Make it Voluntary instead",
-  touch:"Touch the flame",
-  again:"Play again",
-  receptor:"Receptor", sensory:"Sensory neuron", spinal:"Spinal cord / relay",
-  motor:"Motor neuron", effector:"Effector (muscle)", brain:"Brain",
-  stimulus:"Stimulus", response:"Response",
-  narIdle:"Press Play (or Touch the flame). Watch the arm — then wait for Ouch.",
-  narApproach:"Hand moving toward the heat. No signal yet.",
-  narReceptor:"Stimulus hits the receptor in the fingertip. The sensory neuron is about to fire.",
-  narSensory:"Pulse racing along the sensory (afferent) neuron toward the spinal cord.",
-  narSyn1:"The signal just jumped the synapse — a real gap, not a wire. Small delay on purpose.",
-  narRelay:"Relay neuron inside the spinal cord. The brain has not heard about this yet.",
-  narSyn2:"Jumped into the motor neuron. The muscle is about to react. The brain still does not know.",
-  narSplit:"SPLIT. One copy goes to the muscle. A second, longer copy starts climbing to the brain.",
-  narMotor:"Motor (efferent) neuron. Spinal cord → effector. Short path, on purpose.",
-  narArm:"The arm is pulling back. That is the reflex. Pain has not arrived.",
-  narBrain:"Still climbing toward the brain — more distance, more synapses, so it is late.",
-  narOuch:"Ouch! Awareness arrived AFTER the arm already moved. Waiting for the brain would have been too slow.",
-  narVolUp:"Voluntary path: up to the brain first. Extra distance. Extra synapse jumps.",
-  narVolDecide:"Brain decides: pull away. Only now will a signal go back down.",
-  narVolDown:"Descending to the spinal cord, then the motor neuron, then the muscle. Longer than a reflex.",
-  narVolArm:"Arm pulls back — after the brain approved it. Check the stopwatch against the reflex.",
-  narBuild:"Drop each labelled part on the matching empty spot. A wrong spot nudges back.",
-  narBuildOk:"That belongs there.",
-  narNudge:"Not that job — this piece does something else. Try another empty spot.",
-  narAll:"All six in place. Watch one pulse travel the whole arc.",
-  narReactWait:"Wait… the icon will appear without a countdown. This is a voluntary reaction.",
-  narReactGo:"Now! Tap.",
-  narReactEarly:"Too soon — that was a guess, not a reaction. Wait for the icon.",
-  narReactDone:"Your fastest click was about {x} ms. A real knee-jerk reflex is faster than that — about 50 ms — because it skips the brain entirely.",
-  honest:"This timer measures VOLUNTARY reaction time (eyes → brain → finger). It is not a spinal reflex.",
-  binR:"Reflex (involuntary)", binV:"Voluntary",
-  knee:"Doctor's knee-tap", blink:"Blink — something flies at the eye",
-  hotpan:"Pulling a hand off a hot pan", sneeze:"Sneezing",
-  cough:"Coughing at a tickle in the throat", pin:"Jerking a leg from a pin-prick",
-  wave:"Waving at a friend", ball:"Catching a ball you saw coming",
-  laces:"Tying shoelaces", pen:"Deciding to pick up a pen",
-  whyKnee:"Knee-jerk: receptor in the tendon → spinal cord → thigh muscle. No decision.",
-  whyBlink:"Blink-to-threat is protective and automatic. The eyelid does not wait for a plan.",
-  whyHotpan:"Hot-pan withdrawal is the arc on this bench. Muscle first, pain later.",
-  whySneeze:"Sneezing is a protective reflex to clear the nose. You do not choose the burst.",
-  whyCough:"A tickle in the throat triggers a cough reflex. Fast, protective, not a decision.",
-  whyPin:"Pin-prick withdrawal is the same idea as the hot pan: spinal cord, not a plan.",
-  whyWave:"Waving is a chosen greeting. It routes through the brain.",
-  whyBall:"You saw the ball coming, aimed, and caught it. Fast, but voluntary — the brain was in the loop.",
-  whyLaces:"Tying laces is a learned, deliberate sequence. Slow on purpose.",
-  whyPen:"Deciding to pick up a pen is the definition of voluntary.",
-  noKnee:"A knee-jerk is the textbook spinal reflex — fast, protective, no conscious decision.",
-  noBlink:"If something flies at the eye, blinking is automatic. That is a reflex, not a choice.",
-  noHotpan:"Pulling off a hot pan is a reflex. The arm moves before you feel the ouch.",
-  noSneeze:"You can sometimes hold a sneeze, but the burst itself is a reflex, not a greeting.",
-  noCough:"A cough at a tickle is protective and automatic — reflex, not a planned speech.",
-  noPin:"Jerking from a pin-prick does not wait for you to think. Spinal cord.",
-  noWave:"Waving at a friend is a decision. Fast + protective + no decision would be a reflex.",
-  noBall:"Catching a ball you SAW coming is voluntary. A true reflex does not need you to notice it first.",
-  noLaces:"Shoelaces take a plan. Reflexes are fast, protective, and skip the plan.",
-  noPen:"Picking up a pen because you decided to is voluntary. No threat, no automatic arc.",
-  t1:"Build the reflex arc: place all six parts on the matching spots.",
-  t1h:"Receptor, sensory neuron, spinal cord / relay, motor neuron, effector, brain. A wrong spot nudges.",
-  t1p:"The arc is a one-way chain. The brain sits on a side branch, not in the middle of the reflex.",
-  t2:"Watch one full reflex at slow speed — arm first, then Ouch.",
-  t2h:"Leave Voluntary off. Press Play. Do not look away at the split.",
-  t2p:"Two clocks. The muscle wins. Pain is the late letter, not the command.",
-  t3:"Turn on Voluntary and compare the two stopwatches.",
-  t3h:"Watch the reflex once, then the voluntary path. The brain loop is visibly longer.",
-  t3p:"Voluntary spends extra time going up, deciding, and coming back down.",
-  t4:"Finish 3 rounds of the reaction timer.",
-  t4h:"Wait for the icon. Your click is voluntary — it goes through your brain.",
-  t4p:"Your click is slower than a ~50 ms knee-jerk because a reflex skips the brain.",
-  t5:"Sort at least 6 cards into Reflex or Voluntary.",
-  t5h:"Ask: was it fast, protective, and without a decision?",
-  t5p:"Seeing it coming, or choosing it, makes it voluntary — even if it looks snappy.",
-  q1:"Feeling pain is what makes you pull your hand away from heat.",
-  q1a:"True — you feel it, then you move",
-  q1b:"False — the arm pulls back first. Pain (Ouch!) arrives later, after a slower trip to the brain.",
-  q1c:"True — the brain must feel it or the muscle will not work",
-  q1d:"False — there is no pain in a reflex, ever",
-  q1w:"Watch Mode 2. The motor copy reaches the muscle while the brain copy is still climbing. Pain is awareness, not the command.",
-  q2:"The brain must approve a reflex before the muscle is allowed to move.",
-  q2a:"True — every movement needs the brain's permission",
-  q2b:"False — a reflex is handled at the spinal cord. It does not wait for the brain.",
-  q2c:"True for the arm, false for the knee",
-  q2d:"False — reflexes start in the muscle and go backwards",
-  q2w:"If the brain had to sign off, you would be burned. That is why the arc shortcuts at the cord.",
-  q3:"Any fast response is a reflex.",
-  q3a:"True — speed is the definition",
-  q3b:"False — catching a ball you saw coming is fast but voluntary. A reflex is automatic and protective, and it skips a conscious decision.",
-  q3c:"True if it happens in under a second",
-  q3d:"False — only the knee-jerk counts as a reflex",
-  q3w:"Mode 4: the ball you watched is a plan. The hot pan you did not plan is a reflex.",
-  q4:"A synapse is a direct wired connection, like two wires twisted together.",
-  q4a:"True — the pulse never stops",
-  q4b:"False — a synapse is a real gap. The signal is handed across chemically, and that takes a small extra delay.",
-  q4c:"True inside the spinal cord, false in the brain",
-  q4d:"False — synapses only exist in the brain",
-  q4w:"Mode 2 pauses and sparks across the gap on purpose. More synapses (the brain path) means more delay.",
-  q5:"Sensory and motor neurons do the same job, just in both directions.",
-  q5a:"True — they are two names for one wire",
-  q5b:"False — sensory / afferent carries receptor → CNS. Motor / efferent carries CNS → effector. One direction each.",
-  q5c:"True, and the relay neuron is optional",
-  q5d:"False — motor neurons feel the heat, sensory neurons move the arm",
-  q5w:"Colour + label: orange inbound, teal outbound. They do not swap jobs."
+  quiz:"Quiz", close:"Close", quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
+  tryAgain:"Try again", left:"questions left.", scoreAll:"Five out of five. Excellent!", scoreMid:"Good. Replay the flame and watch the order.", scoreLow:"Replay the flame slowly, then try again.",
+  boardDesc:"A person near a candle or a green lamp, with a magnified cut through the spinal cord showing three neurons and the gaps between them.",
+  slowNote:"Slow motion · not to scale", cordNote:"Spinal cord, cut across and magnified",
+  brain:"Brain", receptor:"Receptor", sensory:"Sensory neuron", relay:"Relay neuron", motor:"Motor neuron", effector:"Muscle (effector)", muscle:"Muscle",
+  stimulus:"Stimulus", toBrain:"up to brain", fromBrain:"down from brain", synapse:"synapse (gap)",
+  ouch:"Ouch!", press:"Press!",
+  laneArm:"Arm", lanePain:"Pain", laneYou:"You decide", laneRef:"Reflex", armMoves:"arm moves", feel:"Ouch!", presses:"press",
+  nIdle:"Touch the flame. Watch which happens first: the arm moving, or the pain.",
+  nApproach:"The hand is moving towards the flame. No message yet.",
+  nReceptor:"Heat! A receptor in the skin picks it up.",
+  nSensory:"The sensory neuron carries the message to the spinal cord.",
+  nSyn1:"A synapse: a tiny gap. A chemical carries the message across.",
+  nRelay:"The relay neuron passes it on. A second message sets off to the brain.",
+  nSyn2:"Across another gap, into the motor neuron. The brain does not know yet.",
+  nMotor:"The motor neuron carries the order out to the arm muscle.",
+  nArm:"The muscle pulls the arm away. No pain yet! The other message is still climbing.",
+  nOuch:"Ouch! The brain feels it now, after the arm has already moved. Drag the time bar to check.",
+  nLightIdle:"Press Start. When the lamp turns green, tap as fast as you can.",
+  nWait:"Wait for green…", nEarly:"Too soon! That was a guess. Press Start and wait for green.",
+  nGo:"Now! Tap!",
+  nSee:"You took {x}. Now watch your message: the eye sends it to the brain.",
+  nDecide:"Your brain has to notice, then decide. That takes time.",
+  nDown:"The order travels down the spinal cord to a motor neuron.",
+  nPressed:"A voluntary action: it went through the thinking brain. A knee-jerk reflex needs only about {k}.",
+  yours:"Your time", best:"Your best", knee:"Knee-jerk reflex",
+  trayCap:"Drag each part to its spot (or tap a part, then a spot). One card does not belong!",
+  bIdle:"Build the path of the message, from the hot flame to the arm moving.",
+  bPick:"Now tap the spot where it works.",
+  at_receptor:"Empty spot at the fingertip", at_sensory:"Empty spot on the fibre entering the spinal cord", at_relay:"Empty spot on the neuron inside the spinal cord", at_motor:"Empty spot on the fibre leaving the spinal cord", at_effector:"Empty spot on the upper arm",
+  ok_receptor:"Yes. The receptor detects the stimulus.",
+  ok_sensory:"Yes. The sensory neuron carries messages TO the spinal cord.",
+  ok_relay:"Yes. The relay neuron links them inside the spinal cord.",
+  ok_motor:"Yes. The motor neuron carries messages FROM the spinal cord.",
+  ok_effector:"Yes. The muscle is the effector: it does the action.",
+  bNo:"Not there. Think what this part does, and which way the message goes.",
+  bBrain:"The brain is not part of a reflex arc. It gets a message too, but the arm does not wait for it.",
+  bDone:"Arc complete: receptor → sensory → relay → motor → muscle. Watch it work!",
+  binR:"Reflex", binV:"Voluntary", nextCard:"Next card",
+  sIdle:"Ask: did you decide to do it? A reflex is automatic and protects you.",
+  sDone:"All 10 sorted. Reflex: automatic and protective. Voluntary: you decide.",
+  sAgain:"Sort again",
+  routeShort:"Short route: no thinking", routeStem:"Lower brain: no thinking", routeWill:"Through the thinking brain",
+  c_knee:"Leg kicks when the doctor taps below the knee", c_blink:"Blinking as something flies at your eye", c_hotpan:"Pulling your hand off a hot pan",
+  c_sneeze:"Sneezing when dust tickles your nose", c_cough:"Coughing when food goes the wrong way", c_pin:"Jerking your foot off a sharp pin",
+  c_wave:"Waving to a friend", c_ball:"Catching a ball you saw coming", c_laces:"Tying your shoelaces", c_pen:"Picking up a pen to write",
+  why_knee:"Yes, a reflex. You do not decide to kick.", why_blink:"Yes, a reflex. It protects the eye before you can think.",
+  why_hotpan:"Yes, a reflex. The hand moves first, pain comes after.", why_sneeze:"Yes, a reflex. It clears your nose.",
+  why_cough:"Yes, a reflex. It protects your windpipe.", why_pin:"Yes, a reflex. Your foot is away before you feel it fully.",
+  why_wave:"Yes, voluntary. You choose to wave.", why_ball:"Yes, voluntary. Fast, but you watched, aimed and decided.",
+  why_laces:"Yes, voluntary. A learned action that you choose to do.", why_pen:"Yes, voluntary. You decide first.",
+  no_r:"Look again. Nobody chooses this. It happens by itself and protects the body.",
+  no_v:"Look again. Fast is not enough: here you decide to do it.",
+  t1:"Touch the flame and watch until the end.", t1h:"Which comes first: the arm moving or the pain?", t1p:"The arm moved first. The pain came after.",
+  t2:"Drag the time bar: arm already moved, no pain yet.", t2h:"Stop between “arm moves” and “Ouch!”.", t2p:"Found it. The reflex did not wait for pain.",
+  t3:"Green light: take 3 turns.", t3h:"Wait for green, then tap. This is your brain deciding.", t3p:"Deciding goes through the brain, so it takes longer.",
+  t4:"Build the reflex arc.", t4h:"Five parts in order. One card does not belong.", t4p:"One-way path: receptor to muscle through the spinal cord.",
+  t5:"Sort at least 6 actions.", t5h:"Did you decide to do it?", t5p:"Fast is not enough. A reflex needs no decision.",
+  q1:"You touch something very hot. What happens first?",
+  q1a:"You feel pain, then you pull your hand away", q1b:"Your hand pulls away, then you feel pain", q1c:"The brain decides, then the hand moves", q1d:"Nothing moves until the pain is strong",
+  q1w:"The message to the muscle takes the short route through the spinal cord. The pain message has further to go.",
+  q2:"Which path is a reflex arc?",
+  q2a:"Receptor → brain → muscle", q2b:"Muscle → motor neuron → relay → sensory neuron", q2c:"Receptor → sensory → relay → motor → muscle", q2d:"Receptor → motor → relay → sensory → muscle",
+  q2w:"Sensory brings the message in, relay links it in the spinal cord, motor takes it out.",
+  q3:"What is a synapse?",
+  q3a:"A tiny gap between neurons, crossed by a chemical", q3b:"A knot where two neurons are tied like wires", q3c:"The long thread of one neuron", q3d:"A part of a muscle",
+  q3w:"Neurons do not touch. A chemical carries the message across the gap, in one direction.",
+  q4:"Which of these is a voluntary action?",
+  q4a:"Blinking as dust flies at your eye", q4b:"Sneezing", q4c:"The knee-jerk", q4d:"Catching a ball you saw coming",
+  q4w:"It is fast, but you watched and decided. Speed alone does not make a reflex.",
+  q5:"What does a motor neuron do?",
+  q5a:"Carries messages from the skin to the spinal cord", q5b:"Carries messages from the spinal cord to a muscle", q5c:"Carries messages both ways", q5d:"Detects heat",
+  q5w:"Sensory neurons carry messages in, motor neurons carry them out."
 },
 ur:{
-  title:"اضطرابی قوس اور عصبی اشارہ",
-  sub:"پہلے بازو ہٹتا ہے۔ درد بعد میں آتا ہے — دماغ سے اجازت نہیں لی گئی۔",
-  navTitle:"اضطرابی قوس اور عصبی اشارہ", bench:"میز", quiz:"سوالات",
-  lang:"English", dim:"تاریک موڈ", bright:"روشن موڈ",
-  step:"کام", showMe:"دکھاؤ", next:"اگلا", finish:"سوالات کی طرف",
+  navTitle:"اضطراری قوس اور عصبی پیغام", title:"اضطراری قوس اور عصبی پیغام", lang:"English",
+  mode:"دیکھیں", mWatch:"پیغام دیکھو", mBuild:"قوس بناؤ", mSort:"اضطراری یا نہیں؟",
+  sFlame:"گرم شعلہ", sLight:"سبز بتی",
+  touch:"شعلے کو چھوؤ", again:"دوبارہ چھوؤ", start:"میری باری شروع", waitBtn:"سبز کا انتظار…", tapNow:"ابھی دباؤ!",
+  slow:"آہستہ", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", time:"دوبارہ منظر کا وقت",
+  dim:"تاریک موڈ", bright:"روشن موڈ",
+  step:"کام", showMe:"دکھاؤ", next:"اگلا کام", finish:"سوالات کی طرف",
   allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
-  normal:"عام", slow:"آہستہ", close:"بند کریں", best:"بہترین",
-  readings:"براہِ راست آلات",
-  speed:"رفتار", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
-  graph:"تقسیم کے بعد دو گھڑیاں",
-  graph1:"ہر حصہ رکھو۔ غلط جگہ جھٹکا دیتی ہے — ڈانٹ نہیں۔",
-  graph2:"حرکی راستہ (چھوٹا) بمقابلہ دماغی راستہ (لمبا)۔ بازو کا نشان Ouch سے بائیں ہے۔",
-  graph3:"یہ کلک دماغ سے گزرتا ہے۔ ریڑھ کی اضطراری حرکت اس سے تیز ہے۔",
-  graph4:"تیز + حفاظتی + بغیر فیصلہ = اضطراری۔ دیکھ کر پکڑنا = ارادی۔",
-  quizTitle:"دیکھیں آپ نے کیا سیکھا",
-  quizSub:"پانچ سوال، جواب فوراً وضاحت کے ساتھ۔",
-  tryAgain:"دوبارہ کوشش", left:"سوال باقی۔",
-  scoreAll:"پانچ میں سے پانچ — اب آپ یہ تاخیر سمجھا سکتے ہو۔",
-  scoreMid:"اچھا۔ موڈ 2 دوبارہ دیکھو: پہلے بازو، پھر Ouch۔",
-  scoreLow:"موڈ 2 آہستہ چلاؤ۔ تقسیم ہی پورا سبق ہے۔",
-  boardDesc:"سادہ جسم، گرم شعلہ، رنگ دار عصبی خلیے۔ بازو درد سے پہلے ہٹتا ہے۔",
-  sample:"اب", extraK:"تاخیر",
-  m1:"قوس بناؤ", m2:"اشارہ دیکھو", m3:"ردعمل", m4:"چھانٹو",
-  m1full:"اضطرابی قوس بناؤ", m2full:"اشارہ دیکھو", m3full:"ردعمل گھڑی", m4full:"اضطرابی یا ارادی؟",
-  trayPieces:"نام والا حصہ جسم کے خالی نشان پر رکھو",
-  trayWatch:"نبض دیکھو۔ ارادی آن کرو تو اشارہ دماغ سے جائے گا۔",
-  trayReact:"نشان کا انتظار کرو، پھر جتنی جلدی ہو سکے دباؤ۔",
-  traySort:"ہر کارڈ اضطراری یا ارادی میں رکھو",
-  legSensory:"حسی / افیرنٹ — مستقبلہ → مرکزی نظام",
-  legRelay:"ربطی / انٹرنیورون — ریڑھ کی ہڈی کے اندر",
-  legMotor:"حرکی / ایفیرنٹ — مرکزی نظام → پٹھا",
-  legAware:"دماغی راستہ / آگاہی — تقسیم کے بعد، سست",
-  clkRef:"اضطرابی کھینچنا", clkVol:"ارادی کھینچنا",
-  volToggle:"اسے ارادی عمل بناؤ",
-  touch:"شعلے کو چھواؤ",
-  again:"دوبارہ چلاؤ",
-  receptor:"مستقبلہ", sensory:"حسی عصبی خلیہ", spinal:"ریڑھ / ربطی",
-  motor:"حرکی عصبی خلیہ", effector:"مؤثر (پٹھا)", brain:"دماغ",
-  stimulus:"محرک", response:"ردعمل",
-  narIdle:"چلاؤ دباؤ (یا شعلہ چھواؤ)۔ پہلے بازو دیکھو — پھر Ouch کا انتظار۔",
-  narApproach:"ہاتھ گرمی کی طرف جا رہا ہے۔ ابھی کوئی اشارہ نہیں۔",
-  narReceptor:"محرک انگلی کے مستقبلے پر لگا۔ حسی خلیہ اب فائر کرے گا۔",
-  narSensory:"نبض حسی (افیرنٹ) خلیے پر ریڑھ کی طرف دوڑ رہی ہے۔",
-  narSyn1:"اشارہ سائنپس سے کودا — اصلی خلا، تار نہیں۔ چھوٹی تاخیر جان بوجھ کر۔",
-  narRelay:"ریڑھ کے اندر ربطی خلیہ۔ دماغ کو ابھی خبر نہیں۔",
-  narSyn2:"حرکی خلیے میں کودا۔ پٹھا اب رد کرے گا۔ دماغ اب بھی نہیں جانتا۔",
-  narSplit:"تقسیم۔ ایک نقل پٹھے کو۔ دوسری، لمبی نقل دماغ کی طرف چڑھنے لگی۔",
-  narMotor:"حرکی (ایفیرنٹ) خلیہ۔ ریڑھ → مؤثر۔ چھوٹا راستہ، جان بوجھ کر۔",
-  narArm:"بازو ہٹ رہا ہے۔ یہ اضطراری عمل ہے۔ درد ابھی نہیں آیا۔",
-  narBrain:"اب بھی دماغ کی طرف — زیادہ فاصلہ، زیادہ سائنپس، اس لیے دیر۔",
-  narOuch:"اوہ! آگاہی اس کے بعد آئی جب بازو پہلے ہی ہٹ چکا۔ دماغ کا انتظار جل جانے کا سبب بنتا۔",
-  narVolUp:"ارادی راستہ: پہلے دماغ تک۔ اضافی فاصلہ۔ اضافی سائنپس۔",
-  narVolDecide:"دماغ نے فیصلہ کیا: ہٹاؤ۔ اب اشارہ نیچے جائے گا۔",
-  narVolDown:"ریڑھ کی طرف اتر رہا ہے، پھر حرکی خلیہ، پھر پٹھا۔ اضطراری سے لمبا۔",
-  narVolArm:"بازو ہٹا — دماغ کی منظوری کے بعد۔ گھڑی کا اضطراری سے موازنہ کرو۔",
-  narBuild:"ہر نام والا حصہ درست خالی جگہ پر رکھو۔ غلط جگہ واپس جھٹکتی ہے۔",
-  narBuildOk:"یہ یہاں کا ہے۔",
-  narNudge:"یہ اس کا کام نہیں — یہ حصہ کچھ اور کرتا ہے۔ دوسری خالی جگہ دیکھو۔",
-  narAll:"چھوں جگہ پر۔ ایک نبض پوری قوس پر دیکھو۔",
-  narReactWait:"انتظار… نشان بغیر الٹی گنتی کے آئے گا۔ یہ ارادی رد عمل ہے۔",
-  narReactGo:"اب! دباؤ۔",
-  narReactEarly:"جلدی — یہ اندازہ تھا، رد عمل نہیں۔ نشان کا انتظار کرو۔",
-  narReactDone:"تمہاری تیز ترین کلک تقریباً {x} ملی سیکنڈ۔ اصلی گھٹنے کی جھٹک اس سے تیز ہے — تقریباً 50 ms — کیونکہ وہ دماغ کو چھوڑ دیتی ہے۔",
-  honest:"یہ گھڑی ارادی رد عمل ناپتی ہے (آنکھ → دماغ → انگلی)۔ یہ ریڑھ کی اضطراری حرکت نہیں۔",
-  binR:"اضطرابی (غیر ارادی)", binV:"ارادی",
-  knee:"ڈاکٹر کا گھٹنے پر ضرب", blink:"پلک — آنکھ پر کچھ آرہا ہو",
-  hotpan:"گرم ہانڈی سے ہاتھ ہٹانا", sneeze:"چھینک",
-  cough:"گلے کی کھجل پر کھانسی", pin:"سوئی چبھنے پر ٹانگ جھٹکنا",
-  wave:"دوست کو ہاتھ ہلانا", ball:"دیکھ کر گیند پکڑنا",
-  laces:"جوتے کے فیتے باندھنا", pen:"قلم اٹھانے کا فیصلہ",
-  whyKnee:"گھٹنے کی جھٹک: رجحان → ریڑھ → ران کا پٹھا۔ کوئی فیصلہ نہیں۔",
-  whyBlink:"خطرے پر پلک حفاظتی اور خود کار ہے۔ منصوبے کا انتظار نہیں۔",
-  whyHotpan:"گرم ہانڈی وہی قوس ہے جو اس میز پر ہے۔ پہلے پٹھا، بعد میں درد۔",
-  whySneeze:"چھینک ناک صاف کرنے کی حفاظتی اضطراری حرکت ہے۔ پھٹنے کا انتخاب نہیں۔",
-  whyCough:"گلے کی کھجل کھانسی کی اضطراری حرکت جگا تی ہے۔ تیز، حفاظتی، فیصلہ نہیں۔",
-  whyPin:"سوئی سے ہٹنا گرم ہانڈی جیسا ہے: ریڑھ، منصوبہ نہیں۔",
-  whyWave:"ہاتھ ہلانا منتخب سلام ہے۔ یہ دماغ سے گزرتا ہے۔",
-  whyBall:"گیند دیکھی، نشانہ لگایا، پکڑی۔ تیز، مگر ارادی — دماغ حلقے میں تھا۔",
-  whyLaces:"فیتے سیکھا ہوا ارادی سلسلہ ہیں۔ جان بوجھ کر آہستہ۔",
-  whyPen:"قلم اٹھانے کا فیصلہ ارادی عمل کی تعریف ہے۔",
-  noKnee:"گھٹنے کی جھٹک درسی اضطراری حرکت ہے — تیز، حفاظتی، بغیر سوچے۔",
-  noBlink:"آنکھ پر چیز آئے تو پلک خود کار ہے۔ یہ اضطراری ہے، انتخاب نہیں۔",
-  noHotpan:"گرم ہانڈی سے ہٹنا اضطراری ہے۔ بازو Ouch سے پہلے ہلتا ہے۔",
-  noSneeze:"کبھی چھینک روک سکتے ہو، مگر پھٹنا خود اضطراری ہے، سلام نہیں۔",
-  noCough:"کھجل پر کھانسی حفاظتی اور خود کار ہے — اضطراری، تقریر نہیں۔",
-  noPin:"سوئی سے جھٹکنا سوچ کا انتظار نہیں کرتا۔ ریڑھ کی ہڈی۔",
-  noWave:"دوست کو ہاتھ ہلانا فیصلہ ہے۔ تیز + حفاظتی + بغیر فیصلہ = اضطراری ہوتا۔",
-  noBall:"دیکھ کر گیند پکڑنا ارادی ہے۔ اصلی اضطراری کو پہلے نوٹس کی ضرورت نہیں۔",
-  noLaces:"فیتوں کو منصوبہ چاہیے۔ اضطراری تیز، حفاظتی، منصوبہ چھوڑتی ہے۔",
-  noPen:"فیصلے سے قلم اٹھانا ارادی ہے۔ نہ خطرہ، نہ خود کار قوس۔",
-  t1:"اضطرابی قوس بناؤ: چھوں حصے درست جگہوں پر رکھو۔",
-  t1h:"مستقبلہ، حسی خلیہ، ریڑھ/ربطی، حرکی خلیہ، مؤثر، دماغ۔ غلط جگہ جھٹکتی ہے۔",
-  t1p:"قوس ایک طرفہ زنجیر ہے۔ دماغ سائیڈ برانچ پر ہے، اضطراری کے بیچ میں نہیں۔",
-  t2:"ایک پوری اضطراری حرکت آہستہ دیکھو — پہلے بازو، پھر Ouch۔",
-  t2h:"ارادی بند رکھو۔ چلاؤ دباؤ۔ تقسیم پر نظر نہ ہٹاؤ۔",
-  t2p:"دو گھڑیاں۔ پٹھا جیتتا ہے۔ درد دیر سے خط ہے، حکم نہیں۔",
-  t3:"ارادی آن کرو اور دونوں گھڑیاں موازنہ کرو۔",
-  t3h:"ایک بار اضطراری، پھر ارادی راستہ۔ دماغی حلقہ صاف لمبا ہے۔",
-  t3p:"ارادی اوپر جانے، فیصلہ کرنے، اور واپس اترنے میں وقت لگاتا ہے۔",
-  t4:"ردعمل گھڑی کے تین راؤنڈ پورے کرو۔",
-  t4h:"نشان کا انتظار۔ تمہاری کلک ارادی ہے — دماغ سے گزرتی ہے۔",
-  t4p:"تمہاری کلک ~50 ms گھٹنے کی جھٹک سے سست ہے کیونکہ اضطراری دماغ چھوڑتی ہے۔",
-  t5:"کم از کم 6 کارڈ اضطراری یا ارادی میں چھانٹو۔",
-  t5h:"پوچھو: کیا یہ تیز، حفاظتی، اور بغیر فیصلہ تھا؟",
-  t5p:"دیکھ کر آنا، یا چننا، اسے ارادی بناتا ہے — چاہے تیز لگے۔",
-  q1:"درد محسوس کرنا ہی ہاتھ کو گرمی سے ہٹاتا ہے۔",
-  q1a:"درست — پہلے محسوس، پھر حرکت",
-  q1b:"غلط — پہلے بازو ہٹتا ہے۔ درد (Ouch!) بعد میں آتا ہے، دماغ کے سست سفر کے بعد۔",
-  q1c:"درست — دماغ محسوس کیے بغیر پٹھا نہیں چلے گا",
-  q1d:"غلط — اضطراری میں درد کبھی نہیں ہوتا",
-  q1w:"موڈ 2 دیکھو۔ حرکی نقل پٹھے تک پہنچتی ہے جب دماغی نقل ابھی چڑھ رہی ہو۔ درد آگاہی ہے، حکم نہیں۔",
-  q2:"پٹھے کے ہلنے سے پہلے دماغ کو اضطراری کی منظوری دینی چاہیے۔",
-  q2a:"درست — ہر حرکت کو دماغ کی اجازت چاہیے",
-  q2b:"غلط — اضطراری ریڑھ کی ہڈی سنبھالتی ہے۔ دماغ کا انتظار نہیں۔",
-  q2c:"بازو کے لیے درست، گھٹنے کے لیے غلط",
-  q2d:"غلط — اضطراری پٹھے سے الٹی سمت جاتی ہے",
-  q2w:"اگر دماغ دستخط کرتا تو جل جاتے۔ اس لیے قوس ریڑھ پر مختصر ہوتی ہے۔",
-  q3:"کوئی بھی تیز رد عمل اضطراری ہے۔",
-  q3a:"درست — رفتار ہی تعریف ہے",
-  q3b:"غلط — دیکھ کر گیند پکڑنا تیز مگر ارادی ہے۔ اضطراری خود کار، حفاظتی، اور سوچے بغیر ہوتی ہے۔",
-  q3c:"درست اگر ایک سیکنڈ سے کم میں ہو",
-  q3d:"غلط — صرف گھٹنے کی جھٹک اضطراری ہے",
-  q3w:"موڈ 4: دیکھی ہوئی گیند منصوبہ ہے۔ نہ سوچی ہانڈی اضطراری ہے۔",
-  q4:"سائنپس سیدھا تار کا جوڑ ہے، جیسے دو تار بٹے ہوں۔",
-  q4a:"درست — نبض کبھی نہیں رکتتی",
-  q4b:"غلط — سائنپس اصلی خلا ہے۔ اشارہ کیمیاوی طور پر پکڑایا جاتا ہے، اور اس میں چھوٹی تاخیر ہے۔",
-  q4c:"ریڑھ میں درست، دماغ میں غلط",
-  q4d:"غلط — سائنپس صرف دماغ میں ہوتے ہیں",
-  q4w:"موڈ 2 جان بوجھ کر خلا پر رک کر چنگاری دکھاتا ہے۔ زیادہ سائنپس (دماغی راستہ) زیادہ تاخیر۔",
-  q5:"حسی اور حرکی خلیے ایک ہی کام دونوں سمتوں میں کرتے ہیں۔",
-  q5a:"درست — ایک تار کے دو نام",
-  q5b:"غلط — حسی / افیرنٹ مستقبلہ → مرکزی نظام۔ حرکی / ایفیرنٹ مرکزی نظام → مؤثر۔ ہر ایک ایک سمت۔",
-  q5c:"درست، اور ربطی خلیہ اختیاری ہے",
-  q5d:"غلط — حرکی خلیے گرمی محسوس کرتے ہیں، حسی خلیے بازو ہلاتے ہیں",
-  q5w:"رنگ + لیبل: نارنجی اندر، سبز-نیل باہر۔ کام نہیں بدلتے۔"
+  quiz:"سوالات", close:"بند کریں", quizTitle:"دیکھیں آپ نے کیا سیکھا", quizSub:"پانچ سوال، جواب کی وضاحت فوراً۔",
+  tryAgain:"دوبارہ کوشش", left:"سوال باقی۔", scoreAll:"پانچوں درست۔ بہت خوب!", scoreMid:"اچھا۔ شعلہ دوبارہ چلا کر ترتیب دیکھو۔", scoreLow:"شعلہ آہستہ دیکھو، پھر دوبارہ کوشش کرو۔",
+  boardDesc:"ایک شخص موم بتی یا سبز بتی کے پاس، اور حرام مغز کا بڑا کیا ہوا کٹا حصہ جس میں تین عصبی خلیے اور ان کے درمیان خلا ہیں۔",
+  slowNote:"سست رفتار · پیمانے کے مطابق نہیں", cordNote:"حرام مغز کا کٹا حصہ، بڑا کر کے",
+  brain:"دماغ", receptor:"ریسیپٹر", sensory:"حسی نیورون", relay:"ربطی نیورون", motor:"حرکی نیورون", effector:"پٹھا (ایفیکٹر)", muscle:"پٹھا",
+  stimulus:"محرک", toBrain:"دماغ کی طرف", fromBrain:"دماغ سے نیچے", synapse:"سائنیپس (خلا)",
+  ouch:"اُف!", press:"دباؤ!",
+  laneArm:"بازو", lanePain:"درد", laneYou:"آپ کا فیصلہ", laneRef:"اضطراری", armMoves:"بازو ہلا", feel:"اُف!", presses:"دبایا",
+  nIdle:"شعلے کو چھوؤ۔ دیکھو پہلے کیا ہوتا ہے: بازو کا ہٹنا یا درد؟",
+  nApproach:"ہاتھ شعلے کی طرف جا رہا ہے۔ ابھی کوئی پیغام نہیں۔",
+  nReceptor:"گرمی! جلد کا ریسیپٹر اسے محسوس کرتا ہے۔",
+  nSensory:"حسی نیورون پیغام حرام مغز تک لے جاتا ہے۔",
+  nSyn1:"سائنیپس: ایک ننھا خلا۔ ایک کیمیائی مادہ پیغام پار لے جاتا ہے۔",
+  nRelay:"ربطی نیورون پیغام آگے دیتا ہے۔ دوسرا پیغام دماغ کی طرف چل پڑا۔",
+  nSyn2:"ایک اور خلا پار کر کے حرکی نیورون میں۔ دماغ کو ابھی خبر نہیں۔",
+  nMotor:"حرکی نیورون حکم بازو کے پٹھے تک لے جاتا ہے۔",
+  nArm:"پٹھے نے بازو ہٹا لیا۔ ابھی درد نہیں! دوسرا پیغام ابھی اوپر جا رہا ہے۔",
+  nOuch:"اُف! دماغ کو اب محسوس ہوا، جب بازو پہلے ہی ہٹ چکا۔ وقت کی پٹی کھینچ کر دیکھو۔",
+  nLightIdle:"شروع دباؤ۔ بتی سبز ہوتے ہی جتنی جلدی ہو دباؤ۔",
+  nWait:"سبز کا انتظار…", nEarly:"بہت جلدی! یہ اندازہ تھا۔ دوبارہ شروع کرو اور انتظار کرو۔",
+  nGo:"ابھی! دباؤ!",
+  nSee:"آپ کو {x} لگے۔ اب اپنا پیغام دیکھو: آنکھ اسے دماغ کو بھیجتی ہے۔",
+  nDecide:"دماغ کو پہلے دیکھنا اور پھر فیصلہ کرنا پڑتا ہے۔ اس میں وقت لگتا ہے۔",
+  nDown:"حکم حرام مغز سے نیچے حرکی نیورون تک جاتا ہے۔",
+  nPressed:"یہ ارادی عمل تھا: پیغام سوچنے والے دماغ سے گزرا۔ گھٹنے کی اضطراری حرکت کو صرف {k} کے قریب چاہیے۔",
+  yours:"آپ کا وقت", best:"بہترین وقت", knee:"گھٹنے کی اضطراری حرکت",
+  trayCap:"ہر حصہ اس کی جگہ پر کھینچو (یا حصہ دبا کر جگہ دباؤ)۔ ایک کارڈ اس قوس کا نہیں!",
+  bIdle:"پیغام کا راستہ بناؤ: گرم شعلے سے بازو ہلنے تک۔",
+  bPick:"اب وہ جگہ دباؤ جہاں یہ کام کرتا ہے۔",
+  at_receptor:"انگلی کے سرے پر خالی جگہ", at_sensory:"حرام مغز میں داخل ہوتے ریشے پر خالی جگہ", at_relay:"حرام مغز کے اندر والے نیورون پر خالی جگہ", at_motor:"حرام مغز سے نکلتے ریشے پر خالی جگہ", at_effector:"اوپری بازو پر خالی جگہ",
+  ok_receptor:"درست۔ ریسیپٹر محرک کو محسوس کرتا ہے۔",
+  ok_sensory:"درست۔ حسی نیورون پیغام حرام مغز کی طرف لاتا ہے۔",
+  ok_relay:"درست۔ ربطی نیورون حرام مغز کے اندر دونوں کو جوڑتا ہے۔",
+  ok_motor:"درست۔ حرکی نیورون پیغام حرام مغز سے باہر لے جاتا ہے۔",
+  ok_effector:"درست۔ پٹھا ایفیکٹر ہے: کام وہی کرتا ہے۔",
+  bNo:"یہاں نہیں۔ سوچو یہ حصہ کیا کرتا ہے اور پیغام کس طرف جاتا ہے۔",
+  bBrain:"دماغ اضطراری قوس کا حصہ نہیں۔ اسے بھی پیغام ملتا ہے، مگر بازو اس کا انتظار نہیں کرتا۔",
+  bDone:"قوس مکمل: ریسیپٹر، حسی، ربطی، حرکی، پٹھا۔ اب اسے چلتا دیکھو!",
+  binR:"اضطراری", binV:"ارادی", nextCard:"اگلا کارڈ",
+  sIdle:"پوچھو: کیا آپ نے فیصلہ کیا تھا؟ اضطراری عمل خود ہوتا ہے اور بچاتا ہے۔",
+  sDone:"دسوں کارڈ ہو گئے۔ اضطراری: خود کار اور حفاظتی۔ ارادی: آپ فیصلہ کرتے ہیں۔",
+  sAgain:"دوبارہ چھانٹو",
+  routeShort:"چھوٹا راستہ: سوچے بغیر", routeStem:"دماغ کا نچلا حصہ: سوچے بغیر", routeWill:"سوچنے والے دماغ سے",
+  c_knee:"ڈاکٹر کے گھٹنے کے نیچے ٹھونکنے پر ٹانگ کا اچھلنا", c_blink:"آنکھ کی طرف کچھ آنے پر پلک جھپکنا", c_hotpan:"گرم توے سے ہاتھ ہٹانا",
+  c_sneeze:"ناک میں گرد جانے پر چھینک", c_cough:"غلط نالی میں کھانا جانے پر کھانسی", c_pin:"سوئی پر پاؤں پڑتے ہی ہٹانا",
+  c_wave:"دوست کو ہاتھ ہلانا", c_ball:"آتی ہوئی گیند دیکھ کر پکڑنا", c_laces:"جوتے کے تسمے باندھنا", c_pen:"لکھنے کے لیے قلم اٹھانا",
+  why_knee:"درست، اضطراری۔ لات مارنے کا فیصلہ آپ نہیں کرتے۔", why_blink:"درست، اضطراری۔ سوچنے سے پہلے آنکھ بچ جاتی ہے۔",
+  why_hotpan:"درست، اضطراری۔ ہاتھ پہلے ہٹتا ہے، درد بعد میں۔", why_sneeze:"درست، اضطراری۔ ناک صاف ہوتی ہے۔",
+  why_cough:"درست، اضطراری۔ سانس کی نالی بچتی ہے۔", why_pin:"درست، اضطراری۔ پورا درد محسوس ہونے سے پہلے پاؤں ہٹ جاتا ہے۔",
+  why_wave:"درست، ارادی۔ ہاتھ ہلانا آپ کی مرضی ہے۔", why_ball:"درست، ارادی۔ تیز ہے، مگر آپ نے دیکھا اور فیصلہ کیا۔",
+  why_laces:"درست، ارادی۔ سیکھا ہوا کام جو آپ خود کرتے ہیں۔", why_pen:"درست، ارادی۔ پہلے آپ فیصلہ کرتے ہیں۔",
+  no_r:"دوبارہ دیکھو۔ یہ کوئی چُنتا نہیں؛ خود ہوتا ہے اور جسم کو بچاتا ہے۔",
+  no_v:"دوبارہ دیکھو۔ صرف تیز ہونا کافی نہیں: یہاں آپ فیصلہ کرتے ہیں۔",
+  t1:"شعلے کو چھوؤ اور آخر تک دیکھو۔", t1h:"پہلے کیا ہوا: بازو ہلا یا درد؟", t1p:"پہلے بازو ہلا، درد بعد میں آیا۔",
+  t2:"وقت کی پٹی کھینچو: بازو ہٹ چکا، درد ابھی نہیں۔", t2h:"“بازو ہلا” اور “اُف!” کے درمیان رکو۔", t2p:"مل گیا۔ اضطراری عمل درد کا انتظار نہیں کرتا۔",
+  t3:"سبز بتی: تین باریاں لو۔", t3h:"سبز کا انتظار کرو، پھر دباؤ۔ یہ آپ کے دماغ کا فیصلہ ہے۔", t3p:"فیصلہ دماغ سے گزرتا ہے، اس لیے دیر لگتی ہے۔",
+  t4:"اضطراری قوس بناؤ۔", t4h:"پانچ حصے ترتیب سے۔ ایک کارڈ اس کا نہیں۔", t4p:"یک طرفہ راستہ: ریسیپٹر سے حرام مغز، پھر پٹھا۔",
+  t5:"کم از کم 6 کام چھانٹو۔", t5h:"کیا آپ نے فیصلہ کیا تھا؟", t5p:"صرف تیز ہونا کافی نہیں۔ اضطراری میں فیصلہ نہیں ہوتا۔",
+  q1:"آپ کسی بہت گرم چیز کو چھوتے ہیں۔ پہلے کیا ہوتا ہے؟",
+  q1a:"درد محسوس ہوتا ہے، پھر ہاتھ ہٹتا ہے", q1b:"ہاتھ ہٹتا ہے، پھر درد محسوس ہوتا ہے", q1c:"دماغ فیصلہ کرتا ہے، پھر ہاتھ ہلتا ہے", q1d:"درد تیز ہونے تک کچھ نہیں ہلتا",
+  q1w:"پٹھے کا پیغام حرام مغز سے چھوٹے راستے پر جاتا ہے۔ درد کے پیغام کو دور جانا پڑتا ہے۔",
+  q2:"اضطراری قوس کا راستہ کون سا ہے؟",
+  q2a:"ریسیپٹر ← دماغ ← پٹھا", q2b:"پٹھا ← حرکی ← ربطی ← حسی", q2c:"ریسیپٹر ← حسی ← ربطی ← حرکی ← پٹھا", q2d:"ریسیپٹر ← حرکی ← ربطی ← حسی ← پٹھا",
+  q2w:"حسی نیورون پیغام لاتا ہے، ربطی حرام مغز میں جوڑتا ہے، حرکی باہر لے جاتا ہے۔",
+  q3:"سائنیپس کیا ہے؟",
+  q3a:"نیورونز کے درمیان ننھا خلا، جسے کیمیائی مادہ پار کرتا ہے", q3b:"تاروں کی طرح بندھی ہوئی گرہ", q3c:"ایک نیورون کا لمبا دھاگا", q3d:"پٹھے کا ایک حصہ",
+  q3w:"نیورون آپس میں نہیں چھوتے۔ کیمیائی مادہ پیغام کو ایک ہی طرف پار لے جاتا ہے۔",
+  q4:"ان میں سے ارادی عمل کون سا ہے؟",
+  q4a:"آنکھ کی طرف گرد آنے پر پلک جھپکنا", q4b:"چھینک", q4c:"گھٹنے کا جھٹکا", q4d:"آتی ہوئی گیند دیکھ کر پکڑنا",
+  q4w:"یہ تیز ہے، مگر آپ نے دیکھا اور فیصلہ کیا۔ صرف رفتار اضطراری نہیں بناتی۔",
+  q5:"حرکی نیورون کیا کرتا ہے؟",
+  q5a:"جلد سے حرام مغز تک پیغام لاتا ہے", q5b:"حرام مغز سے پٹھے تک پیغام لے جاتا ہے", q5c:"دونوں طرف پیغام لے جاتا ہے", q5d:"گرمی محسوس کرتا ہے",
+  q5w:"حسی نیورون پیغام اندر لاتے ہیں، حرکی نیورون باہر لے جاتے ہیں۔"
 }
 };
-
 let LANG = "en";
-const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
 const el = id => document.getElementById(id);
+const T = k => STRINGS[LANG][k] ?? STRINGS.en[k] ?? k;
+const ltr = s => "⁦" + s + "⁩";   // keep "50 ms" left-to-right inside Urdu
+const msStr = v => ltr(v + " ms");
 
 /* ======================================================================
    3. STATE
    ====================================================================== */
-function emptyImpulse(voluntary){
-  return {
-    voluntary: !!voluntary,
-    phase: "idle",          // idle | approach | travel | done
-    approachT: 0,
-    t: 0,                   // ms since contact
-    sharedT: 0,
-    motorT: 0,
-    brainT: 0,
-    split: false,
-    armMoved: false,
-    armMovedAt: null,
-    armPull: 0,
-    ouch: false,
-    ouchAt: null,
-    decided: false,
-    sparks: [],
-    trace: [],
-    stopwatch: 0,
-    frozen: null
-  };
-}
-function seed(){
-  const slots = {};
-  PIECES.forEach(p => { slots[p.slot] = null; });
-  const cards = {};
-  SORT_CARDS.forEach((c,i) => {
-    cards[c.id] = { bin:null, correct:null, x: 40 + (i%5)*170, y: 40 + Math.floor(i/5)*88, homeX: 40 + (i%5)*170, homeY: 40 + Math.floor(i/5)*88 };
-  });
-  return {
-    mode: 2,
-    running: true,
-    speed: CONFIG.DEFAULT_SPEED,
-    impulse: emptyImpulse(false),
-    lastReflex: null,
-    lastVoluntary: null,
-    seenReflexSeq: false,     // arm then ouch observed
-    seenVoluntary: false,
-    slots,
-    selectedPiece: "receptor",
-    nudge: null,
-    celebrateT: 0,
-    react: {
-      round: 0,
-      phase: "idle",          // idle | wait | go | result
-      remaining: 0,
-      shownAt: 0,
-      times: [],
-      best: null,
-      last: null
-    },
-    cards,
-    sortSel: null,
-    sortMsg: "",
-    sortOk: 0,
-    sparks: [],
-    narr: "narIdle",
-    guide: { i:0, done:false }
-  };
-}
-const S = seed();
-const drag = { kind:null, id:null, x:0, y:0, moved:false, ox:0, oy:0 };
+const fresh = () => ({
+  mode:"watch", scene:"flame",
+  t:-CONFIG.APPROACH_MS, playing:false, slow:true, ran:false,
+  watched:false, found:false,
+  react:"idle", waitLeft:0, shownAt:0, early:false, times:[],
+  placed:{}, sel:null, bmsg:"bIdle",
+  card:0, sorted:{}, smsg:"sIdle", routeT:0
+});
+let S = fresh();
+const G = { i:0, done:false };
 
 /* ======================================================================
-   4. PHYSICS / MODEL
-   Two clocks after the spinal split. step() advances them independently.
-   draw() only reads. The arm and Ouch are NEVER set in the same instant.
+   4. MODEL — everything on screen is a function of S.t
    ====================================================================== */
-const W = CONFIG.WORLD_W, H = CONFIG.WORLD_H;
+const C = CONFIG;
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp = (a,b,t)=>a+(b-a)*t;
-function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function dist(a,b){ return Math.hypot(b.x-a.x, b.y-a.y); }
-function lerpPt(a,b,t){ return { x:lerp(a.x,b.x,t), y:lerp(a.y,b.y,t) }; }
+const lerp = (a,b,u)=>a+(b-a)*u;
+const ease = u => u*u*(3-2*u);
 
-function sharedDur(){
-  return CONFIG.RECEPTOR_MS + CONFIG.SENSORY_MS + CONFIG.SYNAPSE_MS + CONFIG.RELAY_MS + CONFIG.SYNAPSE_MS;
-}
-function motorDur(){ return CONFIG.MOTOR_MS + CONFIG.ARM_PULL_MS; }
-function brainDur(){
-  /* Two extra synapses vs the motor hop: more hand-offs, more delay. */
-  return CONFIG.BRAIN_UP_MS + CONFIG.SYNAPSE_MS + CONFIG.BRAIN_CORTEX_MS + CONFIG.SYNAPSE_MS + CONFIG.BRAIN_ARRIVE_MS;
-}
-function volSharedDur(){
-  return CONFIG.RECEPTOR_MS + CONFIG.SENSORY_MS + CONFIG.SYNAPSE_MS;
-}
-function volUpDur(){ return CONFIG.VOL_UP_MS + CONFIG.SYNAPSE_MS + CONFIG.VOL_DECIDE_MS; }
-function volDownDur(){ return CONFIG.SYNAPSE_MS + CONFIG.VOL_DOWN_MS + CONFIG.SYNAPSE_MS + CONFIG.MOTOR_MS + CONFIG.ARM_PULL_MS; }
-function reflexArmMs(){ return sharedDur() + CONFIG.MOTOR_MS; }
-function reflexOuchMs(){
-  return Math.max(sharedDur() + brainDur(), reflexArmMs() + CONFIG.OUCH_AFTER_ARM_MS);
-}
-function volArmMs(){ return volSharedDur() + volUpDur() + CONFIG.SYNAPSE_MS + CONFIG.VOL_DOWN_MS + CONFIG.SYNAPSE_MS + CONFIG.MOTOR_MS; }
+/* Reflex: one message in; at the first synapse in the cord it splits. */
+const R = {};
+R.sens = C.RECEPTOR_MS;
+R.syn1 = R.sens + C.SENSORY_MS;
+R.relay = R.syn1 + C.SYNAPSE_MS;               // also where the brain copy sets off
+R.syn2 = R.relay + C.RELAY_MS;
+R.motor = R.syn2 + C.SYNAPSE_MS;
+R.arm = R.motor + C.MOTOR_MS;
+R.gapB1 = R.relay + C.BRAIN_UP_MS;
+R.up2 = R.gapB1 + C.SYNAPSE_MS;
+R.gapB2 = R.up2 + C.BRAIN_CORTEX_MS;
+R.arrive = R.gapB2 + C.SYNAPSE_MS;
+R.ouch = R.arrive + C.BRAIN_ARRIVE_MS;
+R.end = R.ouch + C.TAIL_MS;
+/* Voluntary: eye → brain → decide → down the cord → motor neuron → muscle */
+const V = {};
+V.sens = C.RECEPTOR_MS;
+V.syn1 = V.sens + C.SENSORY_MS;
+V.decide = V.syn1 + C.SYNAPSE_MS;
+V.syn2 = V.decide + C.VOL_DECIDE_MS;
+V.down = V.syn2 + C.SYNAPSE_MS;
+V.syn3 = V.down + C.VOL_DOWN_MS;
+V.motor = V.syn3 + C.SYNAPSE_MS;
+V.arm = V.motor + C.MOTOR_MS;
+V.end = V.arm + C.ARM_PULL_MS + C.TAIL_MS;
 
-function startApproach(){
-  const vol = S.impulse.voluntary;
-  S.impulse = emptyImpulse(vol);
-  S.impulse.phase = "approach";
-  S.impulse.approachT = 0;
-  S.narr = "narApproach";
-}
-function resetImpulseKeepTimes(){
-  const vol = S.impulse.voluntary;
-  const frozenRef = S.lastReflex, frozenVol = S.lastVoluntary;
-  const seenR = S.seenReflexSeq, seenV = S.seenVoluntary;
-  S.impulse = emptyImpulse(vol);
-  S.lastReflex = frozenRef; S.lastVoluntary = frozenVol;
-  S.seenReflexSeq = seenR; S.seenVoluntary = seenV;
-  S.narr = "narIdle";
-}
+const isLight = () => S.mode==="watch" && S.scene==="light";
+const tMin = () => isLight() ? 0 : -C.APPROACH_MS;
+const tMax = () => isLight() ? V.end : R.end;
+const armPull = t => ease(clamp((t - R.arm) / C.ARM_PULL_MS, 0, 1));
+const felt = t => t >= R.ouch;
 
-/* Body joints. armPull 0 = at the flame, 1 = withdrawn. approach 0–1. */
-function geom(){
-  const I = S.impulse;
-  /* smoothstep: the hand eases in and the arm eases back instead of moving at a constant rate */
-  const ease = t => t*t*(3-2*t);
-  const ap = ease(I.phase==="idle" ? 0 : I.phase==="approach" ? clamp(I.approachT / CONFIG.APPROACH_MS, 0, 1) : 1);
-  const pull = ease(I.armPull);
-  const shoulder = { x:330, y:222 };
-  const elbowReach = { x:228, y:318 };
-  const elbowPull  = { x:268, y:268 };
-  const wristReach = { x:128, y:372 };
-  const wristPull  = { x:210, y:268 };
-  const elbow = lerpPt(elbowReach, elbowPull, pull);
-  const wrist = lerpPt(lerpPt({x:168,y:340}, wristReach, ap), wristPull, pull);
-  const tip   = lerpPt(lerpPt({x:148,y:352}, {x:96,y:388}, ap), {x:188,y:248}, pull);
-  const muscle = lerpPt(shoulder, elbow, 0.45);
-  muscle.x += 8; muscle.y += 10;
-  const cord = { x:455, y:268, top:138, bot:400 };
-  const brain = { x:470, y:78 };
-  const flame = { x:72, y:400 };
-  const syn1 = { x:438, y:292 };          // dorsal gap, sensory → relay
-  const syn1b = { x:452, y:292 };
-  const syn2 = { x:452, y:318 };          // ventral gap, relay → motor
-  const syn2b = { x:438, y:318 };
-  const synB1 = { x:462, y:168 };
-  const synB1b = { x:468, y:148 };
-  const synB2 = { x:478, y:108 };
-  const synB2b = { x:474, y:92 };
-  return { shoulder, elbow, wrist, tip, muscle, cord, brain, flame, syn1, syn1b, syn2, syn2b, synB1, synB1b, synB2, synB2b, ap, pull };
-}
-
-function pathSensory(g){
-  return [ g.tip, {x:g.wrist.x+8,y:g.wrist.y-6}, {x:g.elbow.x+10,y:g.elbow.y-8}, {x:g.shoulder.x+12,y:g.shoulder.y+8}, {x:g.cord.x-28,y:g.syn1.y}, g.syn1 ];
-}
-function pathRelay(g){
-  return [ g.syn1b, {x:g.cord.x+2, y:305}, g.syn2 ];
-}
-function pathMotor(g){
-  return [ g.syn2b, {x:g.cord.x-22,y:g.syn2b.y+8}, {x:g.shoulder.x+8,y:g.shoulder.y+18}, g.muscle ];
-}
-function pathBrain(g){
-  return [ {x:g.cord.x+6,y:300}, {x:g.cord.x+8,y:220}, g.synB1, g.synB1b, {x:g.brain.x-6,y:128}, g.synB2, g.synB2b, g.brain ];
-}
-function pathVolUp(g){
-  return [ g.syn1b, {x:g.cord.x+8,y:240}, g.synB1, g.synB1b, g.brain ];
-}
-function pathVolDown(g){
-  return [ g.brain, {x:g.cord.x+10,y:160}, {x:g.cord.x+4,y:280}, g.syn2, g.syn2b, {x:g.shoulder.x+8,y:g.shoulder.y+18}, g.muscle ];
-}
-
-function polyLen(pts){
-  let L=0; for(let i=1;i<pts.length;i++) L+=dist(pts[i-1],pts[i]); return L;
-}
-function along(pts, t){
-  if(!pts.length) return {x:0,y:0};
-  if(t<=0) return {x:pts[0].x,y:pts[0].y};
-  const L = polyLen(pts); if(L<1e-6) return {x:pts[0].x,y:pts[0].y};
-  let d = clamp(t,0,1)*L;
-  for(let i=1;i<pts.length;i++){
-    const seg=dist(pts[i-1],pts[i]);
-    if(d<=seg) return lerpPt(pts[i-1], pts[i], d/Math.max(1e-9,seg));
-    d-=seg;
+function narrKey(){
+  if(S.mode==="build") return S.bmsg;
+  if(S.mode==="sort") return S.smsg;
+  const t = S.t;
+  if(S.scene==="flame"){
+    if(!S.ran) return "nIdle";
+    if(t<0) return "nApproach";
+    if(t<R.sens) return "nReceptor";
+    if(t<R.syn1) return "nSensory";
+    if(t<R.relay) return "nSyn1";
+    if(t<R.syn2) return "nRelay";
+    if(t<R.motor) return "nSyn2";
+    if(t<R.arm) return "nMotor";
+    if(t<R.ouch) return "nArm";
+    return "nOuch";
   }
-  return {x:pts[pts.length-1].x, y:pts[pts.length-1].y};
+  if(S.react==="wait") return "nWait";
+  if(S.react==="go") return "nGo";
+  if(S.react==="idle") return S.early ? "nEarly" : "nLightIdle";
+  if(t<V.decide) return "nSee";
+  if(t<V.down) return "nDecide";
+  if(t<V.arm) return "nDown";
+  return "nPressed";
 }
 
-function spawnSpark(a, b, kind){
-  for(let i=0;i<CONFIG.SPARK_N;i++){
-    const t = i/(CONFIG.SPARK_N-1);
-    S.impulse.sparks.push({
-      x: lerp(a.x,b.x,t*0.15), y: lerp(a.y,b.y,t*0.15),
-      tx: b.x, ty: b.y,
-      vx: (b.x-a.x)*0.008 + (Math.random()-0.5)*0.4,
-      vy: (b.y-a.y)*0.008 + (Math.random()-0.5)*0.4,
-      life: 1,
-      kind
-    });
-  }
-}
-function stepSparks(dt){
-  const sp = S.impulse.sparks;
-  for(let i=sp.length-1;i>=0;i--){
-    const p=sp[i];
-    p.x += p.vx * dt * 60;
-    p.y += p.vy * dt * 60;
-    p.x = lerp(p.x, p.tx, 0.08);
-    p.y = lerp(p.y, p.ty, 0.08);
-    p.life -= dt * 2.2;
-    if(p.life<=0) sp.splice(i,1);
-  }
-}
+function play(){ S.ran = true; if(S.t >= tMax()) S.t = tMin(); S.playing = true; }
+function startFlame(){ S.t = -C.APPROACH_MS; play(); }
 
-/* Where is the inbound pulse, 0–1 along shared, and which named hop? */
-function sharedHop(sharedT){
-  const a=CONFIG.RECEPTOR_MS, b=a+CONFIG.SENSORY_MS, c=b+CONFIG.SYNAPSE_MS, d=c+CONFIG.RELAY_MS, e=d+CONFIG.SYNAPSE_MS;
-  if(sharedT < a) return { id:"receptor", t:sharedT/a, syn:false, kind:"sensory" };
-  if(sharedT < b) return { id:"sensory", t:(sharedT-a)/CONFIG.SENSORY_MS, syn:false, kind:"sensory" };
-  if(sharedT < c) return { id:"syn1", t:(sharedT-b)/CONFIG.SYNAPSE_MS, syn:true, kind:"sensory" };
-  if(sharedT < d) return { id:"relay", t:(sharedT-c)/CONFIG.RELAY_MS, syn:false, kind:"relay" };
-  if(sharedT < e) return { id:"syn2", t:(sharedT-d)/CONFIG.SYNAPSE_MS, syn:true, kind:"relay" };
-  return { id:"split", t:1, syn:false, kind:"relay" };
-}
-function brainHop(brainT){
-  const a=CONFIG.BRAIN_UP_MS, b=a+CONFIG.SYNAPSE_MS, c=b+CONFIG.BRAIN_CORTEX_MS, d=c+CONFIG.SYNAPSE_MS, e=d+CONFIG.BRAIN_ARRIVE_MS;
-  if(brainT < a) return { id:"brainUp", t:brainT/a, syn:false };
-  if(brainT < b) return { id:"synB1", t:(brainT-a)/CONFIG.SYNAPSE_MS, syn:true };
-  if(brainT < c) return { id:"cortex", t:(brainT-b)/CONFIG.BRAIN_CORTEX_MS, syn:false };
-  if(brainT < d) return { id:"synB2", t:(brainT-c)/CONFIG.SYNAPSE_MS, syn:true };
-  if(brainT < e) return { id:"arrive", t:(brainT-d)/CONFIG.BRAIN_ARRIVE_MS, syn:false };
-  return { id:"arrive", t:1, syn:false };
-}
-function volHop(sharedT, motorT){
-  /* motorT here is reused as the post-spinal voluntary clock. */
-  const u0 = volSharedDur();
-  if(sharedT < CONFIG.RECEPTOR_MS) return { id:"receptor", t:sharedT/CONFIG.RECEPTOR_MS, kind:"sensory", syn:false };
-  if(sharedT < CONFIG.RECEPTOR_MS+CONFIG.SENSORY_MS) return { id:"sensory", t:(sharedT-CONFIG.RECEPTOR_MS)/CONFIG.SENSORY_MS, kind:"sensory", syn:false };
-  if(sharedT < u0) return { id:"syn1", t:(sharedT-(CONFIG.RECEPTOR_MS+CONFIG.SENSORY_MS))/CONFIG.SYNAPSE_MS, kind:"sensory", syn:true };
-  const t = motorT;
-  const a=CONFIG.VOL_UP_MS, b=a+CONFIG.SYNAPSE_MS, c=b+CONFIG.VOL_DECIDE_MS, d=c+CONFIG.SYNAPSE_MS, e=d+CONFIG.VOL_DOWN_MS, f=e+CONFIG.SYNAPSE_MS, g=f+CONFIG.MOTOR_MS, h=g+CONFIG.ARM_PULL_MS;
-  if(t < a) return { id:"volUp", t:t/a, kind:"aware", syn:false };
-  if(t < b) return { id:"synVU", t:(t-a)/CONFIG.SYNAPSE_MS, kind:"aware", syn:true };
-  if(t < c) return { id:"decide", t:(t-b)/CONFIG.VOL_DECIDE_MS, kind:"aware", syn:false };
-  if(t < d) return { id:"synVD", t:(t-c)/CONFIG.SYNAPSE_MS, kind:"aware", syn:true };
-  if(t < e) return { id:"volDown", t:(t-d)/CONFIG.VOL_DOWN_MS, kind:"motor", syn:false };
-  if(t < f) return { id:"synVM", t:(t-e)/CONFIG.SYNAPSE_MS, kind:"motor", syn:true };
-  if(t < g) return { id:"motor", t:(t-f)/CONFIG.MOTOR_MS, kind:"motor", syn:false };
-  if(t < h) return { id:"muscle", t:(t-g)/CONFIG.ARM_PULL_MS, kind:"motor", syn:false };
-  return { id:"muscle", t:1, kind:"motor", syn:false };
-}
-
-function currentStepId(){
-  const I=S.impulse;
-  if(I.phase==="idle" || I.phase==="approach") return "stimulus";
-  if(I.voluntary){
-    const h = volHop(I.sharedT, I.motorT);
-    if(h.id==="receptor") return "receptor";
-    if(h.id==="sensory" || h.id==="syn1") return "sensory";
-    if(h.id==="volUp" || h.id==="synVU" || h.id==="decide") return "spinal";
-    if(h.id==="synVD" || h.id==="volDown" || h.id==="synVM" || h.id==="motor") return "motor";
-    return I.armMoved ? "effector" : "motor";
-  }
-  if(!I.split){
-    const h=sharedHop(I.sharedT);
-    if(h.id==="receptor") return "receptor";
-    if(h.id==="sensory" || h.id==="syn1") return "sensory";
-    return "spinal";
-  }
-  if(!I.armMoved) return I.motorT < CONFIG.MOTOR_MS ? "motor" : "effector";
-  return "effector";
-}
-
-function setNarrFromModel(){
-  const I=S.impulse;
-  if(I.phase==="idle"){ S.narr="narIdle"; return; }
-  if(I.phase==="approach"){ S.narr="narApproach"; return; }
-  if(I.voluntary){
-    const h=volHop(I.sharedT, I.motorT);
-    if(I.armMoved){ S.narr="narVolArm"; return; }
-    const map={ receptor:"narReceptor", sensory:"narSensory", syn1:"narSyn1", volUp:"narVolUp", synVU:"narVolUp", decide:"narVolDecide", synVD:"narVolDown", volDown:"narVolDown", synVM:"narSyn2", motor:"narMotor", muscle:"narVolArm" };
-    S.narr = map[h.id] || "narVolUp";
-    return;
-  }
-  if(I.ouch){ S.narr="narOuch"; return; }
-  if(I.armMoved){ S.narr = I.brainT < brainDur() ? "narBrain" : "narArm"; return; }
-  if(!I.split){
-    const h=sharedHop(I.sharedT);
-    const map={ receptor:"narReceptor", sensory:"narSensory", syn1:"narSyn1", relay:"narRelay", syn2:"narSyn2", split:"narSplit" };
-    S.narr = map[h.id] || "narSensory";
-    return;
-  }
-  S.narr = I.motorT < CONFIG.MOTOR_MS ? "narMotor" : "narArm";
-}
-
-let lastSynKey = "";
-function maybeSpark(key, a, b, kind){
-  if(key===lastSynKey) return;
-  lastSynKey = key;
-  spawnSpark(a,b,kind);
-}
-
-function recordTrace(){
-  const I=S.impulse;
-  if(I.phase!=="travel") return;
-  const motorP = I.split || I.voluntary ? clamp(I.motorT / (I.voluntary ? (volUpDur()+volDownDur()) : motorDur()), 0, 1) : 0;
-  const brainP = I.voluntary ? clamp(I.motorT / volUpDur(), 0, 1) : (I.split ? clamp(I.brainT / brainDur(), 0, 1) : 0);
-  I.trace.push({ t:I.t, motor: I.split || (I.voluntary && I.sharedT>=volSharedDur()) ? motorP : 0, brain: brainP, arm:I.armMoved, ouch:I.ouch });
-  if(I.trace.length > CONFIG.TRACE_MAX) I.trace.shift();
-}
-
-function stepImpulse(dt){
-  const I = S.impulse;
-  const ms = dt * 1000;
-  const g = geom();
-  stepSparks(dt);
-
-  if(I.phase==="approach"){
-    I.approachT += ms;
-    if(I.approachT >= CONFIG.APPROACH_MS){
-      I.phase = "travel";
-      I.t = 0; I.sharedT = 0; I.motorT = 0; I.brainT = 0;
-      I.split = false; I.armMoved = false; I.ouch = false;
-      lastSynKey = "";
-    }
-    setNarrFromModel();
-    return;
-  }
-  if(I.phase!=="travel") return;
-
-  /* Snapshot BEFORE this frame so ouch cannot share the arm's birthday. */
-  const armWasMoved = I.armMoved;
-
-  I.t += ms;
-  if(!I.frozen) I.stopwatch = I.t;
-
-  if(I.voluntary){
-    const sh = volSharedDur();
-    if(I.sharedT < sh){
-      I.sharedT = Math.min(sh, I.sharedT + ms);
-      const h = volHop(I.sharedT, 0);
-      if(h.syn) maybeSpark("v-syn1", g.syn1, g.syn1b, "sensory");
-    } else {
-      I.motorT += ms;
-      const h = volHop(I.sharedT, I.motorT);
-      if(h.id==="synVU") maybeSpark("v-synU", g.synB1, g.synB1b, "aware");
-      if(h.id==="synVD") maybeSpark("v-synD", g.synB2, g.brain, "aware");
-      if(h.id==="synVM") maybeSpark("v-synM", g.syn2, g.syn2b, "motor");
-      if(h.id==="decide") I.decided = true;
-      const motorStart = volUpDur() + CONFIG.SYNAPSE_MS + CONFIG.VOL_DOWN_MS + CONFIG.SYNAPSE_MS;
-      if(!I.armMoved && I.motorT >= motorStart){
-        I.armMoved = true;
-        I.armMovedAt = I.t;
-        I.frozen = I.t;
-        I.stopwatch = I.t;
-        S.lastVoluntary = Math.round(I.t);
-        S.seenVoluntary = true;
-      }
-      if(I.armMoved){
-        I.armPull = clamp((I.motorT - motorStart) / CONFIG.ARM_PULL_MS, 0, 1);
-      }
-      /* Voluntary awareness is the DECISION, which happens BEFORE the arm.
-         No delayed Ouch bubble — that bubble is the reflex lesson. */
-      if(I.armPull >= 1 && I.phase==="travel") I.phase = "done";
-    }
-    recordTrace();
-    setNarrFromModel();
-    return;
-  }
-
-  /* -------- REFLEX: inbound, then TWO INDEPENDENT BRANCHES -------- */
-  const sh = sharedDur();
-  if(!I.split){
-    I.sharedT = Math.min(sh, I.sharedT + ms);
-    const h = sharedHop(I.sharedT);
-    if(h.id==="syn1") maybeSpark("r-syn1", g.syn1, g.syn1b, "sensory");
-    if(h.id==="syn2") maybeSpark("r-syn2", g.syn2, g.syn2b, "motor");
-    if(I.sharedT >= sh){
-      I.split = true;
-      I.motorT = 0;
-      I.brainT = 0;
-    }
+/* the big button: flame run, or one reaction-time turn */
+function action(){
+  if(S.mode!=="watch") return;
+  if(S.scene==="flame"){ startFlame(); }
+  else if(S.react==="wait" || (S.react==="go" && performance.now()-S.shownAt < C.GUESS_MS)){ S.react="idle"; S.early=true; }
+  else if(S.react==="go"){
+    S.times.push(Math.max(1, Math.round(performance.now() - S.shownAt)));
+    S.react="done"; S.t=0; S.ran=true; S.playing=true;
   } else {
-    I.motorT += ms;
-    I.brainT += ms;
-    const bh = brainHop(I.brainT);
-    if(bh.id==="synB1") maybeSpark("r-synB1", g.synB1, g.synB1b, "aware");
-    if(bh.id==="synB2") maybeSpark("r-synB2", g.synB2, g.synB2b, "aware");
-
-    /* (a) motor → muscle → ARM. Set armMoved as soon as the motor axon arrives. */
-    if(!I.armMoved && I.motorT >= CONFIG.MOTOR_MS){
-      I.armMoved = true;
-      I.armMovedAt = I.t;
-      I.frozen = I.t;
-      I.stopwatch = I.t;
-      S.lastReflex = Math.round(I.t);
-    }
-    if(I.armMoved){
-      I.armPull = clamp((I.motorT - CONFIG.MOTOR_MS) / CONFIG.ARM_PULL_MS, 0, 1);
-    }
-
-    /* (b) Ouch only if the arm ALREADY moved on a previous frame
-       AND the brain path has finished AND the floor delay has passed.
-       This is the entire lesson. Do not collapse it. */
-    const brainDone = I.brainT >= brainDur();
-    if(!I.ouch && armWasMoved && brainDone && I.armMovedAt != null &&
-       (I.t - I.armMovedAt) >= CONFIG.OUCH_AFTER_ARM_MS){
-      I.ouch = true;
-      I.ouchAt = I.t;
-      S.seenReflexSeq = true;
-    }
-    if(I.ouch && I.armPull >= 1) I.phase = "done";
+    S.react="wait"; S.early=false; S.playing=false; S.t=0; S.ran=false;
+    S.waitLeft = lerp(C.REACTION_WAIT_MIN, C.REACTION_WAIT_MAX, Math.random());
   }
-  recordTrace();
-  setNarrFromModel();
+  sync();
 }
 
-function stepNudge(dt){
-  if(!S.nudge) return;
-  S.nudge.t += dt * 1000;
-  if(S.nudge.t >= CONFIG.NUDGE_MS) S.nudge = null;
-}
-function stepCelebrate(dt){
-  if(S.celebrateT>0){
-    S.celebrateT += dt;
-    stepImpulse(dt);
+const nPlaced = () => ARC.filter(id=>S.placed[id]).length;
+function place(part, slot){
+  if(S.placed[slot] || S.placed[part]) return;
+  const node = document.querySelector(`.slot[data-s="${slot}"]`);
+  if(part===slot){
+    S.placed[slot] = true; S.sel = null; S.bmsg = "ok_"+slot;
+    if(nPlaced()===ARC.length){ S.bmsg="bDone"; startFlame(); }
+  } else {
+    S.bmsg = part==="brain" ? "bBrain" : "bNo";
+    node.classList.remove("no"); void node.offsetWidth; node.classList.add("no");
   }
-}
-
-function stepReaction(rawDt){
-  const R = S.react;
-  if(S.mode!==3) return;
-  if(R.phase==="wait"){
-    R.remaining -= rawDt * 1000;
-    if(R.remaining <= 0){
-      R.phase = "go";
-      R.shownAt = performance.now();
-      S.narr = "narReactGo";
-    }
-  }
+  sync(); checkGuide();
 }
 
-function beginWait(){
-  const R = S.react;
-  if(R.round >= CONFIG.REACTION_ROUNDS){ R.phase="result"; return; }
-  R.phase = "wait";
-  R.remaining = CONFIG.REACTION_WAIT_MIN + Math.random()*(CONFIG.REACTION_WAIT_MAX-CONFIG.REACTION_WAIT_MIN);
-  R.shownAt = 0;
-  S.narr = "narReactWait";
+const nSorted = () => Object.keys(S.sorted).length;
+function sortCard(reflex){
+  const c = CARDS[S.card];
+  if(!c || S.sorted[c.id]) return;
+  const node = el("card"); node.className = ""; void node.offsetWidth;
+  if(reflex===c.reflex){ S.sorted[c.id]=true; S.smsg="why_"+c.id; S.routeT=0; node.className="ok"; }
+  else { S.smsg = c.reflex ? "no_r" : "no_v"; node.className="no"; }
+  sync(); checkGuide();
 }
-function tapReaction(){
-  const R = S.react;
-  if(R.phase==="idle"){ beginWait(); return; }
-  if(R.phase==="wait"){
-    S.narr = "narReactEarly";
-    beginWait();
-    return;
-  }
-  if(R.phase==="go"){
-    const ms = Math.max(1, Math.round(performance.now() - R.shownAt));
-    R.times.push(ms);
-    R.last = ms;
-    if(R.best==null || ms<R.best) R.best = ms;
-    R.round += 1;
-    if(R.round >= CONFIG.REACTION_ROUNDS){
-      R.phase = "result";
-      S.narr = "narReactDone";
-    } else {
-      beginWait();
-    }
-  }
-}
-
-function step(dt, rawDt){
-  stepNudge(dt);
-  if(S.mode===2 || (S.mode===1 && S.celebrateT>0)) stepImpulse(dt);
-  if(S.mode===3) stepReaction(rawDt);
-}
-
-/* Discrete events for Step button + reduced-motion: still ordered arm THEN ouch. */
-function stepEvent(){
-  const I = S.impulse;
-  if(S.mode===3){ tapReaction(); return; }
-  if(S.mode!==2 && !(S.mode===1 && S.celebrateT>0)) return;
-  if(I.phase==="idle"){ startApproach(); I.approachT = CONFIG.APPROACH_MS; stepImpulse(0); return; }
-  if(I.phase==="approach"){ I.approachT = CONFIG.APPROACH_MS; stepImpulse(0.016); return; }
-  if(I.phase==="done"){ startApproach(); return; }
-  if(I.voluntary){
-    const marks = [CONFIG.RECEPTOR_MS, CONFIG.RECEPTOR_MS+CONFIG.SENSORY_MS, volSharedDur()];
-    if(I.sharedT < volSharedDur()){
-      const next = marks.find(m => m > I.sharedT + 1) ?? volSharedDur();
-      I.sharedT = next; stepImpulse(0); return;
-    }
-    const motorStart = volUpDur() + CONFIG.SYNAPSE_MS + CONFIG.VOL_DOWN_MS + CONFIG.SYNAPSE_MS;
-    const vmarks = [CONFIG.VOL_UP_MS, volUpDur(), volUpDur()+CONFIG.SYNAPSE_MS, motorStart, motorStart+CONFIG.ARM_PULL_MS];
-    const next = vmarks.find(m => m > I.motorT + 1);
-    const jump = (next ?? (motorStart+CONFIG.ARM_PULL_MS)) - I.motorT;
-    stepImpulse(Math.max(0.016, jump/1000));
-    return;
-  }
-  if(!I.split){
-    const marks = [CONFIG.RECEPTOR_MS, CONFIG.RECEPTOR_MS+CONFIG.SENSORY_MS, CONFIG.RECEPTOR_MS+CONFIG.SENSORY_MS+CONFIG.SYNAPSE_MS, sharedDur()-CONFIG.SYNAPSE_MS, sharedDur()];
-    const next = marks.find(m => m > I.sharedT + 1) ?? sharedDur();
-    I.sharedT = Math.min(next, sharedDur());
-    stepImpulse(0);
-    return;
-  }
-  if(!I.armMoved){
-    const jump = (CONFIG.MOTOR_MS + 8) - I.motorT;
-    stepImpulse(Math.max(0.016, jump/1000));
-    return;
-  }
-  if(!I.ouch){
-    /* Advance brain (and time) enough for ouch, but armWasMoved is already true. */
-    const needB = brainDur() - I.brainT + 20;
-    const needD = CONFIG.OUCH_AFTER_ARM_MS - (I.t - I.armMovedAt) + 20;
-    stepImpulse(Math.max(0.05, Math.max(needB, needD)/1000));
-    return;
-  }
-  I.armPull = 1; I.phase="done";
+function nextCard(){
+  if(nSorted()===CARDS.length){ S.sorted={}; S.card=0; S.smsg="sIdle"; }
+  else { do S.card=(S.card+1)%CARDS.length; while(S.sorted[CARDS[S.card].id]); S.smsg="sIdle"; }
+  el("card").className=""; void el("card").offsetWidth; el("card").className="in";
+  sync();
 }
 
 /* ======================================================================
    5. RENDER
-   The scene is drawn in WORLD units (900×540) shifted into the middle of
-   the 1024×564 stage, between the left and right panel columns.
    ====================================================================== */
-const SW = 1024, SH = 564;          // stage size
-const OX = 160, OY = 0;             // world origin on the stage (keeps the body clear of both columns)
-const CX = 322;                     // world x of the free scene centre (Mode 3 text)
-const CW = 206, CH = 84;            // chart size
-const stage = el("stage");
-const ctx = stage.getContext("2d");
-const chart = el("pChart");
-const cctx = chart.getContext("2d");
-let K = 1, CK = 1;
-/* Colours come from CSS variables; cached until the theme changes. */
-let CC = {};
-function css(n){ return CC[n] ??= getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
-function readTheme(){ CC = {}; }
-const ltr = s => "⁦" + s + "⁩";   // keep numbers left-to-right inside Urdu text
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  return { x:(e.clientX-r.left)/r.width*SW - OX, y:(e.clientY-r.top)/r.height*SH - OY };
-}
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
-  else {
-    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
-  }
-}
-function label(text, x, y, opt){
-  opt = opt||{};
-  ctx.fillStyle = opt.fill || css("--text");
-  ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+css("--font");
-  ctx.textAlign = opt.align||"center";
-  ctx.textBaseline = opt.base||"middle";
-  ctx.fillText(text, x, y);
-}
-function chip(text, x, y, opt){
-  /* Panel behind a label so it never sits on a line or node. */
-  opt = opt||{};
-  const size = opt.size||12;
-  ctx.save();
-  ctx.font = (opt.bold?"700 ":"600 ")+size+"px "+css("--font");
-  ctx.textAlign = opt.align||"center";
-  ctx.textBaseline = "middle";
-  const w = ctx.measureText(text).width;
-  const h = size + 10;
-  const align = opt.align||"center";
-  const bx = align==="right" ? x-w : align==="left" ? x : x-w/2;
-  const dark = document.documentElement.dataset.theme==="dark";
-  ctx.fillStyle = dark ? "rgba(16,20,24,0.9)" : "rgba(255,255,255,0.92)";
-  roundRect(bx-6, y-h/2, w+12, h, 6); ctx.fill();
-  ctx.strokeStyle = dark ? "rgba(255,255,255,0.14)" : "rgba(20,32,42,0.18)";
-  ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = opt.fill || css("--text");
-  ctx.fillText(text, x, y);
-  ctx.restore();
-}
-function kindColor(k){
-  if(k==="sensory") return css("--sensory");
-  if(k==="relay") return css("--relay");
-  if(k==="motor") return css("--motor");
-  return css("--aware");
-}
-function colorMix(token, a){
-  /* token colour (#rrggbb) at alpha a */
-  const n = css(token).replace("#","");
-  if(n.length>=6){
-    const r=parseInt(n.slice(0,2),16), g=parseInt(n.slice(2,4),16), b=parseInt(n.slice(4,6),16);
-    return "rgba("+r+","+g+","+b+","+a+")";
-  }
-  return css(token);
-}
+const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
+const stage = el("stage"), ctx = stage.getContext("2d");
+const tl = el("tl"), tctx = tl.getContext("2d");
+let K = 1, TT = 0;
+const dark = () => document.documentElement.dataset.theme==="dark";
+const pal = () => dark()
+  ? { sky:"#0f1829", sky2:"#1b2438", floor:"#2b303d", ink:"#e8eef8", ink2:"#aebbd0", chip:"rgba(14,20,32,.92)", line:"rgba(255,255,255,.18)", cord:"#c9bd9c", grey:"#8f7f8f", ring:"#8fa2c2", fibre:.5 }
+  : { sky:"#e6f1fb", sky2:"#fdf4e8", floor:"#d8c4a6", ink:"#14202a", ink2:"#4a5a66", chip:"rgba(255,255,255,.94)", line:"rgba(20,32,42,.2)", cord:"#f6ecd2", grey:"#d9c3c6", ring:"#7b8aa6", fibre:.45 };
+let P = pal();
 
-function strokePoly(pts, color, width, dash){
-  if(pts.length<2) return;
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap="round"; ctx.lineJoin="round";
-  ctx.setLineDash(dash||[]);
-  ctx.stroke(); ctx.setLineDash([]);
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.roundRect(x,y,w,h,r); }
+function disc(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); }
+function poly(pts, color, width, alpha=1){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.beginPath(); pts.forEach((p,i)=> i ? ctx.lineTo(p[0],p[1]) : ctx.moveTo(p[0],p[1])); ctx.stroke(); ctx.restore();
 }
-function drawGap(a,b,color){
-  ctx.beginPath(); ctx.arc(a.x,a.y,5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
-  ctx.beginPath(); ctx.arc(b.x,b.y,5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
-  ctx.setLineDash([3,4]); ctx.strokeStyle=css("--text-3"); ctx.lineWidth=1.5; ctx.stroke(); ctx.setLineDash([]);
-}
-function drawPulse(pt, color){
-  ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI*2);
-  ctx.fillStyle = color; ctx.globalAlpha=0.35; ctx.fill(); ctx.globalAlpha=1;
-  ctx.beginPath(); ctx.arc(pt.x, pt.y, 6, 0, Math.PI*2); ctx.fillStyle="#fff"; ctx.fill();
-  ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI*2); ctx.fillStyle=color; ctx.fill();
-}
-
-function drawFlame(g){
-  const x=g.flame.x, y=g.flame.y;
-  ctx.fillStyle = "#6a4a2a";
-  roundRect(x-10, y-8, 20, 28, 3); ctx.fill();
-  ctx.fillStyle = css("--hot");
-  ctx.beginPath(); ctx.moveTo(x, y-54); ctx.quadraticCurveTo(x+18,y-20,x,y-8); ctx.quadraticCurveTo(x-18,y-20,x,y-54); ctx.fill();
-  ctx.fillStyle = css("--glow");
-  ctx.beginPath(); ctx.moveTo(x, y-42); ctx.quadraticCurveTo(x+9,y-18,x,y-10); ctx.quadraticCurveTo(x-9,y-18,x,y-42); ctx.fill();
-  label(T("stimulus"), x, y+32, { size:12, fill:css("--hot"), bold:true });
-}
-
-function drawBody(g){
-  /* torso */
-  ctx.fillStyle = css("--skin");
-  roundRect(418, 150, 78, 210, 30); ctx.fill();
-  ctx.strokeStyle = css("--skin-2"); ctx.lineWidth=2; ctx.stroke();
-  /* head */
-  ctx.beginPath(); ctx.arc(g.brain.x-4, g.brain.y+6, 36, 0, Math.PI*2);
-  ctx.fillStyle = css("--skin"); ctx.fill(); ctx.strokeStyle=css("--skin-2"); ctx.stroke();
-  /* brain highlight */
-  ctx.beginPath(); ctx.ellipse(g.brain.x, g.brain.y, 22, 16, -0.3, 0, Math.PI*2);
-  ctx.fillStyle = colorMix("--aware", 0.35); ctx.fill();
-  ctx.strokeStyle = css("--aware"); ctx.lineWidth=2; ctx.stroke();
-  if(!g.hideLabels){
-    chip(T("brain"), g.brain.x+56, g.brain.y-14, { size:12, fill:css("--aware"), bold:true, align:"left" });
+function along(pts, u){
+  const seg = pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0], p[1]-pts[i][1]));
+  let d = clamp(u,0,1)*seg.reduce((a,b)=>a+b,0);
+  for(let i=0;i<seg.length;i++){
+    if(d<=seg[i] && seg[i]) return [lerp(pts[i][0],pts[i+1][0],d/seg[i]), lerp(pts[i][1],pts[i+1][1],d/seg[i])];
+    d-=seg[i];
   }
-  /* spinal cord */
-  ctx.fillStyle = colorMix("--relay", 0.25);
-  roundRect(g.cord.x-14, g.cord.top, 28, g.cord.bot-g.cord.top, 12); ctx.fill();
-  ctx.strokeStyle = css("--relay"); ctx.lineWidth=2; roundRect(g.cord.x-14, g.cord.top, 28, g.cord.bot-g.cord.top, 12); ctx.stroke();
-  if(!g.hideLabels){
-    chip(T("spinal"), g.cord.x+26, g.cord.top+16, { size:12, fill:css("--relay"), bold:true, align:"left" });
-  }
-  /* upper arm + forearm */
-  ctx.strokeStyle = css("--skin-2"); ctx.lineWidth=18; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(g.shoulder.x, g.shoulder.y); ctx.lineTo(g.elbow.x, g.elbow.y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(g.elbow.x, g.elbow.y); ctx.lineTo(g.wrist.x, g.wrist.y); ctx.stroke();
-  ctx.strokeStyle = css("--skin"); ctx.lineWidth=14;
-  ctx.beginPath(); ctx.moveTo(g.shoulder.x, g.shoulder.y); ctx.lineTo(g.elbow.x, g.elbow.y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(g.elbow.x, g.elbow.y); ctx.lineTo(g.wrist.x, g.wrist.y); ctx.stroke();
-  /* muscle bulge */
-  ctx.beginPath(); ctx.ellipse(g.muscle.x, g.muscle.y, 16, 11, 0.4, 0, Math.PI*2);
-  ctx.fillStyle = colorMix("--motor", 0.45); ctx.fill();
-  ctx.strokeStyle = css("--motor"); ctx.lineWidth=2; ctx.stroke();
-  if(!g.hideLabels){
-    chip(T("effector"), g.muscle.x-6, g.muscle.y+38, { size:12, fill:css("--motor"), bold:true, align:"right" });
-  }
-  /* hand */
-  ctx.beginPath(); ctx.arc(g.tip.x+8, g.tip.y-4, 14, 0, Math.PI*2);
-  ctx.fillStyle = css("--skin"); ctx.fill(); ctx.strokeStyle=css("--skin-2"); ctx.lineWidth=2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(g.tip.x, g.tip.y, 5, 0, Math.PI*2);
-  ctx.fillStyle = css("--sensory"); ctx.fill();
-  if(!g.hideLabels){
-    chip(T("receptor"), g.tip.x-22, g.tip.y-18, { size:12, fill:css("--sensory"), bold:true, align:"right" });
-  }
+  return pts[pts.length-1];
 }
+function text(s, x, y, o={}){
+  ctx.direction = LANG==="ur" ? "rtl" : "ltr";
+  ctx.font = `${o.w||700} ${o.size||12}px ${FONT}`;
+  ctx.textAlign = o.align||"center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = o.fill||P.ink; ctx.fillText(s,x,y);
+}
+/* label on a small plate so it never fights with the drawing */
+function chip(s, x, y, color, size=12){
+  ctx.font = `700 ${size}px ${FONT}`;
+  const w = ctx.measureText(s).width + 14, h = size + (LANG==="ur" ? 14 : 9);
+  rrect(ctx, x-w/2, y-h/2, w, h, 7); ctx.fillStyle=P.chip; ctx.fill(); ctx.strokeStyle=color||P.line; ctx.lineWidth=1.2; ctx.stroke();
+  text(s, x, y, { size, fill:color||P.ink });
+}
+/* a travelling message: bright head with a fading tail */
+function pulse(path, u, color){
+  for(let i=6;i>=1;i--){ const q=along(path, u-i*0.045); ctx.globalAlpha=(7-i)/12; disc(q[0],q[1],6-i*0.55,color); }
+  const [x,y] = along(path,u);
+  ctx.globalAlpha=0.3; disc(x,y,13+Math.sin(TT*12)*1.5,color); ctx.globalAlpha=1;
+  disc(x,y,7,color); disc(x,y,3.2,"#fff");
+}
+/* faint dots drifting along a fibre show which way it carries messages */
+function drift(path, color){
+  for(let i=0;i<3;i++){ const q=along(path, (TT*0.12 + i/3)%1); ctx.globalAlpha=0.55; disc(q[0],q[1],2.2,color); }
+  ctx.globalAlpha=1;
+}
+const during = (t,a,b) => t>=a && t<b ? (t-a)/(b-a) : null;
+function leg(t, a, b, path, color, from=0, to=1){ const u=during(t,a,b); if(u!==null) pulse(path, lerp(from,to,u), color); }
 
-function drawPaths(g){
-  strokePoly(pathSensory(g), css("--sensory"), 5);
-  strokePoly(pathRelay(g), css("--relay"), 5);
-  strokePoly(pathMotor(g), css("--motor"), 5);
-  strokePoly(pathBrain(g), css("--aware"), 4, [5,5]);
-  drawGap(g.syn1, g.syn1b, css("--sensory"));
-  drawGap(g.syn2, g.syn2b, css("--motor"));
-  drawGap(g.synB1, g.synB1b, css("--aware"));
-  drawGap(g.synB2, g.synB2b, css("--aware"));
-  if(!g.hideLabels){
-    const sMid = along(pathSensory(g), 0.38);
-    const mMid = along(pathMotor(g), 0.55);
-    chip(T("sensory"), sMid.x, sMid.y-28, { size:12, fill:css("--sensory"), bold:true });
-    chip(T("motor"), mMid.x, mMid.y+28, { size:12, fill:css("--motor"), bold:true });
+/* ---------- the person ---------- */
+const SHOULDER = [298,200], SPINE_IN = [281,214], SPINE_OUT = [281,240], BRAIN = [291,94], STEM = [284,122], EYE = [329,108];
+function armPose(a1, a2){
+  const at = (p,deg,len)=>[p[0]+Math.sin(deg*Math.PI/180)*len, p[1]+Math.cos(deg*Math.PI/180)*len];
+  const elbow = at(SHOULDER,a1,88), wrist = at(elbow,a2,92), tip = at(elbow,a2,124);
+  const bic = [lerp(SHOULDER[0],elbow[0],.52)+Math.cos(a1*Math.PI/180)*8, lerp(SHOULDER[1],elbow[1],.52)-Math.sin(a1*Math.PI/180)*8];
+  return { elbow, wrist, tip, bic, a1,
+    sens:[tip, wrist, [elbow[0],elbow[1]+4], [SHOULDER[0],SHOULDER[1]+8], SPINE_IN],
+    motor:[SPINE_OUT, [SHOULDER[0]+2,SHOULDER[1]+16], bic] };
+}
+const sceneArm = () => {
+  if(S.mode==="sort") return armPose(6, 18);
+  if(isLight()){
+    const press = S.react==="done" ? clamp((S.t-V.arm)/(C.ARM_PULL_MS*0.5),0,1) : 0;
+    return armPose(45, 88 - ease(press)*4);
   }
-}
-
-function pulsePos(g){
-  const I=S.impulse;
-  if(I.phase!=="travel" && I.phase!=="done") return [];
-  const out=[];
-  if(I.voluntary){
-    const h=volHop(I.sharedT, I.motorT);
-    if(h.id==="receptor") out.push({ p:g.tip, k:"sensory" });
-    else if(h.id==="sensory") out.push({ p:along(pathSensory(g), h.t), k:"sensory" });
-    else if(h.id==="syn1") out.push({ p:lerpPt(g.syn1, g.syn1b, h.t), k:"sensory", syn:true });
-    else if(h.id==="volUp") out.push({ p:along(pathVolUp(g), h.t*0.7), k:"aware" });
-    else if(h.id==="synVU") out.push({ p:lerpPt(g.synB1, g.synB1b, h.t), k:"aware", syn:true });
-    else if(h.id==="decide") out.push({ p:g.brain, k:"aware" });
-    else if(h.id==="synVD") out.push({ p:lerpPt(g.brain, {x:g.cord.x+10,y:160}, h.t), k:"aware", syn:true });
-    else if(h.id==="volDown") out.push({ p:along(pathVolDown(g), 0.15+h.t*0.55), k:"motor" });
-    else if(h.id==="synVM") out.push({ p:lerpPt(g.syn2, g.syn2b, h.t), k:"motor", syn:true });
-    else if(h.id==="motor") out.push({ p:along(pathMotor(g), h.t), k:"motor" });
-    else out.push({ p:g.muscle, k:"motor" });
-    return out;
-  }
-  if(!I.split){
-    const h=sharedHop(I.sharedT);
-    if(h.id==="receptor") out.push({ p:g.tip, k:"sensory" });
-    else if(h.id==="sensory") out.push({ p:along(pathSensory(g), h.t), k:"sensory" });
-    else if(h.id==="syn1") out.push({ p:lerpPt(g.syn1, g.syn1b, h.t), k:"sensory", syn:true });
-    else if(h.id==="relay") out.push({ p:along(pathRelay(g), h.t), k:"relay" });
-    else if(h.id==="syn2") out.push({ p:lerpPt(g.syn2, g.syn2b, h.t), k:"relay", syn:true });
-    else out.push({ p:g.syn2b, k:"motor" });
-    return out;
-  }
-  /* After split: TWO pulses. Motor and brain are independent. */
-  const mt = clamp(I.motorT / CONFIG.MOTOR_MS, 0, 1);
-  if(I.motorT < CONFIG.MOTOR_MS) out.push({ p:along(pathMotor(g), mt), k:"motor" });
-  else out.push({ p:g.muscle, k:"motor" });
-  const bh = brainHop(I.brainT);
-  const bpts = pathBrain(g);
-  if(bh.id==="brainUp") out.push({ p:along(bpts, bh.t*0.35), k:"aware" });
-  else if(bh.id==="synB1") out.push({ p:lerpPt(g.synB1, g.synB1b, bh.t), k:"aware", syn:true });
-  else if(bh.id==="cortex") out.push({ p:along(bpts, 0.45+bh.t*0.35), k:"aware" });
-  else if(bh.id==="synB2") out.push({ p:lerpPt(g.synB2, g.synB2b, bh.t), k:"aware", syn:true });
-  else out.push({ p:g.brain, k:"aware" });
-  return out;
-}
-
-function drawSparks(){
-  S.impulse.sparks.forEach(p=>{
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI*2);
-    ctx.fillStyle = kindColor(p.kind); ctx.fill();
-    ctx.globalAlpha = 1;
-  });
-}
-
-function drawOuch(g){
-  const I=S.impulse;
-  if(I.voluntary && I.decided && !I.armMoved){
-    /* left of the head, so the bubble never runs under the right-hand panel */
-    bubble(g.brain.x-48, g.brain.y-36, T("narVolDecide").split(":")[0] || "…", true);
-  }
-  if(!I.ouch) return;
-  bubble(g.brain.x+56, g.brain.y-42, "Ouch!");
-}
-function bubble(x,y,text,rightEdge){
-  ctx.font = "700 16px "+css("--font");
-  const w = Math.max(70, ctx.measureText(text).width + 24);
-  if(rightEdge) x -= w;
-  ctx.fillStyle = css("--panel");
-  roundRect(x, y, w, 36, 12); ctx.fill();
-  ctx.strokeStyle = css("--aware"); ctx.lineWidth=2; ctx.stroke();
-  const tx = rightEdge ? x+w-28 : x+8;
-  ctx.beginPath(); ctx.moveTo(tx+8, y+36); ctx.lineTo(rightEdge ? tx+20 : tx, y+48); ctx.lineTo(tx+20, y+36); ctx.fill(); ctx.stroke();
-  label(text, x+w/2, y+18, { size:16, fill:css("--aware"), bold:true });
-}
-
-function drawMode2(){
-  const g = geom();
-  /* bench top under the flame */
-  ctx.fillStyle = colorMix("--warn", 0.16);
-  roundRect(30, 424, 250, 26, 8); ctx.fill();
-  drawFlame(g);
-  drawBody(g);
-  drawPaths(g);
-  pulsePos(g).forEach(q => drawPulse(q.p, kindColor(q.k)));
-  drawSparks();
-  drawOuch(g);
-  if(S.impulse.split && !S.impulse.voluntary){
-    label("SPLIT", g.cord.x+36, 340, { size:12, fill:css("--text"), bold:true, align:"left" });
-  }
-}
-
-function slotPts(g){
-  return {
-    receptor: g.tip,
-    sensory: along(pathSensory(g), 0.28),
-    spinal: { x:g.cord.x, y:300 },
-    motor: along(pathMotor(g), 0.68),
-    effector: g.muscle,
-    brain: g.brain
-  };
-}
-
-const SLOT_LAB = {
-  receptor: { dx:-46, dy:-6, align:"right" },
-  sensory:  { dx:0, dy:-46, align:"center" },
-  spinal:   { dx:24, dy:-38, align:"left" },
-  motor:    { dx:0, dy:46, align:"center" },
-  effector: { dx:-8, dy:44, align:"right" },
-  brain:    { dx:54, dy:-12, align:"left" }
+  if(S.mode==="build" && nPlaced()<ARC.length) return armPose(45,88);
+  const ap = ease(clamp((S.t + C.APPROACH_MS)/C.APPROACH_MS, 0, 1)), pull = armPull(S.t);
+  return armPose(lerp(lerp(26,45,ap),12,pull), lerp(lerp(66,88,ap),142,pull));
 };
-function drawMode1(){
-  const g = geom();
-  g.hideLabels = true;
-  drawFlame(g); drawBody(g); drawPaths(g);
-  const pts = slotPts(g);
-  PIECES.forEach(p=>{
-    const pt = pts[p.slot];
-    const filled = S.slots[p.slot];
-    ctx.beginPath(); ctx.arc(pt.x, pt.y, CONFIG.SLOT_R-6, 0, Math.PI*2);
-    ctx.strokeStyle = filled ? kindColor(p.color) : css("--text-3");
-    ctx.setLineDash(filled ? [] : [5,4]);
-    ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
-    if(!filled){
-      label("?", pt.x, pt.y, { size:16, fill:css("--text-3"), bold:true });
-    } else {
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, 10, 0, Math.PI*2);
-      ctx.fillStyle = kindColor(p.color); ctx.fill();
-      const off = SLOT_LAB[p.slot] || { dx:0, dy:-46, align:"center" };
-      chip(T(filled), pt.x+off.dx, pt.y+off.dy, {
-        size:12, fill:kindColor(p.color), bold:true, align:off.align
-      });
-    }
-  });
-  if(S.nudge){
-    const k = clamp(S.nudge.t / CONFIG.NUDGE_MS, 0, 1);
-    const e = k*k*(3-2*k);
-    const wob = Math.sin(k*Math.PI*3)*10*(1-k);
-    const x = lerp(S.nudge.x, S.nudge.tx, e) + wob;
-    const y = lerp(S.nudge.y, S.nudge.ty, e);
-    ctx.globalAlpha = 1-k*0.6;
-    ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2);
-    ctx.fillStyle = kindColor(S.nudge.color); ctx.fill();
-    label(T(S.nudge.id), x, y-20, { size:12, bold:true, fill:kindColor(S.nudge.color) });
-    ctx.globalAlpha = 1;
-  }
-  if(S.celebrateT>0){
-    pulsePos(g).forEach(q => drawPulse(q.p, kindColor(q.k)));
-    drawSparks();
-  }
+const PATH_UP = [SPINE_IN, [279,180], STEM, BRAIN];
+const PATH_DOWN = [BRAIN, STEM, [279,180], SPINE_OUT];
+const PATH_EYE = [EYE, [310,100], BRAIN];
+
+function drawPerson(arm, glow, pain){
+  const b = Math.sin(TT*1.7)*1.2;
+  /* legs */
+  poly([[290,338],[278,420]], "#34415c", 24); poly([[302,338],[320,380],[318,420]], "#3d4a68", 24);
+  poly([[276,424],[294,424]], "#222a3a", 11); poly([[316,424],[336,424]], "#222a3a", 11);
+  /* torso and neck */
+  poly([[295,160],[297,178]], "#e0a67e", 24);
+  ctx.beginPath(); ctx.moveTo(272,180); ctx.quadraticCurveTo(300,160,318,186); ctx.quadraticCurveTo(336+b,250,318,345);
+  ctx.lineTo(268,345); ctx.quadraticCurveTo(254-b,250,272,180); ctx.fillStyle="#5b93d1"; ctx.fill(); ctx.strokeStyle="#35679c"; ctx.lineWidth=2; ctx.stroke();
+  /* head, nose, hair */
+  disc(300,112,45,"#eab891");
+  ctx.beginPath(); ctx.moveTo(342,108); ctx.lineTo(353,126); ctx.lineTo(340,128); ctx.fillStyle="#eab891"; ctx.fill();
+  ctx.beginPath(); ctx.arc(300,112,46,Math.PI*0.72,Math.PI*1.72); ctx.quadraticCurveTo(268,86,268,142); ctx.fillStyle="#3b2a22"; ctx.fill();
+  /* brain (seen through the head) */
+  if(glow>0){ ctx.globalAlpha=0.45*glow; disc(BRAIN[0],BRAIN[1],34+Math.sin(TT*10)*3,COL.aware); ctx.globalAlpha=1; }
+  ctx.fillStyle = glow>0 ? "#f48fb1" : "#e9b3bd"; ctx.strokeStyle="#a4576c"; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.ellipse(BRAIN[0],BRAIN[1],27,19,-0.15,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  for(const [x,y,r] of [[278,90,7],[292,85,8],[305,93,7],[284,101,6],[298,101,5]]){ ctx.beginPath(); ctx.arc(x,y,r,Math.PI*0.9,Math.PI*1.9); ctx.stroke(); }
+  /* face */
+  const blink = !pain && TT%4.2 > 4.05;
+  if(pain || blink){ poly([[323,108],[334,110]], "#2b1d16", 2.4); } else { disc(EYE[0],EYE[1],3.4,"#2b1d16"); }
+  if(pain){ poly([[320,97],[335,103]], "#2b1d16", 2.4); ctx.beginPath(); ctx.ellipse(331,137,5,7,0,0,Math.PI*2); ctx.fillStyle="#7a2733"; ctx.fill(); }
+  else poly([[326,136],[338,135]], "#7a2733", 2.4);
+  /* spinal cord down the back */
+  poly([STEM,[279,180],[280,260],[284,332]], "#f2d98f", 8); poly([STEM,[279,180],[280,260],[284,332]], "#b9922f", 1.5);
+  /* arm */
+  const e=arm.elbow, w=arm.wrist;
+  poly([SHOULDER,e], "#c98f68", 27); poly([e,w], "#c98f68", 20);
+  poly([SHOULDER,e], "#eab891", 23); poly([e,w], "#eab891", 16);
+  poly([w, arm.tip], "#c98f68", 10); poly([w, arm.tip], "#eab891", 7);
+  disc(w[0],w[1],9,"#eab891");
+  poly([SHOULDER,[lerp(SHOULDER[0],e[0],.28),lerp(SHOULDER[1],e[1],.28)]], "#5b93d1", 29);
+}
+function drawMuscle(arm, pull){
+  const [x,y]=arm.bic;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/2 - arm.a1*Math.PI/180);
+  ctx.beginPath(); ctx.ellipse(0,0,27-pull*6,7+pull*7,0,0,Math.PI*2);
+  ctx.fillStyle="#d9626a"; ctx.globalAlpha=0.9; ctx.fill(); ctx.strokeStyle="#97343d"; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+}
+function drawNerves(arm){
+  poly(arm.sens, COL.sensory, 3.5, 0.95); poly(arm.motor, COL.motor, 3.5, 0.95);
+  drift(arm.sens, COL.sensory);
 }
 
-function cardRect(id){
-  const c = S.cards[id];
-  return { x:c.x, y:c.y, w:160, h:76 };
+/* ---------- props ---------- */
+function drawStand(){
+  rrect(ctx,456,342,84,10,4); ctx.fillStyle="#8d6a47"; ctx.fill();
+  poly([[468,352],[462,424]], "#7a5a3c", 8); poly([[528,352],[534,424]], "#7a5a3c", 8);
+}
+function drawCandle(){
+  drawStand();
+  rrect(ctx,484,300,22,42,4); ctx.fillStyle="#f1e7d0"; ctx.fill(); ctx.strokeStyle="#b9ab8c"; ctx.lineWidth=1.5; ctx.stroke();
+  poly([[495,300],[495,293]], "#333", 2);
+  const f = Math.sin(TT*9)*2.5 + Math.sin(TT*23)*1.2;
+  const gr = ctx.createRadialGradient(495,278,4,495,278,52);
+  gr.addColorStop(0,"rgba(255,170,40,.55)"); gr.addColorStop(1,"rgba(255,170,40,0)");
+  disc(495,278,52,gr);
+  const flame = (h,wd,col)=>{ ctx.beginPath(); ctx.moveTo(495+f,296-h); ctx.bezierCurveTo(495+wd,296-h*0.45, 495+wd,296, 495,296);
+    ctx.bezierCurveTo(495-wd,296, 495-wd,296-h*0.45, 495+f,296-h); ctx.fillStyle=col; ctx.fill(); };
+  flame(38+f,14,"#f0561d"); flame(23,8,"#ffc63d"); flame(10,4,"#fff3c4");
+}
+function drawLamp(){
+  drawStand();
+  const on = S.react==="go" || S.react==="done";
+  /* push button under the finger */
+  const down = S.react==="done" && S.t>=V.arm ? 4 : 0;
+  rrect(ctx,484,278,28,64,4); ctx.fillStyle="#6c7585"; ctx.fill();
+  rrect(ctx,480,268+down,36,12,6); ctx.fillStyle="#d83a3a"; ctx.fill();
+  /* lamp at eye height */
+  poly([[500,128],[500,205],[528,342]], "#6c7585", 6);
+  if(on){ const gr=ctx.createRadialGradient(500,108,6,500,108,58); gr.addColorStop(0,"rgba(60,230,110,.8)"); gr.addColorStop(1,"rgba(60,230,110,0)"); disc(500,108,58,gr); }
+  disc(500,108,22, on ? "#35d366" : "#7d8594"); disc(493,101,6, on ? "#d6ffe2" : "#a7aebb");
 }
 
-function drawMode3(){
-  const R=S.react;
-  label(T("m3full"), CX, 48, { size:20, bold:true });
-  if(R.phase==="idle"){
-    label(T("narReactWait"), CX, 260, { size:14, fill:css("--text-2") });
-    roundRect(CX-90, 300, 180, 52, 12); ctx.fillStyle=css("--accent"); ctx.fill();
-    label(T("touch").replace(T("stimulus")||"x","Go"), CX, 326, { size:16, fill:css("--on-accent"), bold:true });
-    label(T("trayReact"), CX, 370, { size:13, fill:css("--text-3") });
-  } else if(R.phase==="wait"){
-    ctx.beginPath(); ctx.arc(CX, 260, 50, 0, Math.PI*2);
-    ctx.fillStyle = css("--panel"); ctx.fill();
-    ctx.strokeStyle = css("--panel-border"); ctx.lineWidth=3; ctx.stroke();
-    label("…", CX, 260, { size:28, fill:css("--text-3"), bold:true });
-  } else if(R.phase==="go"){
-    /* stimulus icon — hot pan */
-    ctx.beginPath(); ctx.arc(CX, 250, 64, 0, Math.PI*2);
-    ctx.fillStyle = css("--hot"); ctx.fill();
-    ctx.fillStyle = css("--glow");
-    ctx.beginPath(); ctx.arc(CX, 250, 28, 0, Math.PI*2); ctx.fill();
-    label("!", CX, 250, { size:36, fill:"#fff", bold:true });
-    label(T("narReactGo"), CX, 340, { size:18, fill:css("--hot"), bold:true });
+/* ---------- magnified spinal cord ---------- */
+const Z = [786,222], ZR = 190;
+const z = (x,y) => [Z[0]+x, Z[1]+y];
+const Q = {
+  sens:  [z(-188,-52), z(-132,-60), z(-92,-54), z(-60,-50)],
+  syn1:  [z(-60,-50), z(-38,-35)],
+  relay: [z(-38,-35), z(-22,-14), z(-18,6), z(-30,26)],
+  syn2:  [z(-30,26), z(-47,46)],
+  motor: [z(-47,46), z(-64,63), z(-120,82), z(-186,64)],
+  synU:  [z(-60,-50), z(-40,-68)],
+  up:    [z(-40,-68), z(-2,-76), z(22,-110), z(26,-189)],
+  down:  [z(70,-176), z(52,-90), z(34,10), z(-4,48), z(-25,53)],
+  synD:  [z(-25,53), z(-47,46)]
+};
+function soma(p, color){
+  for(let i=0;i<7;i++){ const a=i*0.9+0.4; poly([p,[p[0]+Math.cos(a)*19,p[1]+Math.sin(a)*19]], color, 2.2); }
+  disc(p[0],p[1],11,color); disc(p[0],p[1],4.5,"rgba(255,255,255,.75)");
+}
+function knob(p,color){ disc(p[0],p[1],6.5,color); }
+/* the gap: chemical dots cross from one side to the other */
+function gapDots(path, u, color){
+  if(u===null) return;
+  const [a,b]=path, nx=-(b[1]-a[1]), ny=b[0]-a[0], L=Math.hypot(nx,ny);
+  const m=along(path,.5); ctx.globalAlpha=0.28; disc(m[0],m[1],18,color); ctx.globalAlpha=1;
+  for(let i=0;i<7;i++){
+    const p=along(path, clamp(u*1.5-i*0.07,0,1)), off=(i-3)*2.6/L;
+    disc(p[0]+nx*off, p[1]+ny*off, 2.6, color);
+  }
+}
+function drawBeam(){
+  /* magnifier beam from the spine */
+  ctx.beginPath(); ctx.moveTo(281,227); ctx.lineTo(Z[0]-118,Z[1]-149); ctx.lineTo(Z[0]-118,Z[1]+149); ctx.closePath();
+  ctx.fillStyle = dark() ? "rgba(143,162,194,.07)" : "rgba(123,138,166,.09)"; ctx.fill();
+}
+function drawZoom(light, labels){
+  disc(Z[0],Z[1],ZR, dark() ? "#1d2638" : "#fbfcfe");
+  ctx.save(); ctx.beginPath(); ctx.arc(Z[0],Z[1],ZR,0,Math.PI*2); ctx.clip();
+  ctx.beginPath(); ctx.ellipse(Z[0],Z[1],140,124,0,0,Math.PI*2); ctx.fillStyle=P.cord; ctx.globalAlpha=dark()?0.28:1; ctx.fill(); ctx.globalAlpha=1;
+  ctx.strokeStyle="#b9a57a"; ctx.lineWidth=2; ctx.stroke();
+  /* butterfly of grey matter */
+  ctx.beginPath(); ctx.moveTo(...z(0,-14));
+  ctx.bezierCurveTo(...z(-30,-30), ...z(-45,-96), ...z(-74,-84));
+  ctx.bezierCurveTo(...z(-84,-50), ...z(-40,-10), ...z(-44,10));
+  ctx.bezierCurveTo(...z(-100,34), ...z(-90,98), ...z(-48,92));
+  ctx.bezierCurveTo(...z(-22,84), ...z(-20,34), ...z(0,26));
+  ctx.bezierCurveTo(...z(20,34), ...z(22,84), ...z(48,92));
+  ctx.bezierCurveTo(...z(90,98), ...z(100,34), ...z(44,10));
+  ctx.bezierCurveTo(...z(40,-10), ...z(84,-50), ...z(74,-84));
+  ctx.bezierCurveTo(...z(45,-96), ...z(30,-30), ...z(0,-14));
+  ctx.fillStyle=P.grey; ctx.globalAlpha=dark()?0.45:0.85; ctx.fill(); ctx.globalAlpha=1;
+  disc(Z[0],Z[1]+6,4,P.ring);
+
+  const dim = light ? 0.22 : 1;
+  /* sensory neuron: its cell body sits on a side stalk */
+  poly(Q.sens, COL.sensory, 5, dim); ctx.globalAlpha=dim;
+  poly([z(-120,-58), z(-118,-86)], COL.sensory, 3, dim); disc(...z(-118,-90),11,COL.sensory); disc(...z(-118,-90),4.5,"rgba(255,255,255,.75)");
+  knob(Q.syn1[0], COL.sensory);
+  /* relay neuron */
+  poly(Q.relay, COL.relay, 5, dim); soma(z(-22,-12), COL.relay); knob(Q.syn2[0], COL.relay); knob(Q.syn1[1], COL.relay);
+  ctx.globalAlpha=1;
+  /* motor neuron */
+  poly(Q.motor, COL.motor, 5); soma(z(-64,63), COL.motor); knob(Q.syn2[1], COL.motor);
+  if(light){
+    poly(Q.down, COL.aware, 4); knob(Q.synD[0], COL.aware); drift(Q.down, "#fff");
   } else {
-    const best = R.best==null ? "—" : R.best+" ms";
-    label(best, CX, 230, { size:36, bold:true, fill:css("--text") });
-    const msg = T("narReactDone").replace("{x}", String(R.best||"—"));
-    wrapLabel(msg, CX, 290, 540, 16);
+    poly(Q.up, COL.aware, 4); soma(z(-2,-76), COL.aware); knob(Q.synU[1], COL.aware); knob(Q.synU[0], COL.sensory);
+    drift(Q.sens,"#fff"); drift(Q.up,"#fff");
+  }
+  drift(Q.motor,"#fff");
+
+  if(S.mode==="watch" || (S.mode==="build" && nPlaced()===ARC.length)){
+    const t=S.t;
+    if(!light){
+      leg(t, lerp(R.sens,R.syn1,.65), R.syn1, Q.sens, COL.sensory);
+      gapDots(Q.syn1, during(t,R.syn1,R.relay), COL.sensory); gapDots(Q.synU, during(t,R.syn1,R.relay), COL.sensory);
+      leg(t, R.relay, R.syn2, Q.relay, COL.relay);
+      gapDots(Q.syn2, during(t,R.syn2,R.motor), COL.relay);
+      leg(t, R.motor, lerp(R.motor,R.arm,.5), Q.motor, COL.motor);
+      leg(t, R.relay, lerp(R.relay,R.gapB1,.6), Q.up, COL.aware);
+    } else if(S.react==="done"){
+      leg(t, lerp(V.down,V.syn3,.45), V.syn3, Q.down, COL.aware);
+      gapDots(Q.synD, during(t,V.syn3,V.motor), COL.aware);
+      leg(t, V.motor, lerp(V.motor,V.arm,.5), Q.motor, COL.motor);
+    }
+  }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(Z[0],Z[1],ZR,0,Math.PI*2); ctx.strokeStyle=P.ring; ctx.lineWidth=5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(281,227,15,0,Math.PI*2); ctx.lineWidth=2.5; ctx.stroke();
+  if(labels){
+    if(!light){
+      chip(T("sensory"), ...z(-118,-118), COL.sensory);
+      chip(T("relay"), ...z(46,-14), COL.relay);
+      chip(T("toBrain"), ...z(86,-148), COL.aware);
+    } else chip(T("fromBrain"), ...z(-14,-134), COL.aware);
+    chip(T("motor"), ...z(-88,118), COL.motor);
+    chip(T("synapse"), ...z(light?-30:40, light?80:38), null, 11);
+    if(!light) poly([z(-8,38), z(-34,38)], P.ink2, 1.2);
+  }
+  chip(T("cordNote"), Z[0], Z[1]+ZR+1, null, 11);
+}
+
+/* ---------- scenes ---------- */
+function drawRoom(){
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,P.sky); g.addColorStop(1,P.sky2);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=P.floor; ctx.fillRect(0,428,W,H-428);
+}
+function drawWatchOrBuild(){
+  const light = isLight(), build = S.mode==="build", complete = nPlaced()===ARC.length;
+  const arm = sceneArm(), t = S.t, running = !light && (!build || complete);
+  const decided = light && S.react==="done" && t>=V.decide;
+  const pain = running && S.ran && felt(t);
+  const glow = pain ? 1 : light && S.react==="done" && t>=V.syn1 && t<V.down ? 1 : 0;
+  drawBeam();
+  light ? drawLamp() : drawCandle();
+  drawPerson(arm, glow, pain);
+  drawMuscle(arm, running ? armPull(t) : 0);
+  drawNerves(arm);
+  poly(light ? PATH_DOWN : PATH_UP, COL.aware, 3, P.fibre+0.4);
+  if(light) poly(PATH_EYE, COL.aware, 3, 0.9);
+  disc(arm.tip[0],arm.tip[1],5.5,COL.sensory); disc(arm.tip[0],arm.tip[1],2,"#fff");
+
+  if(running && S.ran){
+    leg(t, 0, R.sens, [arm.tip,arm.tip], COL.sensory);
+    leg(t, R.sens, lerp(R.sens,R.syn1,.65), arm.sens, COL.sensory);
+    leg(t, lerp(R.motor,R.arm,.5), R.arm, arm.motor, COL.motor);
+    if(during(t,R.arm,R.arm+C.ARM_PULL_MS)!==null){ ctx.globalAlpha=0.35; disc(arm.bic[0],arm.bic[1],26,COL.motor); ctx.globalAlpha=1; }
+    const s=lerp(R.relay,R.gapB1,.6);
+    leg(t, s, R.gapB1, PATH_UP, COL.aware, 0, .35);
+    gapDots([along(PATH_UP,.35), along(PATH_UP,.45)], during(t,R.gapB1,R.up2), COL.aware);
+    leg(t, R.up2, R.gapB2, PATH_UP, COL.aware, .45, .75);
+    gapDots([along(PATH_UP,.75), along(PATH_UP,.86)], during(t,R.gapB2,R.arrive), COL.aware);
+    leg(t, R.arrive, R.ouch, PATH_UP, COL.aware, .86, 1);
+  }
+  if(light && S.react==="done"){
+    leg(t, 0, V.sens, [EYE,EYE], COL.aware);
+    leg(t, V.sens, V.syn1, PATH_EYE, COL.aware);
+    gapDots([along(PATH_EYE,.82), BRAIN], during(t,V.syn1,V.decide), COL.aware);
+    leg(t, V.down, lerp(V.down,V.syn3,.45), PATH_DOWN, COL.aware);
+    leg(t, lerp(V.motor,V.arm,.5), V.arm, arm.motor, COL.motor);
+  }
+  drawZoom(light, !build);
+  if(build) ARC.forEach(id=>{ poly([SLOT_AT[id], SLOT_TO[id]], P.ink2, 1.6, 0.9); disc(...SLOT_TO[id], 3.5, P.ink); });
+  if(pain) bubble(405, 66, T("ouch"), COL.aware, clamp((t-R.ouch)/160,0,1));
+  if(decided && t<V.arm) bubble(405, 66, T("press"), COL.aware, 1);
+
+  if(!build){
+    chip(T("brain"), 232, 62, COL.aware);
+    if(!light) chip(T("receptor"), arm.tip[0]+(S.t>R.arm?44:28), arm.tip[1]-30, COL.sensory);
+    chip(T("muscle"), 350, 300, COL.motor);
+    poly([[344,290],[arm.bic[0]+2,arm.bic[1]+10]], COL.motor, 1.2, 0.8);
+    if(!light) chip(T("stimulus"), 498, 380, "#d2491a");
   }
 }
-
-function wrapLabel(text, x, y, maxW, size){
-  ctx.font = "600 "+size+"px "+css("--font");
-  const words = text.split(" ");
-  let line="", yy=y;
-  ctx.fillStyle = css("--text"); ctx.textAlign="center"; ctx.textBaseline="top";
-  words.forEach(w=>{
-    const test = line ? line+" "+w : w;
-    if(ctx.measureText(test).width > maxW){ ctx.fillText(line, x, yy); yy+=size+6; line=w; }
-    else line=test;
-  });
-  if(line) ctx.fillText(line, x, yy);
+function bubble(x,y,s,color,k){
+  ctx.save(); ctx.translate(x,y); ctx.scale(0.6+0.4*k,0.6+0.4*k); ctx.globalAlpha=k;
+  ctx.font=`700 24px ${FONT}`; const w=ctx.measureText(s).width+34;
+  ctx.beginPath(); ctx.moveTo(-w/2+8,14); ctx.lineTo(-w/2-14,40); ctx.lineTo(-w/2+30,18); ctx.fillStyle=color; ctx.fill();
+  rrect(ctx,-w/2,-22,w,44,18); ctx.fillStyle=P.chip; ctx.fill(); ctx.strokeStyle=color; ctx.lineWidth=3; ctx.stroke();
+  text(s,0,1,{size:24,fill:color}); ctx.restore();
 }
-
+const ROUTES = {
+  leg:  { paths:[[[318,404],[304,350],[283,312]], [[283,326],[300,342],[308,362]]], col:["sensory","motor"], label:"routeShort" },
+  hand: { paths:[null, null], col:["sensory","motor"], label:"routeShort" },
+  eye:  { paths:[[EYE,[306,120],STEM], [STEM,[312,102],[326,102]]], col:["sensory","motor"], label:"routeStem" },
+  nose: { paths:[[[350,122],[318,128],STEM], [STEM,[290,180],[306,234]]], col:["sensory","motor"], label:"routeStem" },
+  will: { paths:[PATH_EYE, PATH_DOWN, null], col:["aware","aware","motor"], label:"routeWill" }
+};
+function drawSort(){
+  const arm = sceneArm(), c = CARDS[S.card], shown = !!S.sorted[c.id];
+  const will = shown && c.route==="will", stem = shown && (c.route==="eye"||c.route==="nose");
+  drawPerson(arm, will||stem ? 0.8 : 0, false);
+  drawMuscle(arm, 0);
+  if(shown){
+    const r = ROUTES[c.route];
+    const paths = c.route==="hand" ? [arm.sens, arm.motor] : c.route==="will" ? [r.paths[0], r.paths[1], arm.motor] : r.paths;
+    paths.forEach((p,i)=> poly(p, COL[r.col[i]], 4.5));
+    const u = (S.routeT*0.55) % 1 * paths.length, i = Math.floor(u);
+    pulse(paths[i], u-i, COL[r.col[i]]);
+    chip(T(r.label), 300, 40, c.reflex ? COL.aware : COL.sensory, 14);
+  }
+}
 function draw(){
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = css("--stage"); ctx.fillRect(0,0,SW,SH);
-  ctx.translate(OX, OY);
-  if(S.mode===1) drawMode1();
-  else if(S.mode===2) drawMode2();
-  else if(S.mode===3) drawMode3();
-  /* Mode 4: cards and bins are the HTML overlay (#sortUI). */
+  P = pal();
+  drawRoom();
+  if(S.mode==="sort") drawSort();
+  else { drawWatchOrBuild(); text(T("slowNote"), 400, 20, { w:400, size:11.5, fill:P.ink2 }); }
+  drawTimeline();
 }
 
-function drawChart(){
-  const w=CW, h=CH;
-  cctx.setTransform(CK,0,0,CK,0,0); cctx.clearRect(0,0,w,h);
-  cctx.fillStyle = css("--field"); cctx.fillRect(0,0,w,h);
-  const tr = S.impulse.trace;
-  const pad=12, iw=w-pad*2, ih=h-pad*2;
-  function Y(v){ return pad + ih*(1-v); }
-  function X(t, maxT){ return pad + (t/Math.max(1,maxT))*iw; }
-  const maxT = Math.max(reflexOuchMs(), volArmMs(), 1);
-  /* axes */
-  cctx.strokeStyle = css("--text-2"); cctx.lineWidth=1; cctx.beginPath();
-  cctx.moveTo(pad, pad); cctx.lineTo(pad, pad+ih); cctx.lineTo(pad+iw, pad+ih); cctx.stroke();
-  if(!tr.length){
-    cctx.fillStyle = css("--text-3"); cctx.font="12px "+css("--font"); cctx.textAlign="left"; cctx.textBaseline="alphabetic";
-    cctx.fillText("—", pad+8, pad+16);
-    return;
-  }
-  function line(key, color){
-    cctx.beginPath(); cctx.strokeStyle=color; cctx.lineWidth=2;
-    tr.forEach((p,i)=>{
-      const x=X(p.t, maxT), y=Y(p[key]);
-      if(i===0) cctx.moveTo(x,y); else cctx.lineTo(x,y);
-    });
-    cctx.stroke();
-  }
-  line("motor", css("--motor"));
-  line("brain", css("--aware"));
-  const I=S.impulse;
-  cctx.lineWidth=1; cctx.textAlign="left"; cctx.textBaseline="alphabetic"; cctx.font="bold 10px "+css("--font");
-  if(I.armMovedAt!=null){
-    const x=X(I.armMovedAt, maxT);
-    cctx.strokeStyle=css("--motor"); cctx.setLineDash([4,3]);
-    cctx.beginPath(); cctx.moveTo(x,pad); cctx.lineTo(x,pad+ih); cctx.stroke(); cctx.setLineDash([]);
-    cctx.fillStyle=css("--motor");
-    cctx.fillText("arm", x+3, pad+10);
-  }
-  if(I.ouchAt!=null){
-    const x=X(I.ouchAt, maxT);
-    cctx.strokeStyle=css("--aware"); cctx.setLineDash([4,3]);
-    cctx.beginPath(); cctx.moveTo(x,pad); cctx.lineTo(x,pad+ih); cctx.stroke(); cctx.setLineDash([]);
-    cctx.fillStyle=css("--aware");
-    cctx.fillText("Ouch", x+3, pad+22);
-  }
-}
-
-function msTxt(v){ return v==null ? "—" : ltr(Math.round(v)+" ms"); }
-
-/* Push state into every readout. */
-function sync(){
-  const I=S.impulse;
-  el("vClkRef").textContent = msTxt(S.lastReflex ?? (I.phase==="travel" && !I.voluntary && !I.frozen ? I.stopwatch : (I.frozen && !I.voluntary ? I.frozen : null)));
-  el("vClkVol").textContent = msTxt(S.lastVoluntary ?? (I.phase==="travel" && I.voluntary && !I.frozen ? I.stopwatch : (I.frozen && I.voluntary ? I.frozen : null)));
-  el("clkRef").classList.toggle("win", S.lastReflex!=null && S.lastVoluntary!=null && S.lastReflex < S.lastVoluntary);
-  const stepId = currentStepId();
-  el("stepTrack").innerHTML = TRACK.map(id=>{
-    const idx = TRACK.indexOf(id), cur = TRACK.indexOf(stepId);
-    return `<div class="step ${id===stepId?"on":""} ${idx<cur?"done":""}">${T(id)}</div>`;
-  }).join("");
-  el("rSample").textContent = T(stepId);
-  let delay = "—";
-  if(I.armMoved && I.ouch && I.ouchAt!=null && I.armMovedAt!=null){
-    delay = ltr(Math.round(I.ouchAt - I.armMovedAt)+" ms");
-  } else if(I.armMoved && !I.ouch && !I.voluntary){
-    delay = T("narArm").slice(0, 18)+"…";
-  }
-  el("rExtra").textContent = delay;
-  let narr = T(S.narr);
-  if(S.narr==="narReactDone") narr = T("narReactDone").replace("{x}", String(S.react.best||"—"));
-  el("narr").textContent = narr;
-  el("tGraphNote").textContent = T("graph"+S.mode);
-  el("honest").hidden = S.mode!==3;
-  el("honest").textContent = T("honest");
-  el("clocks").style.display = S.mode===2 ? "grid" : "none";
-  if(S.mode===3){
-    el("tSample").textContent = T("m3");
-    el("rSample").textContent = ltr(S.react.round+" / "+CONFIG.REACTION_ROUNDS);
-    el("tExtraK").textContent = T("best");
-    el("rExtra").textContent = msTxt(S.react.best);
-  } else if(S.mode===4){
-    el("tSample").textContent = T("m4");
-    el("rSample").textContent = ltr(S.sortOk+" / "+SORT_CARDS.length);
-    el("tExtraK").textContent = T("extraK");
-    el("rExtra").textContent = S.sortMsg ? "·" : "—";
-    syncSortUI();
+/* time bar: two lanes, so the order can be read and dragged */
+function drawTimeline(){
+  if(S.mode!=="watch") return;
+  const c=tctx, w=620, h=88, X0=86, X1=604;
+  const x = t => lerp(X0, X1, (t-tMin())/(tMax()-tMin()));
+  c.setTransform(K,0,0,K,0,0); c.clearRect(0,0,w,h);
+  c.direction = LANG==="ur" ? "rtl" : "ltr"; c.textBaseline="middle";
+  const word=(s,px,py,color,align="center")=>{ c.font=`700 11.5px ${FONT}`; c.fillStyle=color; c.textAlign=align; c.fillText(s,px,py); };
+  const seg=(a,b,y,color)=>{
+    c.fillStyle=color; c.globalAlpha=0.28; rrect(c,x(a)+1,y-6,x(b)-x(a)-2,12,4); c.fill();
+    const k=clamp((S.t-a)/(b-a),0,1); c.globalAlpha=1;
+    if(k>0 && S.ran){ rrect(c,x(a)+1,y-6,Math.max(1,(x(b)-x(a))*k-2),12,4); c.fill(); }
+    c.globalAlpha=1;
+  };
+  const flag=(t,y,s,color)=>{
+    c.font=`700 11.5px ${FONT}`; c.fillStyle=P.chip; c.fillRect(x(t)+8, y-9, c.measureText(s).width+8, 18);
+    c.fillStyle=color; c.beginPath(); c.arc(x(t),y,7,0,7); c.fill(); c.strokeStyle=P.chip; c.lineWidth=2; c.stroke();
+    /* "start" side of the dot: textAlign left/right is physical, whatever ctx.direction says */
+    word(s, x(t)+12, y, color, "left");
+  };
+  const ink = dark() ? "#e8eef8" : "#14202a", px = x(S.t);
+  c.strokeStyle=ink; c.lineWidth=2.5; c.beginPath(); c.moveTo(px,8); c.lineTo(px,80); c.stroke();
+  if(!isLight()){
+    word(T("laneArm"), 40, 26, ink); word(T("lanePain"), 40, 60, ink);
+    seg(0,R.syn1,26,COL.sensory); seg(R.syn1,R.motor,26,COL.relay); seg(R.motor,R.arm,26,COL.motor);
+    seg(R.relay,R.ouch,60,COL.aware);
+    c.strokeStyle=COL.aware; c.lineWidth=2; c.setLineDash([3,3]); c.beginPath(); c.moveTo(x(R.relay),32); c.lineTo(x(R.relay),54); c.stroke(); c.setLineDash([]);
+    flag(R.arm,26,T("armMoves"),COL.motor); flag(R.ouch,60,T("feel"),COL.aware);
   } else {
-    el("tSample").textContent = T("sample");
-    el("tExtraK").textContent = T("extraK");
+    word(T("laneYou"), 40, 26, ink); word(T("laneRef"), 40, 60, ink);
+    seg(0,V.decide,26,COL.aware); seg(V.decide,V.down,26,COL.sensory); seg(V.down,V.motor,26,COL.aware); seg(V.motor,V.arm,26,COL.motor);
+    flag(V.arm,26,T("presses"),COL.motor);
+    c.globalAlpha=0.5; c.fillStyle=COL.relay; rrect(c,x(0)+1,54,x(R.arm)-x(0)-2,12,4); c.fill(); c.globalAlpha=1;
+    flag(R.arm,60,T("armMoves"),COL.relay);
   }
-  drawChart();
+  c.strokeStyle=ink; c.lineWidth=2.5; c.fillStyle="#f7a11a"; c.beginPath(); c.arc(px,80,7,0,7); c.fill(); c.stroke();
 }
 
 /* ======================================================================
    6. CONTROLS
    ====================================================================== */
-function setMode(m){
-  S.mode = m;
-  if(m===2 && S.impulse.phase==="idle") S.narr="narIdle";
-  if(m===1) S.narr="narBuild";
-  if(m===3) S.narr="narReactWait";
-  if(m===4) S.narr="t5h";
-  el("sortUI").hidden = m!==4;
-  if(m===4){
-    buildSortUI();
-    try{ el("sortUI").focus({preventScroll:true}); }catch(_){}
-  }
-  document.querySelectorAll("input[name=mode]").forEach(r=>{ r.checked = Number(r.value)===m; });
-  buildModeOpts(); buildToolTray(); buildExtra();
-  sync(); checkGuide();
-}
+const SLOT_AT = { receptor:[489,214], sensory:[668,104], relay:[856,214], motor:[692,344], effector:[376,310] };
+/* the thing each spot names, for the leader line */
+const SLOT_TO = { receptor:[489,258], sensory:[694,166], relay:[768,212], motor:[702,298], effector:[343,238] };
+function setHtml(node, html){ if(node._h!==html){ node._h=html; node.innerHTML=html; } }
+function setText(node, s){ if(node.textContent!==s) node.textContent=s; }
 
-function buildModeTray(){
-  el("modeTray").innerHTML = [1,2,3,4].map(m=>
-    `<label class="chk"><input type="radio" name="mode" value="${m}" ${S.mode===m?"checked":""}><span title="${T("m"+m+"full")}">${T("m"+m)}</span></label>`).join("");
+function buildStatic(){
+  el("slots").innerHTML = ARC.map(id=>`<button type="button" class="slot" data-s="${id}" style="left:${SLOT_AT[id][0]}px;top:${SLOT_AT[id][1]}px"></button>`).join("");
+  el("tray").innerHTML = PARTS.map(p=>`<button type="button" class="part" data-p="${p.id}"></button>`).join("");
+  el("sortDock").innerHTML = CARDS.map(()=>`<span class="dot"></span>`).join("");
 }
-el("modeTray").addEventListener("change", e=>{ if(e.target.name==="mode") setMode(Number(e.target.value)); });
-
-function buildModeOpts(){
-  const host=el("modeOpts"); host.innerHTML="";
-  if(S.mode===2){
-    const t=document.createElement("button");
-    t.type="button"; t.className="sbtn"; t.textContent=T("touch");
-    t.addEventListener("click", ()=> startApproach());
-    host.appendChild(t);
-  } else if(S.mode===3){
-    const t=document.createElement("button");
-    t.type="button"; t.className="sbtn"; t.textContent=T("again");
-    t.addEventListener("click", ()=>{
-      S.react.round=0; S.react.times=[]; S.react.best=null; S.react.last=null; S.react.phase="idle";
-      S.narr="narReactWait"; sync();
-    });
-    host.appendChild(t);
-  }
-}
-function pieceDot(color){
-  return `<span class="dot" style="background:var(--${color})"></span>`;
-}
-function buildToolTray(){
-  const host=el("toolTray"); host.innerHTML="";
-  el("toolCap").textContent = T(S.mode===1 ? "trayPieces" : S.mode===2 ? "trayWatch" : S.mode===3 ? "trayReact" : "traySort");
-  if(S.mode!==1) return;
-  PIECES.forEach(p=>{
-    const used = Object.values(S.slots).includes(p.id);
-    const b=document.createElement("button");
-    b.type="button"; b.className="part"+(used?" used":"");
-    b.disabled = used;
-    b.setAttribute("aria-pressed", String(S.selectedPiece===p.id));
-    b.innerHTML = pieceDot(p.color)+`<span>${T(p.id)}</span>`;
-    if(!used){
-      b.addEventListener("pointerdown", e=>{ S.selectedPiece=p.id; startDrag("piece", p.id, e); buildToolTray(); });
-      b.addEventListener("click", ()=>{ S.selectedPiece=p.id; buildToolTray(); });
-    }
-    host.appendChild(b);
+function sync(){
+  const watch=S.mode==="watch", build=S.mode==="build", sort=S.mode==="sort", light=isLight();
+  document.querySelectorAll("input[name=mode]").forEach(r=> r.checked = r.value===S.mode);
+  el("watchOpts").hidden = !watch; el("watchDock").hidden = !watch;
+  el("buildDock").hidden = !build; el("slots").hidden = !build;
+  el("sortDock").hidden = !sort; el("sortCard").hidden = !sort;
+  el("timesPanel").hidden = !light;
+  el("narrPanel").hidden = sort;
+  el("pFlame").setAttribute("aria-pressed", String(S.scene==="flame"));
+  el("pLight").setAttribute("aria-pressed", String(S.scene==="light"));
+  const go=el("goBtn");
+  setText(go, S.scene==="flame" ? T(S.ran ? "again" : "touch") : T(S.react==="wait" ? "waitBtn" : S.react==="go" ? "tapNow" : "start"));
+  go.classList.toggle("live", light && S.react==="go");
+  const last = S.times[S.times.length-1], best = S.times.length ? Math.min(...S.times) : null;
+  const narr = T(narrKey()).replace("{x}", msStr(last)).replace("{k}", msStr(C.KNEE_JERK_MS));
+  setText(el("narr"), narr);
+  const scale = Math.max(400, ...S.times);
+  [["You",last],["Best",best],["Knee",C.KNEE_JERK_MS]].forEach(([n,v])=>{
+    setText(el("v"+n), v==null ? "—" : v+" ms");
+    el("b"+n).style.width = v==null ? "0" : (v/scale*100).toFixed(1)+"%";
   });
-}
-function buildLegend(){
-  el("neuronLeg").setAttribute("aria-label", "Neuron types");
-  el("neuronLeg").innerHTML = ["sensory","relay","motor","aware"].map(k=>
-    `<div class="legend__row"><span class="legend__sw" style="background:var(--${k})"></span><span>${T("leg"+k[0].toUpperCase()+k.slice(1))}</span></div>`).join("");
-}
-function buildExtra(){
-  const host=el("extraCtrls"); host.innerHTML="";
-  if(S.mode===2){
-    host.innerHTML = `<label class="chk"><input type="checkbox" id="chkVol" ${S.impulse.voluntary?"checked":""}/><span>${T("volToggle")}</span></label>`;
-    el("chkVol").addEventListener("change", e=>{
-      S.impulse.voluntary = e.target.checked;
-      startApproach(); sync();
-    });
-  }
-}
-
-function buildSortUI(){
-  const deck = el("sortDeck");
-  if(!deck.dataset.ready){
-    SORT_CARDS.forEach(sc=>{
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "scard";
-      b.dataset.id = sc.id;
-      b.innerHTML = `<span class="scard__label"></span>`;
-      b.addEventListener("pointerdown", e=>{
-        if(e.button && e.button!==0) return;
-        e.preventDefault();
-        S.sortSel = sc.id;
-        startDrag("card", sc.id, e);
-        syncSortUI();
-      });
-      deck.appendChild(b);
-    });
-    deck.dataset.ready = "1";
-  }
-  SORT_CARDS.forEach(sc=>{
-    const b = document.querySelector('.scard[data-id="'+sc.id+'"]');
-    if(b) b.querySelector(".scard__label").textContent = T(sc.id);
-  });
-  el("binRTitle").textContent = T("binR");
-  el("binVTitle").textContent = T("binV");
-  syncSortUI();
-}
-function syncSortUI(){
-  const on = S.mode===4;
-  el("sortUI").hidden = !on;
-  if(!on) return;
-  const deck = el("sortDeck"), binR = el("binRDeck"), binV = el("binVDeck");
-  SORT_CARDS.forEach(sc=>{
-    const b = document.querySelector('.scard[data-id="'+sc.id+'"]');
-    if(!b) return;
-    const c = S.cards[sc.id];
-    b.classList.toggle("is-ok", c.correct===true);
-    b.classList.toggle("is-no", c.correct===false);
-    b.classList.toggle("is-sel", S.sortSel===sc.id);
-    b.classList.toggle("is-drag", drag.kind==="card" && drag.id===sc.id);
-    const home = (c.correct===true && c.bin) ? (c.bin==="r" ? binR : binV) : deck;
-    if(b.parentNode!==home) home.appendChild(b);
-  });
-  el("sortMsg").textContent = S.sortMsg || "";
-}
-
-function startDrag(kind, id, e){
-  drag.kind=kind; drag.id=id; drag.moved=false;
-  drag.x=e.clientX; drag.y=e.clientY;
-  drag.gx=e.clientX+10; drag.gy=e.clientY+10;
-  const g=el("ghost");
-  g.classList.add("on");
-  g.textContent = T(id);
-  drag.tx=drag.gx; drag.ty=drag.gy;
-  g.style.left=drag.gx+"px"; g.style.top=drag.gy+"px";
-  try{ e.currentTarget.setPointerCapture(e.pointerId); }catch(_){}
-}
-/* The ghost label glides after the pointer instead of snapping to it. */
-function stepGhost(dt){
-  if(!drag.kind || drag.tx==null) return;
-  const k = REDUCED ? 1 : 1 - Math.exp(-dt*30);
-  drag.gx += (drag.tx - drag.gx)*k; drag.gy += (drag.ty - drag.gy)*k;
-  el("ghost").style.left=drag.gx+"px"; el("ghost").style.top=drag.gy+"px";
-}
-
-function hitSlot(p){
-  const pts = slotPts(geom());
-  let best=null, bestD=CONFIG.SLOT_R;
-  for(const k of Object.keys(pts)){
-    const d=Math.hypot(p.x-pts[k].x, p.y-pts[k].y);
-    if(d<bestD){ bestD=d; best=k; }
-  }
-  return best;
-}
-function placePiece(pieceId, slot){
-  const piece = PIECES.find(p=>p.id===pieceId);
-  if(!piece || !slot) return;
-  if(S.slots[slot]) return;
-  if(piece.slot===slot){
-    S.slots[slot] = pieceId;
-    S.narr = "narBuildOk";
-    const all = PIECES.every(p=>S.slots[p.slot]===p.id);
-    if(all){
-      S.narr = "narAll";
-      S.celebrateT = 0.001;
-      S.impulse = emptyImpulse(false);
-      startApproach();
-    }
-  } else {
-    const pts = slotPts(geom());
-    S.nudge = { id:pieceId, color:piece.color, x:pts[slot].x, y:pts[slot].y, tx:pts[slot].x-40, ty:40, t:0 };
-    S.narr = "narNudge";
-  }
-  buildToolTray();
-}
-
-function hitCard(p){
-  for(let i=SORT_CARDS.length-1;i>=0;i--){
-    const id=SORT_CARDS[i].id; const r=cardRect(id);
-    if(p.x>r.x && p.x<r.x+r.w && p.y>r.y && p.y<r.y+r.h) return id;
-  }
-  return null;
-}
-function hitSortBin(e){
-  const node = document.elementFromPoint(e.clientX, e.clientY);
-  const binEl = node && node.closest("[data-bin]");
-  const bin = binEl && binEl.getAttribute("data-bin");
-  return (bin==="r" || bin==="v") ? bin : null;
-}
-function dropCard(id, bin){
-  const sc = SORT_CARDS.find(c=>c.id===id);
-  const c=S.cards[id];
-  if(!bin){ c.x=c.homeX; c.y=c.homeY; return; }
-  const want = sc.reflex ? "r" : "v";
-  const cap = id.charAt(0).toUpperCase()+id.slice(1);
-  if(bin===want){
-    c.bin=bin; c.correct=true;
-    S.sortMsg = T("why"+cap);
-    S.sortOk = SORT_CARDS.filter(s=>S.cards[s.id].correct).length;
-  } else {
-    c.correct=false; c.bin=null; c.x=c.homeX; c.y=c.homeY;
-    S.sortMsg = T("no"+cap);
-  }
-}
-
-function handleSortKeys(e){
-  if(S.mode!==4) return;
-  if(e.key==="1" || e.key==="2"){
-    const id = S.sortSel || SORT_CARDS[0].id;
-    dropCard(id, e.key==="1" ? "r" : "v"); e.preventDefault();
-  }
-  const ids=SORT_CARDS.map(c=>c.id);
-  const i=Math.max(0, ids.indexOf(S.sortSel));
-  if(e.key==="ArrowRight"){ S.sortSel=ids[Math.min(ids.length-1,i+1)]; e.preventDefault(); }
-  if(e.key==="ArrowLeft"){ S.sortSel=ids[Math.max(0,(i<0?1:i)-1)]; e.preventDefault(); }
-}
-
-addEventListener("pointermove", e=>{
-  if(!drag.kind) return;
-  if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y)>6) drag.moved=true;
-  drag.tx=e.clientX+10; drag.ty=e.clientY+10;
-  if(drag.kind==="card"){
-    const p=worldPtr(e);
-    drag.wx=p.x; drag.wy=p.y;
-    S.cards[drag.id].x = p.x-80; S.cards[drag.id].y = p.y-38;
-  }
-});
-addEventListener("pointerup", e=>{
-  if(!drag.kind) return;
-  el("ghost").classList.remove("on");
-  const p = worldPtr(e);
-  if(drag.kind==="piece"){
-    const slot = hitSlot(p);
-    if(slot) placePiece(drag.id, slot);
-  } else if(drag.kind==="card"){
-    dropCard(drag.id, hitSortBin(e));
-  }
-  drag.kind=null; drag.id=null;
-  sync(); checkGuide();
-});
-
-stage.addEventListener("pointerdown", e=>{
-  const p=worldPtr(e);
-  if(S.mode===1){
-    const slot=hitSlot(p);
-    if(slot && S.selectedPiece){ placePiece(S.selectedPiece, slot); sync(); checkGuide(); }
-  }
-  if(S.mode===2){
-    const g=geom();
-    if(Math.hypot(p.x-g.flame.x, p.y-g.flame.y)<50 || Math.hypot(p.x-g.tip.x,p.y-g.tip.y)<40){
-      startApproach();
-    }
-  }
-  if(S.mode===3) tapReaction();
-  if(S.mode===4){
-    const id=hitCard(p);
-    if(id){
-      drag.kind="card"; drag.id=id; drag.moved=false; drag.x=e.clientX; drag.y=e.clientY;
-      try{ stage.setPointerCapture(e.pointerId); }catch(_){}
-    }
-  }
-});
-stage.addEventListener("pointermove", e=>{
-  if(drag.kind) return;
-  const p=worldPtr(e);
-  let hot=false;
-  if(S.mode===1) hot = !!hitSlot(p);
-  else if(S.mode===2){ const g=geom(); hot = Math.hypot(p.x-g.flame.x, p.y-g.flame.y)<50 || Math.hypot(p.x-g.tip.x,p.y-g.tip.y)<40; }
-  else if(S.mode===3) hot = true;
-  stage.style.cursor = hot ? "pointer" : "default";
-});
-
-stage.addEventListener("keydown", e=>{
-  if(S.mode===1){
-    const ids=PIECES.map(p=>p.id);
-    const i=Math.max(0, ids.indexOf(S.selectedPiece));
-    if(e.key==="ArrowRight"){ S.selectedPiece=ids[Math.min(ids.length-1,i+1)]; e.preventDefault(); buildToolTray(); }
-    if(e.key==="ArrowLeft"){ S.selectedPiece=ids[Math.max(0,i-1)]; e.preventDefault(); buildToolTray(); }
-    if(e.key==="Enter" || e.key===" "){
-      const empty = PIECES.find(p=>!S.slots[p.slot]);
-      if(empty) placePiece(S.selectedPiece, empty.slot);
-      e.preventDefault();
-    }
-  }
-  if(S.mode===2 && (e.key==="Enter"||e.key===" ")){ startApproach(); e.preventDefault(); }
-  if(S.mode===3 && (e.key==="Enter"||e.key===" ")){ tapReaction(); e.preventDefault(); }
-  handleSortKeys(e);
-  sync(); checkGuide();
-});
-el("sortUI").addEventListener("keydown", e=>{
-  handleSortKeys(e);
-  if(S.mode===4){ sync(); checkGuide(); }
-});
-
-/* Play / step / speed / reset */
-function setRunning(on){
-  S.running=on;
-  el("btnPlay").innerHTML = on
+  const sl=el("time");
+  sl.min=tMin(); sl.max=tMax(); sl.value=Math.round(S.t);
+  sl.disabled = light && S.react!=="done";
+  sl.setAttribute("aria-valuetext", narr);
+  el("playBtn").disabled = sl.disabled;
+  setHtml(el("playBtn"), S.playing
     ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("btnPlay").setAttribute("aria-label", on? T("pause"):T("play"));
-  if(on && S.mode===2 && S.impulse.phase==="idle") startApproach();
-  if(on && S.mode===2 && S.impulse.phase==="done") startApproach();
+    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>');
+  el("playBtn").setAttribute("aria-label", T(S.playing ? "pause" : "play"));
+  el("slow").checked = S.slow;
+  if(build){
+    ARC.forEach(id=>{
+      const b=document.querySelector(`.slot[data-s="${id}"]`), col=COL[PARTS.find(p=>p.id===id).col];
+      b.classList.toggle("ok", !!S.placed[id]); b.style.borderColor = S.placed[id] ? col : "";
+      setText(b, S.placed[id] ? T(id) : "?");
+      b.setAttribute("aria-label", S.placed[id] ? T(id) : T("at_"+id));
+    });
+    PARTS.forEach(p=>{
+      const b=document.querySelector(`.part[data-p="${p.id}"]`);
+      setText(b, T(p.id)); b.disabled=!!S.placed[p.id]; b.setAttribute("aria-pressed", String(S.sel===p.id));
+    });
+  }
+  if(sort){
+    const c=CARDS[S.card], done=!!S.sorted[c.id];
+    setText(el("card"), T("c_"+c.id));
+    el("binR").disabled=el("binV").disabled=done;
+    setText(el("sortMsg"), nSorted()===CARDS.length ? T("sDone") : T(S.smsg));
+    el("nextCard").hidden=!done;
+    setText(el("nextCard"), T(nSorted()===CARDS.length ? "sAgain" : "nextCard"));
+    [...el("sortDock").children].forEach((d,i)=> d.className="dot"+(S.sorted[CARDS[i].id]?" ok":"")+(i===S.card?" cur":""));
+  }
 }
-function setSpeed(v){
-  S.speed = clamp(+(+v).toFixed(2), CONFIG.SPEED_MIN, CONFIG.SPEED_MAX);
-  syncSpeed();
+
+function setMode(m){
+  S.mode=m; S.playing=false; S.ran=false; S.t=tMin(); S.react="idle"; S.early=false; S.sel=null;
+  if(m==="build" && nPlaced()===ARC.length){ S.bmsg="bDone"; }
+  sync();
 }
-function syncSpeed(){
-  el("speed").value = S.speed;
-  el("speedVal").textContent = ltr(S.speed.toFixed(2)+"×");
-  el("spdN").checked = Math.abs(S.speed-1) < 1e-6;
-  el("spdS").checked = Math.abs(S.speed-CONFIG.DEFAULT_SPEED) < 1e-6;
+function setScene(s){ S.scene=s; setMode("watch"); }
+document.querySelectorAll("input[name=mode]").forEach(r=> r.addEventListener("change", ()=> setMode(r.value)));
+el("pFlame").addEventListener("click", ()=> setScene("flame"));
+el("pLight").addEventListener("click", ()=> setScene("light"));
+/* pointerdown, not click, so the reaction time does not include the button release */
+el("goBtn").addEventListener("pointerdown", e=>{ if(e.button===0) action(); });
+el("goBtn").addEventListener("click", e=>{ if(e.detail===0) action(); });   // keyboard
+stage.addEventListener("pointerdown", e=>{
+  if(S.mode!=="watch") return;
+  const r=stage.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W, py=(e.clientY-r.top)/r.height*H;
+  const arm=sceneArm();
+  if(S.scene==="light"){ if(S.react==="go"||S.react==="wait" || Math.hypot(px-498,py-285)<60) action(); }
+  else if(Math.hypot(px-495,py-290)<55 || Math.hypot(px-arm.tip[0],py-arm.tip[1])<36) action();
+});
+stage.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && !e.repeat){ e.preventDefault(); action(); } });
+
+el("playBtn").addEventListener("click", ()=>{ if(S.playing) S.playing=false; else play(); sync(); });
+el("time").addEventListener("input", e=>{ S.t=Number(e.target.value); S.ran=true; S.playing=false; sync(); });
+el("time").addEventListener("change", ()=>{
+  if(S.scene==="flame" && S.t>=R.arm+C.ARM_PULL_MS*0.4 && S.t<R.ouch){ S.found=true; checkGuide(); }
+});
+el("slow").addEventListener("change", e=>{ S.slow=e.target.checked; });
+el("resetBtn").addEventListener("click", ()=>{ S=fresh(); G.i=0; G.done=false; el("card").className=""; sync(); renderGuide(); });
+
+/* build: drag a part onto a spot, or tap part then spot */
+let drag=null;
+el("tray").addEventListener("pointerdown", e=>{
+  const b=e.target.closest(".part"); if(!b || b.disabled) return;
+  S.sel=b.dataset.p; S.bmsg="bPick"; drag={ id:b.dataset.p, x:e.clientX, y:e.clientY, moved:false }; sync();
+});
+el("tray").addEventListener("click", e=>{ const b=e.target.closest(".part"); if(b && e.detail===0){ S.sel=b.dataset.p; S.bmsg="bPick"; sync(); } });
+addEventListener("pointermove", e=>{
+  if(!drag) return;
+  if(Math.hypot(e.clientX-drag.x, e.clientY-drag.y)>6) drag.moved=true;
+  if(drag.moved){ const g=el("ghost"); g.hidden=false; g.textContent=T(drag.id); g.style.left=(e.clientX+8)+"px"; g.style.top=(e.clientY+8)+"px"; }
+});
+function endDrag(e){
+  if(!drag) return;
+  el("ghost").hidden=true;
+  const slot = drag.moved && e.type==="pointerup" && document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot");
+  if(slot) place(drag.id, slot.dataset.s);
+  drag=null;
 }
-{
-  const s = el("speed");
-  s.min = CONFIG.SPEED_MIN; s.max = CONFIG.SPEED_MAX; s.step = 0.05;
-  s.addEventListener("input", ()=> setSpeed(s.value));
-  document.querySelectorAll(".speedctl .arrowbtn").forEach(b=> b.addEventListener("click", ()=> setSpeed(S.speed + Number(b.dataset.d)*0.05)));
-  el("spdN").addEventListener("change", ()=> setSpeed(1));
-  el("spdS").addEventListener("change", ()=> setSpeed(CONFIG.DEFAULT_SPEED));
-}
-el("btnPlay").addEventListener("click", ()=> setRunning(!S.running));
-el("btnStep").addEventListener("click", ()=>{ stepEvent(); sync(); checkGuide(); });
-el("btnReset").addEventListener("click", ()=>{
-  const fresh=seed();
-  Object.keys(S).forEach(k=>{ delete S[k]; });
-  Object.assign(S, fresh);
-  lastSynKey="";
-  setRunning(true);
-  applyLang();
+addEventListener("pointerup", endDrag);
+addEventListener("pointercancel", endDrag);
+el("slots").addEventListener("click", e=>{ const b=e.target.closest(".slot"); if(b && S.sel) place(S.sel, b.dataset.s); });
+
+el("binR").addEventListener("click", ()=> sortCard(true));
+el("binV").addEventListener("click", ()=> sortCard(false));
+el("nextCard").addEventListener("click", nextCard);
+addEventListener("keydown", e=>{
+  if(S.mode!=="sort" || el("quizDlg").open) return;
+  if(e.key==="1") sortCard(true);
+  if(e.key==="2") sortCard(false);
 });
 
 /* ======================================================================
-   7. GUIDE — five tasks that notice by themselves when they are done
+   7. GUIDE — five tasks, each needs the student's own action
    ====================================================================== */
 const TASKS = [
-  { keys:["t1","t1h","t1p"], mode:1,
-    fix:()=>{
-      setMode(1);
-      PIECES.forEach(p=> S.slots[p.slot]=p.id);
-      S.narr="narAll"; S.celebrateT=0.001; S.impulse=emptyImpulse(false); startApproach();
-      buildToolTray();
-    },
-    done:()=> PIECES.every(p=>S.slots[p.slot]===p.id)
-  },
-  { keys:["t2","t2h","t2p"], mode:2,
-    fix:()=>{
-      setMode(2); S.impulse.voluntary=false; setSpeed(CONFIG.DEFAULT_SPEED);
-      startApproach(); setRunning(true); buildExtra();
-    },
-    done:()=> S.seenReflexSeq && S.lastReflex!=null
-  },
-  { keys:["t3","t3h","t3p"], mode:2,
-    fix:()=>{
-      setMode(2);
-      S.lastReflex = Math.round(reflexArmMs());
-      S.lastVoluntary = Math.round(volArmMs());
-      S.seenReflexSeq = true; S.seenVoluntary = true;
-      S.impulse.voluntary = true; startApproach(); setRunning(true); buildExtra();
-    },
-    done:()=> S.seenReflexSeq && S.seenVoluntary && S.lastReflex!=null && S.lastVoluntary!=null
-  },
-  { keys:["t4","t4h","t4p"], mode:3,
-    fix:()=>{
-      setMode(3);
-      S.react.times=[240,210,198]; S.react.best=198; S.react.round=3; S.react.phase="result"; S.react.last=198;
-      S.narr="narReactDone";
-    },
-    done:()=> S.react.times.length >= CONFIG.REACTION_TASK_N
-  },
-  { keys:["t5","t5h","t5p"], mode:4,
-    fix:()=>{
-      setMode(4);
-      SORT_CARDS.slice(0,6).forEach(sc=>{
-        dropCard(sc.id, sc.reflex ? "r" : "v");
-      });
-    },
-    done:()=> S.sortOk >= CONFIG.SORT_NEED
-  }
+  { k:"t1", go:()=>setScene("flame"), show:()=>{ setScene("flame"); startFlame(); }, done:()=>S.watched },
+  { k:"t2", go:()=>setScene("flame"), show:()=>{ setScene("flame"); S.ran=true; S.t=R.arm+C.ARM_PULL_MS; }, done:()=>S.found },
+  { k:"t3", go:()=>setScene("light"), show:()=>{ if(!isLight()) setScene("light"); if(S.react!=="wait"&&S.react!=="go") action(); }, done:()=>S.times.length>=C.REACTION_TASK_N },
+  { k:"t4", go:()=>setMode("build"), show:()=>{ if(S.mode!=="build") setMode("build"); const id=ARC.find(a=>!S.placed[a]); if(id) place(id,id); }, done:()=>nPlaced()===ARC.length },
+  { k:"t5", go:()=>setMode("sort"), show:()=>{ if(S.mode!=="sort") setMode("sort"); if(S.sorted[CARDS[S.card].id]) nextCard(); else sortCard(CARDS[S.card].reflex); }, done:()=>nSorted()>=C.SORT_NEED }
 ];
-
 function renderGuide(){
-  const G = S.guide, all = G.i >= TASKS.length, n = G.i + 1;
-  el("tBadge").className = "badge" + (G.done || all ? " done" : "");
-  el("tBadge").textContent = T("step") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
-  if(all){
-    el("tTask").textContent = T("allDone");
-    el("tHint").textContent = T("allDoneHint");
-  } else {
-    const t = TASKS[G.i];
-    el("tTask").textContent = (G.done ? "✓ " : "") + T(t.keys[0]);
-    el("tHint").textContent = T(t.keys[G.done ? 2 : 1]);
-  }
-  el("gBtn").hidden = all;
-  el("gBtn").textContent = G.done ? (G.i===TASKS.length-1 ? T("finish") : T("next")) : T("showMe");
+  const all=G.i>=TASKS.length;
+  el("tBadge").className="badge"+(G.done||all?" done":"");
+  el("tBadge").textContent=T("step")+" "+ltr((all?TASKS.length:G.i+1)+"/"+TASKS.length);
+  const k = all ? null : TASKS[G.i].k;
+  el("tTask").textContent = all ? T("allDone") : (G.done?"✓ ":"")+T(k);
+  el("tHint").textContent = all ? T("allDoneHint") : T(k+(G.done?"p":"h"));
+  el("gBtn").hidden=all;
+  el("gBtn").textContent = G.done ? T(G.i===TASKS.length-1?"finish":"next") : T("showMe");
 }
 function checkGuide(){
-  if(S.guide.done || S.guide.i >= TASKS.length) return;
-  if(TASKS[S.guide.i].done()){ S.guide.done = true; renderGuide(); }
-}
-function showMe(){
-  const t = TASKS[S.guide.i]; if(!t) return;
-  t.fix(); sync(); checkGuide();
+  if(!G.done && G.i<TASKS.length && TASKS[G.i].done()){ G.done=true; renderGuide(); }
 }
 el("gBtn").addEventListener("click", ()=>{
-  const G = S.guide;
-  if(G.i >= TASKS.length) return;
-  if(!G.done){ showMe(); return; }
-  G.i++; G.done = false;
-  if(G.i >= TASKS.length){ renderGuide(); openQuiz(); return; }
-  setMode(TASKS[G.i].mode);
-  renderGuide(); sync();
+  if(G.i>=TASKS.length) return;
+  if(!G.done){ TASKS[G.i].show(); sync(); checkGuide(); return; }
+  G.i++; G.done=false;
+  if(G.i>=TASKS.length){ renderGuide(); openQuiz(); return; }
+  TASKS[G.i].go(); renderGuide(); checkGuide();
 });
 
 /* ======================================================================
    8. QUIZ
    ====================================================================== */
-const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c","q1d"], a:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c","q2d"], a:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c","q3d"], a:1, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c","q4d"], a:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
-];
+const QUESTIONS = [ ["q1",1], ["q2",2], ["q3",0], ["q4",3], ["q5",1] ];
 function buildQuiz(){
-  const host=el("quizBody"); host.innerHTML=""; const KEYS=["A","B","C","D"];
-  let answered=0, score=0;
-  function upd(){
-    el("score").textContent = ltr(score+" / "+QUESTIONS.length);
+  const host=el("quizBody"); host.innerHTML=""; let answered=0, score=0;
+  const upd=()=>{
+    el("score").textContent=score+" / "+QUESTIONS.length;
     const left=QUESTIONS.length-answered;
-    el("scoreMsg").textContent = left ? ltr(String(left))+" "+T("left") : (score===5?T("scoreAll"): score>=3?T("scoreMid"):T("scoreLow"));
-  }
-  QUESTIONS.forEach((Q,qi)=>{
+    el("scoreMsg").textContent = left ? ltr(left)+" "+T("left") : T(score===5?"scoreAll":score>=3?"scoreMid":"scoreLow");
+  };
+  QUESTIONS.forEach(([q,a],i)=>{
     const fs=document.createElement("fieldset"); fs.className="q";
-    fs.innerHTML = `<legend>${qi+1}. ${T(Q.q)}</legend>` +
-      Q.opts.map((ok,oi)=>`<button type="button" data-o="${oi}"><b>${KEYS[oi]}</b><span>${T(ok)}</span></button>`).join("") +
-      `<p aria-live="polite"></p>`;
-    fs.addEventListener("click", ev=>{
-      const btn = ev.target.closest("button[data-o]");
-      if(!btn || fs.dataset.done) return;
-      fs.dataset.done="1";
-      const oi = Number(btn.dataset.o), right = oi===Q.a;
-      answered++; if(right) score++;
-      btn.classList.add(right ? "right" : "wrong");
-      fs.querySelectorAll("button")[Q.a].classList.add("right");
-      fs.querySelectorAll("button").forEach(b=> b.disabled = true);
-      fs.querySelector("p").textContent = (right ? "✓ " : "✗ ") + T(Q.why);
+    fs.innerHTML=`<legend>${i+1}. ${T(q)}</legend>`+["a","b","c","d"].map(o=>`<button type="button">${T(q+o)}</button>`).join("")+`<p aria-live="polite"></p>`;
+    const btns=[...fs.querySelectorAll("button")];
+    btns.forEach((b,oi)=> b.addEventListener("click", ()=>{
+      answered++; if(oi===a) score++;
+      b.classList.add(oi===a?"right":"wrong"); btns[a].classList.add("right");
+      btns.forEach(x=>x.disabled=true);
+      fs.querySelector("p").textContent=(oi===a?"✓ ":"✗ ")+T(q+"w");
       upd();
-    });
+    }));
     host.appendChild(fs);
   });
   upd();
@@ -2135,103 +1170,88 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    9. LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  const d = Math.min(2, devicePixelRatio || 1);
-  K = scale * d;
-  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
-  stage.style.width = SW + "px"; stage.style.height = SH + "px";
-  CK = scale * d;
-  chart.width = Math.round(CW * CK); chart.height = Math.round(CH * CK);
-  drawChart();
+  const scale=Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform=`translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
+  K=scale*Math.min(2, devicePixelRatio||1);
+  stage.width=Math.round(W*K); stage.height=Math.round(H*K);
+  tl.width=Math.round(620*K); tl.height=Math.round(88*K);
+  draw();
 }
-
 function applyLang(){
-  const ur = LANG === "ur";
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = ur ? "rtl" : "ltr";
-  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  document.title = T("title");
-  el("langBtn").textContent = T("lang");
-  el("tReadings").textContent=T("readings");
-  el("tSpeed").textContent=T("speed");
-  el("lo_speed").textContent = ltr(CONFIG.SPEED_MIN+"×"); el("hi_speed").textContent = ltr(CONFIG.SPEED_MAX+"×");
-  el("speed").setAttribute("aria-label", T("speed"));
-  el("btnStep").setAttribute("aria-label", T("stepBtn")); el("btnStep").title = T("stepBtn");
-  el("btnReset").setAttribute("aria-label", T("reset")); el("btnReset").title = T("reset");
-  el("tGraph").textContent=T("graph");
-  el("tClkRef").textContent=T("clkRef"); el("tClkVol").textContent=T("clkVol");
-  el("boardDesc").textContent=T("boardDesc");
+  const ur=LANG==="ur";
+  document.documentElement.lang=LANG; document.documentElement.dir=ur?"rtl":"ltr";
+  document.querySelectorAll("[data-t]").forEach(n=> n.textContent=T(n.dataset.t));
+  /* artwork stays where it is; only the panels' text flows right to left */
+  el("sim").dir="ltr";
+  document.querySelectorAll(".panel,#nav,#slots,#ghost,dialog").forEach(n=> n.dir=ur?"rtl":"ltr");
+  document.title=T("title");
+  el("langBtn").textContent=T("lang");
   stage.setAttribute("aria-label", T("title"));
-  buildLegend(); buildModeTray();
-  setRunning(S.running); syncSpeed();
-  buildModeOpts(); buildToolTray(); buildExtra(); buildSortUI(); renderGuide(); buildQuiz();
-  themeLabel();
-  sync();
+  el("time").setAttribute("aria-label", T("time"));
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("resetBtn").title=T("reset");
+  themeLabel(); sync(); renderGuide(); buildQuiz();
 }
-el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en"?"ur":"en"; applyLang(); });
+el("langBtn").addEventListener("click", ()=>{ LANG=LANG==="en"?"ur":"en"; applyLang(); });
 
-/* Dark mode: follows the computer's setting until the student picks one, then remembers it */
-const THEME_KEY = "simlab-theme";
+const THEME_KEY="simlab-theme";
 function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel(); sync();
+  document.documentElement.dataset.theme=t;
+  try{ localStorage.setItem(THEME_KEY,t); }catch{}
+  themeLabel(); draw();
 }
 function themeLabel(){
-  const dark = document.documentElement.dataset.theme === "dark";
-  el("themeBtn").innerHTML = dark
+  const d=dark();
+  el("themeBtn").innerHTML = d
     ? '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.4" fill="#fff"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></g></svg>'
     : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 10.5A5.5 5.5 0 0 1 5.5 2a6 6 0 1 0 8.5 7.6 5.6 5.6 0 0 1-2.5.9z" fill="#fff"/></svg>';
-  const label = T(dark ? "bright" : "dim");
-  el("themeBtn").setAttribute("aria-label", label); el("themeBtn").title = label;
+  el("themeBtn").setAttribute("aria-label", T(d?"bright":"dim")); el("themeBtn").title=T(d?"bright":"dim");
 }
-el("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+el("themeBtn").addEventListener("click", ()=> setTheme(dark()?"light":"dark"));
 {
-  let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch {}
+  let saved=null; try{ saved=localStorage.getItem(THEME_KEY); }catch{}
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-const FIX = 1/240;   // fixed model step (s of sim time): the arm-before-Ouch gate never depends on frame rate
-function advance(simDt, rawDt){
-  const n = Math.max(1, Math.ceil(simDt / FIX));
-  for(let i=0;i<n;i++) step(simDt/n, rawDt/n);
-}
-let last = 0, acc = 0, syncT = 0;
-document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
-function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if(S.running){
-    if(REDUCED){
-      /* reduced motion: discrete, still-ordered jumps instead of continuous travel */
-      acc+=dt;
-      if(acc>0.55){ acc=0; if(S.mode===2 || S.celebrateT>0) stepEvent(); else step(0.55, 0.55); syncT=1; }
-    } else {
-      advance(dt*S.speed, dt);
-      syncT+=dt;
-    }
-    if(syncT>0.12){ syncT=0; sync(); checkGuide(); }
+const mqReduce=matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED=mqReduce.matches;
+mqReduce.addEventListener("change", ()=>{ REDUCED=mqReduce.matches; });
+let stepAcc=0;
+function tick(dt){
+  if(!REDUCED){ TT+=dt; S.routeT+=dt; }
+  if(S.react==="wait"){
+    S.waitLeft-=dt*1000;
+    if(S.waitLeft<=0){ S.react="go"; S.shownAt=performance.now(); sync(); }
   }
-  stepGhost(dt);
-  draw();
+  if(!S.playing) return;
+  if(REDUCED){
+    /* still pictures: jump from event to event, in order */
+    stepAcc+=dt; if(stepAcc<1.2) return; stepAcc=0;
+    const E = isLight() ? [V.sens/2,V.syn1-200,V.decide+100,V.syn3-200,V.arm-100,V.end]
+                        : [-1,R.sens/2,R.syn1-100,R.relay-100,R.motor-100,R.arm-100,R.arm+C.ARM_PULL_MS,R.ouch+200,R.end];
+    S.t = E.find(v=>v>S.t) ?? tMax();
+  } else S.t = Math.min(tMax(), S.t + dt*1000*(S.slow ? C.SPEED_SLOW : C.SPEED_NORMAL));
+  if(S.scene==="flame" && S.mode==="watch" && felt(S.t)) S.watched=true;
+  if(S.t>=tMax()) S.playing=false;
+  sync(); checkGuide();
+}
+let last=0;
+document.addEventListener("visibilitychange", ()=>{ last=performance.now(); });
+function frame(now){
+  const dt=clamp((now-last)/1000, 0, 1/30); last=now;
+  tick(dt); draw();
   requestAnimationFrame(frame);
 }
 
-if(!CanvasRenderingContext2D.prototype.roundRect){
-  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
-    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
-    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r);
-  };
-}
-
-readTheme(); layout(); applyLang();
+buildStatic(); layout(); applyLang();
 addEventListener("resize", layout);
-requestAnimationFrame(t => { last = t; frame(t); });
+requestAnimationFrame(t=>{ last=t; frame(t); });
+
+/* self-checks of the lesson's science */
+console.assert(R.arm + C.ARM_PULL_MS < R.ouch, "the arm must finish moving before Ouch");
+console.assert(armPull(R.arm)===0 && armPull(R.arm + C.ARM_PULL_MS)===1 && !felt(R.arm + C.ARM_PULL_MS), "arm pulled, no pain yet");
+console.assert(V.arm > R.arm, "deciding takes longer than the reflex");
+console.assert(!ARC.includes("brain") && ARC.every(id=>PARTS.some(p=>p.id===id)), "brain is not part of the reflex arc");
 </script>
 </body>
 </html>
