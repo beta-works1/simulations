@@ -109,3 +109,8 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
   nuanced: keep it, word it carefully, and flag it in your report for the teacher.
 - Pick quantities so the picture is one-to-one (10 squirts cancel 10 particles).
 - In Urdu strings wrap chemical symbols and "(2 mL)" in U+2066 ... U+2069.
+
+### Wave 3 (force and pressure)
+- Never drop one of the lab's stated learning objectives (see its top comment). Simplify it instead.
+- Canvases inside RTL panels inherit right-to-left; set `ctx.direction` per string.
+- A capped effect can make very different inputs look identical: compare the extreme choices side by side.
