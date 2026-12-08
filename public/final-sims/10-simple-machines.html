@@ -6,137 +6,77 @@
 <title>Simple Machines — Class 8 Science</title>
 <!--
 ==========================================================================
- SIMPLE MACHINES: LEVERS, PULLEYS & MECHANICAL ADVANTAGE  ·  Sim 10
+ SIMPLE MACHINES: LEVERS & PULLEYS  ·  Sim 10
  PCTB / SNC Class 8 General Science — Work, Energy and Simple Machines
 
- Layout follows the same "lab bench" shell as the Pendulum Lab: a fixed
- 1024×618 bench scaled to the window, floating control panels, and a black
- task bar along the bottom.
+ CENTRAL IDEA: a machine never gives free work. A smaller force must move
+ a longer way. The scene shows it (distances drawn to scale), and the two
+ boxes on the right show it again: width = distance, height = force,
+ area = work. Your hand's box and the load's box have the same area.
 
- LEARNING OBJECTIVES
-   1. A machine does not shrink the work. It trades force for distance
-      (or distance for force). The job feels easier; the work is the same
-      (ignoring friction).
-   2. A lever has fulcrum, load, and effort. Their order sets the class
-      and whether force or distance is multiplied.
-   3. Three classes: fulcrum in the middle (seesaw), load in the middle
-      (wheelbarrow), effort in the middle (fishing rod).
-   4. Fulcrum closer to the load → less effort FORCE, more effort DISTANCE.
-      Both numbers must move. That trade is this sim's reason to exist.
-   5. A single fixed pulley only turns the pull around (MA = 1). A movable
-      pulley or block-and-tackle cuts the force and lengthens the rope.
-   6. MA = load force ÷ effort force — read it live, do not hide it in algebra.
-   7. Friction steals some of that advantage: real effort > ideal MA.
+ BREAKS: "machines reduce the work" and "any pulley reduces the force".
 
- MISCONCEPTIONS (quiz)
-   - Machines reduce the total work.
-   - Moving the fulcrum closer to the load is only an upside.
-   - Any pulley reduces the force needed.
-   - Any tool with a pivot is the same class of lever.
-   - MA > 1 means extra force for free.
+ MODES: Lever (seesaw, wheelbarrow, fishing rod), Pulley, Challenge.
+ The student lifts by dragging the hand (or holding the button), so a
+ smaller force really does need a longer drag.
 
- SIMPLIFICATIONS
-   - No torque units, no W=Fd derivation to solve, no wedge/screw/gears.
-   - Friction is a simple extra-effort factor, not a µ calculation.
+ SIMPLIFICATIONS: weight of the bar and pulleys ignored; friction is a flat
+ extra-effort factor; slow steady lifting.
 
- TEACHER: CONFIG. LIFT_CM is the fixed load height used to quote effort
-   distance. MAX_PUSH is how hard the student can press. FRICTION is the
-   extra effort multiplier in Mode 2. ARM_MIN stops the fulcrum sitting
-   on the load. If effort FORCE falls while effort DISTANCE stays flat
-   as the fulcrum moves, that is the send-back bug.
-   Everything works with no internet: save this one file.
-
- No error dialogs. A poorly placed fulcrum just will not lift.
+ TEACHER: edit CONFIG. Works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-text:#000; --c-text2:#46565F; --c-bar:#14202A; --c-ground:#c3ccd2; --c-wheel:#fff; --c-beam:#46565F; --c-on:#fff;
-  --c-effort:#1F6FD0; --c-load:#C45C12; --c-fulc:#237A46; --c-warn:#8C5A05; --c-crit:#A0173F;
-  --c-chart:#fff; --c-axis:#666; --c-off:#d3d9de;
+  --panel:rgb(236,239,243); --panel-border:#8d97a5; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --bg:#dff0fb; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
-  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-text:#e8eef4; --c-text2:#aebbc8; --c-bar:#d8e0e8; --c-ground:#3a4756; --c-wheel:#1d252f; --c-beam:#8f9eae; --c-on:#0b1220;
-  --c-effort:#5aa6ff; --c-load:#F0A040; --c-fulc:#4FB27A; --c-warn:#D9A93F; --c-crit:#ff6f9a;
-  --c-chart:#0e141a; --c-axis:#8d9aa8; --c-off:#3a4756;
+  --panel:#1a2330; --panel-border:#44536a; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0e141d; --field-border:#4a5870; --btn:#243044; --btn-border:#6b7a8b;
+  --accent:#9fb0ff; --nav:#05080c; --bg:#0b1220; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
+[hidden]{ display:none !important; }
 
-/* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
 #stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:200px; }
+.col-l{ left:12px; top:12px; width:188px; }
 .col-r{ right:12px; top:12px; width:200px; }
-.dock-t{ left:224px; right:224px; top:12px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-t{ left:212px; right:224px; top:12px; min-height:52px; display:flex; align-items:center; }
+.dock-c{ left:50%; bottom:62px; transform:translateX(-50%); display:flex; gap:6px; padding:6px; }
 .dock-r{ right:12px; bottom:66px; }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
-.row{ display:flex; align-items:center; gap:6px; }
-.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
-.ctl, .grp + .grp, .grp + .chk, .pz + .grp{ margin-top:8px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.18); }
+.panel h3{ margin:0 0 2px; font-size:13px; line-height:18px; }
 .panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:flex-start; gap:7px; min-height:22px; padding-top:3px; cursor:pointer; line-height:15px; }
+.between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+label.chk{ display:flex; align-items:center; gap:7px; min-height:23px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.hold{ width:100%; height:32px; margin-top:10px; font-size:13px; font-weight:700; border-radius:6px; border:1px solid #a35b00; background:#f7a11a; color:#000; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
-.hold:active{ background:#e3820a; }
-.hold.next{ background:#2fa35a; border-color:#1d6b3a; color:#fff; }
-.pz{ margin:4px 0 0; font-size:12px; line-height:15px; }
-.pzmax{ margin-top:6px; font-size:12px; }
+.narr{ margin:0; width:100%; text-align:center; font-size:13.5px; line-height:1.35; }
+.note{ margin:4px 0 0; font-size:11px; line-height:1.3; color:var(--text-2); text-align:center; }
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:2px 6px; font-weight:700; white-space:nowrap; }
+.pz{ margin:2px 0 6px; font-size:12px; line-height:1.35; }
+.pbtn{ width:100%; min-height:28px; margin-top:4px; padding:2px 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-size:12.5px; font-weight:700; cursor:pointer; }
+.pbtn.right, .pbtn.next{ background:#2fa35a; border-color:#1d6b3a; color:#fff; }
+.pbtn.wrong{ border:2px solid #d0335f; }
+#holdBtn{ min-height:40px; margin:0; background:#f7a11a; border-color:#a35b00; color:#000; font-size:13.5px; touch-action:none; user-select:none; -webkit-user-select:none; }
+#holdBtn:active{ background:#e3820a; }
+#boxFric, #boxPz, #boxClass{ margin-bottom:8px; }
 
-/* Readings */
-.reads{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:4px; }
-.read{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; padding:3px 6px; min-width:0; }
-.read.wide{ grid-column:span 2; display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
-.read .k{ font-size:10.5px; line-height:12px; color:var(--text-2); }
-.read .v{ font-size:14px; line-height:18px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.read.ma .v{ color:var(--c-effort); }
-#narr{ margin:0; font-size:13px; line-height:17px; min-height:51px; }
-.legend{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:11.5px; color:var(--text-2); }
-.legend span{ display:inline-flex; align-items:center; gap:6px; }
-.legend i{ display:block; border-radius:2px; }
-.note{ margin:4px 0 0; font-size:10.5px; line-height:13px; color:var(--text-2); }
+.pick{ width:112px; height:66px; grid-template-rows:38px auto; gap:1px; padding:3px; border:1px solid var(--field-border); border-radius:8px; background:var(--field); color:var(--text); font-size:11.5px; cursor:pointer; transition:transform .15s; }
+.pick:hover{ transform:translateY(-2px); }
+.pick[aria-pressed="true"]{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.28); }
+.pick svg{ width:60px; height:38px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
-input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#C45C12 0 42%,#fff 42% 58%,#C45C12 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#C45C12 0 42%,#fff 42% 58%,#C45C12 58%); cursor:pointer; }
-
-/* Bottom controls */
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; padding-top:2px; }
-
+.round{ border-radius:50%; border:1px solid #a35b00; cursor:pointer; padding:0; width:44px; height:44px; box-shadow:0 4px 12px rgba(0,0,0,.3); background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); }
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
@@ -144,13 +84,16 @@ input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #
 #task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
 /* long tasks may wrap to two lines; the hint keeps one line (full text in its tooltip) */
-#tTask{ font-weight:700; font-size:12.5px; line-height:15px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#tTask{ font-weight:700; font-size:13px; line-height:15px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 #tHint{ font-size:11.5px; line-height:14px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
-
+[dir="rtl"] .narr, [dir="rtl"] .note, [dir="rtl"] .pz{ line-height:1.9; }
+[dir="rtl"] h3{ line-height:24px; }
+[dir="rtl"] #tTask{ line-height:24px; -webkit-line-clamp:1; }
+[dir="rtl"] #tHint{ line-height:20px; }
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
 dialog::backdrop{ background:rgba(0,0,0,.5); }
@@ -161,62 +104,56 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .pick{ transition:none; } }
 </style>
 </head>
 <body>
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: machine + its options -->
-  <div class="abs col-l" id="colL">
-    <div class="panel" role="radiogroup" aria-labelledby="h_mode">
-      <h3 id="h_mode" data-t="mode"></h3>
+  <div class="abs col-l">
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="mode"></h3>
       <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
       <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
       <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
     </div>
-    <div class="panel" id="opts"></div>
-  </div>
-
-  <!-- top centre: what is happening, in words -->
-  <div class="panel abs dock-t" id="narrBox">
-    <p id="narr" aria-live="polite"></p>
-    <div class="legend" aria-hidden="true">
-      <span><i style="width:22px;height:10px;background:var(--c-effort)"></i><span data-t="legF"></span></span>
-      <span><i style="width:36px;height:3px;background:var(--c-warn)"></i><span data-t="legD"></span></span>
-    </div>
-  </div>
-
-  <!-- top right: live numbers + trade-off graph -->
-  <div class="abs col-r" id="colR">
     <div class="panel">
-      <h3 data-t="readings"></h3>
-      <div class="reads" aria-live="polite">
-        <div class="read"><div class="k" data-t="effortF"></div><div class="v" id="rA"></div></div>
-        <div class="read"><div class="k" data-t="loadF"></div><div class="v" id="rB"></div></div>
-        <div class="read"><div class="k" data-t="effortD"></div><div class="v" id="rC"></div></div>
-        <div class="read"><div class="k" data-t="loadD"></div><div class="v" id="rD"></div></div>
-        <div class="read wide ma"><div class="k" data-t="ma"></div><div class="v" id="rE"></div></div>
-        <div class="read wide"><div class="k" data-t="lift"></div><div class="v" id="rF"></div></div>
+      <div id="boxClass" role="group" aria-labelledby="hCls">
+        <h3 id="hCls" data-t="classQ"></h3>
+        <button type="button" class="pbtn" data-c="1" data-t="fulcrum"></button>
+        <button type="button" class="pbtn" data-c="2" data-t="load"></button>
+        <button type="button" class="pbtn" data-c="3" data-t="effort"></button>
       </div>
-    </div>
-    <div class="panel">
-      <h3 data-t="graph"></h3>
-      <canvas id="gCvs" role="img" style="width:180px; height:90px; display:block; margin-top:4px; border:1px solid var(--panel-border); border-radius:4px"></canvas>
-      <p class="note" data-t="graphNote"></p>
+      <div id="boxFric"><label class="chk"><input type="checkbox" id="cFric"><span data-t="friction"></span></label></div>
+      <div id="boxPz">
+        <h3 id="pzHead"></h3>
+        <p class="pz" id="pzText"></p>
+        <div class="between pz"><span data-t="maxPush"></span><span class="vbox" id="pzMax"></span></div>
+        <button type="button" class="pbtn next" id="nextPz" data-t="nextPz"></button>
+      </div>
+      <button type="button" class="pbtn" id="holdBtn"></button>
     </div>
   </div>
 
-  <!-- bottom centre: play/step, speed -->
-  <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed" role="radiogroup" id="spdGrp">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
-    </div>
+  <div class="panel abs dock-t" id="narrBox"><p class="narr" id="narr" aria-live="polite"></p></div>
+
+  <div class="panel abs col-r">
+    <h3 data-t="workTitle"></h3>
+    <canvas id="work" role="img" style="display:block; width:178px; height:216px"></canvas>
+    <p class="note" data-t="workNote"></p>
+    <p class="note" id="maLine"></p>
+  </div>
+
+  <div class="panel abs dock-c" id="toolPick" dir="ltr">
+    <button type="button" class="pick" data-tool="seesaw"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M6 30L54 14"/><path d="M30 22l-7 13h14z"/><path d="M46 7h10v8"/></svg><span data-t="seesaw"></span></button>
+    <button type="button" class="pick" data-tool="barrow"><svg viewBox="0 0 60 38" aria-hidden="true"><circle cx="13" cy="29" r="6"/><path d="M13 29L55 15M19 12h24l-6 11H25z"/></svg><span data-t="barrow"></span></button>
+    <button type="button" class="pick" data-tool="rod"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M5 33L50 5v18"/><path d="M50 23c-6 3-6 9 0 12 6-3 6-9 0-12zM12 26l5 5"/></svg><span data-t="rod"></span></button>
+  </div>
+  <div class="panel abs dock-c" id="rigPick" dir="ltr">
+    <button type="button" class="pick" data-rig="fixed"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M14 3h32M30 3v7"/><circle cx="30" cy="15" r="6"/><path d="M24 15v14M36 15v20"/><path d="M19 29h10v7H19z"/></svg><span data-t="pFixed"></span></button>
+    <button type="button" class="pick" data-rig="movable"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M10 3h40M40 3v5"/><circle cx="40" cy="12" r="4"/><circle cx="24" cy="22" r="6"/><path d="M18 3v19M30 22l6-10M44 12v22M24 28v2M19 30h10v7H19z"/></svg><span data-t="pMove"></span></button>
+    <button type="button" class="pick" data-rig="block"><svg viewBox="0 0 60 38" aria-hidden="true"><path d="M8 3h44M18 3v3M42 3v3"/><circle cx="18" cy="10" r="4"/><circle cx="42" cy="10" r="4"/><circle cx="30" cy="23" r="6"/><path d="M14 10v20h16M22 10l2 13M36 23l2-13M46 10v22M30 30v1M25 31h10v6H25z"/></svg><span data-t="pBlock"></span></button>
   </div>
 
   <button type="button" class="round abs dock-r" id="resetBtn">
@@ -247,36 +184,28 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 "use strict";
 /* ======================================================================
    CONFIG — teachers may edit these numbers
-   Effort force Fe and effort distance dE are locked together:
-   Fe × dE = load × lift height (ideal). Sliding the fulcrum MUST
-   move both numbers — never only one.
    ====================================================================== */
 const CONFIG = {
-  LIFT_CM: 40,       // quoted load height; effort distance = LIFT_CM × (dE/dL)
-  MAX_PUSH: 85,      // N the student can apply in free play
-  ARM_MIN: 0.16,     // fulcrum cannot sit on an end (keeps MA finite)
-  FRICTION: 1.18,    // Mode 2 extra effort when "with friction" is on
-  LOAD_MIN: 40,
-  LOAD_MAX: 200,
-  LOAD0: 90,
-  PULL_SPEED: 55,    // cm of rope per second while holding Pull
-  SLOW: 0.25         // "Slow" speed factor
+  LIFT_CM: 40,       // every load is lifted this high
+  MAX_PUSH: 85,      // N the student can apply outside the puzzles
+  ARM_MIN: 0.16,     // fulcrum cannot sit on an end
+  FRICTION: 1.18,    // pulley effort multiplier "with friction"
+  LOAD0: 60,         // N on the seesaw and the pulleys
+  PULL_SPEED: 55     // cm the hand moves per second while holding the button
 };
-
+/* u: seesaw fulcrum position; for the other tools, where the load / hand sits along the bar */
 const TOOLS = {
-  seesaw: { klass:1, u:0.50, load:80 },
+  seesaw: { klass:1, u:0.50, load:CONFIG.LOAD0 },
   barrow: { klass:2, u:0.32, load:120 },
-  rod:    { klass:3, u:0.28, load:36 }
+  rod:    { klass:3, u:0.28, load:15 }
 };
-
 const PUZZLES = [
-  { type:"lever",  load:150, maxE:58, u:0.50, klass:1, t:"pz1", why:"pz1w" },
-  { type:"pulley", load:130, maxE:75, pulley:"fixed", friction:false, t:"pz2", why:"pz2w" },
-  { type:"lever",  load:110, maxE:48, u:0.34, klass:1, t:"pz3", why:"pz3w" },
-  { type:"pulley", load:180, maxE:72, pulley:"fixed", friction:true,  t:"pz4", why:"pz4w" },
-  { type:"pulley", load:240, maxE:90, pulley:"movable", friction:false, t:"pz5", why:"pz5w" }
+  { type:"lever",  load:150, maxE:58, u:0.50, sol:0.78 },
+  { type:"pulley", load:130, maxE:75, rig:"fixed",   friction:false, sol:"movable" },
+  { type:"lever",  load:110, maxE:48, u:0.34, sol:0.78 },
+  { type:"pulley", load:180, maxE:72, rig:"fixed",   friction:true,  sol:"block" },
+  { type:"pulley", load:240, maxE:90, rig:"movable", friction:false, sol:"block" }
 ];
-
 const STRANDS = { fixed:1, movable:2, block:3 };
 
 /* ======================================================================
@@ -284,74 +213,58 @@ const STRANDS = { fixed:1, movable:2, block:3 };
    ====================================================================== */
 const STRINGS = {
   en: {
-    title:"Simple Machines: Levers, Pulleys & Mechanical Advantage",
-    navTitle:"Simple Machines", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode", close:"Close",
-    mode:"Machine", tool:"Tool", normal:"Normal", slow:"Slow", finish:"Finish",
-    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    keys:"Arrow keys move the fulcrum; hold Space to lift.",
-    play:"Play", pause:"Pause", stepBtn:"Step", speed:"Speed", reset:"Reset",
-    readings:"Live readings", graph:"The trade-off (constant work)",
-    graphNote:"As you slide the fulcrum, the point moves along a curve of the same work: effort force × effort distance stays equal to load × load height.",
-    boardDesc:"Drag the fulcrum along the bar. Effort force and effort distance must move in opposite directions. Fat short arrows mean large force over a small move.",
+    title:"Simple Machines: Levers & Pulleys",
+    navTitle:"Simple Machines", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode", close:"Close", reset:"Reset",
+    mode:"Machine", m1:"Lever", m2:"Pulley", m3:"Challenge",
+    boardDesc:"A lever or pulley lifting a load. Drag the hand to lift. On the seesaw, drag the green fulcrum, or use the left and right arrow keys. Hold space to lift.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
-    tryAgain:"Try again", score:"Score", next:"Next task", show:"Show me", task:"Task",
-    m1:"Lever playground", m2:"Pulley systems", m3:"MA challenge",
-    effortF:"Effort force", loadF:"Load force", effortD:"Effort distance", loadD:"Load height",
-    ma:"Mechanical advantage", lift:"Lift",
-    can:"will lift", stuck:"will not budge", lifting:"lifting…",
+    tryAgain:"Try again", score:"Score", next:"Next task", finish:"Finish", show:"Show me", task:"Task",
+    allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
     load:"Load", fulcrum:"Fulcrum", effort:"Effort",
-    holdLift:"Hold to lift", pulling:"Hold to pull",
-    frictionOff:"Ideal (no friction)", frictionOn:"With friction",
-    pFixed:"Single fixed", pMove:"Movable", pBlock:"Block and tackle",
+    classQ:"Which is in the middle?", klass:"Class {n} lever",
     seesaw:"Seesaw", barrow:"Wheelbarrow", rod:"Fishing rod",
-    classQ:"Which class is this tool?",
-    c1:"Class 1 — fulcrum in the middle",
-    c2:"Class 2 — load in the middle",
-    c3:"Class 3 — effort in the middle",
-    nPlay:"Drag the fulcrum. Watch four numbers move together: two forces, two distances. That is the whole lesson.",
-    nToward:"You've moved the fulcrum closer to the load — the push you need just dropped, but watch how much further your hand has to travel now to lift it the same height.",
-    nAway:"Fulcrum nearer your hand. You must push harder, but a small hand-move lifts the load a long way.",
-    nStuck:"Your push is not enough. The load does not move. Slide the fulcrum closer to the load — you will need less force, and a longer push.",
-    nLift:"The load is up. Check the panel: the smaller force travelled the longer distance. Work is the same mix, rearranged.",
-    nC1:"Class 1: the fulcrum sits between load and effort — a seesaw. MA can be more or less than 1, depending where the fulcrum is.",
-    nC2:"Class 2: the load sits between fulcrum and effort — a wheelbarrow. MA is always greater than 1.",
-    nC3:"Class 3: the effort sits between fulcrum and load — a fishing rod. MA is less than 1: extra force, extra load distance.",
-    nWrong:"Not that class. Look which of the three sits in the middle: fulcrum, load, or effort.",
-    nFixed:"Same force as lifting the crate by hand. The fixed pulley only turned your pull around. Rope length = height gained.",
-    nMove:"Two ropes share the load. About half the force, twice the rope, for the same height.",
-    nBlock:"Three ropes share the load. About a third of the force, three times the rope — the same trade as a long lever.",
-    nFric:"Friction eats some of the advantage. You pull harder than the ideal MA on the panel. The extra effort is lost, not gained as height.",
-    nIdeal:"Ideal case: effort × rope matches load × height. No extra pull.",
-    nPzOk:"Puzzle solved. MA {ma}. {why}",
-    nPzGo:"Hit the effort ceiling, then lift. The machine must make Fe small enough — and you will pay in distance.",
-    legF:"fat + short = large force, small move",
-    legD:"thin + long = small force, large move",
-    t1:"Slide the fulcrum from the centre toward the load. Watch effort force drop while effort distance grows.",
-    h1:"Drag the green triangle. You do not press “I’m done” — both numbers must move.",
-    p1:"Less force, more distance. That is mechanical advantage, not a free upgrade.",
-    t2:"Pick a real tool and name its lever class.",
-    h2:"Seesaw, wheelbarrow, or fishing rod — then choose which point sits in the middle.",
-    p2:"The three classes are different arrangements, not three names for the same pivot.",
-    t3:"Lift the same load with a single fixed pulley, then with a block-and-tackle, and compare effort.",
-    h3:"Pull in both setups. Fixed only turns the rope around; the block cuts the force and lengthens the pull.",
-    p3:"Same crate, same height. Block: smaller force, longer rope. Fixed: same force, same rope, new direction.",
-    t4:"Turn on “with friction” and pull. Notice you need more effort than the ideal case.",
-    h4:"Lift once ideal, once with friction. Real machines leak a little advantage.",
-    p4:"Friction does not change the idea of the trade — it just makes you pay a bit more force than MA predicts.",
-    t5:"Solve at least 3 puzzles in the Mechanical Advantage Challenge.",
-    h5:"Each puzzle has an effort ceiling. Reposition the fulcrum or pick a pulley until you can lift.",
-    p5:"You never got extra force from nowhere. You bought a smaller push with a longer move.",
-    pz1:"Lift this 150 N crate. You can only push 58 N. The fulcrum starts in the middle — that will not budge.",
-    pz1w:"Closer to the load lengthens the effort arm. Fe fell below 58 N; the hand now travels further for the same 40 cm lift.",
-    pz2:"This 130 N crate must rise with no more than 75 N on the rope. A single fixed pulley will not cut the force.",
-    pz2w:"A fixed pulley only changes direction (MA = 1). Movable or block-and-tackle shares the load across more strands.",
-    pz3:"110 N load, 48 N max push, fulcrum too near your hand. Fix the trade.",
-    pz3w:"You gave the effort a longer arm than the load. Force down, distance up.",
-    pz4:"180 N with friction on, ceiling 72 N. Ideal MA of 2 is not enough once friction steals a slice.",
-    pz4w:"Friction raises the real effort above W / strands. You needed the extra strand of the block-and-tackle.",
-    pz5:"240 N, ceiling 90 N. Even a movable pulley leaves you short. Pick the system with more supporting ropes.",
-    pz5w:"Three strands: about 80 N ideal. That clears 90 N. Two strands would still be 120 N.",
-    nextPz:"Next puzzle",
+    pFixed:"Fixed", pMove:"Movable", pBlock:"Block & tackle",
+    friction:"Add friction", holdLift:"Hold to lift", holdPull:"Hold to pull",
+    stuck:"It will not move!", ropeN:"Ropes holding the load: {n}",
+    workTitle:"Work = force × distance", workNote:"Box area = work done", ma:"Mechanical advantage",
+    yourHand:"Your hand", theLoad:"The load", lost:"Lost as heat: {j}",
+    maxPush:"Your limit", nextPz:"Next puzzle", pzTitle:"Puzzle",
+    nMid:"Fulcrum in the middle: you push as hard as the load weighs. Drag the green fulcrum.",
+    nNear:"Now push only {f}. But look how far your hand must go: {d}. Lift it!",
+    nFar:"Fulcrum near your hand: you need {f}, more than the load's weight. But your hand moves less.",
+    nBarrow:"The wheel is the fulcrum. Lift the handles: a small force, but your hands move further than the load.",
+    nRod:"Your back hand holds the end still. You pull hard, but the fish moves much further than your hand.",
+    nDone:"Lifted! Different box shapes, same area: your work equals the work done on the load.",
+    nDoneF:"Lifted! Your box is bigger than the load's box. The extra work became heat in the pulleys.",
+    nStuckL:"Too heavy: it needs {f}. Drag the fulcrum closer to the load.",
+    nStuckP:"Too heavy: it needs {f}. Pick a pulley with more ropes holding the load.",
+    nFixed:"One rope holds the load, so you pull its full weight. A fixed pulley only turns your pull downwards.",
+    nMove:"Two ropes hold the load, so each takes half. You pull half as hard, but twice as much rope.",
+    nBlock:"Three ropes hold the load. You pull a third as hard, but three times as much rope.",
+    nFric:"Friction: you must pull {f} instead of {i}. The rope length stays the same.",
+    nC1:"Yes! Fulcrum in the middle: Class 1. Like a seesaw or scissors.",
+    nC2:"Yes! Load in the middle: Class 2. Your effort is always smaller than the load.",
+    nC3:"Yes! Effort in the middle: Class 3. You push harder, but the load moves further and faster.",
+    nWrong:"Look again at the three labels. Which one sits between the other two?",
+    nSolved:"Solved! You pushed {f} for {d}: less force, longer way.",
+    nPzL:"Move the green fulcrum until your push is within the limit, then lift.",
+    nPzP:"Pick a pulley that keeps your pull within the limit, then pull.",
+    pz1:"Lift 150 N.", pz2:"Lift 130 N.", pz3:"Lift 110 N.", pz4:"Lift 180 N. These pulleys have friction.", pz5:"Lift 240 N.",
+    t1:"Move the fulcrum close to the load, then lift the crate all the way.",
+    h1:"Drag the green triangle, then drag the hand down.",
+    p1:"Less force, but your hand travelled much further. The two boxes are equal.",
+    t2:"On the wheelbarrow or fishing rod, say which point is in the middle.",
+    h2:"Pick a tool below, then answer on the left.",
+    p2:"The class of a lever depends on what sits in the middle.",
+    t3:"In Pulley: lift all the way with Fixed, then with Block & tackle.",
+    h3:"Drag the hand down each time. Compare force and rope length.",
+    p3:"Fixed: same force, new direction. Block & tackle: a third of the force, three times the rope.",
+    t4:"Lift once without friction, then once with friction.",
+    h4:"Tick “Add friction” and pull again. Watch your box.",
+    p4:"Friction makes you do extra work. You never get work for free.",
+    t5:"Solve any 3 puzzles in Challenge.",
+    h5:"Stay within your limit, then lift.",
+    p5:"Every time, a smaller force was paid for with a longer distance.",
     q1:"Does a simple machine reduce the total amount of work you have to do (ignoring friction)?",
     q1a:"Yes — that is why we call it a machine.",
     q1b:"No. It trades force for distance (or distance for force). The work is rearranged, not shrunk.",
@@ -361,7 +274,7 @@ const STRINGS = {
     q2a:"Effort force falls, and that is the only change — a free improvement.",
     q2b:"Effort force falls AND the effort end must travel further to lift the load the same height. There is no free upside.",
     q2c:"Effort force rises because the bar is now unbalanced.",
-    q2w:"MA = effort arm ÷ load arm. Growing that ratio cuts Fe and grows effort distance together. Both live numbers move in this sim.",
+    q2w:"Mechanical advantage = effort arm ÷ load arm. A bigger ratio means less force and more distance, always together.",
     q3:"A single fixed pulley is used to lift a crate. What does it change?",
     q3a:"It always halves the effort force.",
     q3b:"It changes the direction of the pull. Effort force stays about the same as lifting the crate directly.",
@@ -376,724 +289,615 @@ const STRINGS = {
     q5a:"True — MA is a bonus multiplier nature gives you.",
     q5b:"False. MA > 1 means a smaller effort FORCE, always paired with a larger effort DISTANCE. It is a trade, not a gift.",
     q5c:"True for pulleys, false for levers.",
-    q5w:"Read the panel: when MA goes up, effort force goes down and effort distance goes up. You never get more force out without moving your end further."
+    q5w:"Look at the two boxes: the force box gets shorter only when it gets wider. You never get more force out without moving your end further."
   },
   ur: {
-    title:"سادہ مشینیں: لیور، گھرے اور میکانی فائدہ",
-    navTitle:"سادہ مشینیں", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", close:"بند کریں",
-    mode:"مشین", tool:"اوزار", normal:"عام", slow:"آہستہ", finish:"مکمل",
-    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    keys:"تیر والے بٹن تکیہ ہلاتے ہیں؛ اٹھانے کے لیے اسپیس دبائے رکھیں۔",
-    play:"چلائیں", pause:"روکیں", stepBtn:"قدم", speed:"رفتار", reset:"ری سیٹ",
-    readings:"لائیو ریڈنگز", graph:"سودا (ایک جیسا کام)",
-    graphNote:"تکیہ کھिसکانے پر نقطہ اسی کام کے منحنی پر چلتا ہے: زور × فاصلہ = بار × اونچائی۔",
-    boardDesc:"تکیہ کھिसکائیں۔ زور اور فاصلہ الٹی سمتوں میں چلیں۔ موٹا چھوٹا تیر بڑا زور، چھوٹی حرکت۔",
+    title:"سادہ مشینیں: لیور اور چرخی",
+    navTitle:"سادہ مشینیں", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ", close:"بند کریں", reset:"ری سیٹ",
+    mode:"مشین", m1:"لیور", m2:"چرخی", m3:"چیلنج",
+    boardDesc:"لیور یا چرخی بوجھ اٹھا رہی ہے۔ اٹھانے کے لیے ہاتھ گھسیٹیں۔ جھولے پر سبز فلکرم گھسیٹیں یا دائیں بائیں تیر دبائیں۔ اٹھانے کے لیے اسپیس دبائے رکھیں۔",
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
-    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", show:"دکھاؤ", task:"کام",
-    m1:"لیور کا میدان", m2:"گھروں کے نظام", m3:"میکانی فائدہ کا چیلنج",
-    effortF:"کوشش کا زور", loadF:"بار کا زور", effortD:"کوشش کا فاصلہ", loadD:"بار کی اونچائی",
-    ma:"میکانی فائدہ", lift:"اٹھان",
-    can:"اٹھے گا", stuck:"ہلے گا نہیں", lifting:"اٹھ رہا…",
-    load:"بار", fulcrum:"تکیہ", effort:"کوشش",
-    holdLift:"دبا کر اٹھائیں", pulling:"کھینچے رکھیں",
-    frictionOff:"مثالی (رگڑ نہیں)", frictionOn:"رگڑ کے ساتھ",
-    pFixed:"ایک ساکن گھرا", pMove:"متحرک گھرا", pBlock:"بلاک اینڈ ٹیکل",
-    seesaw:"جھولا", barrow:"ٹھیلہ", rod:"ماہی گیری کی چھڑی",
-    classQ:"یہ اوزار کس قسم کا لیور ہے؟",
-    c1:"قسم 1 — تکیہ بیچ میں",
-    c2:"قسم 2 — بار بیچ میں",
-    c3:"قسم 3 — کوشش بیچ میں",
-    nPlay:"تکیہ کھिसکائیں۔ چار عدد اکٹھے چلیں: دو زور، دو فاصلے۔ یہی سبق ہے۔",
-    nToward:"تکیہ بار کے قریب کیا — مطلوبہ دھکا کم ہوا، مگر اسی اونچائی کے لیے ہاتھ اب زیادہ سفر کرے گا۔",
-    nAway:"تکیہ ہاتھ کے قریب۔ زیادہ زور چاہیے، مگر چھوٹی حرکت بار کو دور لے جاتی ہے۔",
-    nStuck:"آپ کا دھکا کافی نہیں۔ بار نہیں ہلا۔ تکیہ بار کے قریب کریں — کم زور، لمبی دھکیل۔",
-    nLift:"بار اوپر ہے۔ پینل دیکھیں: چھوٹے زور نے لمبا فاصلہ طے کیا۔ کام وہی رہا، ترتیب بدل گئی۔",
-    nC1:"قسم 1: تکیہ بار اور کوشش کے بیچ — جھولا۔ MA 1 سے کم یا زیادہ ہو سکتا ہے۔",
-    nC2:"قسم 2: بار تکیہ اور کوشش کے بیچ — ٹھیلہ۔ MA ہمیشہ 1 سے بڑا۔",
-    nC3:"قسم 3: کوشش تکیہ اور بار کے بیچ — چھڑی۔ MA 1 سے چھوٹا: زیادہ زور، بار کا زیادہ فاصلہ۔",
-    nWrong:"وہ قسم نہیں۔ دیکھیں بیچ میں کون ہے: تکیہ، بار، یا کوشش۔",
-    nFixed:"ہاتھ سے اٹھانے جتنا ہی زور۔ ساکن گھرا نے صرف سمت بدل دی۔ رسی = اونچائی۔",
-    nMove:"دو رسیاں بار بانٹتی ہیں۔ تقریباً آدھا زور، دگنی رسی، وہی اونچائی۔",
-    nBlock:"تین رسیاں۔ تقریباً تہائی زور، تگنی رسی — لمبے لیور جیسا سودا۔",
-    nFric:"رگڑ فائدے کا کچھ حصہ کھا جاتی ہے۔ مثالی MA سے زیادہ کھینچنا پڑتا ہے۔",
-    nIdeal:"مثالی: کوشش × رسی = بار × اونچائی۔ کوئی زائد کھینچاؤ نہیں۔",
-    nPzOk:"پہیلی حل۔ MA {ma}۔ {why}",
-    nPzGo:"زور کی حد تک پہنچیں، پھر اٹھائیں۔ مشین Fe چھوٹا کرے گی — فاصلے میں قیمت دینی ہوگی۔",
-    legF:"موٹا + چھوٹا = بڑا زور، چھوٹی حرکت",
-    legD:"پتلا + لمبا = چھوٹا زور، بڑی حرکت",
-    t1:"تکیہ مرکز سے بار کی طرف کھیسکائیں۔ زور گرے، فاصلہ بڑھے۔",
-    h1:"سبز تکون کھینچیں۔ 'میں ہو گیا' نہیں — دونوں عدد چلیں۔",
-    p1:"کم زور، زیادہ فاصلہ۔ یہ میکانی فائدہ ہے، مفت ترقی نہیں۔",
-    t2:"ایک حقیقی اوزار چنیں اور اس کی لیور قسم بتائیں۔",
-    h2:"جھولا، ٹھیلہ، یا چھڑی — پھر بتائیں بیچ میں کون سا نقطہ ہے۔",
-    p2:"تین قسمیں تین ترتیبیں ہیں، ایک ہی تکیے کے تین نام نہیں۔",
-    t3:"وہی بار ساکن گھرے سے اٹھائیں، پھر بلاک اینڈ ٹیکل سے، زور کا موازنہ کریں۔",
-    h3:"دونوں میں کھینچیں۔ ساکن صرف سمت بدلتا ہے؛ بلاک زور کاٹتا اور رسی لمبی کرتا ہے۔",
-    p3:"وہی صندوق، وہی اونچائی۔ بلاک: کم زور، لمبی رسی۔ ساکن: وہی زور، وہی رسی، نئی سمت۔",
-    t4:"'رگڑ کے ساتھ' چالو کر کے کھینچیں۔ مثالی سے زیادہ زور چاہیے گا۔",
-    h4:"ایک بار مثالی، ایک بار رگڑ۔ حقیقی مشین فائدہ تھوڑا بہاتی ہے۔",
-    p4:"رگڑ سودے کا خیال نہیں بدلتی — صرف MA سے کچھ زیادہ زور لیتی ہے۔",
-    t5:"میکانی فائدہ کے چیلنج میں کم از کم 3 پہیلیاں حل کریں۔",
-    h5:"ہر پہیلی کی زور حد ہے۔ تکیہ ہلائیں یا گھرا چنیں تاکہ اٹھ سکے۔",
-    p5:"کہیں سے زائد زور نہیں ملا۔ چھوٹے دھکے کو لمبی حرکت سے خریدا۔",
-    pz1:"150 N کا صندوق اٹھائیں۔ صرف 58 N دبا سکتے ہیں۔ تکیہ بیچ میں ہے — نہیں ہلے گا۔",
-    pz1w:"بار کے قریب کوشش کا بازو لمبا ہوا۔ Fe 58 سے نیچے آیا؛ 40 cm اٹھان پر ہاتھ اب زیادہ چلے گا۔",
-    pz2:"130 N صندوق 75 N سے زیادہ رسی پر نہیں۔ اکیلے ساکن گھرے سے زور نہیں کٹے گا۔",
-    pz2w:"ساکن گھرا صرف سمت بدلتا ہے (MA = 1)۔ متحرک یا بلاک زیادہ تاروں پر بار بانٹتے ہیں۔",
-    pz3:"110 N بار، 48 N حد، تکیہ ہاتھ کے قریب۔ سودا ٹھیک کریں۔",
-    pz3w:"کوشش کو بار سے لمبا بازو دیا۔ زور نیچے، فاصلہ اوپر۔",
-    pz4:"180 N رگڑ کے ساتھ، حد 72 N۔ دو تاروں کا مثالی MA رگڑ کے بعد کافی نہیں۔",
-    pz4w:"رگڑ حقیقی زور کو W / تاروں سے اوپر لے جاتی ہے۔ بلاک کی تیسری تار چاہیے تھی۔",
-    pz5:"240 N، حد 90 N۔ متحرک گھرا بھی کم پڑتا ہے۔ زیادہ سہارا دینے والی رسیوں والا نظام چنیں۔",
-    pz5w:"تین تار: تقریباً 80 N مثالی۔ 90 سے نیچے۔ دو تار پھر بھی 120 N۔",
-    nextPz:"اگلی پہیلی",
+    tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", finish:"مکمل", show:"دکھاؤ", task:"کام",
+    allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
+    load:"بوجھ", fulcrum:"فلکرم", effort:"کوشش",
+    classQ:"بیچ میں کون ہے؟", klass:"قسم {n} کا لیور",
+    seesaw:"سی سا", barrow:"ہتھ گاڑی", rod:"مچھلی کی بنسی",
+    pFixed:"ساکن", pMove:"متحرک", pBlock:"بلاک اینڈ ٹیکل",
+    friction:"رگڑ شامل کریں", holdLift:"دبا کر اٹھائیں", holdPull:"دبا کر کھینچیں",
+    stuck:"یہ نہیں ہلے گا!", ropeN:"بوجھ تھامنے والی رسیاں: {n}",
+    workTitle:"کام = زور × فاصلہ", workNote:"ڈبے کا رقبہ = کیا گیا کام", ma:"میکانی فائدہ",
+    yourHand:"آپ کا ہاتھ", theLoad:"بوجھ", lost:"حرارت میں ضائع: {j}",
+    maxPush:"آپ کی حد", nextPz:"اگلی پہیلی", pzTitle:"پہیلی",
+    nMid:"فلکرم بیچ میں ہے: آپ کو بوجھ کے وزن جتنا ہی زور لگانا ہے۔ سبز فلکرم گھسیٹیں۔",
+    nNear:"اب صرف {f} زور چاہیے۔ مگر دیکھیں ہاتھ کو کتنا چلنا پڑے گا: {d}۔ اٹھائیں!",
+    nFar:"فلکرم ہاتھ کے قریب ہے: {f} چاہیے، بوجھ کے وزن سے زیادہ۔ مگر ہاتھ کم چلتا ہے۔",
+    nBarrow:"پہیہ فلکرم ہے۔ دستے اٹھائیں: زور کم، مگر ہاتھ بوجھ سے زیادہ چلتے ہیں۔",
+    nRod:"پچھلا ہاتھ سرے کو تھامے رکھتا ہے۔ آپ زیادہ زور لگاتے ہیں، مگر مچھلی ہاتھ سے بہت زیادہ چلتی ہے۔",
+    nDone:"اٹھ گیا! ڈبوں کی شکل الگ، رقبہ ایک: آپ کا کام بوجھ پر ہوئے کام کے برابر ہے۔",
+    nDoneF:"اٹھ گیا! آپ کا ڈبہ بوجھ کے ڈبے سے بڑا ہے۔ زائد کام چرخیوں میں حرارت بن گیا۔",
+    nStuckL:"بہت بھاری: {f} چاہیے۔ فلکرم کو بوجھ کے قریب لائیں۔",
+    nStuckP:"بہت بھاری: {f} چاہیے۔ زیادہ رسیوں والی چرخی چنیں۔",
+    nFixed:"ایک ہی رسی بوجھ تھامتی ہے، اس لیے پورا وزن کھینچنا پڑتا ہے۔ ساکن چرخی صرف زور کی سمت بدلتی ہے۔",
+    nMove:"دو رسیاں بوجھ تھامتی ہیں، ہر ایک آدھا۔ زور آدھا، مگر رسی دگنی۔",
+    nBlock:"تین رسیاں بوجھ تھامتی ہیں۔ زور تہائی، مگر رسی تین گنا۔",
+    nFric:"رگڑ: {i} کی جگہ {f} سے کھینچنا پڑتا ہے۔ رسی کی لمبائی وہی رہتی ہے۔",
+    nC1:"درست! فلکرم بیچ میں: قسم 1۔ جیسے سی سا یا قینچی۔",
+    nC2:"درست! بوجھ بیچ میں: قسم 2۔ کوشش ہمیشہ بوجھ سے کم ہوتی ہے۔",
+    nC3:"درست! کوشش بیچ میں: قسم 3۔ زور زیادہ، مگر بوجھ زیادہ دور اور تیز چلتا ہے۔",
+    nWrong:"تینوں نام دوبارہ دیکھیں۔ باقی دو کے درمیان کون ہے؟",
+    nSolved:"حل! آپ نے {d} تک {f} زور لگایا: کم زور، لمبا فاصلہ۔",
+    nPzL:"سبز فلکرم ہلائیں تاکہ زور حد کے اندر آ جائے، پھر اٹھائیں۔",
+    nPzP:"ایسی چرخی چنیں کہ زور حد کے اندر رہے، پھر کھینچیں۔",
+    pz1:"150 N اٹھائیں۔", pz2:"130 N اٹھائیں۔", pz3:"110 N اٹھائیں۔", pz4:"180 N اٹھائیں۔ ان چرخیوں میں رگڑ ہے۔", pz5:"240 N اٹھائیں۔",
+    t1:"فلکرم کو بوجھ کے قریب لائیں، پھر صندوق پورا اٹھائیں۔",
+    h1:"سبز تکون گھسیٹیں، پھر ہاتھ نیچے کھینچیں۔",
+    p1:"زور کم، مگر ہاتھ بہت زیادہ چلا۔ دونوں ڈبے برابر ہیں۔",
+    t2:"ہتھ گاڑی یا بنسی میں بتائیں کہ بیچ میں کون سا نقطہ ہے۔",
+    h2:"نیچے اوزار چنیں، پھر بائیں خانے میں جواب دیں۔",
+    p2:"لیور کی قسم اس پر ہے کہ بیچ میں کیا ہے۔",
+    t3:"چرخی میں: پہلے ساکن سے پورا اٹھائیں، پھر بلاک اینڈ ٹیکل سے۔",
+    h3:"ہر بار ہاتھ نیچے کھینچیں۔ زور اور رسی کا موازنہ کریں۔",
+    p3:"ساکن: وہی زور، نئی سمت۔ بلاک اینڈ ٹیکل: تہائی زور، تین گنا رسی۔",
+    t4:"ایک بار رگڑ کے بغیر اٹھائیں، پھر رگڑ کے ساتھ۔",
+    h4:"”رگڑ شامل کریں“ لگا کر دوبارہ کھینچیں۔ اپنا ڈبہ دیکھیں۔",
+    p4:"رگڑ سے زائد کام کرنا پڑتا ہے۔ کام کبھی مفت نہیں ملتا۔",
+    t5:"چیلنج میں کوئی 3 پہیلیاں حل کریں۔",
+    h5:"اپنی حد کے اندر رہیں، پھر اٹھائیں۔",
+    p5:"ہر بار کم زور کی قیمت لمبے فاصلے سے ادا ہوئی۔",
     q1:"کیا سادہ مشین (رگڑ نظرانداز) آپ کا کل کام کم کر دیتی ہے؟",
     q1a:"ہاں — اسی لیے اسے مشین کہتے ہیں۔",
     q1b:"نہیں۔ یہ زور کو فاصلے سے بدلتی ہے (یا الٹ)۔ کام گھٹتا نہیں، ترتیب بدلتی ہے۔",
-    q1c:"صرف لیور؛ گھرے کام حقیقتاً گھٹا دیتے ہیں۔",
+    q1c:"صرف لیور؛ چرخی کام حقیقتاً گھٹا دیتے ہیں۔",
     q1w:"کام = زور × فاصلہ۔ زور کاٹیں تو وہ فاصلہ اتنے ہی گنا بڑھتا ہے۔ کام کا سائز وہی رہتا ہے۔",
-    q2:"تکیہ بار کے قریب کھिसکایا۔ کیا ہوتا ہے؟",
+    q2:"فلکرم بار کے قریب کھسکایا۔ کیا ہوتا ہے؟",
     q2a:"کوشش کا زور گرتا ہے اور بس — مفت بہتری۔",
     q2b:"زور گرتا ہے اور کوشش والے سرے کو وہی اونچائی اٹھانے کے لیے زیادہ سفر کرنا پڑتا ہے۔ مفت فائدہ نہیں۔",
     q2c:"زور بڑھتا ہے کیونکہ سلاخ اب غیر متوازن ہے۔",
-    q2w:"MA = کوشش بازو ÷ بار بازو۔ یہ نسبت بڑھے تو Fe گرتا اور فاصلہ بڑھتا ہے۔ دونوں عدد چلتے ہیں۔",
-    q3:"ایک ساکن گھرا صندوق اٹھاتا ہے۔ یہ کیا بدلتا ہے؟",
+    q2w:"MA = کوشش کا بازو ÷ بوجھ کا بازو۔ یہ نسبت بڑھے تو زور کم ہوتا ہے اور فاصلہ بڑھتا ہے، دونوں اکٹھے۔",
+    q3:"ایک ساکن چرخی صندوق اٹھاتی ہے۔ یہ کیا بدلتا ہے؟",
     q3a:"ہمیشہ کوشش کا زور آدھا کر دیتا ہے۔",
     q3b:"کھینچنے کی سمت بدلتا ہے۔ زور تقریباً ہاتھ سے اٹھانے جتنا ہی رہتا ہے۔",
     q3c:"صندوق سے ثقل ہٹا دیتا ہے۔",
-    q3w:"ساکن گھرے کا MA = 1۔ صرف متحرک گھرا یا بلاک بار کو زیادہ رسیوں پر بانٹتے ہیں۔",
-    q4:"جھولا، ٹھیلہ اور ماہی گیری کی چھڑی سب میں تکیہ ہے۔ کیا یہ ایک ہی قسم کے لیور ہیں؟",
-    q4a:"ہاں — جس اوزار میں تکیہ ہو وہ قسم 1 ہے۔",
-    q4b:"نہیں۔ قسم اس سے بنتی ہے کہ تکیہ، بار یا کوشش میں سے کون بیچ میں ہے — تین اوزار تین ترتیبیں۔",
+    q3w:"ساکن چرخی کا MA = 1۔ صرف متحرک چرخی یا بلاک بار کو زیادہ رسیوں پر بانٹتے ہیں۔",
+    q4:"جھولا، ٹھیلہ اور ماہی گیری کی چھڑی سب میں فلکرم ہے۔ کیا یہ ایک ہی قسم کے لیور ہیں؟",
+    q4a:"ہاں — جس اوزار میں فلکرم ہو وہ قسم 1 ہے۔",
+    q4b:"نہیں۔ قسم اس سے بنتی ہے کہ فلکرم، بار یا کوشش میں سے کون بیچ میں ہے — تین اوزار تین ترتیبیں۔",
     q4c:"صرف اگر لمبائی ایک جیسی ہو۔",
-    q4w:"جھولا: تکیہ بیچ میں (1)۔ ٹھیلہ: بار بیچ میں (2)۔ چھڑی: کوشش بیچ میں (3)۔",
+    q4w:"جھولا: فلکرم بیچ میں (1)۔ ٹھیلہ: بار بیچ میں (2)۔ چھڑی: کوشش بیچ میں (3)۔",
     q5:"MA 1 سے بڑا یعنی مفت زائد زور۔ درست یا غلط؟",
     q5a:"درست — MA فطرت کا بونس ہے۔",
     q5b:"غلط۔ MA > 1 چھوٹا زور ہے، ہمیشہ بڑے فاصلے کے ساتھ۔ سودا ہے، تحفہ نہیں۔",
-    q5c:"گھروں کے لیے درست، لیور کے لیے غلط۔",
-    q5w:"پینل پڑھیں: MA بڑھے تو زور گرے اور فاصلہ بڑھے۔ اپنا سرا مزید حرکت دیے بغیر زیادہ زور نہیں ملتا۔"
+    q5c:"چرخیوں کے لیے درست، لیور کے لیے غلط۔",
+    q5w:"دونوں ڈبے دیکھیں: MA بڑھے تو زور گرے اور فاصلہ بڑھے۔ اپنا سرا مزید حرکت دیے بغیر زیادہ زور نہیں ملتا۔"
   }
 };
 let LANG = "en";
 function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
+for(const k in STRINGS.ur) STRINGS.ur[k] = STRINGS.ur[k].replace(/\d+ (N|cm)/g, "\u2066$&\u2069");   // "150 N" must not flip to "N 150"
 const el = id => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const lerp = (a,b,t) => a + (b-a)*t;
 const ltr = s => "⁦" + s + "⁩";      // keep numbers left-to-right inside Urdu text
-function fmtN(n){ return (Math.round(n*10)/10).toFixed(n>=20?0:1); }
-function fmtMA(n){ return (Math.round(n*100)/100).toFixed(2); }
+const num = n => String(+n.toFixed(n < 20 ? 1 : 0));
+const N = n => ltr(num(n)+" N"), CM = n => ltr(num(n)+" cm"), J = n => ltr(num(n)+" J");
 
 /* ======================================================================
    STATE
    ====================================================================== */
 function initial(){
   return {
-    mode: 1,
-    running: true,
-    slow: false,
-    klass: 1,
-    tool: null,
-    classGuess: null,
-    u: 0.50, uTarget: null,          // fulcrum position; drags ease u toward uTarget
-    loadN: CONFIG.LOAD0,
-    maxPush: CONFIG.MAX_PUSH,
-    pose: 0, poseShow: 0,
-    hold: false,
-    shake: 0,
-    pulley: "fixed",
-    friction: false,
-    rope: 0, ropeShow: 0,
-    pz: 0,
-    pzSolved: false,
-    lastDir: 0,
-    tSim: 0,
-    seen: {
-      fulc:false, classOk:false,
-      liftFixed:false, liftBlock:false,
-      liftIdeal:false, liftFric:false,
-      puzzles:0, pzGot:{}
-    },
-    guide: { i:0, done:false }
+    mode:1, tool:"seesaw", guess:null,
+    u:0.5, uTarget:0.5,          // seesaw / puzzle fulcrum glides to uTarget
+    rig:"fixed", friction:false,
+    p:0, shown:0,                // lift progress 0..1: wanted, and as drawn
+    hold:false, drag:null, rest:0, shake:0,
+    pz:0, solved:false
   };
 }
 let S = initial();
-let dragging = false;
-
-function station(){
-  if(S.mode===3) return PUZZLES[S.pz].type;
-  if(S.mode===2) return "pulley";
-  return "lever";
-}
-function maxPush(){ return S.mode===3 ? PUZZLES[S.pz].maxE : S.maxPush; }
+const seen = { near:false, classOk:false, fixed:false, block:false, ideal:false, fric:false, puzzles:new Set() };
+const G = { i:0, done:false };
+let demo = [];                   // "Show me" steps; any student input clears it
+let TT = 0;                      // scenery clock
 
 /* ======================================================================
    MODEL
-   Class 1: effort left, load right, fulcrum slides. u↑ (toward load)
-   shortens the load arm → Fe ↓ and dEffort ↑ together.
    ====================================================================== */
-const BAR0 = 292, BAR1 = 732, Y0 = 310;    // lever bar on the stage (px)
-function leverMeasure(){
-  const bar0=BAR0, bar1=BAR1, L=bar1-bar0;
-  const u = clamp(S.u, CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
-  const klass = S.klass;
-  let fulc, load, effort;
-  if(klass===1){
-    effort = bar0; load = bar1; fulc = bar0 + u*L;
-  } else if(klass===2){
-    fulc = bar0; effort = bar1; load = bar0 + lerp(0.20, 0.52, u)*L;
-  } else {
-    fulc = bar0; load = bar1; effort = bar0 + lerp(0.18, 0.48, u)*L;
+const BAR0 = 270, BAR1 = 766;
+const END = { seesaw:BAR1, barrow:720, rod:740 };   // right end of each tool, kept clear of the panel
+function station(){ return S.mode===3 ? PUZZLES[S.pz].type : S.mode===2 ? "pulley" : "lever"; }
+function toolNow(){ return S.mode===1 ? S.tool : "seesaw"; }
+function loadNow(){ return S.mode===3 ? PUZZLES[S.pz].load : S.mode===2 ? CONFIG.LOAD0 : TOOLS[S.tool].load; }
+function maxPush(){ return S.mode===3 ? PUZZLES[S.pz].maxE : CONFIG.MAX_PUSH; }
+function leverArms(tool, u){
+  const end = END[tool], L = end-BAR0;
+  if(tool==="seesaw") return { fulc:BAR0+u*L, load:end, effort:BAR0 };
+  if(tool==="barrow") return { fulc:BAR0, load:BAR0+lerp(0.20,0.52,u)*L, effort:end };
+  return { fulc:BAR0, load:end, effort:BAR0+lerp(0.18,0.48,u)*L };
+}
+function measureLever(tool, u, Fl){
+  const a = leverArms(tool, u);
+  const MA = Math.abs(a.effort-a.fulc) / Math.abs(a.load-a.fulc);
+  return { ...a, kind:"lever", tool, MA, Fl, Fe:Fl/MA, FeIdeal:Fl/MA, dL:CONFIG.LIFT_CM, dE:CONFIG.LIFT_CM*MA };
+}
+function measurePulley(rig, friction, Fl){
+  const n = STRANDS[rig], FeIdeal = Fl/n, Fe = FeIdeal*(friction ? CONFIG.FRICTION : 1);
+  return { kind:"pulley", rig, n, Fl, Fe, FeIdeal, MA:Fl/Fe, dL:CONFIG.LIFT_CM, dE:CONFIG.LIFT_CM*n };
+}
+function measure(){
+  const m = station()==="pulley" ? measurePulley(S.rig, S.friction, loadNow())
+    : measureLever(toolNow(), toolNow()==="seesaw" ? S.u : TOOLS[S.tool].u, loadNow());
+  m.can = m.Fe <= maxPush()+0.05;
+  return m;
+}
+function lifted(m){
+  if(S.mode===1 && m.tool==="seesaw" && m.MA>=2) seen.near = true;
+  if(S.mode===2){
+    if(m.rig==="fixed") seen.fixed = true;
+    if(m.rig==="block") seen.block = true;
+    if(S.friction) seen.fric = true; else seen.ideal = true;
   }
-  const dE = Math.abs(effort - fulc);
-  const dL = Math.abs(load - fulc);
-  const MA = dE / dL;
-  const Fe = S.loadN / MA;
-  const dLoad = CONFIG.LIFT_CM;
-  const dEffort = dLoad * (dE / dL); /* = dLoad * MA — locked to Fe by Fe*dEffort = load*dLoad */
-  const can = Fe <= maxPush() + 0.05;
-  return { kind:"lever", bar0, bar1, fulc, load, effort, dE, dL, MA, Fe, Fl:S.loadN, dLoad, dEffort, can, klass, u };
+  if(S.mode===3){ S.solved = true; seen.puzzles.add(S.pz); }
 }
-function pulleyMeasure(){
-  const n = STRANDS[S.pulley] || 1;
-  const FeIdeal = S.loadN / n;
-  const Fe = FeIdeal * (S.friction ? CONFIG.FRICTION : 1);
-  const MA = S.loadN / Fe; /* live MA = load ÷ actual effort, so friction lowers it */
-  const dLoad = CONFIG.LIFT_CM;
-  const dEffort = dLoad * n; /* rope for that height follows strands, not the friction-cut MA */
-  const h = Math.min(dLoad, S.rope / n);
-  const can = Fe <= maxPush() + 0.05;
-  return { kind:"pulley", n, MA, Fe, FeIdeal, Fl:S.loadN, dLoad, dEffort, h, rope:S.rope, can, pulley:S.pulley };
-}
-function measure(){ return station()==="pulley" ? pulleyMeasure() : leverMeasure(); }
-
-function noteLift(m){
-  if(m.kind==="pulley" && m.h>6){
-    if(S.pulley==="fixed") S.seen.liftFixed = true;
-    if(S.pulley==="block") S.seen.liftBlock = true;
-    if(S.friction) S.seen.liftFric = true;
-    else S.seen.liftIdeal = true;
-  }
-}
-function checkPuzzle(m){
-  if(S.mode!==3 || S.pzSolved) return;
-  const lifted = m.kind==="pulley" ? m.h>12 : S.pose>0.55;
-  if(m.can && lifted){
-    S.pzSolved = true;
-    if(!S.seen.pzGot[S.pz]){
-      S.seen.pzGot[S.pz] = true;
-      S.seen.puzzles++;
-    }
-  }
-}
-
-/* One small fixed step of the machine: the lever rises/falls, the rope is hauled in or let out. */
-function tick(dt){
-  S.tSim += dt;
-  const m = measure();
-  if(S.shake>0) S.shake = Math.max(0, S.shake - dt*3);
-  if(m.kind==="lever"){
-    const want = S.hold || (S.running && m.can && S.mode!==3);
-    if(S.hold && !m.can){ S.shake = 1; S.pose = Math.max(0, S.pose - dt*2); }
-    else if(want && m.can) S.pose = Math.min(1, S.pose + dt*0.85);
-    else if(!S.hold) S.pose = Math.max(0, S.pose - dt*1.1);
-  } else {
-    const pulling = S.hold || (S.running && m.can && S.mode!==3);
-    if(pulling && m.can){
-      S.rope = Math.min(m.dEffort, S.rope + CONFIG.PULL_SPEED*dt);
-      noteLift(pulleyMeasure());
-    } else if(S.hold && !m.can){ S.shake = 1; }
-    else if(!S.hold && S.mode!==3) S.rope = Math.max(0, S.rope - CONFIG.PULL_SPEED*0.6*dt);
-  }
-  checkPuzzle(measure());
-}
-const STEP_H = 1/120;
-function step(dt){
-  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
-  for(let k=0;k<n;k++) tick(h);
-}
-/* Things that glide even while paused: the fulcrum following a drag, the bar and crate settling. */
-function animate(dt){
-  const ease = r => 1 - Math.exp(-dt * r);
-  if(S.uTarget !== null){
-    S.u += (S.uTarget - S.u) * ease(22);
-    if(Math.abs(S.uTarget - S.u) < 0.0005){ S.u = S.uTarget; if(!dragging) S.uTarget = null; }
-    if(S.klass===1 && Math.abs(S.u-0.5)>0.10) S.seen.fulc = true;
-  }
-  S.poseShow += (S.pose - S.poseShow) * ease(14);
-  S.ropeShow += (S.rope - S.ropeShow) * ease(14);
-}
-
-function applyTool(id){
-  const t = TOOLS[id];
-  S.tool = id; S.klass = t.klass; S.uTarget = t.u; S.loadN = t.load;
-  S.classGuess = null; S.pose = 0;
-}
+function restart(){ S.p = 0; S.rest = 0; S.solved = false; }
 function applyPuzzle(){
   const p = PUZZLES[S.pz];
-  S.pzSolved = false; S.pose = 0; S.rope = 0; S.hold = false; S.tool = null; S.classGuess = null;
-  S.loadN = p.load;
-  if(p.type==="lever"){ S.klass = p.klass||1; S.uTarget = p.u; }
-  else { S.pulley = p.pulley||"fixed"; S.friction = !!p.friction; }
+  restart(); S.shown = 0;
+  if(p.type==="lever") S.u = S.uTarget = p.u;
+  else { S.rig = p.rig; S.friction = p.friction; }
+}
+/* Everything that moves. Split out so tests can drive it by hand. */
+function tick(dt){
+  if(!REDUCED) TT += dt;
+  if(demo.length && demo[0](dt)) demo.shift();
+  const ease = r => REDUCED ? 1 : 1-Math.exp(-dt*r);
+  S.u += (S.uTarget - S.u)*ease(16);
+  if(Math.abs(S.uTarget-S.u) < 0.0005) S.u = S.uTarget;
+  const m = measure(), pulling = S.hold || demoLifting;
+  S.shake = Math.max(0, S.shake - dt*2.5);
+  if(pulling){
+    if(m.can) S.p = Math.min(1, S.p + dt*Math.min(1.2, CONFIG.PULL_SPEED/m.dE));
+    else S.shake = 1;
+    S.rest = 1.6;
+  } else if(S.drag==="hand") S.rest = 1.6;
+  else if(S.rest>0) S.rest -= dt;                       // stays up a moment, then sinks back
+  else if(S.mode!==3 || !S.solved) S.p = Math.max(0, S.p - dt*0.7);
+  S.shown += (S.p - S.shown)*ease(14);
+  if(Math.abs(S.p-S.shown) < 0.001) S.shown = S.p;
+  if(m.can && S.shown>=0.99) lifted(m);
 }
 
 /* ======================================================================
    RENDER
    ====================================================================== */
-const W = 1024, H = 564;
-const stage = el("stage"), ctx = stage.getContext("2d");
-const gcv = el("gCvs"), gctx = gcv.getContext("2d"), GW = 180, GH = 90;
-let C = {}, K = 1, GK = 1;
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of ["stage","c-text","c-text2","c-bar","c-ground","c-wheel","c-beam","c-on","c-effort","c-load","c-fulc","c-warn","c-crit","c-chart","c-axis","c-off"])
-    C[k] = cs.getPropertyValue("--"+k).trim();
-}
-const FONT = 'Arial,system-ui,"Noto Nastaliq Urdu",sans-serif';
-function label(text, x, y, opt){
-  opt = opt||{};
-  ctx.font = (opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+FONT;
-  ctx.fillStyle = opt.fill || C["c-text"];
-  ctx.textAlign = opt.align || "center";
-  ctx.textBaseline = opt.base || "middle";
-  ctx.fillText(text, x, y);
-}
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
-}
-function arrow(x, y, ang, len, thick, color){
-  ctx.save();
-  ctx.translate(x,y); ctx.rotate(ang);
-  ctx.strokeStyle = color; ctx.fillStyle = color;
-  ctx.lineWidth = thick; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -len); ctx.stroke();
-  const h = Math.max(8, thick*1.4);
-  ctx.beginPath();
-  ctx.moveTo(0, -len);
-  ctx.lineTo(-h*0.55, -len+h);
-  ctx.lineTo(h*0.55, -len+h);
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
-/* Fat+short = large force. Thin+long = small force / large distance. */
-function forceArrow(x,y,ang,norm,color){
-  const n = clamp(norm,0,1);
-  arrow(x,y,ang, lerp(92, 32, n), lerp(2.5, 15, n), color);
-}
-function distArrow(x,y,ang,norm,color){
-  const n = clamp(norm,0,1);
-  arrow(x,y,ang, lerp(26, 108, n), lerp(8, 2.2, n), color);
-}
+const W = 1024, H = 564, FONT = 'Arial,system-ui,"Noto Nastaliq Urdu",sans-serif';
+const GROUND = 434;                  // top of the grass
+const PAL = {
+  light:{ sky1:"#bfe4fb", sky2:"#eef9ff", cloud:"#ffffff", hill:"#b9dca4", grass:"#7fbf5e", soil:"#a9825a", water:"#4aa8d8", ink:"#0b1220", tag:"rgba(255,255,255,.94)", effort:"#1763c7", load:"#a84a08", fulc:"#1f7a43", warn:"#b3123f", steel:"#5d6b7a", rope:"#8a5a22", rope2:"#e0b06a", box:"#fff" },
+  dark:{ sky1:"#0b1530", sky2:"#1b2b4d", cloud:"#33456b", hill:"#1f3b3a", grass:"#2f6b45", soil:"#4a3a2c", water:"#174a6e", ink:"#eef3fb", tag:"rgba(14,20,32,.92)", effort:"#6db3ff", load:"#ffab52", fulc:"#55c486", warn:"#ff7096", steel:"#93a4b8", rope:"#b98746", rope2:"#f0cd90", box:"#0e141d" }
+};
+let C = PAL.light, K = 1;
+const stage = el("stage"), ctx = stage.getContext("2d"), work = el("work"), wctx = work.getContext("2d");
+const WW = 178, WH = 216;
 
-function barAngle(){
-  /* every class tips so the LOAD end rises (negative = counter-clockwise on screen) */
-  let th = -S.poseShow * 0.22;
-  if(S.shake>0) th += Math.sin(S.tSim*28)*0.012*S.shake;
-  return th;
+function label(g, text, x, y, o={}){
+  g.font = (o.w||"700")+" "+(o.size||12.5)+"px "+FONT;
+  g.direction = /[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr";
+  g.fillStyle = o.fill || C.ink; g.textAlign = o.align || "center"; g.textBaseline = "middle";
+  g.fillText(text, x, y);
 }
-function rot(px, py, ox, oy, th){
-  const dx=px-ox, dy=py-oy, c=Math.cos(th), s=Math.sin(th);
-  return { x:ox+dx*c-dy*s, y:oy+dx*s+dy*c };
+function box(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+function tag(text, x, y, col, size=12.5){
+  ctx.font = "700 "+size+"px "+FONT;
+  const w = ctx.measureText(text).width+14, h = size+(LANG==="ur"?14:9);
+  box(x-w/2, y-h/2, w, h, h/2); ctx.fillStyle = C.tag; ctx.fill();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+  label(ctx, text, x, y+0.5, { size, fill:col });
 }
-
-function drawCrate(x,y,n){
-  roundRect(x-28, y-36, 56, 44, 6);
-  ctx.fillStyle = C["c-load"]; ctx.fill();
-  label(fmtN(n)+" N", x, y-16, { size:12, fill:C["c-on"], bold:true });
+function line(x1,y1,x2,y2,col,w,dash){
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash||[]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
 }
-function drawFulcrum(x,y){
-  ctx.beginPath();
-  ctx.moveTo(x, y); ctx.lineTo(x-22, y+36); ctx.lineTo(x+22, y+36); ctx.closePath();
-  ctx.fillStyle = C["c-fulc"]; ctx.fill();
-  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=1.5; ctx.stroke();
+function circle(x,y,r,fill,stroke,w){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  if(fill){ ctx.fillStyle = fill; ctx.fill(); }
+  if(stroke){ ctx.strokeStyle = stroke; ctx.lineWidth = w||2; ctx.stroke(); }
 }
-function topLabels(main, sub, subFill){
-  label(main, W/2, 112, { size:14, bold:true, fill:C["c-text2"] });
-  if(sub) label(sub, W/2, 134, { size:sub===T("stuck")?16:13, bold:true, fill:subFill });
+/* arrow whose length is the force */
+function forceArrow(x, y, dir, F){
+  const len = clamp(F*0.8, 16, 90), tip = y+dir*len;
+  line(x, y, x, tip-dir*9, C.effort, 7);
+  ctx.beginPath(); ctx.moveTo(x,tip); ctx.lineTo(x-10, tip-dir*13); ctx.lineTo(x+10, tip-dir*13); ctx.closePath(); ctx.fillStyle = C.effort; ctx.fill();
+  return len;
+}
+/* a measuring line: dashed for the whole journey, solid for the part done */
+function ruler(x, y0, y1, p, col, text){
+  line(x,y0,x,y1,col,2,[4,4]);
+  line(x,y0,x,lerp(y0,y1,p),col,5);
+  for(const y of [y0,y1]) line(x-7,y,x+7,y,col,2);
+  tag(text, x, Math.min(y0,y1)-15, col);
+}
+function drawSky(water){
+  const g = ctx.createLinearGradient(0,0,0,GROUND);
+  g.addColorStop(0,C.sky1); g.addColorStop(1,C.sky2);
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = C.cloud; ctx.globalAlpha = 0.75;
+  for(const [x0,y,s,v] of [[120,120,1,7],[470,95,0.7,4],[820,150,0.85,5.5]]){
+    const x = (x0 + TT*v) % (W+200) - 100;
+    ctx.beginPath();
+    for(const [dx,dy,r] of [[0,0,22],[26,-8,28],[56,0,20],[28,6,24]]){ ctx.moveTo(x+(dx+r)*s, y+dy*s); ctx.arc(x+dx*s, y+dy*s, r*s, 0, Math.PI*2); }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = C.hill;
+  ctx.beginPath(); ctx.moveTo(0,GROUND); ctx.quadraticCurveTo(180,300,420,GROUND); ctx.quadraticCurveTo(720,330,W,GROUND-50); ctx.lineTo(W,GROUND); ctx.fill();
+  if(water){
+    ctx.fillStyle = C.water; ctx.fillRect(0,GROUND-22,W,H-GROUND+22);
+    ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 2;
+    for(let i=0;i<14;i++){ const x = (i*83 + TT*14)%1060 - 20, y = GROUND-10 + (i%4)*26; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+14,y-5,x+28,y); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = C.soil; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.fillStyle = C.grass; ctx.fillRect(0,GROUND,W,9);
+    ctx.strokeStyle = C.grass; ctx.lineWidth = 2;
+    for(let x=8;x<W;x+=23){ const s = Math.sin(TT*1.6+x)*2.5; ctx.beginPath(); ctx.moveTo(x,GROUND+2); ctx.lineTo(x+s,GROUND-6-(x%5)); ctx.stroke(); }
+  }
+}
+function crate(x, bottom, text){
+  box(x-33, bottom-54, 66, 54, 5); ctx.fillStyle = "#c98a45"; ctx.fill(); ctx.strokeStyle = "#6e4318"; ctx.lineWidth = 3; ctx.stroke();
+  line(x-31,bottom-52,x+31,bottom-2,"#9c6428",4); line(x+31,bottom-52,x-31,bottom-2,"#9c6428",4);
+  tag(text, x, bottom-27, C.load, 13);
+}
+/* the student's hand, gripping at (x,y). A ring pulses until it is used. */
+function hand(x, y, cue){
+  if(cue && S.p===0) circle(x, y, 24+4*Math.sin(TT*4), null, C.effort, 2);
+  box(x+9, y-11, 22, 22, 5); ctx.fillStyle = C.effort; ctx.fill();
+  box(x-15, y-13, 28, 26, 10); ctx.fillStyle = "#f2c29a"; ctx.fill(); ctx.strokeStyle = "#9a6a45"; ctx.lineWidth = 1.5; ctx.stroke();
+  for(let i=-1;i<=1;i++) line(x-15, y+i*7, x-3, y+i*7, "#9a6a45", 1.2);
+}
+/* Where the lever's three points are now. The load always rises exactly LIFT; the effort point MA times that. */
+function leverGeom(m, p){
+  const rod = m.tool==="rod", lift = CONFIG.LIFT_CM*(rod ? 2.4 : 1.2);
+  const dL = Math.abs(m.load-m.fulc), th0 = Math.asin(lift/dL);
+  const shake = S.shake*Math.sin(TT*40)*0.008;
+  /* seesaw starts with the load on the ground and ends level; the others start level and tip up */
+  const py = m.tool==="seesaw" ? GROUND-9-lift : rod ? 290 : GROUND-28;
+  const th = (m.tool==="seesaw" ? (1-p)*th0 : -p*th0) + shake;
+  const at = x => ({ x:m.fulc + (x-m.fulc)*Math.cos(th), y:py + (x-m.fulc)*Math.sin(th) });
+  const dir = m.tool==="seesaw" ? 1 : -1;                    // the hand pushes down, or lifts up
+  const E = at(m.effort);
+  const y0 = m.tool==="seesaw" ? py - lift*m.MA : py;
+  return { lift, th, py, at, E, L:at(m.load), F:{x:m.fulc,y:py}, dir, y0, travel:lift*m.MA };
 }
 function drawLever(m){
-  const y0 = Y0;
-  const th = barAngle();
-  const F = { x:m.fulc, y:y0 };
-  const E = rot(m.effort, y0, m.fulc, y0, th);
-  const L = rot(m.load, y0, m.fulc, y0, th);
-  ctx.strokeStyle = C["c-ground"]; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(BAR0-40, y0+44); ctx.lineTo(BAR1+40, y0+44); ctx.stroke();
-  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=14; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(E.x, E.y); ctx.lineTo(L.x, L.y); ctx.stroke();
-  ctx.lineCap="butt";
-  drawFulcrum(F.x, F.y+8);
-  if(dragging){ ctx.strokeStyle = "rgba(255,200,0,.9)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(F.x, F.y+30, 30, 0, Math.PI*2); ctx.stroke(); }
-  drawCrate(L.x, L.y-8, m.Fl);
-  ctx.beginPath(); ctx.arc(E.x, E.y, 16, 0, Math.PI*2);
-  ctx.fillStyle = C["c-effort"]; ctx.fill();
-  label("E", E.x, E.y, { size:13, fill:C["c-on"], bold:true });
-  label("F", F.x, F.y+60, { size:13, fill:C["c-fulc"], bold:true });
-  label("L", L.x, L.y+28, { size:13, fill:C["c-load"], bold:true });
-  const fN = clamp(m.Fe / Math.max(m.Fl, maxPush()), 0, 1);
-  const dN = clamp(m.dEffort / (CONFIG.LIFT_CM*4), 0, 1);
-  const down = m.klass===1;
-  forceArrow(E.x + (down? -36: 36), E.y, down? Math.PI: 0, fN, C["c-effort"]);
-  distArrow(E.x + (down? 36: -36), E.y, down? Math.PI: 0, dN, C["c-warn"]);
-  forceArrow(L.x+40, L.y-10, 0, clamp(m.Fl/200,0.25,1), C["c-load"]);
-  distArrow(L.x-44, L.y-10, 0, clamp(m.dLoad/(CONFIG.LIFT_CM*2),0.15,0.5), C["c-warn"]);
-  const tool = S.tool ? T(S.tool) : (m.klass===1?T("c1"):m.klass===2?T("c2"):T("c3"));
-  topLabels(tool, m.can ? "" : T("stuck"), C["c-crit"]);
+  const g = leverGeom(m, S.shown), { E, L, F, at } = g, rod = m.tool==="rod";
+  if(m.tool==="seesaw"){
+    ruler(BAR0-42, g.y0, g.y0+g.travel, S.shown, C.effort, CM(m.dE));
+    ruler(BAR1+68, GROUND-9, GROUND-9-g.lift, S.shown, C.load, CM(m.dL));
+    ctx.beginPath(); ctx.moveTo(F.x, F.y+6); ctx.lineTo(F.x-28, GROUND); ctx.lineTo(F.x+28, GROUND); ctx.closePath();
+    ctx.fillStyle = C.fulc; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = S.drag==="fulc" ? 3 : 1; ctx.stroke();
+    const w = 4*Math.sin(TT*3);                                // "slide me" chevrons
+    for(const s of [-1,1]){ const x = F.x+s*(34+Math.abs(w)); line(x,GROUND-16,x+s*7,GROUND-10,C.fulc,3); line(x+s*7,GROUND-10,x,GROUND-4,C.fulc,3); }
+  } else {
+    ruler(m.tool==="barrow" ? END.barrow+58 : E.x-44, g.y0, g.y0-g.travel, S.shown, C.effort, CM(m.dE));
+  }
+  ctx.save(); ctx.lineCap = "round";
+  if(rod){
+    const bend = at(BAR0+(END.rod-BAR0)*0.7);
+    ctx.strokeStyle = "#6e4318"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(F.x,F.y); ctx.quadraticCurveTo(bend.x, bend.y-10, L.x, L.y); ctx.stroke();
+  } else {
+    line(at(m.tool==="barrow"?BAR0:m.effort).x, at(m.tool==="barrow"?BAR0:m.effort).y, at(m.tool==="barrow"?END.barrow:m.load).x, at(m.tool==="barrow"?END.barrow:m.load).y, "#8c5a2b", 13);
+    line(at(BAR0+6).x, at(BAR0+6).y-3, at(END[m.tool]-6).x, at(END[m.tool]-6).y-3, "#c8955c", 2);
+  }
+  ctx.restore();
+  if(m.tool==="seesaw"){
+    circle(F.x, F.y, 5, C.ink);
+    crate(L.x, L.y-7, N(m.Fl));
+  } else if(m.tool==="barrow"){
+    ctx.save(); ctx.translate(F.x,F.y); ctx.rotate(g.th);
+    const x = m.load-m.fulc;
+    ctx.beginPath(); ctx.moveTo(x-72,-62); ctx.lineTo(x+72,-62); ctx.lineTo(x+44,-7); ctx.lineTo(x-44,-7); ctx.closePath();
+    ctx.fillStyle = "#2f8f6b"; ctx.fill(); ctx.strokeStyle = "#175040"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = C.soil; ctx.beginPath(); ctx.moveTo(x-64,-63); ctx.quadraticCurveTo(x,-112,x+64,-63); ctx.fill();
+    line(x+110,0,x+118,26,C.steel,5);
+    ctx.restore();
+    const t = at(m.load); tag(N(m.Fl), t.x, t.y-34, C.load, 13);
+    ruler(t.x-100, GROUND-30, GROUND-30-g.lift, S.shown, C.load, CM(m.dL));
+    circle(F.x, F.y, 28, "#2b333d", C.ink, 2); circle(F.x, F.y, 12, C.steel);
+    for(let i=0;i<3;i++){ const a = i*Math.PI/3; line(F.x-11*Math.cos(a), F.y-11*Math.sin(a), F.x+11*Math.cos(a), F.y+11*Math.sin(a), C.tag, 2); }
+  } else {
+    hand(F.x-4, F.y+2, false);
+    const sway = Math.sin(TT*2)*3, fy = L.y+96;
+    line(L.x, L.y, L.x+sway, fy, C.ink, 1.5);
+    ctx.save(); ctx.translate(L.x+sway, fy+24); ctx.rotate(-Math.PI/2 + Math.sin(TT*5)*0.07);
+    ctx.fillStyle = "#e8823a"; ctx.beginPath(); ctx.ellipse(0,0,26,13,0,0,Math.PI*2); ctx.fill();
+    const flap = Math.sin(TT*9)*4;
+    ctx.beginPath(); ctx.moveTo(-23,0); ctx.lineTo(-40,-12+flap); ctx.lineTo(-40,12+flap); ctx.fill();
+    circle(16,-3,2.5,"#111"); ctx.restore();
+    tag(N(m.Fl), L.x-52, fy+24, C.load, 13);
+    ruler(END.rod+46, fy+48, fy+48-g.lift, S.shown, C.load, CM(m.dL));
+  }
+  /* hand and its force */
+  hand(E.x, E.y, true);
+  const len = forceArrow(E.x, E.y + (g.dir>0 ? -16-clamp(m.Fe*0.8,16,90) : -16), g.dir>0 ? 1 : -1, m.Fe);
+  tag(N(m.Fe), E.x+44, E.y-16-len/2, m.can ? C.effort : C.warn, 13);
+  /* names of the three points */
+  const below = rod ? 28 : 0;
+  if(rod){
+    tag(T("fulcrum"), F.x-8, F.y+32, C.fulc); tag(T("effort"), E.x, E.y+30, C.effort); tag(T("load"), L.x, L.y-22, C.load);
+  } else {
+    tag(T("fulcrum"), F.x, GROUND+20, C.fulc);
+    tag(T("effort"), clamp(E.x, 250, 800), GROUND+20, C.effort);
+    tag(T("load"), L.x, GROUND+20, C.load);
+  }
+  if(S.mode===1 && S.guess===TOOLS[S.tool].klass) tag(T("klass",{n:ltr(S.guess)}), 512, 98, C.fulc, 15);
 }
-function pulleyWheel(x,y,r){
-  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
-  ctx.fillStyle = C["c-wheel"]; ctx.fill();
-  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth=3; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x,y,r*0.35,0,Math.PI*2);
-  ctx.fillStyle = C["c-fulc"]; ctx.fill();
+/* ---- pulleys: all strands vertical, the rope's marks move at their true speed ---- */
+const WY = 154, HAND0 = 214, PX = 1.8, CX = 500;
+function rigGeom(n, p){
+  const h = p*CONFIG.LIFT_CM*PX, hy = HAND0 + n*h, crateBottom = GROUND-h, MY = crateBottom-54-52;
+  if(n===1) return { h, hy, crateBottom, MY, cx:CX-44, hx:CX+44, fixed:[{x:CX,r:44}], mov:null, hold:[CX-44] };
+  if(n===2) return { h, hy, crateBottom, MY, cx:CX-30, hx:CX+60, fixed:[{x:CX+30,r:30}], mov:{x:CX-30,r:30}, hold:[CX-60,CX] };
+  return { h, hy, crateBottom, MY, cx:CX, hx:CX+84, fixed:[{x:CX-56,r:28},{x:CX+56,r:28}], mov:{x:CX,r:28}, hold:[CX-84,CX-28,CX+28] };
 }
-/* All three rigs share one origin (stage px). The rope is one continuous path that wraps each wheel,
-   so every strand that holds the crate is visible. Load lift and rope pulled use the same px-per-cm. */
-const RIG = { CX:500, BEAM:150, WY:200, REST:470, HAND0:230, PX:2 };
-function rigGeom(n, rope){
-  const { CX, WY } = RIG, h = Math.min(CONFIG.LIFT_CM, rope / n);
-  const crateY = RIG.REST - h*RIG.PX, crateTop = crateY - 36, MY = crateTop - 30, hy = RIG.HAND0 + rope*RIG.PX;
-  if(n===1) return { fixed:[{x:CX,r:22}], mov:null, anchorX:null, crateX:CX-22, hx:CX+22, crateY, crateTop, MY, hy };
-  if(n===2) return { fixed:[{x:CX,r:18}], mov:{x:CX-36,r:18}, anchorX:CX-54, crateX:CX-36, hx:CX+18, crateY, crateTop, MY, hy };
-  return { fixed:[{x:CX-32,r:16},{x:CX+32,r:16}], mov:{x:CX,r:16}, anchorX:CX-48, crateX:CX, hx:CX+48, crateY, crateTop, MY, hy };
+function ropeStroke(path, travel){
+  ctx.lineCap = "butt";
+  ctx.strokeStyle = C.rope; ctx.lineWidth = 5; ctx.beginPath(); path(); ctx.stroke();
+  ctx.strokeStyle = C.rope2; ctx.lineWidth = 3; ctx.setLineDash([5,9]); ctx.lineDashOffset = -travel; ctx.stroke();
+  ctx.setLineDash([]); ctx.lineDashOffset = 0;
+}
+function strand(x1,y1,x2,y2,travel){ ropeStroke(() => { ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); }, travel); }
+function wrapRope(x,y,r,over,travel){ ropeStroke(() => ctx.arc(x,y,r,Math.PI,0,!over), travel); }
+function wheel(x,y,r,turn){
+  circle(x,y,r-2,C.box,C.steel,5);
+  for(let i=0;i<3;i++){ const a = turn+i*Math.PI/3, c = Math.cos(a)*(r-6), s = Math.sin(a)*(r-6); line(x-c,y-s,x+c,y+s,C.steel,2); }
+  circle(x,y,6,C.ink);
 }
 function drawPulley(m){
-  const n = m.n, { BEAM, WY, CX } = RIG, top = BEAM + 14;
-  const g = rigGeom(n, S.ropeShow), { fixed, mov, anchorX, MY, hx, hy } = g;
-  ctx.fillStyle = C["c-beam"]; ctx.fillRect(CX-110, BEAM, 220, 14);
-  /* straps: beam → fixed wheels, movable wheel → crate, and the block's yoke */
-  ctx.strokeStyle = C["c-beam"]; ctx.lineWidth = 4; ctx.beginPath();
-  fixed.forEach(f => { ctx.moveTo(f.x, top); ctx.lineTo(f.x, WY); });
-  if(mov){ ctx.moveTo(mov.x, MY); ctx.lineTo(mov.x, g.crateTop); }
-  if(n===3){ ctx.moveTo(anchorX, MY); ctx.lineTo(mov.x, MY); }
-  ctx.stroke();
-  fixed.forEach(f => pulleyWheel(f.x, WY, f.r));
-  if(mov) pulleyWheel(mov.x, MY, mov.r);
-  /* the rope */
-  ctx.strokeStyle = C["c-bar"]; ctx.lineWidth = 2.5; ctx.beginPath();
-  if(n===1){
-    ctx.moveTo(g.crateX, g.crateTop); ctx.lineTo(g.crateX, WY); ctx.arc(CX, WY, 22, Math.PI, 0);
-  } else if(n===2){
-    ctx.moveTo(anchorX, top); ctx.lineTo(anchorX, MY); ctx.arc(mov.x, MY, 18, Math.PI, 0, true);
-    ctx.lineTo(CX-18, WY); ctx.arc(CX, WY, 18, Math.PI, 0);
-  } else {
-    ctx.moveTo(anchorX, MY); ctx.lineTo(anchorX, WY); ctx.arc(CX-32, WY, 16, Math.PI, 0);
-    ctx.lineTo(CX-16, MY); ctx.arc(CX, MY, 16, Math.PI, 0, true);
-    ctx.lineTo(CX+16, WY); ctx.arc(CX+32, WY, 16, Math.PI, 0);
+  const n = m.n, g = rigGeom(n, S.shown), { MY, hx, fixed, mov, h } = g;
+  const hy = g.hy + (S.shake ? Math.sin(TT*40)*2*S.shake : 0), sway = Math.sin(TT*1.7)*1.2*(1-S.shown);
+  const crateTop = g.crateBottom-54;
+  ctx.fillStyle = "#8c6239"; ctx.fillRect(CX-150, 84, 300, 16); ctx.fillRect(CX-150, 84, 12, GROUND-84); ctx.fillRect(CX+138, 84, 12, GROUND-84);
+  fixed.forEach(f => line(f.x, 98, f.x, WY, C.steel, 7));
+  if(n===2) line(mov.x, MY, g.cx+sway, crateTop, C.steel, 6);
+  if(n===3){
+    line(mov.x, MY, mov.x, MY+40, C.steel, 6); line(CX-92, MY+40, CX+12, MY+40, C.steel, 8);
+    line(CX, MY+40, g.cx+sway, crateTop, C.steel, 5);
   }
-  ctx.lineTo(hx, hy); ctx.stroke();
-  drawCrate(g.crateX, g.crateY, m.Fl);
-  ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI*2); ctx.fillStyle = C["c-effort"]; ctx.fill();
-  label("E", hx, hy, { size:12, fill:C["c-on"], bold:true });
-  /* arrows ride with what they describe: effort arrows end at the hand, the load arrow sits beside the crate */
-  const fN = clamp(m.Fe / Math.max(m.Fl, maxPush()), 0, 1);
-  const dN = clamp(m.dEffort / (CONFIG.LIFT_CM*4), 0, 1);
-  forceArrow(hx+24, hy + 8 - lerp(92, 32, fN), Math.PI, fN, C["c-effort"]);
-  distArrow(hx+52, hy + 8 - lerp(26, 108, dN), Math.PI, dN, C["c-warn"]);
-  forceArrow(g.crateX-64, g.crateY-10, 0, clamp(m.Fl/220,0.3,1), C["c-load"]);
-  const name = T(S.pulley==="fixed"?"pFixed":S.pulley==="movable"?"pMove":"pBlock");
-  if(!m.can) topLabels(name + (S.friction ? " · " + T("frictionOn") : ""), T("stuck"), C["c-crit"]);
-  else topLabels(name, S.friction ? T("frictionOn") : "", C["c-warn"]);
+  const turn = travel => h*travel;
+  if(n===1){
+    wheel(CX, WY, 44, turn(1)/44);
+    strand(CX-44, crateTop, CX-44, WY, h); wrapRope(CX, WY, 44, true, h);
+    strand(hx, WY, hx, hy, h);
+  } else if(n===2){
+    wheel(CX+30, WY, 30, turn(2)/30); wheel(mov.x, MY, 30, -turn(1)/30);
+    strand(CX-60, 100, CX-60, MY, 0); wrapRope(mov.x, MY, 30, false, h);
+    strand(CX, MY, CX, WY, 2*h); wrapRope(CX+30, WY, 30, true, 2*h);
+    strand(hx, WY, hx, hy, 2*h);
+    circle(CX-60, 100, 6, C.ink);
+  } else {
+    wheel(CX-56, WY, 28, turn(1)/28); wheel(CX+56, WY, 28, turn(3)/28); wheel(CX, MY, 28, -turn(2)/28);
+    strand(CX-84, MY+40, CX-84, WY, h); wrapRope(CX-56, WY, 28, true, h);
+    strand(CX-28, WY, CX-28, MY, h); wrapRope(CX, MY, 28, false, 2*h);
+    strand(CX+28, MY, CX+28, WY, 3*h); wrapRope(CX+56, WY, 28, true, 3*h);
+    strand(hx, WY, hx, hy, 3*h);
+    circle(CX-84, MY+40, 6, C.ink);
+  }
+  crate(g.cx+sway, g.crateBottom, N(m.Fl));
+  /* the ropes that hold the load, numbered, each carrying an equal share */
+  g.hold.forEach((x,i) => {
+    const y = 204;
+    if(!S.friction) tag(N(m.Fl/n), x, y, C.load, 11.5);
+    circle(x, y+24, 9, C.load); label(ctx, String(i+1), x, y+24.5, { size:11.5, fill:C.box });
+  });
+  tag(T("ropeN",{n:ltr(n)}), 300, 122, C.load);
+  hand(hx, hy, true);
+  const len = forceArrow(hx+40, hy+12-clamp(m.Fe*0.8,16,90), 1, m.Fe);
+  tag(N(m.Fe), hx+40, hy-len-2, m.can ? C.effort : C.warn, 13);
+  ruler(CX+178, HAND0, HAND0+n*CONFIG.LIFT_CM*PX, S.shown, C.effort, CM(m.dE));
+  ruler(CX-178, GROUND, GROUND-CONFIG.LIFT_CM*PX, S.shown, C.load, CM(m.dL));
 }
 function draw(){
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
   const m = measure();
+  drawSky(m.tool==="rod");
   if(m.kind==="lever") drawLever(m); else drawPulley(m);
+  if(!m.can) tag(T("stuck"), 512, station()==="pulley" ? 458 : 98, C.warn, 16);
+  drawWork(m);
 }
-
-function drawGraph(){
-  const g = gctx, w = GW, h = GH;
-  g.setTransform(GK,0,0,GK,0,0);
-  g.fillStyle = C["c-chart"]; g.fillRect(0,0,w,h);
-  const padL=24, padB=16, padT=8, padR=8;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  g.strokeStyle=C["c-axis"]; g.lineWidth=1;
-  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
-  const m = measure();
-  g.font = "10px "+FONT; g.textBaseline = "alphabetic";
-  if(m.kind==="lever"){
-    const work = m.Fl * m.dLoad; /* Fe × dE = work along this curve (ideal lever) */
-    const dMin = CONFIG.LIFT_CM * (CONFIG.ARM_MIN/(1-CONFIG.ARM_MIN));
-    const dMax = CONFIG.LIFT_CM * ((1-CONFIG.ARM_MIN)/CONFIG.ARM_MIN);
-    const Fmax = work / dMin;
-    const X = de => padL + (de-dMin)/(dMax-dMin)*pw;
-    const Y = f => padT+ph - clamp(f,0,Fmax)/Fmax*ph;
-    g.beginPath(); g.strokeStyle = C["c-effort"]; g.lineWidth=2;
-    for(let i=0;i<=48;i++){
-      const de = lerp(dMin, dMax, i/48), x=X(de), y=Y(work/de);
-      i ? g.lineTo(x,y) : g.moveTo(x,y);
+/* Two boxes with one shared scale: width = distance, height = force, so area = work. */
+function drawWork(m){
+  const g = wctx; g.setTransform(K,0,0,K,0,0); g.clearRect(0,0,WW,WH);
+  const kx = 170/Math.max(m.dE, m.dL), ky = 46/Math.max(m.Fe, m.Fl), p = m.can ? S.shown : 0;
+  const one = (top, name, F, d, col, Fi) => {
+    label(g, name, WW/2, top+8, { fill:col, size:13 });
+    label(g, ltr(num(F)+" N × "+num(d)+" cm"), WW/2, top+25, { size:12, w:"600" });
+    const base = top+84, w = d*kx, h = F*ky;
+    g.fillStyle = C.box; g.fillRect(4, base-h, w, h);
+    g.fillStyle = col; g.globalAlpha = 0.85; g.fillRect(4, base-h, w*p, h); g.globalAlpha = 1;
+    if(F>Fi+0.01){                                   // friction slice: striped, on top
+      const hf = (F-Fi)*ky;
+      g.save(); g.beginPath(); g.rect(4, base-h, w, hf); g.clip();
+      g.fillStyle = C.box; g.fillRect(4, base-h, w, hf);
+      g.strokeStyle = C.warn; g.lineWidth = 2.5;
+      for(let x=-hf; x<w; x+=6){ g.beginPath(); g.moveTo(4+x, base-h+hf); g.lineTo(4+x+hf, base-h); g.stroke(); }
+      g.restore();
     }
-    g.stroke();
-    g.beginPath(); g.fillStyle = C["c-effort"]; g.strokeStyle = C["c-text"]; g.lineWidth = 1.5;
-    g.arc(X(clamp(m.dEffort,dMin,dMax)), Y(m.Fe), 5, 0, Math.PI*2); g.fill(); g.stroke();
-    g.fillStyle = C["c-text2"]; g.textAlign="right";
-    g.fillText("dE", padL+pw, padT+ph+12);
-    g.save(); g.translate(10, padT+ph/2); g.rotate(-Math.PI/2);
-    g.textAlign="center"; g.fillText("Fe", 0, 0); g.restore();
-  } else {
-    const items = [ { id:"fixed", n:1 }, { id:"movable", n:2 }, { id:"block", n:3 } ];
-    const barW = pw/3 - 10;
-    items.forEach((it,i)=>{
-      const fe = (m.Fl / it.n) * (S.friction?CONFIG.FRICTION:1);
-      const x = padL + i*(pw/3) + 5;
-      const bh = clamp(fe / (m.Fl*1.15), 0, 1) * (ph - 12);
-      g.fillStyle = it.id===S.pulley ? C["c-effort"] : C["c-off"];
-      g.fillRect(x, padT+ph-bh, barW, bh);
-      g.fillStyle = C["c-text"]; g.textAlign="center";
-      g.fillText(fmtN(fe)+" N", x+barW/2, padT+ph-bh-3);
-      g.fillStyle = C["c-text2"];
-      g.fillText(it.n+"×", x+barW/2, padT+ph+12);
-    });
-  }
+    g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(4, base-h, w, h);
+    label(g, "= "+J(F*d/100), WW/2, base+10, { size:13 });
+  };
+  one(0, T("yourHand"), m.Fe, m.dE, C.effort, m.FeIdeal);
+  one(101, T("theLoad"), m.Fl, m.dL, C.load, m.Fl);
+  if(m.Fe>m.FeIdeal+0.01) label(g, T("lost",{j:J((m.Fe-m.FeIdeal)*m.dE/100)}), WW/2, 208, { fill:C.warn, size:11.5 });
 }
 
 function narrFor(m){
-  if(S.mode===3){
-    if(S.pzSolved) return T("nPzOk", { ma:ltr(fmtMA(m.MA)), why:T(PUZZLES[S.pz].why) });
-    return T(PUZZLES[S.pz].t)+" "+T("nPzGo");
+  const f = N(m.Fe), d = CM(m.dE);
+  if(S.mode===1 && S.guess){
+    if(S.guess!==TOOLS[S.tool].klass) return T("nWrong");
+    if(S.p<0.99) return T("nC"+S.guess);
   }
-  if(m.kind==="pulley"){
-    if(S.hold && !m.can) return T("nStuck");
-    if(S.friction) return T("nFric");
-    if(S.pulley==="fixed") return T("nFixed");
-    if(S.pulley==="movable") return T("nMove");
-    return T("nBlock");
-  }
-  if(S.classGuess && S.tool){
-    if(S.classGuess===TOOLS[S.tool].klass) return T(S.classGuess===1?"nC1":S.classGuess===2?"nC2":"nC3");
-    return T("nWrong");
-  }
-  if(S.hold && !m.can) return T("nStuck");
-  if(S.pose>0.7) return T("nLift");
-  if(S.lastDir>0) return T("nToward");
-  if(S.lastDir<0) return T("nAway");
-  return T("nPlay");
+  if(!m.can) return T(m.kind==="pulley" ? "nStuckP" : "nStuckL", { f });
+  if(S.mode===3) return S.solved ? T("nSolved",{f,d}) : T(m.kind==="pulley" ? "nPzP" : "nPzL");
+  if(S.shown>=0.99) return T(m.Fe>m.FeIdeal ? "nDoneF" : "nDone");
+  if(m.kind==="pulley") return S.friction ? T("nFric",{f, i:N(m.FeIdeal)}) : T(m.n===1?"nFixed":m.n===2?"nMove":"nBlock");
+  if(m.tool==="barrow") return T("nBarrow");
+  if(m.tool==="rod") return T("nRod");
+  if(m.MA>1.1) return T("nNear",{f,d});
+  if(m.MA<0.9) return T("nFar",{f});
+  return T("nMid");
 }
-function setText(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }
-let shownSolved = false;
-function readouts(){
-  const m = measure();
-  setText("rA", ltr(fmtN(m.Fe)+" N"));
-  setText("rB", ltr(fmtN(m.Fl)+" N"));
-  setText("rC", ltr(fmtN(m.dEffort)+" cm"));
-  setText("rD", ltr(fmtN(m.dLoad)+" cm"));
-  setText("rE", ltr(fmtMA(m.MA)+"×"));
-  setText("rF", m.can ? (S.hold||S.pose>0.05||(m.h||0)>1 ? T("lifting") : T("can")) : T("stuck"));
+function setText(id, s){ const n = el(id); if(n.textContent!==s) n.textContent = s; }
+/* Push state into every control. Cheap enough to run often. */
+function sync(){
+  const m = measure(), st = station();
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = +r.value===S.mode);
+  el("boxClass").hidden = S.mode!==1;
+  el("boxFric").hidden = S.mode!==2;
+  el("boxPz").hidden = S.mode!==3;
+  el("toolPick").hidden = S.mode!==1;
+  el("rigPick").hidden = st!=="pulley";
+  el("cFric").checked = S.friction;
+  document.querySelectorAll("[data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool===S.tool));
+  document.querySelectorAll("[data-rig]").forEach(b => b.setAttribute("aria-pressed", b.dataset.rig===S.rig));
+  document.querySelectorAll("[data-c]").forEach(b => {
+    const on = +b.dataset.c===S.guess;
+    b.classList.toggle("right", on && S.guess===TOOLS[S.tool].klass);
+    b.classList.toggle("wrong", on && S.guess!==TOOLS[S.tool].klass);
+    b.setAttribute("aria-pressed", on);
+  });
+  setText("pzHead", T("pzTitle")+" "+ltr((S.pz+1)+"/"+PUZZLES.length));
+  setText("pzText", T("pz"+(S.pz+1)));
+  setText("pzMax", N(maxPush()));
+  el("nextPz").hidden = !S.solved;
+  setText("holdBtn", T(st==="lever" ? "holdLift" : "holdPull"));
   setText("narr", narrFor(m));
-  el("playBtn").innerHTML = S.running
-    ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  if(S.pzSolved !== shownSolved && S.mode===3) buildOpts();   // a solved puzzle shows "Next puzzle"
+  setText("maLine", T("ma")+": "+ltr(num(m.Fl)+" ÷ "+num(m.Fe)+" = "+(+m.MA.toFixed(2))));
+  work.setAttribute("aria-label", T("yourHand")+": "+num(m.Fe)+" N × "+num(m.dE)+" cm. "+T("theLoad")+": "+num(m.Fl)+" N × "+num(m.dL)+" cm.");
   checkGuide();
 }
 
 /* ======================================================================
    CONTROLS
    ====================================================================== */
+let demoLifting = false;
+function stopDemo(){ demo = []; demoLifting = false; }
 function setMode(mode){
-  S.mode = mode;
-  S.hold = false; S.pose = 0; S.rope = 0;
-  if(mode!==1){ S.tool=null; S.classGuess=null; }
-  if(mode===1){ S.klass=1; S.maxPush=CONFIG.MAX_PUSH; if(!S.loadN) S.loadN=CONFIG.LOAD0; }
+  S.mode = mode; S.guess = null; S.friction = false; S.hold = false; S.drag = null;
+  restart(); S.shown = 0;
+  if(mode===1) S.u = S.uTarget = TOOLS.seesaw.u;
+  if(mode===2) S.rig = "fixed";
   if(mode===3) applyPuzzle();
-  buildOpts(); sync();
+  sync();
 }
-const radio = (name, value, text, on) =>
-  `<label class="chk"><input type="radio" name="${name}" value="${value}"${on?" checked":""}><span>${text}</span></label>`;
-function bindHold(b){
-  const on=()=>{ S.hold=true; };
-  const off=()=>{ S.hold=false; };
-  b.addEventListener("pointerdown", e=>{ e.preventDefault(); on(); try{ b.setPointerCapture(e.pointerId);}catch(_){} });
-  b.addEventListener("pointerup", off);
-  b.addEventListener("pointercancel", off);
-  b.addEventListener("lostpointercapture", off);
-  b.addEventListener("keydown", e=>{ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); on(); }});
-  b.addEventListener("keyup", off);
-  b.addEventListener("blur", off);
-}
-/* The options panel changes with the machine, so it is rebuilt; focus is put back where it was. */
-function buildOpts(){
-  const host = el("opts"), st = station(), parts = [];
-  const a = document.activeElement, focusKey = a && host.contains(a) ? (a.id || a.name + "=" + a.value) : null;
-  S.hold = false; shownSolved = S.pzSolved;
-  if(S.mode===3){
-    const p = PUZZLES[S.pz];
-    parts.push(`<h3>${T("m3")} ${ltr((S.pz+1)+"/"+PUZZLES.length)}</h3><p class="pz">${T(p.t)}</p>
-      <div class="between pzmax"><span>${T("effortF")}</span><span class="vbox">≤ ${ltr(p.maxE+" N")}</span></div>`);
-  }
-  if(st==="lever" && S.mode===1){
-    parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_tool"><h3 id="h_tool">${T("tool")}</h3>`
-      + ["seesaw","barrow","rod"].map(id => radio("tool", id, T(id), S.tool===id)).join("") + `</div>`);
-    if(S.tool) parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_cls"><h3 id="h_cls">${T("classQ")}</h3>`
-      + [1,2,3].map(c => radio("cls", c, T("c"+c), S.classGuess===c)).join("") + `</div>`);
-    parts.push(`<div class="ctl">
-      <div class="between"><h3 id="h_load">${T("load")}</h3><span class="vbox" id="o_load"></span></div>
-      <div class="ends arrows" dir="ltr"><span>${CONFIG.LOAD_MIN}</span><span>${CONFIG.LOAD_MAX}</span></div>
-      <div class="row" dir="ltr"><button type="button" class="arrowbtn" id="loadDn" aria-label="−">◀</button>
-        <input type="range" id="s_load" min="${CONFIG.LOAD_MIN}" max="${CONFIG.LOAD_MAX}" step="5" aria-labelledby="h_load">
-        <button type="button" class="arrowbtn" id="loadUp" aria-label="+">▶</button></div></div>`);
-  }
-  if(st==="pulley" && !(S.mode===3 && S.pzSolved)){
-    parts.push(`<div class="grp" role="radiogroup" aria-labelledby="h_pul"><h3 id="h_pul">${T("m2")}</h3>`
-      + [["fixed","pFixed"],["movable","pMove"],["block","pBlock"]].map(([id,k]) => radio("pul", id, T(k), S.pulley===id)).join("") + `</div>`);
-    parts.push(`<label class="chk" style="margin-top:6px"><input type="checkbox" id="cFric"${S.friction?" checked":""}><span>${T("frictionOn")}</span></label>`);
-  }
-  parts.push(`<button type="button" class="hold" id="holdBtn">${T(st==="lever"?"holdLift":"pulling")}</button>`);
-  if(S.mode===3 && S.pzSolved) parts.push(`<button type="button" class="hold next" id="nextPz">${T("nextPz")}</button>`);
-  host.innerHTML = parts.join("");
-
-  host.querySelectorAll("input[name=tool]").forEach(r => r.addEventListener("change", () => { applyTool(r.value); buildOpts(); readouts(); }));
-  host.querySelectorAll("input[name=cls]").forEach(r => r.addEventListener("change", () => {
-    S.classGuess = Number(r.value);
-    if(S.classGuess===TOOLS[S.tool].klass) S.seen.classOk = true;
-    readouts();
-  }));
-  host.querySelectorAll("input[name=pul]").forEach(r => r.addEventListener("change", () => { S.pulley = r.value; S.rope = 0; readouts(); }));
-  el("cFric")?.addEventListener("change", e => { S.friction = e.target.checked; S.rope = 0; readouts(); });
-  if(el("s_load")){
-    const setLoad = v => { S.loadN = clamp(v, CONFIG.LOAD_MIN, CONFIG.LOAD_MAX); S.pose = 0; syncLoad(); readouts(); };
-    el("s_load").addEventListener("input", e => setLoad(Number(e.target.value)));
-    el("loadDn").addEventListener("click", () => setLoad(S.loadN - 5));
-    el("loadUp").addEventListener("click", () => setLoad(S.loadN + 5));
-    syncLoad();
-  }
-  bindHold(el("holdBtn"));
-  el("nextPz")?.addEventListener("click", () => { S.pz = (S.pz+1)%PUZZLES.length; applyPuzzle(); buildOpts(); readouts(); });
-  if(focusKey){
-    const back = el(focusKey) || host.querySelector(`input[name="${focusKey.split("=")[0]}"][value="${focusKey.split("=")[1]}"]`) || el("holdBtn");
-    back.focus();
-  }
-}
-function syncLoad(){
-  if(!el("s_load")) return;
-  el("s_load").value = S.loadN; el("o_load").textContent = ltr(fmtN(S.loadN)+" N");
-}
-/* Push state into every fixed control, so Reset and "Show me" never leave a control lying. */
-function sync(){
-  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value) === S.mode);
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  syncLoad();
-  readouts();
-}
-document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => setMode(Number(r.value))));
-el("spdN").addEventListener("change", () => { S.slow = false; });
-el("spdS").addEventListener("change", () => { S.slow = true; });
-el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
-el("stepBtn").addEventListener("click", () => { S.hold = true; step(0.25); S.hold = false; readouts(); });
-el("resetBtn").addEventListener("click", () => {
-  const mode=S.mode, guide=S.guide, seen=S.seen;
-  S=initial(); S.mode=mode; S.guide=guide; S.seen=seen;
-  if(mode===3) applyPuzzle();
-  buildOpts(); renderGuide(); sync();
-});
-
-/* Dragging the fulcrum on the stage (it eases toward the pointer) */
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
-}
-function overFulcrum(p){ return station()==="lever" && Math.hypot(p.x - leverMeasure().fulc, p.y - (Y0+26)) < 42; }
+function setTool(id){ S.tool = id; S.guess = null; restart(); S.shown = 0; sync(); }
+function setRig(id){ S.rig = id; restart(); S.shown = 0; sync(); }
 function moveFulcrum(u){
-  const from = S.uTarget ?? S.u;
-  S.uTarget = clamp(u, CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
-  S.lastDir = S.uTarget>from ? 1 : S.uTarget<from ? -1 : S.lastDir;
-  S.pose = 0;
+  const v = clamp(u, CONFIG.ARM_MIN, 1-CONFIG.ARM_MIN);
+  if(v===S.uTarget) return;
+  S.uTarget = v; restart(); sync();
 }
-function uFromX(x){ return (x-BAR0)/(BAR1-BAR0); }
-stage.addEventListener("pointerdown", e => {
-  const p = worldPtr(e);
-  if(overFulcrum(p)){ dragging = true; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; moveFulcrum(uFromX(p.x)); }
+const user = (node, type, fn) => node.addEventListener(type, e => { stopDemo(); fn(e); });
+document.querySelectorAll("input[name=mode]").forEach(r => user(r, "change", () => setMode(+r.value)));
+document.querySelectorAll("[data-tool]").forEach(b => user(b, "click", () => setTool(b.dataset.tool)));
+document.querySelectorAll("[data-rig]").forEach(b => user(b, "click", () => setRig(b.dataset.rig)));
+document.querySelectorAll("[data-c]").forEach(b => user(b, "click", () => {
+  S.guess = +b.dataset.c; restart();
+  if(S.guess===TOOLS[S.tool].klass && S.tool!=="seesaw") seen.classOk = true;
+  sync();
+}));
+user(el("cFric"), "change", e => { S.friction = e.target.checked; restart(); S.shown = 0; sync(); });
+user(el("nextPz"), "click", () => { S.pz = (S.pz+1)%PUZZLES.length; applyPuzzle(); sync(); el("holdBtn").focus(); });
+{
+  const b = el("holdBtn"), off = () => { S.hold = false; };
+  user(b, "pointerdown", e => { e.preventDefault(); S.hold = true; try{ b.setPointerCapture(e.pointerId); }catch{} });
+  user(b, "keydown", e => { if(e.key===" "||e.key==="Enter"){ e.preventDefault(); S.hold = true; } });
+  for(const t of ["pointerup","pointercancel","lostpointercapture","keyup","blur"]) b.addEventListener(t, off);
+}
+user(el("resetBtn"), "click", () => { const mode = S.mode, tool = S.tool, pz = S.pz; S = initial(); S.tool = tool; S.pz = pz; setMode(mode); });
+
+/* Direct manipulation: drag the hand to lift, drag the green fulcrum to move it. */
+function worldPtr(e){ const r = stage.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H }; }
+function handleAt(){
+  const m = measure();
+  if(m.kind==="pulley"){ const g = rigGeom(m.n, S.shown); return { x:g.hx, y:g.hy, dir:1, full:m.n*CONFIG.LIFT_CM*PX }; }
+  const g = leverGeom(m, S.shown); return { x:g.E.x, y:g.E.y, dir:g.dir, full:g.travel };
+}
+function over(p){
+  const h = handleAt();
+  if(Math.hypot(p.x-h.x, p.y-h.y) < 34) return "hand";
+  const m = measure();
+  if(m.kind==="lever" && m.tool==="seesaw" && Math.abs(p.x-m.fulc)<44 && p.y>GROUND-62 && p.y<GROUND+34) return "fulc";
+  return null;
+}
+let grab = null;
+user(stage, "pointerdown", e => {
+  const p = worldPtr(e), what = over(p);
+  if(!what) return;
+  S.drag = what; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing";
+  grab = { y:p.y, p:S.shown, dx:p.x - leverArms("seesaw", S.u).fulc, h:handleAt() };
 });
 stage.addEventListener("pointermove", e => {
   const p = worldPtr(e);
-  if(dragging){ moveFulcrum(uFromX(p.x)); readouts(); }
-  else stage.style.cursor = overFulcrum(p) ? "grab" : "default";
+  if(S.drag==="fulc") moveFulcrum((p.x-grab.dx-BAR0)/(BAR1-BAR0));
+  else if(S.drag==="hand"){
+    const want = clamp(grab.p + (p.y-grab.y)*grab.h.dir/grab.h.full, 0, 1);
+    if(measure().can) S.p = want;
+    else if(want>0.02) S.shake = 1;
+  } else stage.style.cursor = over(p) ? "grab" : "default";
 });
-function endDrag(){ if(dragging){ dragging = false; stage.style.cursor = "grab"; } }
+function endDrag(){ S.drag = null; stage.style.cursor = "default"; }
 stage.addEventListener("pointerup", endDrag);
 stage.addEventListener("pointercancel", endDrag);
-stage.addEventListener("keydown", e => {
-  if(station()!=="lever") return;
-  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
-    e.preventDefault();
-    moveFulcrum((S.uTarget ?? S.u) + (e.key==="ArrowRight"?0.03:-0.03)); readouts();
+user(stage, "keydown", e => {
+  if((e.key==="ArrowLeft"||e.key==="ArrowRight") && station()==="lever" && toolNow()==="seesaw"){
+    e.preventDefault(); moveFulcrum(S.uTarget + (e.key==="ArrowRight" ? 0.04 : -0.04));
   }
-  if(e.key===" "){ e.preventDefault(); S.hold=true; }
+  if(e.key===" "){ e.preventDefault(); S.hold = true; }
 });
-stage.addEventListener("keyup", e => { if(e.key===" ") S.hold=false; });
-stage.addEventListener("blur", () => { S.hold=false; });
+for(const t of ["keyup","blur"]) stage.addEventListener(t, () => { S.hold = false; });
 
 /* ======================================================================
-   GUIDE — five tasks that notice by themselves when they are done
+   GUIDE — five tasks that notice by themselves when they are done.
+   "Show me" performs the same actions a student would.
    ====================================================================== */
+const act = f => () => { f(); return true; };
+const wait = s => { let t = 0; return dt => (t += dt) >= s; };
+const lift = () => () => { demoLifting = true; if(S.shown>=0.99){ demoLifting = false; S.rest = 1.2; return true; } return false; };
 const TASKS = [
-  {
-    t:"t1", h:"h1", p:"p1",
-    done:()=> S.seen.fulc,
-    show:()=>{ S.mode=1; S.klass=1; S.tool=null; S.classGuess=null; S.uTarget=0.78; S.seen.fulc=true; S.lastDir=1; S.loadN=90; S.pose=0; }
-  },
-  {
-    t:"t2", h:"h2", p:"p2",
-    done:()=> S.seen.classOk,
-    show:()=>{ S.mode=1; applyTool("barrow"); S.classGuess=2; S.seen.classOk=true; }
-  },
-  {
-    t:"t3", h:"h3", p:"p3",
-    done:()=> S.seen.liftFixed && S.seen.liftBlock,
-    show:()=>{ S.mode=2; S.pulley="block"; S.friction=false; S.rope=CONFIG.LIFT_CM*3; S.seen.liftFixed=true; S.seen.liftBlock=true; }
-  },
-  {
-    t:"t4", h:"h4", p:"p4",
-    done:()=> S.seen.liftIdeal && S.seen.liftFric,
-    show:()=>{ S.mode=2; S.friction=true; S.pulley="movable"; S.rope=50; S.seen.liftIdeal=true; S.seen.liftFric=true; }
-  },
-  {
-    t:"t5", h:"h5", p:"p5",
-    done:()=> S.seen.puzzles>=3,
-    show:()=>{
-      S.mode=3; S.pz=0; applyPuzzle(); S.uTarget=0.75;   // fulcrum near the load: Fe falls under the 58 N ceiling
-      [0,1,2].forEach(i=>{ S.seen.pzGot[i]=true; });
-      S.seen.puzzles=Math.max(S.seen.puzzles,3); S.pzSolved=true;
-    }
-  }
+  { done:()=> seen.near, show:()=> [ act(()=>{ setMode(1); setTool("seesaw"); }), wait(0.5), act(()=> moveFulcrum(0.78)), wait(0.9), lift() ] },
+  { done:()=> seen.classOk, show:()=> [ act(()=>{ setMode(1); setTool("barrow"); }), wait(1.2), act(()=>{ S.guess = 2; seen.classOk = true; sync(); }) ] },
+  { done:()=> seen.fixed && seen.block, show:()=> [ act(()=> setMode(2)), wait(0.5), lift(), wait(1), act(()=> setRig("block")), wait(0.7), lift() ] },
+  { done:()=> seen.ideal && seen.fric, show:()=> [ act(()=>{ setMode(2); setRig("movable"); }), wait(0.5), lift(), wait(1), act(()=>{ S.friction = true; restart(); S.shown = 0; sync(); }), wait(0.7), lift() ] },
+  { done:()=> seen.puzzles.size>=3, show:()=> PUZZLES.map((p,i)=>i).filter(i=>!seen.puzzles.has(i)).slice(0, 3-seen.puzzles.size).flatMap(i => [
+      act(()=>{ S.pz = i; setMode(3); }), wait(0.8),
+      act(()=> PUZZLES[i].type==="lever" ? moveFulcrum(PUZZLES[i].sol) : setRig(PUZZLES[i].sol)), wait(0.9), lift(), wait(1.2) ]) }
 ];
 function renderGuide(){
-  const i = S.guide.i, all = i >= TASKS.length, n = i + 1;
-  el("tBadge").className = "badge" + (S.guide.done || all ? " done" : "");
-  el("tBadge").textContent = T("task") + " " + ltr((all ? TASKS.length : n) + "/" + TASKS.length);
-  el("tTask").textContent = all ? T("allDone") : (S.guide.done ? "✓ " : "") + T(TASKS[i].t);
-  el("tHint").textContent = all ? T("allDoneHint") : T(S.guide.done ? TASKS[i].p : TASKS[i].h);
+  const i = G.i, all = i>=TASKS.length, n = i+1;
+  el("tBadge").className = "badge" + (G.done||all ? " done" : "");
+  el("tBadge").textContent = T("task")+" "+ltr((all ? TASKS.length : n)+"/"+TASKS.length);
+  el("tTask").textContent = all ? T("allDone") : (G.done ? "✓ " : "")+T("t"+n);
+  el("tHint").textContent = all ? T("allDoneHint") : T((G.done ? "p" : "h")+n);
   el("tTask").title = el("tTask").textContent; el("tHint").title = el("tHint").textContent;
   el("gBtn").hidden = all;
-  el("gBtn").textContent = T(S.guide.done ? (n === TASKS.length ? "finish" : "next") : "show");
+  el("gBtn").textContent = T(G.done ? (n===TASKS.length ? "finish" : "next") : "show");
 }
-function checkGuide(){
-  const task = TASKS[S.guide.i];
-  if(task && !S.guide.done && task.done()){ S.guide.done = true; renderGuide(); }
-}
-function showMe(){
-  if(!TASKS[S.guide.i]) return;
-  S.uTarget = null; S.hold = false;
-  TASKS[S.guide.i].show();
-  buildOpts(); renderGuide(); sync();
-}
+function checkGuide(){ if(!G.done && TASKS[G.i] && TASKS[G.i].done()){ G.done = true; renderGuide(); } }
 el("gBtn").addEventListener("click", () => {
-  if(S.guide.done){ S.guide.i++; S.guide.done = false; renderGuide(); checkGuide(); }
-  else showMe();
+  stopDemo();
+  if(G.done){ G.i++; G.done = false; renderGuide(); checkGuide(); }
+  else if(TASKS[G.i]) demo = TASKS[G.i].show();
 });
 
 /* ======================================================================
    QUIZ
    ====================================================================== */
 const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c"], ans:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c"], ans:1, why:"q2w" },
+  { q:"q1", opts:["q1b","q1a","q1c"], ans:0, why:"q1w" },
+  { q:"q2", opts:["q2a","q2c","q2b"], ans:2, why:"q2w" },
   { q:"q3", opts:["q3a","q3b","q3c"], ans:1, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c"], ans:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c"], ans:1, why:"q5w" }
+  { q:"q4", opts:["q4a","q4c","q4b"], ans:2, why:"q4w" },
+  { q:"q5", opts:["q5b","q5a","q5c"], ans:0, why:"q5w" }
 ];
 let score = 0;
 function showScore(){ el("score").textContent = T("score") + ": " + ltr(score + " / " + QUESTIONS.length); }
@@ -1121,37 +925,34 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
-  stage.width = Math.round(W * K); stage.height = Math.round(H * K);
-  stage.style.width = W + "px"; stage.style.height = H + "px";
-  GK = K; gcv.width = Math.round(GW * GK); gcv.height = Math.round(GH * GK);
-  draw(); drawGraph();
+  const scale = Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform = `translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
+  K = scale*Math.min(2, devicePixelRatio||1);
+  stage.width = Math.round(W*K); stage.height = Math.round(H*K);
+  work.width = Math.round(WW*K); work.height = Math.round(WH*K);
+  draw();
 }
 function applyLang(){
-  const ur = LANG === "ur";
+  const ur = LANG==="ur";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg", "colL", "colR", "narrBox"]) el(id).dir = ur ? "rtl" : "ltr";
+  document.querySelectorAll(".panel, #nav, #quizDlg").forEach(n => n.dir = ur ? "rtl" : "ltr");
+  el("toolPick").dir = el("rigPick").dir = "ltr";
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  el("spdGrp").setAttribute("aria-label", T("speed"));
-  stage.setAttribute("aria-label", T("boardDesc") + " " + T("keys"));
-  gcv.setAttribute("aria-label", T("graph") + ". " + T("graphNote"));
+  el("resetBtn").setAttribute("aria-label", T("reset"));
+  stage.setAttribute("aria-label", T("boardDesc"));
   document.title = T("title");
-  buildOpts(); renderGuide(); buildQuiz(); sync(); themeLabel();
+  renderGuide(); buildQuiz(); sync(); themeLabel(); draw();
 }
-el("langBtn").addEventListener("click", () => { LANG = LANG === "en" ? "ur" : "en"; applyLang(); });
+el("langBtn").addEventListener("click", () => { LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
 
 /* Dark mode: follows the computer's setting until the student picks one, then remembers it */
 const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel();
+  C = PAL[t]; themeLabel(); draw();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -1167,18 +968,26 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
+C = PAL[document.documentElement.dataset.theme] || PAL.light;
+
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let last = 0, lastDraw = 0, lastRead = 0;
+let last = 0, lastSync = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
 function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if (S.running || S.hold) step(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt);
-  if (!REDUCED || now - lastDraw > 250){ draw(); drawGraph(); lastDraw = now; }   // reduced motion: still pictures
-  if (now - lastRead > 50){ readouts(); lastRead = now; }
+  const dt = Math.min(1/30, Math.max(0, (now-last)/1000)); last = now;
+  tick(dt); draw();
+  if(now-lastSync>80){ sync(); lastSync = now; }
   requestAnimationFrame(frame);
 }
-readTheme(); layout(); applyLang();
+/* self-check: the science the whole lesson rests on */
+for(const m of [measureLever("seesaw",0.8,60), measureLever("barrow",0.32,120), measureLever("rod",0.28,15), measurePulley("block",false,60)])
+  console.assert(Math.abs(m.Fe*m.dE - m.Fl*m.dL) < 1e-6, "work in = work out", m);
+console.assert(measurePulley("fixed",false,60).Fe===60, "a fixed pulley does not cut the force");
+console.assert(measurePulley("movable",true,60).Fe*80 > 60*40, "friction costs extra work");
+console.assert(Object.entries(TOOLS).every(([k,t]) => measureLever(k,t.u,t.load).Fe <= CONFIG.MAX_PUSH), "every tool can be lifted");
+console.assert(PUZZLES.every(p => (p.type==="lever" ? measureLever("seesaw",p.sol,p.load) : measurePulley(p.sol,p.friction,p.load)).Fe <= p.maxE), "every puzzle is solvable");
+console.assert(PUZZLES.every(p => (p.type==="lever" ? measureLever("seesaw",p.u,p.load) : measurePulley(p.rig,p.friction,p.load)).Fe > p.maxE), "no puzzle starts solved");
+layout(); applyLang();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
