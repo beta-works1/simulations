@@ -9,146 +9,97 @@
  RAY OPTICS BENCH  ·  Sim 2
  PCTB / SNC Class 8 General Science — Light: reflection and refraction
 
- Layout follows the "lab bench" style of the other sims: a fixed 1024×618
- bench scaled to the window, a white (or dark) stage, floating control
- panels, and a black task bar along the bottom.
+ One idea: light goes straight until a surface turns it. We see things where
+ the light SEEMS to come from. Three modes: Mirrors, Bending, Images.
 
- LEARNING OBJECTIVES (all reachable by dragging on the bench)
-   1. i = r, both measured FROM THE NORMAL — not the mirror surface.
-   2. Plane-mirror image: virtual, erect, laterally inverted, same size,
-      same distance behind the mirror.
-   3. Refraction: denser → toward the normal; rarer → away from the normal.
-   4. Parallel-sided glass block: exit ray parallel to the original,
-      but laterally displaced.
-   5. Concave mirrors and convex lenses: real inverted OR virtual magnified,
-      depending on where the object sits versus F.
-   6. Convex mirrors and concave lenses: always virtual, erect, diminished.
-   7. A real image can be caught on a screen; a virtual image cannot.
-   8. Everyday devices: periscope, magnifying glass, torch/headlight,
-      dentist's mirror, car side mirror.
+ LEARNING OBJECTIVES
+   1. i = r, both measured from the normal.
+   2. A plane-mirror image is behind the mirror, same size, same distance,
+      left-right reversed, and does not move when your eye moves.
+   3. Two mirrors make a periscope.
+   4. Into a denser medium light bends toward the normal; into a rarer one,
+      away. A glass block shifts the beam but keeps it parallel. Steep light
+      under water cannot get out.
+   5. A real image can be caught on a screen; a virtual image cannot.
+   6. Every part of a lens makes the whole image (half covered = dimmer).
 
- MISCONCEPTIONS TARGETED BY THE QUIZ
-   - Measuring i and r from the mirror surface instead of the normal
-   - "The plane-mirror image is smaller"
-   - "A virtual image can be caught on a screen"
-   - "A convex lens always magnifies"
-   - "Light always bends the same way in every medium"
-   - "A concave mirror always magnifies"
+ MISCONCEPTIONS TARGETED
+   - The image sits on the mirror surface / moves with the viewer
+   - Angles are measured from the mirror surface
+   - Covering half a lens cuts the picture in half
+   - A virtual image can be caught on a screen
+   - Light always bends the same way
 
- SIMPLIFICATIONS FOR CLASS 8
-   - No 1/v + 1/u = 1/f on screen (used silently to place images).
-   - No Snell's-law arithmetic shown. Fixed n: air 1.00, water 1.33, glass 1.50.
-   - No +/- sign conventions.
-   - TIR is shown if a steep ray causes it; there is no dedicated TIR task.
-   - Prism / VIBGYOR spectrum is omitted so the four core modes stay solid.
+ SIMPLIFICATIONS: thin lens / small-curve mirror (image placed with the mirror
+ formula, never shown). Eye width and mirror curve are not to scale.
 
- TEACHER: every tunable lives in CONFIG. Safe to adjust: N_AIR, N_WATER,
- N_GLASS, MIRROR_F, LENS_F, FAN_SPREAD, TARGET_R, SHARP_PX, PHOTON_SPEED, SLOW.
- One file, double-click to run. No server, no build, no internet.
-
- A "wrong" ray is never an error dialog. Light does what light does.
+ TEACHER: every tunable lives in CONFIG. One file, works with no internet.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-board:#fff; --c-grid:#e4e9ec; --c-text:#14202A; --c-text2:#46565F; --c-text3:#71828C;
-  --c-ray:#D2420E; --c-ghost:#6B4C9A; --c-glass:#1F7A78; --c-rayF:#1A8A4A; --c-rayC:#1F6FD0;
-  --c-knob:#2236d8; --c-good:#237A46; --c-warn:#8C5A05; --c-crit:#A0173F; --c-candle:#C44512;
-  --c-chip:rgba(255,255,255,.94); --c-chipline:rgba(20,32,42,.18); --c-screen:#fff;
+  --bg:#fff; --panel:rgb(236,239,243); --panel-border:#8d97a5; --text:#0b1220; --text-2:#3c4656;
+  --btn:#fff; --btn-border:#667; --track:#bbb; --track-border:#333; --on:#1F4FD0; --on-text:#fff;
+  --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
-  --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-board:#11171e; --c-grid:#1e2833; --c-text:#e8eef4; --c-text2:#aebbc8; --c-text3:#8d9aa8;
-  --c-ray:#FF8048; --c-ghost:#C4A5F5; --c-glass:#4ECDC4; --c-rayF:#5ED09A; --c-rayC:#7EB6F5;
-  --c-knob:#9fb0ff; --c-good:#4FB27A; --c-warn:#D0A03A; --c-crit:#E0648F; --c-candle:#FF7A45;
-  --c-chip:rgba(14,20,26,.92); --c-chipline:rgba(255,255,255,.18); --c-screen:#26303c;
+  --bg:#0b0f14; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
+  --btn:#26303c; --btn-border:#6b7a8b; --track:#3a4756; --track-border:#8f9eae; --on:#9fb0ff; --on-text:#0b1220;
+  --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
 }
 *,*::before,*::after{ box-sizing:border-box; }
-html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
-:root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
+html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; }
+:root[data-theme="dark"]{ color-scheme:dark; }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+[hidden]{ display:none !important; }
 :focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
 .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
-/* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
-#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; cursor:crosshair; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:156px; }
-.col-r{ right:12px; top:12px; width:196px; }
-.dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
-.dock-r{ right:12px; bottom:66px; }
-
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
-.panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:5px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
-.num{ direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; }
-/* end labels sit centred over the thumb's two extreme positions */
-.ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
-.ends.arrows{ padding:0 24px; }
-.ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
-.arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:13px; flex:none; }
-.ctl + .ctl{ margin-top:10px; }
-.panel + .panel{ margin-top:8px; }
-label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
-label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-label.chk.ok{ color:var(--c-good); font-weight:700; }
-label.chk.ok span::after{ content:" ✓"; }
-.sub{ font-size:12px; font-weight:700; color:var(--text-2); line-height:16px; }
-#optPanel > * + *{ margin-top:6px; }
-.sw{ width:16px; height:4px; border-radius:2px; margin-inline-start:auto; flex:none; }
-.kv{ display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:22px; font-size:12.5px; }
-.kv b{ text-align:end; }
-#narr{ margin:6px 0 0; font-size:12px; line-height:15px; color:var(--text-2); }
-.note{ margin:4px 0 0; font-size:11px; line-height:14px; color:var(--text-2); }
+.tab{ height:40px; padding:0 10px; border:1px solid var(--btn-border); border-radius:7px; background:var(--btn); cursor:pointer;
+  grid-auto-flow:column; gap:6px; font-size:12.5px; font-weight:700; white-space:nowrap; }
+.tab[aria-pressed="true"]{ background:var(--on); border-color:var(--on); color:var(--on-text); }
+.tab svg{ display:block; }
+#narr{ position:absolute; left:162px; top:70px; width:700px; min-height:44px; margin:0; display:flex; align-items:center; justify-content:center;
+  text-align:center; font-size:14.5px; line-height:19px; padding:3px 12px; }
+#dock{ position:absolute; left:50%; bottom:66px; transform:translateX(-50%); height:48px; display:flex; align-items:center; gap:14px; padding:3px 12px; white-space:nowrap; }
+#dock label{ display:grid; justify-items:center; font-size:12px; font-weight:700; line-height:15px; }
+#dock input{ width:210px; }
+#view{ left:12px; bottom:74px; font-size:11.5px; color:var(--text-2); max-width:200px; }
+.round{ border-radius:50%; cursor:pointer; padding:0; }
+#playBtn{ width:40px; height:40px; border:1px solid #446; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
+#resetBtn{ width:44px; height:44px; border:1px solid #a35b00; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); }
 
-/* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]{ -webkit-appearance:none; appearance:none; height:24px; margin:0; background:transparent; }
 input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
 input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
-input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
-  background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
+input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:14px; height:22px; margin-top:-11px; border:1px solid #000; border-radius:4px;
+  background:linear-gradient(90deg,#2236d8 0 40%,#fff 40% 60%,#2236d8 60%); cursor:pointer; }
+input[type=range]::-moz-range-thumb{ width:14px; height:22px; border:1px solid #000; border-radius:4px;
+  background:linear-gradient(90deg,#2236d8 0 40%,#fff 40% 60%,#2236d8 60%); cursor:pointer; }
 
-/* Bottom dock */
-.wbtn{ height:38px; padding:0 8px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); cursor:pointer;
-  display:inline-grid; grid-auto-flow:column; place-items:center; gap:5px; font-size:12px; font-weight:700; white-space:nowrap; }
-.wbtn[aria-pressed="true"]{ border:2px solid var(--text); padding:0 7px; }
-.wbtn svg{ display:block; }
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
-#playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
-#stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
-#stepBtn:disabled{ opacity:.45; cursor:default; }
-#resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
-
-/* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; gap:4px; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
-#tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.num{ direction:ltr; unicode-bidi:isolate; font-variant-numeric:tabular-nums; }
+#tTask{ font-weight:700; font-size:13px; line-height:17px; }
+#tHint{ font-size:11.5px; line-height:15px; color:#cfd6dc; }
 .nbtn{ font-size:13px; font-weight:700; height:32px; padding:0 12px; border-radius:6px; border:1px solid #777; background:#222; color:#fff; cursor:pointer; white-space:nowrap; }
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+#narr[dir="rtl"]{ line-height:1.9; font-size:13.5px; padding:0 12px; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:12.5px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11px; }
 
-/* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
 dialog::backdrop{ background:rgba(0,0,0,.5); }
 dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
@@ -158,62 +109,23 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+[dir="rtl"] .q button, [dir="rtl"] .q p, [dir="rtl"] .q legend{ line-height:1.9; }
 </style>
 </head>
 <body>
 <div id="sim">
-  <canvas id="stage" tabindex="0" role="img"></canvas>
-
-  <!-- top left: which bench, and its controls -->
-  <div class="abs col-l">
-    <div class="panel" id="modePanel" role="radiogroup" aria-labelledby="hModes">
-      <h3 id="hModes" data-t="modes"></h3>
-      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
-    </div>
-    <div class="panel" id="optPanel"></div>
-  </div>
-
-  <!-- top right: what the image is like, live angles, chart -->
-  <div class="abs col-r">
-    <div class="panel">
-      <h3 data-t="chars"></h3>
-      <div aria-live="polite">
-        <div class="kv"><span data-t="type"></span><b id="rType"></b></div>
-        <div class="kv"><span data-t="ori"></span><b id="rOri"></b></div>
-        <div class="kv"><span data-t="size"></span><b id="rSize"></b></div>
-      </div>
-      <h3 data-t="readings" style="margin-top:6px"></h3>
-      <div class="kv"><span data-t="iLab"></span><span class="vbox" id="rI"></span></div>
-      <div class="kv" style="margin-top:3px"><span data-t="rLab"></span><span class="vbox" id="rR"></span></div>
-      <p id="narr" aria-live="polite"></p>
-    </div>
-    <div class="panel">
-      <h3 id="tGraph"></h3>
-      <canvas id="eChart" role="img" style="width:172px; height:96px; display:block; background:var(--field); border:1px solid var(--panel-border); border-radius:4px; margin-top:4px"></canvas>
-      <p class="note" id="tGraphNote"></p>
-    </div>
-  </div>
-
-  <!-- bottom centre: real-world presets, play/step, speed -->
-  <div class="abs row dock-c" style="gap:8px">
-    <div class="row" id="world" role="group" style="gap:6px"></div>
-    <span class="sep"></span>
+  <canvas id="stage" role="img"></canvas>
+  <div class="abs panel row" id="modes" role="group" style="left:12px; top:12px"></div>
+  <div class="abs panel row" id="subs" role="group" style="right:12px; top:12px"></div>
+  <p class="panel" id="narr" aria-live="polite"></p>
+  <span class="sr" id="readout" aria-live="polite"></span>
+  <div class="abs panel" id="view"></div>
+  <div class="panel" id="dock"></div>
+  <div class="abs row" style="right:12px; bottom:68px">
     <button type="button" class="round" id="playBtn"></button>
-    <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
-      <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
-    </div>
+    <button type="button" class="round" id="resetBtn">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
   </div>
-
-  <button type="button" class="round abs dock-r" id="resetBtn">
-    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
-
   <nav id="nav">
     <span class="title" data-t="title"></span>
     <div id="task" aria-live="polite">
@@ -238,245 +150,153 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <script>
 "use strict";
 /* ======================================================================
-   1. CONFIG — every tunable number a teacher might want to change.
+   1. CONFIG
    ====================================================================== */
 const CONFIG = {
-  N_AIR: 1.00,
-  N_WATER: 1.33,
-  N_GLASS: 1.50,
-  WORLD_W: 900,
-  WORLD_H: 520,
-  MIRROR_F: 110,       // pixels; C is at 2F. Concave / convex.
-  LENS_F: 110,
-  FAN_SPREAD: 0.10,    // radians either side of the main ray
-  TARGET_R: 28,        // periscope target hit radius
-  SHARP_PX: 22,        // screen "caught" if |screen − image| < this
-  PHOTON_SPEED: 220,   // px per second along the path
-  MAX_BOUNCE: 8,
-  ANGLE_BUCKET: 12,    // degrees; task 1 needs 3 buckets this far apart
-  OBJ_H: 56,
-  SLOW: 0.25           // "Slow" speed factor for the moving light pulse
+  N_AIR: 1.00, N_WATER: 1.33, N_GLASS: 1.50,
+  F: 110,            // focal length of every lens and curved mirror (pixels); C = 2F
+  OBJ_H: 56,         // candle height
+  SHARP_PX: 22,      // screen "caught" when this close to the image
+  ANGLE_STEP: 10,    // degrees; task 1 needs 3 angles this far apart
+  WAVE: 26,          // gap between wave lines in air (pixels)
+  LIGHT_SPEED: 55    // drawn speed of light in air (pixels per second)
 };
 
 /* ======================================================================
-   2. STRINGS — every user-facing string, in one place.
+   2. STRINGS
    ====================================================================== */
 const STRINGS = {
 en:{
-  title:"Ray Optics Bench", sub:"Bounce, bend, and catch images of light.",
-  navTitle:"Ray Optics Bench", bench:"Bench", quiz:"Quiz",
-  lang:"اردو", dark:"Dark mode", light:"Light mode",
+  title:"Ray Optics Bench", quiz:"Quiz", lang:"اردو", dark:"Dark mode", light:"Light mode",
   step:"Task", showMe:"Show me", next:"Next task", finish:"Go to the quiz",
   allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-  modes:"Bench", options:"Controls", normal:"Normal", slow:"Slow",
-  close:"Close", score:"Score: {n} / 5",
-  stageKeys:"Arrow keys move the lamp or the object; [ and ] turn the lamp; space plays or pauses.",
-  readings:"Live angles", chars:"Image characteristics",
-  type:"Type", ori:"Orientation", size:"Size",
-  iLab:"i  (from normal)", rLab:"r  (from normal)",
-  speed:"Speed", play:"Play", pause:"Pause", reset:"Reset", stepBtn:"Step",
-  graph:"i and r, live",
-  graphNote:"Both bars are measured from the dashed normal. If they match, i = r.",
-  graphNote2:"Object distance and image distance. The screen catches a real image when it sits where the rays meet.",
-  world:"Real-World Match",
-  quizTitle:"Check what you have learned",
-  quizSub:"Five questions, with the answer explained straight away.",
+  close:"Close", score:"Score: {n} / 5", play:"Play", pause:"Pause", reset:"Reset",
+  modesL:"Choose a topic", subsL:"Choose a set-up",
+  m_mirror:"Mirrors", m_bend:"Bending", m_image:"Images",
+  s_plane:"Flat mirror", s_peri:"Periscope", s_slab:"Glass block", s_pool:"Water pool",
+  s_convL:"Convex lens", s_concL:"Concave lens", s_concM:"Concave mirror", s_convM:"Convex mirror",
+  eyeS:"Move your eye", objS:"Move the object", laserS:"Move the laser", candleS:"Move the candle", screenS:"Move the screen",
+  cover:"Cover half", turnTop:"Turn top mirror", turnBot:"Turn bottom mirror",
+  vPlane:"Seen from above", vSide:"Seen from the side", vScale:"Seen from the side. Not to scale",
+  object:"object", image:"image", mirror:"mirror", same:"same distance", eye:"your eye",
+  air:"AIR (light is fast)", water:"WATER (light is slower)", glassB:"GLASS (light is slower)",
+  toward:"bends toward the normal", away:"bends away from the normal", tir:"all reflected back", straight:"goes straight", noShift:"path with no glass",
+  normalL:"normal", wall:"wall", youSee:"What the eye sees",
+  onScreen:"On the screen", lookIn:"Look into it", blank:"no picture",
+  realImg:"real image", virtImg:"virtual image",
+  real:"Real", virt:"Virtual", erect:"upright", inv:"upside down", mag:"bigger", dimn:"smaller", sameSize:"same size",
+  nPlane:"The dashed lines meet behind the mirror: your eye sees the image THERE, not on the glass.",
+  nNoSee:"From here no light reaches your eye by way of the mirror, so you cannot see the image.",
+  nPeriNo:"The wall hides the bird. Tap the mirrors to turn them until the light reaches your eye.",
+  nPeriYes:"Two reflections carry the light round the wall. You see the bird, upright. A periscope!",
+  nSlabIn:"Light slows in glass and bends toward the normal. Leaving, it bends away: parallel, but shifted.",
+  nSlab0:"Straight along the normal, light slows down but does not bend.",
+  nPoolIn:"Into water: the wave lines bunch up, light slows, and it bends toward the normal.",
+  nPoolOut:"Out of water into air: light speeds up and bends away from the normal.",
+  nPoolTir:"Too slanted to get out! All the light reflects back into the water (total internal reflection).",
+  nMeet:"The rays really meet again. Slide the screen to where they cross.",
+  nSharp:"Sharp! Light really arrives here, so a screen can catch this real image.",
+  nHalf:"Half is covered, yet the WHOLE candle is still there, only dimmer.",
+  nFar:"The rays meet far away, off the bench. Move the candle farther back.",
+  nMag:"Inside F the rays spread apart. Look through the lens: big and upright. A magnifying glass!",
+  nDent:"Inside F: a big upright image behind the mirror, like a dentist's mirror. The screen stays blank.",
+  nTorch:"Candle at F: the rays leave side by side. This is how a torch or headlight works.",
+  nConvM:"Always small and upright behind the mirror, with a wide view: a car side mirror.",
+  nConcL:"This lens spreads light out. The image is always small and upright, and no screen can catch it.",
+  t1:"Move your eye to 3 different places.", t1h:"Compare i and r. Does the image move?",
+  t1p:"i = r every time, and the image stayed in the same place.",
+  t2:"Turn both periscope mirrors until you see the bird.", t2h:"Tap a mirror to turn it.",
+  t2p:"Each mirror turns the light once. Submarines use this.",
+  t3:"Water pool: trap the light under water.", t3h:"Take the laser under water. Watch it get out, then slant it more.",
+  t3p:"It bent away from the normal, then could not get out at all.",
+  t4:"Convex lens: make a sharp picture, then cover half the lens.", t4h:"Slide the screen to where the rays cross.",
+  t4p:"The whole picture stays. Every part of the lens helps to make it.",
+  t5:"Make a dentist's mirror: a big, upright image.", t5h:"Concave mirror. Bring the candle very close, inside F.",
+  t5p:"Inside F the image is virtual and magnified.",
+  quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
   tryAgain:"Try again", left:"questions left.",
-  scoreAll:"Excellent — you can read what light is doing.",
-  scoreMid:"Good. Read the feedback, then go back to the bench.",
-  scoreLow:"Go back to the bench and try the tasks again.",
-  m1:"Plane mirror", m2:"Glass block", m3:"Curved mirror", m4:"Lens",
-  oneRay:"1 ray", fiveRay:"5-ray fan",
-  addM2:"Second mirror", remM2:"Hide second",
-  glass:"Glass  n = 1.50", water:"Water  n = 1.33",
-  pathAG:"Air → glass", pathGA:"Glass → air",
-  concave:"Concave", convex:"Convex",
-  convL:"Convex lens", concL:"Concave lens",
-  showP:"Parallel → F", showF:"Through F → parallel", showC:"Through C → back",
-  showO:"Through centre",
-  objU:"Object distance", scr:"Screen",
-  toward:"Toward the normal", away:"Away from the normal",
-  predIn:"At the first face the ray will bend…",
-  predOut:"At the second face the ray will bend…",
-  real:"Real", virt:"Virtual", erect:"Erect", inv:"Inverted",
-  mag:"Magnified", dimn:"Diminished", same:"Same size", none:"—",
-  lat:"Laterally inverted",
-  car:"Car side", dentist:"Dentist", torch:"Torch", magG:"Magnifier", peri:"Periscope",
-  boardDesc:"An optical bench. Drag the lamp. The dashed line at the mirror is the NORMAL. Both angles are measured from that line, not from the mirror surface.",
-  nEqual:"i = r. Both are measured from the dashed NORMAL, not from the mirror.",
-  nFan:"Five rays leave the lamp. Extend the reflected rays backward — they meet at the ghost image.",
-  nGhost:"The ghost is virtual, erect, same size, the same distance behind, and left–right reversed.",
-  nPeri:"Two reflections turn the view around a corner. That is a periscope.",
-  nTir:"Too steep to leave the glass — total internal reflection. Light bounced inside instead of leaving.",
-  nIn:"Entering a denser medium: the ray bends TOWARD the normal.",
-  nOut:"Leaving into a rarer medium: the ray bends AWAY from the normal.",
-  nFlip:"You flipped which side is denser. The bend reversed.",
-  nDisp:"The exit ray is parallel to the original, just shifted sideways. A parallel-sided block always does this.",
-  nCatch:"The screen is at the real image — it sharpens. You can catch a real image.",
-  nBlur:"Slide the screen onto the meeting point of the rays. Off that point the picture blurs.",
-  nVirtScr:"Nothing on the screen. Virtual rays only look as if they meet — they do not, so a screen stays blank.",
-  nConcaveC:"Object beyond C: real, inverted, diminished. Between C and F: real, inverted, magnified. Inside F: virtual, erect, magnified.",
-  nConvexM:"A convex mirror always makes a virtual, erect, diminished image. That is why a car side-mirror shows a wide view.",
-  nLensR:"Object beyond 2F: real, inverted, diminished (camera). Inside F: virtual, erect, magnified (magnifying glass).",
-  nLensC:"A concave lens always makes a virtual, erect, diminished image.",
-  nMag:"Object well inside F. No screen — you look through the lens at a large virtual image.",
-  nTorch:"Object at F of a concave mirror. Reflected rays leave as a parallel beam — torch or car headlight.",
-  nDent:"Object inside F of a concave mirror: a large virtual image. A dentist holds the mirror close.",
-  wCar:"Car side mirror", wDent:"Dentist's mirror", wTorch:"Torch reflector",
-  wMag:"Magnifying glass", wPeri:"Periscope",
-  t1:"Move the lamp to three clearly different angles. Watch i and r.",
-  t1h:"Drag the lamp or its direction handle. Both numbers are from the dashed normal.",
-  t1p:"i stayed equal to r every time. That is the law of reflection — and both angles are from the NORMAL.",
-  t2:"Build a periscope: two plane mirrors, so a ray from the top window hits the side target.",
-  t2h:"Place two mirrors. The path must bounce exactly twice and then reach the orange target.",
-  t2p:"Two reflections fold the path around a corner. Submarines and trenches use the same trick.",
-  t3:"Send a ray through the block. Predict toward / away at entry and at exit.",
-  t3h:"Watch the dashed normals. Denser → toward; rarer → away. Then pick each prediction.",
-  t3p:"Into glass (denser) the ray bent toward the normal. Out into air (rarer) it bent away. The exit ray stayed parallel, just displaced.",
-  t4:"On a concave mirror, visit beyond C, between C and F, and inside F — and catch a real image on the screen once.",
-  t4h:"Drag the candle along the axis. Slide the screen onto the meeting point when the image is real.",
-  t4p:"Beyond C the real image is smaller. Between C and F it is larger. Inside F it is virtual — the screen goes blank.",
-  t5:"Open the car side-mirror and the dentist-mirror presets.",
-  t5h:"Use the Real-World Match strip. One is convex (wide, small). One is concave held close (large, virtual).",
-  t5p:"Convex for a wide diminished view (cars). Concave close-up for a magnified virtual view (dentist).",
+  scoreAll:"Excellent — you can read what light is doing.", scoreMid:"Good. Read the feedback, then go back to the bench.", scoreLow:"Go back to the bench and try the tasks again.",
   q1:"The angles of incidence and reflection are measured from…",
-  q1a:"the shiny surface of the mirror",
-  q1b:"the NORMAL — the dashed line at 90° to the mirror",
-  q1c:"the floor of the room",
-  q1d:"only the incoming ray, never the reflected one",
-  q1w:"Both i and r are measured from the NORMAL, not from the mirror surface. Measuring from the surface is the most common exam mistake.",
-  q2:"The image in a plane mirror is…",
-  q2a:"real, inverted and smaller than the object",
-  q2b:"virtual, erect and the same size as the object",
-  q2c:"real, erect and magnified",
-  q2d:"virtual, inverted and diminished",
-  q2w:"A plane mirror always makes a virtual, erect, same-size image, as far behind as the object is in front. It looks smaller only because it is farther from your eye — the image itself is not reduced.",
-  q3:"Can you catch a virtual image on a screen?",
-  q3a:"Yes — put the screen behind the mirror or lens",
-  q3b:"Yes, virtual images are the bright ones",
-  q3c:"No. Only a real image can be caught on a screen",
-  q3d:"Only if the object is very close",
-  q3w:"Real rays actually meet, so a screen at that point lights up. Virtual rays only look as if they meet if you look into the device — they never arrive at a screen.",
-  q4:"A convex lens always magnifies. A concave mirror always magnifies too. True?",
-  q4a:"Yes — that is why they are used as magnifying glasses and by dentists",
-  q4b:"No. Magnified only when the object is inside F (lens) or inside C (mirror). Beyond 2F / beyond C the real image is diminished",
-  q4c:"They always make a diminished image",
-  q4d:"They never form a real image",
-  q4w:"A magnifying glass works only with the object inside F (virtual, magnified). Object beyond 2F: real, inverted, diminished — a camera. A concave mirror beyond C also gives a diminished real image. Dentists hold the mirror close (inside F).",
-  q5:"When light goes from one medium into another it always bends the same way.",
-  q5a:"Yes — it always bends toward the normal",
-  q5b:"It depends: denser → toward the normal; rarer → away from the normal",
-  q5c:"It always bends away from the normal",
-  q5d:"Light never changes direction",
-  q5w:"Entering glass (denser) bends toward the normal. Leaving glass into air (rarer) bends away. Same rule, opposite look — that is why a glass block displaces the ray but keeps it parallel."
+  q1a:"the shiny surface of the mirror", q1b:"the normal, a line at 90° to the mirror", q1c:"the floor of the room",
+  q1w:"Both i and r are measured from the normal, not from the mirror surface.",
+  q2:"Where is the image you see in a flat mirror?",
+  q2a:"On the surface of the glass", q2b:"Between you and the mirror", q2c:"Behind the mirror, as far back as the object is in front",
+  q2w:"The reflected light seems to come from a point behind the mirror. That point stays put when you move your eye.",
+  q3:"You cover the bottom half of a convex lens that is making a picture on a screen. What happens?",
+  q3a:"The whole picture stays, but dimmer", q3b:"Half of the picture disappears", q3c:"The picture gets half as big",
+  q3w:"Light from every point of the object goes through every part of the lens. Less light gets through, but it still makes the whole picture.",
+  q4:"Which image can be caught on a screen?",
+  q4a:"The one in a flat mirror", q4b:"A real image, where the rays actually meet", q4c:"The one seen through a magnifying glass",
+  q4w:"A screen shows a picture only where light really meets. A virtual image only seems to be there.",
+  q5:"Light passes from water into air. What does it do?",
+  q5a:"Bends toward the normal", q5b:"Always goes straight on", q5c:"Bends away from the normal",
+  q5w:"Going into a rarer medium light speeds up and bends away from the normal. Going into a denser one it bends toward."
 },
 ur:{
-  title:"شعاعی بصریات کی میز", sub:"روشنی کو ٹکرائیں، موڑیں، اور تصویر پکڑیں۔",
-  navTitle:"شعاعی بصریات کی میز", bench:"میز", quiz:"سوالات",
-  lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-  step:"کام", showMe:"مجھے دکھائیں", next:"اگلا کام", finish:"سوالات کی طرف",
+  title:"شعاعی بصریات کی میز", quiz:"سوالات", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
+  step:"کام", showMe:"دکھائیں", next:"اگلا کام", finish:"سوالات کی طرف",
   allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے سوالات کھولیں۔",
-  modes:"میز", options:"کنٹرول", normal:"عام", slow:"آہستہ",
-  close:"بند کریں", score:"اسکور: {n} / 5",
-  stageKeys:"تیر والے بٹن لیمپ یا جسم کو ہلاتے ہیں؛ [ اور ] لیمپ گھماتے ہیں؛ اسپیس چلاتا یا روکتا ہے۔",
-  readings:"براہِ راست زاویے", chars:"تصویر کی خصوصیات",
-  type:"قسم", ori:"رُخ", size:"سائز",
-  iLab:"i  (عمود سے)", rLab:"r  (عمود سے)",
-  speed:"رفتار", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ", stepBtn:"قدم",
-  graph:"i اور r، براہِ راست",
-  graphNote:"دونوں ستون اُس خطِ چین سے ناپے گئے ہیں جو عمود ہے۔ اگر برابر ہوں تو i = r۔",
-  graphNote2:"جسم کا فاصلہ اور تصویر کا فاصلہ۔ حقیقی تصویر وہاں پکڑی جاتی ہے جہاں شعاعیں ملتی ہیں۔",
-  world:"حقیقی دنیا کا جوڑ",
-  quizTitle:"دیکھیں آپ نے کیا سیکھا",
-  quizSub:"پانچ سوال، جواب فوراً وضاحت کے ساتھ۔",
+  close:"بند کریں", score:"اسکور: {n} / 5", play:"چلائیں", pause:"روکیں", reset:"ری سیٹ",
+  modesL:"موضوع چنیں", subsL:"ترتیب چنیں",
+  m_mirror:"آئینے", m_bend:"شعاع کا مڑنا", m_image:"تصویریں",
+  s_plane:"مستوی آئینہ", s_peri:"پیرسکوپ", s_slab:"شیشے کی اینٹ", s_pool:"پانی کا حوض",
+  s_convL:"محدب عدسہ", s_concL:"مقعر عدسہ", s_concM:"مقعر آئینہ", s_convM:"محدب آئینہ",
+  eyeS:"آنکھ ہلائیں", objS:"جسم ہلائیں", laserS:"لیزر ہلائیں", candleS:"موم بتی ہلائیں", screenS:"پردہ ہلائیں",
+  cover:"آدھا ڈھانپیں", turnTop:"اوپر والا آئینہ گھمائیں", turnBot:"نیچے والا آئینہ گھمائیں",
+  vPlane:"اوپر سے منظر", vSide:"پہلو سے منظر", vScale:"پہلو سے منظر۔ پیمانے کے مطابق نہیں",
+  object:"جسم", image:"تصویر", mirror:"آئینہ", same:"برابر فاصلہ", eye:"آپ کی آنکھ",
+  air:"ہوا (روشنی تیز)", water:"پانی (روشنی سست)", glassB:"شیشہ (روشنی سست)",
+  toward:"عمود کی طرف مڑی", away:"عمود سے دُور مڑی", tir:"ساری واپس منعکس", straight:"سیدھی گئی", noShift:"شیشے کے بغیر راستہ",
+  normalL:"عمود", wall:"دیوار", youSee:"آنکھ کیا دیکھتی ہے",
+  onScreen:"پردے پر", lookIn:"اس میں جھانکیں", blank:"کوئی تصویر نہیں",
+  realImg:"حقیقی تصویر", virtImg:"مجازی تصویر",
+  real:"حقیقی", virt:"مجازی", erect:"سیدھی", inv:"الٹی", mag:"بڑی", dimn:"چھوٹی", sameSize:"برابر",
+  nPlane:"خطِ چین آئینے کے پیچھے ملتے ہیں: آنکھ کو تصویر وہیں دکھتی ہے، شیشے کی سطح پر نہیں۔",
+  nNoSee:"یہاں سے آئینے کے ذریعے کوئی روشنی آنکھ تک نہیں پہنچتی، اس لیے تصویر نظر نہیں آتی۔",
+  nPeriNo:"دیوار نے پرندہ چھپا رکھا ہے۔ آئینوں کو دبا کر گھمائیں تاکہ روشنی آنکھ تک پہنچے۔",
+  nPeriYes:"دو انعکاس روشنی کو دیوار کے اوپر سے لے آئے۔ پرندہ سیدھا نظر آتا ہے۔ یہی پیرسکوپ ہے!",
+  nSlabIn:"شیشے میں روشنی سست ہو کر عمود کی طرف مڑتی ہے۔ نکلتے وقت دُور: متوازی، مگر کھسکی ہوئی۔",
+  nSlab0:"عمود کے ساتھ سیدھی روشنی سست تو ہوتی ہے مگر مڑتی نہیں۔",
+  nPoolIn:"پانی میں: لہر کی لکیریں قریب ہو جاتی ہیں، روشنی سست ہو کر عمود کی طرف مڑتی ہے۔",
+  nPoolOut:"پانی سے ہوا میں: روشنی تیز ہو کر عمود سے دُور مڑتی ہے۔",
+  nPoolTir:"اتنی ترچھی کہ باہر نہ نکل سکے! ساری روشنی پانی میں واپس (کلی اندرونی انعکاس)۔",
+  nMeet:"شعاعیں واقعی دوبارہ ملتی ہیں۔ پردہ وہاں لائیں جہاں وہ کٹتی ہیں۔",
+  nSharp:"صاف! روشنی واقعی یہاں پہنچتی ہے، اس لیے پردہ یہ حقیقی تصویر پکڑ لیتا ہے۔",
+  nHalf:"آدھا حصہ ڈھکا ہے، پھر بھی پوری موم بتی موجود ہے، صرف مدھم۔",
+  nFar:"شعاعیں میز سے بہت دُور ملتی ہیں۔ موم بتی کو پیچھے لے جائیں۔",
+  nMag:"F کے اندر شعاعیں پھیلتی ہیں۔ عدسے میں سے دیکھیں: بڑی اور سیدھی۔ یہی محدب عدسہ بڑا دکھاتا ہے!",
+  nDent:"F کے اندر: آئینے کے پیچھے بڑی سیدھی تصویر، جیسے دندان ساز کا آئینہ۔ پردہ خالی رہتا ہے۔",
+  nTorch:"موم بتی F پر: شعاعیں متوازی نکلتی ہیں۔ ٹارچ اور ہیڈ لائٹ ایسے ہی کام کرتی ہیں۔",
+  nConvM:"ہمیشہ آئینے کے پیچھے چھوٹی سیدھی تصویر اور وسیع منظر: گاڑی کا سائیڈ آئینہ۔",
+  nConcL:"یہ عدسہ روشنی پھیلاتا ہے۔ تصویر ہمیشہ چھوٹی اور سیدھی، اور پردے پر نہیں آتی۔",
+  t1:"آنکھ کو 3 مختلف جگہوں پر لے جائیں۔", t1h:"i اور r کا موازنہ کریں۔ کیا تصویر ہلتی ہے؟",
+  t1p:"ہر بار i = r، اور تصویر اپنی جگہ رہی۔",
+  t2:"دونوں آئینے گھمائیں کہ پرندہ نظر آئے۔", t2h:"گھمانے کے لیے آئینہ دبائیں۔",
+  t2p:"ہر آئینہ روشنی کو ایک بار موڑتا ہے۔",
+  t3:"پانی کا حوض: روشنی کو پانی میں قید کریں۔", t3h:"لیزر پانی کے نیچے لے جائیں۔ پہلے نکلتی دیکھیں، پھر ترچھا کریں۔",
+  t3p:"پہلے عمود سے دُور مڑی، پھر باہر نکل ہی نہ سکی۔",
+  t4:"محدب عدسہ: صاف تصویر بنائیں، پھر آدھا ڈھانپیں۔", t4h:"پردہ وہاں لائیں جہاں شعاعیں کٹتی ہیں۔",
+  t4p:"پوری تصویر باقی رہتی ہے۔ عدسے کا ہر حصہ اسے بناتا ہے۔",
+  t5:"دندان ساز کا آئینہ بنائیں: بڑی، سیدھی تصویر۔", t5h:"مقعر آئینہ۔ موم بتی بہت قریب، F کے اندر لائیں۔",
+  t5p:"F کے اندر تصویر مجازی اور بڑی ہوتی ہے۔",
+  quizTitle:"دیکھیں آپ نے کیا سیکھا", quizSub:"پانچ سوال، جواب فوراً وضاحت کے ساتھ۔",
   tryAgain:"دوبارہ کوشش", left:"سوال باقی ہیں۔",
-  scoreAll:"بہت خوب — آپ روشنی کی حرکت پڑھ سکتے ہیں۔",
-  scoreMid:"اچھا۔ وضاحت پڑھیں، پھر میز پر واپس جائیں۔",
-  scoreLow:"میز پر واپس جائیں اور کام دوبارہ کریں۔",
-  m1:"مستوی آئینہ", m2:"شیشے کی اینٹ", m3:"خمیدہ آئینہ", m4:"عدسہ",
-  oneRay:"۱ شعاع", fiveRay:"۵ شعاعیں",
-  addM2:"دوسرا آئینہ", remM2:"چھپائیں",
-  glass:"شیشہ  n = 1.50", water:"پانی  n = 1.33",
-  pathAG:"ہوا → شیشہ", pathGA:"شیشہ → ہوا",
-  concave:"مقعر", convex:"محدب",
-  convL:"محدب عدسہ", concL:"مقعر عدسہ",
-  showP:"متوازی → بؤرہ", showF:"بؤرہ سے → متوازی", showC:"مرکز سے → واپس",
-  showO:"مرکز سے سیدھی",
-  objU:"جسم کا فاصلہ", scr:"پردہ",
-  toward:"عمود کی طرف", away:"عمود سے دُور",
-  predIn:"پہلی سطح پر شعاع مڑے گی…",
-  predOut:"دوسری سطح پر شعاع مڑے گی…",
-  real:"حقیقی", virt:"مجازی", erect:"سیدھی", inv:"الٹی",
-  mag:"بڑی", dimn:"چھوٹی", same:"برابر", none:"—",
-  lat:"بائیں دائیں الٹی",
-  car:"گاڑی کا", dentist:"دانتوں کا", torch:"ٹارچ", magG:"عدسہ", peri:"پیرسکوپ",
-  boardDesc:"بصری میز۔ لیمپ گھسیٹیں۔ آئینے پر خطِ چین عمود ہے۔ دونوں زاویے اُسی سے ناپے جاتے ہیں، آئینے کی سطح سے نہیں۔",
-  nEqual:"i = r۔ دونوں خطِ چین والے عمود سے ناپے گئے، آئینے کی سطح سے نہیں۔",
-  nFan:"پانچ شعاعیں لیمپ سے نکلتی ہیں۔ منعکس شعاعوں کو پیچھے بڑھائیں — وہ مجازی تصویر پر ملتی ہیں۔",
-  nGhost:"مجازی تصویر سیدھی، برابر سائز، اتنی ہی دُور پیچھے، اور بائیں دائیں الٹی ہے۔",
-  nPeri:"دو انعکاس راستے کو کونے سے موڑ دیتے ہیں۔ یہی پیرسکوپ ہے۔",
-  nTir:"اتنی تیز کہ شیشہ چھوڑ نہ سکے — کلی اندرونی انعکاس۔ روشنی اندر ہی پلٹ گئی۔",
-  nIn:"کثیف ذریعے میں داخل: شعاع عمود کی طرف مڑتی ہے۔",
-  nOut:"رقیق ذریعے میں نکلتے ہوئے: شعاع عمود سے دُور مڑتی ہے۔",
-  nFlip:"آپ نے کثیف پہلو بدل دیا۔ موڑ الٹ گیا۔",
-  nDisp:"نکلتی شعاع اصل کے متوازی ہے، صرف پہلو میں کھسکی ہوئی۔ متوازی سطحوں والی اینٹ ہمیشہ یہ کرتی ہے۔",
-  nCatch:"پردہ حقیقی تصویر پر ہے — تصویر تیز ہو گئی۔ حقیقی تصویر پکڑی جا سکتی ہے۔",
-  nBlur:"پردے کو وہاں سلائیڈ کریں جہاں شعاعیں ملتی ہیں۔ اُس سے ہٹ کر تصویر دھندلی ہے۔",
-  nVirtScr:"پردے پر کچھ نہیں۔ مجازی شعاعیں صرف دکھتی ہیں کہ مل رہی ہیں — ملتی نہیں، اس لیے پردہ خالی رہتا ہے۔",
-  nConcaveC:"C سے آگے: حقیقی، الٹی، چھوٹی۔ C اور F کے درمیان: حقیقی، الٹی، بڑی۔ F کے اندر: مجازی، سیدھی، بڑی۔",
-  nConvexM:"محدب آئینہ ہمیشہ مجازی، سیدھی، چھوٹی تصویر بناتا ہے۔ گاڑی کے سائیڈ آئینے میں وسیع منظر اسی لیے ہے۔",
-  nLensR:"2F سے آگے: حقیقی، الٹی، چھوٹی (کیمرہ)۔ F کے اندر: مجازی، سیدھی، بڑی (Magnifying glass)۔",
-  nLensC:"مقعر عدسہ ہمیشہ مجازی، سیدھی، چھوٹی تصویر بناتا ہے۔",
-  nMag:"جسم F کے اندر ہے۔ پردہ نہیں — عدسے میں سے بڑی مجازی تصویر دیکھی جاتی ہے۔",
-  nTorch:"مقعر آئینے کے F پر جسم۔ منعکس شعاعیں متوازی بیم بناتی ہیں — ٹارچ یا ہیڈ لائٹ۔",
-  nDent:"مقعر آئینے کے F کے اندر جسم: بڑی مجازی تصویر۔ دندان ساز آئینہ قریب رکھتا ہے۔",
-  wCar:"گاڑی کا سائیڈ آئینہ", wDent:"دندان ساز کا آئینہ", wTorch:"ٹارچ کا منعکس",
-  wMag:"بڑا کرنے والا عدسہ", wPeri:"پیرسکوپ",
-  t1:"لیمپ کو تین واضح مختلف زاویوں پر لے جائیں۔ i اور r دیکھیں۔",
-  t1h:"لیمپ یا اُس کی سمت گھسیٹیں۔ دونوں عدد خطِ چین والے عمود سے ہیں۔",
-  t1p:"ہر بار i برابر r رہا۔ یہی قانونِ انعکاس ہے — اور دونوں زاویے عمود سے ہیں۔",
-  t2:"پیرسکوپ بنائیں: دو مستوی آئینے، تاکہ اوپر والی کھڑکی کی شعاع پہلو کے ہدف تک پہنچے۔",
-  t2h:"دو آئینے رکھیں۔ راستہ ٹھیک دو بار ٹکرائے، پھر نارنجی ہدف تک جائے۔",
-  t2p:"دو انعکاس راستے کو کونے سے موڑ دیتے ہیں۔ آبدوزیں یہی ترکیب استعمال کرتی ہیں۔",
-  t3:"اینٹ میں شعاع بھیجیں۔ داخل اور خارج پر عمود کی طرف / دُور کی پیش گوئی کریں۔",
-  t3h:"خطِ چین والے عمود دیکھیں۔ کثیف → طرف؛ رقیق → دُور۔ پھر ہر پیش گوئی چنیں۔",
-  t3p:"شیشے میں (کثیف) شعاع عمود کی طرف مڑی۔ ہوا میں نکلتے (رقیق) دُور مڑی۔ نکلتی شعاع متوازی رہی، صرف کھسکی۔",
-  t4:"مقعر آئینے پر C سے آگے، C اور F کے درمیان، اور F کے اندر جائیں — اور ایک بار پردے پر حقیقی تصویر پکڑیں۔",
-  t4h:"موم بتی محور پر گھسیٹیں۔ جب تصویر حقیقی ہو تو پردہ ملاقات کے نقطے پر لائیں۔",
-  t4p:"C سے آگے حقیقی تصویر چھوٹی۔ C اور F کے درمیان بڑی۔ F کے اندر مجازی — پردہ خالی۔",
-  t5:"گاڑی کے سائیڈ آئینے اور دندان ساز کے آئینے کے نمونے کھولیں۔",
-  t5h:"Real-World Match کی پٹی استعمال کریں۔ ایک محدب (وسیع، چھوٹا)۔ ایک مقعر قریب (بڑا، مجازی)۔",
-  t5p:"محدب وسیع چھوٹی نظر کے لیے (گاڑیاں)۔ مقعر قریب سے بڑی مجازی نظر کے لیے (دندان ساز)۔",
-  q1:"زاویۂ وقوع اور زاویۂ انعکاس کس سے ناپے جاتے ہیں؟",
-  q1a:"آئینے کی چمکتی سطح سے",
-  q1b:"عمود سے — آئینے پر ۹۰° کا خطِ چین",
-  q1c:"کمرے کے فرش سے",
-  q1d:"صرف آنے والی شعاع سے، منعکس والی سے نہیں",
-  q1w:"i اور r دونوں عمود سے ناپے جاتے ہیں، آئینے کی سطح سے نہیں۔ سطح سے ناپنا سب سے عام امتحانی غلطی ہے۔",
-  q2:"مستوی آئینے میں تصویر…",
-  q2a:"حقیقی، الٹی اور جسم سے چھوٹی ہوتی ہے",
-  q2b:"مجازی، سیدھی اور جسم کے برابر ہوتی ہے",
-  q2c:"حقیقی، سیدھی اور بڑی ہوتی ہے",
-  q2d:"مجازی، الٹی اور چھوٹی ہوتی ہے",
-  q2w:"مستوی آئینہ ہمیشہ مجازی، سیدھی، برابر سائز کی تصویر بناتا ہے، اتنی ہی پیچھے جتنا جسم آگے۔ چھوٹی اس لیے لگتی ہے کہ آنکھ سے دُور ہے — تصویر خود سکڑتی نہیں۔",
-  q3:"کیا مجازی تصویر پردے پر پکڑی جا سکتی ہے؟",
-  q3a:"ہاں — پردہ آئینے یا عدسے کے پیچھے رکھیں",
-  q3b:"ہاں، مجازی تصویریں روشن ہوتی ہیں",
-  q3c:"نہیں۔ صرف حقیقی تصویر پردے پر پکڑی جاتی ہے",
-  q3d:"صرف جب جسم بہت قریب ہو",
-  q3w:"حقیقی شعاعیں واقعتاً ملتی ہیں، اس لیے اُس نقطے پر پردہ روشن ہوتا ہے۔ مجازی شعاعیں صرف دکھتی ہیں کہ مل رہی ہیں — پردے تک کبھی نہیں پہنچتیں۔",
-  q4:"محدب عدسہ ہمیشہ بڑی تصویر بناتا ہے۔ مقعر آئینہ بھی ہمیشہ بڑی بناتا ہے۔ درست؟",
-  q4a:"ہاں — اسی لیے Magnifying glass اور دندان ساز انہیں استعمال کرتے ہیں",
-  q4b:"نہیں۔ بڑی صرف جب جسم F کے اندر (عدسہ) یا C کے اندر (آئینہ) ہو۔ 2F / C سے آگے حقیقی تصویر چھوٹی ہوتی ہے",
-  q4c:"وہ ہمیشہ چھوٹی تصویر بناتے ہیں",
-  q4d:"وہ کبھی حقیقی تصویر نہیں بناتے",
-  q4w:"Magnifying glass صرف F کے اندر جسم سے کام کرتا ہے (مجازی، بڑی)۔ 2F سے آگے: حقیقی، الٹی، چھوٹی — کیمرہ۔ مقعر آئینہ C سے آگے بھی چھوٹی حقیقی تصویر دیتا ہے۔ دندان ساز آئینہ قریب رکھتا ہے (F کے اندر)۔",
-  q5:"جب روشنی ایک ذریعے سے دوسرے میں جاتی ہے تو ہمیشہ ایک ہی طرح مڑتی ہے۔",
-  q5a:"ہاں — ہمیشہ عمود کی طرف مڑتی ہے",
-  q5b:"بات کثافت کی ہے: کثیف → عمود کی طرف؛ رقیق → عمود سے دُور",
-  q5c:"ہمیشہ عمود سے دُور مڑتی ہے",
-  q5d:"روشنی کبھی رخ نہیں بدلتی",
-  q5w:"شیشے میں (کثیف) داخل ہوتے عمود کی طرف۔ شیشے سے ہوا میں (رقیق) نکلتے دُور۔ وہی قاعدہ، الٹی شکل — اسی لیے اینٹ شعاع کو متوازی رکھتی ہے، صرف کھسکاتی ہے۔"
+  scoreAll:"بہت خوب — آپ روشنی کی حرکت پڑھ سکتے ہیں۔", scoreMid:"اچھا۔ وضاحت پڑھیں، پھر میز پر واپس جائیں۔", scoreLow:"میز پر واپس جائیں اور کام دوبارہ کریں۔",
+  q1:"زاویۂ وقوع اور زاویۂ انعکاس کس سے ناپے جاتے ہیں؟",
+  q1a:"آئینے کی چمکتی سطح سے", q1b:"عمود سے، جو آئینے پر ۹۰° کا خط ہے", q1c:"کمرے کے فرش سے",
+  q1w:"i اور r دونوں عمود سے ناپے جاتے ہیں، آئینے کی سطح سے نہیں۔",
+  q2:"مستوی آئینے میں دکھنے والی تصویر کہاں ہوتی ہے؟",
+  q2a:"شیشے کی سطح پر", q2b:"آپ اور آئینے کے درمیان", q2c:"آئینے کے پیچھے، اتنی دُور جتنا جسم آگے ہے",
+  q2w:"منعکس روشنی آئینے کے پیچھے ایک نقطے سے آتی لگتی ہے۔ آنکھ ہلانے سے وہ نقطہ نہیں ہلتا۔",
+  q3:"پردے پر تصویر بناتے محدب عدسے کا نچلا آدھا حصہ ڈھانپ دیں تو کیا ہوگا؟",
+  q3a:"پوری تصویر رہے گی مگر مدھم", q3b:"آدھی تصویر غائب ہو جائے گی", q3c:"تصویر آدھی سائز کی ہو جائے گی",
+  q3w:"جسم کے ہر نقطے سے روشنی عدسے کے ہر حصے سے گزرتی ہے۔ روشنی کم ہوتی ہے مگر تصویر پوری بنتی ہے۔",
+  q4:"کون سی تصویر پردے پر پکڑی جا سکتی ہے؟",
+  q4a:"مستوی آئینے والی", q4b:"حقیقی تصویر، جہاں شعاعیں واقعی ملتی ہیں", q4c:"بڑا کرنے والے عدسے میں دکھنے والی",
+  q4w:"پردے پر تصویر وہیں بنتی ہے جہاں روشنی واقعی ملتی ہے۔ مجازی تصویر صرف وہاں لگتی ہے۔",
+  q5:"روشنی پانی سے ہوا میں جائے تو کیا کرتی ہے؟",
+  q5a:"عمود کی طرف مڑتی ہے", q5b:"ہمیشہ سیدھی جاتی ہے", q5c:"عمود سے دُور مڑتی ہے",
+  q5w:"رقیق ذریعے میں روشنی تیز ہو کر عمود سے دُور مڑتی ہے۔ کثیف میں عمود کی طرف۔"
 }};
 let LANG = "en";
 function T(k, map){ const s = STRINGS[LANG][k] ?? STRINGS.en[k] ?? k; return map ? s.replace(/\{(\w+)\}/g, (_,x)=> map[x] ?? "") : s; }
@@ -484,1262 +304,625 @@ const el = id => document.getElementById(id);
 function setText(id, s){ const n = el(id); if(n.textContent !== s) n.textContent = s; }
 
 /* ======================================================================
-   3. STATE
+   3. STATE — S.now is what is drawn; S.to is where it is gliding to.
    ====================================================================== */
+const SUBS = { mirror:["plane","peri"], bend:["slab","pool"], image:["convL","concL","concM","convM"] };
 function seed(){
-  return {
-    mode: 1,
-    running: true,
-    slow: false,
-    fan: false,
-    source: { x: 200, y: 210, ang: 0.42 },
-    mirrors: [
-      { x: 640, y: 260, ang: 0, len: 300 }
-    ],
-    showM2: false,
-    arrow: { x: 310, y: 260 },
-    target: { x: 790, y: 400, on: false },
-    windowY: 140,
-    block: { x: 340, y: 150, w: 240, h: 220 },
-    material: "glass",
-    denserIn: true,
-    ray2: { x: 90, y: 210, ang: 0.32 },
-    predIn: null,
-    predOut: null,
-    curved: "concave",
-    objU: 280,
-    screenU: 170,
-    showRP: true, showRF: true, showRC: true,
-    lens: "convex",
-    lensU: 250,
-    lensScr: 200,
-    hideScr: false,
-    photon: 0,
-    pulse: 0,
-    samples: [],
-    visited: { car:false, dentist:false, torch:false, mag:false, peri:false },
-    guide: { i:0, done:false, memo:{} },
-    view: null
-  };
+  const v = { eyeX:370, eyeY:420, objX:370, objY:250, aSlab:-45, aPool:-45, u:260, scr:300, m1:135, m2:0 };
+  return { mode:"mirror", sub:{ mirror:"plane", bend:"slab", image:"convL" }, now:{...v}, to:{...v}, cover:false };
 }
 const S = seed();
-const drag = { kind:null, dx:0, dy:0, i:0 };
-let glide = null;   // { obj, tgt } — what is being eased toward the pointer
+const G = { i:0, done:false, memo:{}, touched:false };
+let TT = 0, running = true, drag = null;
+const scene = () => S.sub[S.mode];
 
 /* ======================================================================
-   4. MODEL — rays, images and the moving light pulse
+   4. MODEL
    ====================================================================== */
-const W = CONFIG.WORLD_W, H = CONFIG.WORLD_H;
-const add=(a,b)=>({x:a.x+b.x,y:a.y+b.y});
-const sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
-const sc=(a,s)=>({x:a.x*s,y:a.y*s});
-const dot=(a,b)=>a.x*b.x+a.y*b.y;
-const hyp=a=>Math.hypot(a.x,a.y)||1;
-const nor=a=>{const l=hyp(a); return {x:a.x/l,y:a.y/l};};
-const ang=a=>Math.atan2(a.y,a.x);
-const fromA=t=>({x:Math.cos(t),y:Math.sin(t)});
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const deg=r=>r*180/Math.PI;
-const rad=d=>d*Math.PI/180;
-const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
 
-function mirrorGeom(m){
-  const t = { x:-Math.sin(m.ang), y:Math.cos(m.ang) };
-  const n = { x:-Math.cos(m.ang), y:-Math.sin(m.ang) };
-  const h = m.len/2;
-  return {
-    p1:{x:m.x-t.x*h, y:m.y-t.y*h},
-    p2:{x:m.x+t.x*h, y:m.y+t.y*h},
-    t, n
+/* Flat mirror at x = MX: the image is the object reflected in that line. */
+const MX = 560, MY0 = 140, MY1 = 480;
+function planeModel(n){
+  const P = { x:n.objX, y:n.objY }, E = { x:n.eyeX, y:n.eyeY }, I = { x:2*MX - P.x, y:P.y };
+  const ray = ey => {                       // light from P that ends at the eye leaves along the line from I
+    const y = I.y + (ey - I.y) * (MX - I.x) / (E.x - I.x);
+    return { hit:{ x:MX, y }, end:{ x:E.x, y:ey }, ok: y>=MY0 && y<=MY1 };
   };
+  const main = ray(E.y);
+  return { P, E, I, rays:[main, ray(E.y+22)], sees:main.ok,
+    i:deg(Math.atan2(Math.abs(main.hit.y-P.y), MX-P.x)), r:deg(Math.atan2(Math.abs(E.y-main.hit.y), MX-E.x)) };
 }
-function reflect(I, N){
-  /* i and r are taken from the NORMAL N, not from the glass. Measuring
-     from the surface is the #1 Class 8 error — those angles are 90°−i
-     and are not the equal pair the law talks about. */
-  const n = nor(N);
-  return sub(I, sc(n, 2*dot(I,n)));
-}
-function raySeg(p, d, a, b){
-  const v = sub(b,a);
-  const den = d.x*v.y - d.y*v.x;
+
+/* Periscope: two turnable mirrors in a tube, traced with i = r. */
+const PM = [{ x:480, y:190 }, { x:480, y:400 }];
+const WALLS = [ [440,150,530,150], [440,150,440,158], [440,222,440,440], [530,150,530,368], [530,432,530,440], [440,440,530,440], [300,235,330,235], [300,235,300,490] ];
+function hitSeg(p, d, a, b){
+  const vx=b.x-a.x, vy=b.y-a.y, den=d.x*vy-d.y*vx;
   if(Math.abs(den)<1e-9) return null;
-  const apx=a.x-p.x, apy=a.y-p.y;
-  const t = (apx*v.y - apy*v.x)/den;
-  const s = (apx*d.y - apy*d.x)/den;
-  if(t>0.6 && s>=-0.02 && s<=1.02) return { t, p:{x:p.x+d.x*t, y:p.y+d.y*t} };
-  return null;
+  const t=((a.x-p.x)*vy-(a.y-p.y)*vx)/den, s=((a.x-p.x)*d.y-(a.y-p.y)*d.x)/den;
+  return t>0.5 && s>=0 && s<=1 ? t : null;
 }
-function rayCircle(p, d, c, r){
-  const f = sub(p,c);
-  const A = dot(d,d), B = 2*dot(f,d), C = dot(f,f)-r*r;
-  const disc = B*B-4*A*C;
-  if(disc<0) return null;
-  const s = Math.sqrt(disc);
-  const t1 = (-B-s)/(2*A), t2 = (-B+s)/(2*A);
-  const t = t1>0.6 ? t1 : (t2>0.6?t2:-1);
-  if(t<0) return null;
-  return { t, p:{x:p.x+d.x*t, y:p.y+d.y*t} };
-}
-function clipEdge(p, d){
-  let t = 1e4;
-  if(d.x>0.002) t=Math.min(t,(W-8-p.x)/d.x);
-  if(d.x<-0.002) t=Math.min(t,(8-p.x)/d.x);
-  if(d.y>0.002) t=Math.min(t,(H-8-p.y)/d.y);
-  if(d.y<-0.002) t=Math.min(t,(8-p.y)/d.y);
-  t = Math.max(4, t);
-  return {x:p.x+d.x*t, y:p.y+d.y*t};
-}
-function activeMirrors(){
-  const list = [S.mirrors[0]];
-  if(S.showM2){
-    if(!S.mirrors[1]) S.mirrors[1] = { x: 430, y: 400, ang: -Math.PI/4, len: 160 };
-    list.push(S.mirrors[1]);
-  }
-  return list;
-}
-function mirrorPoint(p, m){
-  /* A plane mirror flips only the depth coordinate through the glass.
-     Every reflected ray (i = r) has a backward extension that meets
-     as far behind as the object is in front — same size, erect, left–right flipped. */
-  const g = mirrorGeom(m);
-  const n = nor(g.n);
-  const d = dot(sub(p,g.p1), n);
-  return sub(p, sc(n, 2*d));
-}
-
-function traceRay(origin, dir, mirrors, target){
-  const segs = [];
-  const hits = [];
-  let p = {x:origin.x, y:origin.y};
-  let d = nor(dir);
-  let bounces = 0, hitTarget=false;
-  for(let k=0;k<CONFIG.MAX_BOUNCE+1;k++){
-    let best=null, bestM=null;
-    for(const m of mirrors){
-      const g = mirrorGeom(m);
-      const h = raySeg(p, d, g.p1, g.p2);
-      if(h && (!best || h.t<best.t)){ best=h; bestM=m; }
-    }
-    let tHit=null;
-    if(target && target.on){
-      tHit = rayCircle(p, d, target, CONFIG.TARGET_R);
-    }
-    if(tHit && (!best || tHit.t<best.t)){
-      segs.push({a:{...p}, b:{...tHit.p}, kind:"hit"});
-      hitTarget = true;
-      break;
-    }
-    if(!best){
-      segs.push({a:{...p}, b:clipEdge(p,d), kind:"fly"});
-      break;
-    }
-    const g = mirrorGeom(bestM);
-    let N = nor(g.n);
-    if(dot(d,N)>0) N = sc(N,-1);
-    const Iinc = d;
-    const iAng = Math.acos(clamp(-dot(Iinc,N), -1, 1));
-    segs.push({a:{...p}, b:{...best.p}, kind:"to"});
-    const R = nor(reflect(Iinc, N));
-    hits.push({ p:{...best.p}, n:{...N}, i:iAng, r:iAng, inc:nor(sc(Iinc,-1)), ref:R, m:bestM });
-    p = add(best.p, sc(R, 1.2));
-    d = R;
-    bounces++;
-  }
-  return { segs, hits, bounces, hitTarget };
-}
-
-function nBlock(){ return S.material==="water" ? CONFIG.N_WATER : CONFIG.N_GLASS; }
-function nSurr(){ return S.denserIn ? CONFIG.N_AIR : nBlock(); }
-function nIn(){ return S.denserIn ? nBlock() : CONFIG.N_AIR; }
-
-function refract(I, N, n1, n2){
-  /* Light is slower in a denser medium. The part of the wavefront still
-     in air keeps going faster, so the wavefront pivots TOWARD the normal
-     on the way in and AWAY on the way out. Snell's numbers stay internal. */
-  let n = nor(N);
-  let c = -dot(I,n);
-  if(c<0){ n=sc(n,-1); c=-dot(I,n); }
-  const eta = n1/n2;
-  const sin2 = eta*eta*(1-c*c);
-  const i = Math.acos(clamp(c,-1,1));
-  if(sin2>1){
-    return { dir:nor(reflect(I,n)), tir:true, i, r:i, n };
-  }
-  const cr = Math.sqrt(1-sin2);
-  const R = add(sc(I,eta), sc(n, eta*c - cr));
-  return { dir:nor(R), tir:false, i, r:Math.acos(clamp(cr,-1,1)), n };
-}
-function rayAABB(p, d, r){
-  const invx = d.x!==0 ? 1/d.x : 1e12, invy = d.y!==0 ? 1/d.y : 1e12;
-  const t1=(r.x-p.x)*invx, t2=(r.x+r.w-p.x)*invx;
-  const t3=(r.y-p.y)*invy, t4=(r.y+r.h-p.y)*invy;
-  const tmin=Math.max(Math.min(t1,t2), Math.min(t3,t4));
-  const tmax=Math.min(Math.max(t1,t2), Math.max(t3,t4));
-  if(tmax<0.5 || tmin>tmax) return null;
-  return { tEnter:tmin, tExit:tmax };
-}
-function faceNormal(pt, r){
-  const e=3;
-  if(Math.abs(pt.x-r.x)<e) return {x:-1,y:0};
-  if(Math.abs(pt.x-(r.x+r.w))<e) return {x:1,y:0};
-  if(Math.abs(pt.y-r.y)<e) return {x:0,y:-1};
-  return {x:0,y:1};
-}
-function traceBlock(origin, dir, rect){
-  const segs=[], faces=[];
-  let p={x:origin.x,y:origin.y}, d=nor(dir);
-  let inside=false, tir=false, parallel=false;
-  const ns=nSurr(), nb=nIn();
+const EYE = { x:640, y:400 };
+function periModel(m1, m2){
+  const ms = [m1,m2].map((a,k)=>{ const c=Math.cos(rad(a))*42, s=Math.sin(rad(a))*42;
+    return { a:{x:PM[k].x-c, y:PM[k].y-s}, b:{x:PM[k].x+c, y:PM[k].y+s}, n:{x:-Math.sin(rad(a)), y:Math.cos(rad(a))} }; });
+  let p={x:185,y:190}, d={x:1,y:0}, pts=[p], sees=false;
   for(let k=0;k<6;k++){
-    const hit = rayAABB(p, d, rect);
-    if(!hit){
-      segs.push({a:{...p}, b:clipEdge(p,d), kind: inside?"in":"air"});
-      break;
-    }
-    const t = inside ? hit.tExit : (hit.tEnter>0.4 ? hit.tEnter : hit.tExit);
-    if(t<0.4){
-      segs.push({a:{...p}, b:clipEdge(p,d), kind:"air"});
-      break;
-    }
-    const q = {x:p.x+d.x*t, y:p.y+d.y*t};
-    segs.push({a:{...p}, b:{...q}, kind: inside?"in":"air"});
-    const Nout = faceNormal(q, rect);
-    const Ninc = inside ? sc(Nout,-1) : Nout;
-    const n1 = inside ? nb : ns;
-    const n2 = inside ? ns : nb;
-    const rf = refract(d, Ninc, n1, n2);
-    const toward = rf.r < rf.i - 1e-3;
-    const away = rf.r > rf.i + 1e-3;
-    faces.push({ p:{...q}, n:rf.n, i:rf.i, r:rf.r, tir:rf.tir, toward, away, inside });
-    if(rf.tir){ tir=true; d=rf.dir; p=add(q, sc(d,1.2)); continue; }
-    d = rf.dir;
-    inside = !inside;
-    p = add(q, sc(d, 1.2));
-    if(!inside && faces.length>=2){
-      const first = nor(dir);
-      parallel = Math.abs(dot(first,d)) > 0.97;
-      segs.push({a:{...p}, b:clipEdge(p,d), kind:"air"});
-      break;
-    }
+    let best=null, mir=null;
+    for(const m of ms){ const t=hitSeg(p,d,m.a,m.b); if(t!=null && (best==null||t<best)){ best=t; mir=m; } }
+    for(const w of WALLS){ const t=hitSeg(p,d,{x:w[0],y:w[1]},{x:w[2],y:w[3]}); if(t!=null && (best==null||t<best)){ best=t; mir=null; } }
+    const tEye = d.x>0.99 ? EYE.x-p.x : null;
+    if(tEye>0 && Math.abs(p.y-EYE.y)<16 && (best==null||tEye<best)){ pts.push({x:EYE.x,y:p.y}); sees=true; break; }
+    const t = best ?? Math.min(d.x>0 ? (990-p.x)/d.x : d.x<0 ? (40-p.x)/d.x : 1e4, d.y>0 ? (490-p.y)/d.y : d.y<0 ? (130-p.y)/d.y : 1e4);
+    p={x:p.x+d.x*t, y:p.y+d.y*t}; pts.push(p);
+    if(!mir) break;
+    const dn=2*(d.x*mir.n.x+d.y*mir.n.y); d={x:d.x-dn*mir.n.x, y:d.y-dn*mir.n.y};
   }
-  return { segs, faces, tir, parallel, both: faces.filter(f=>!f.tir).length>=2 || (faces.length>=2 && !faces[0].tir) };
+  return { ms, pts, sees };
 }
 
-function imageUV(u, fSigned){
-  /* Any two of the three textbook rays (parallel→F, through F→parallel,
-     through C→back) locate the image; the formula is used silently so
-     the drawn rays meet at the right place. Never shown on screen. */
-  const den = u - fSigned;
-  if(Math.abs(den)<1.2) return { v: 1e6, inf:true, m:0, real:true };
-  const v = (fSigned*u)/den;
-  return { v, inf:false, m: -v/u, real: v>0 };
-}
-function pushSample(s){
-  const last = S.samples[S.samples.length-1];
-  if(!last || Math.abs(last.i-s.i)>0.4 || Math.abs(last.r-s.r)>0.4){
-    S.samples.push(s);
-    if(S.samples.length>48) S.samples.shift();
+/* Refraction at flat horizontal surfaces. a = laser position, degrees from the upward normal. */
+const OPT = { slab:{ O:{x:450,y:250}, R:130, faces:[250,370], n:CONFIG.N_GLASS },
+              pool:{ O:{x:512,y:305}, R:170, faces:[305],     n:CONFIG.N_WATER } };
+function trace(o, start, d){
+  const nAt = y => y > o.faces[0] && (o.faces[1]===undefined || y < o.faces[1]) ? o.n : CONFIG.N_AIR;
+  let p = start; const segs=[], faces=[];
+  for(let k=0;k<4;k++){
+    const ahead = o.faces.filter(f => (f-p.y)*d.y > 1e-6);
+    const n1 = nAt(p.y + Math.sign(d.y)*0.01);
+    if(!ahead.length){
+      const t = Math.min(Math.abs(((d.y>0?500:120)-p.y)/d.y), Math.abs(((d.x>0?1030:-6)-p.x)/(d.x||1e-9)));
+      segs.push({ a:p, b:{x:p.x+d.x*t, y:p.y+d.y*t}, n:n1 }); break;
+    }
+    const y = d.y>0 ? Math.min(...ahead) : Math.max(...ahead), t=(y-p.y)/d.y, q={x:p.x+d.x*t, y};
+    segs.push({ a:p, b:q, n:n1 });
+    const n2 = nAt(y + Math.sign(d.y)*0.01), sx = d.x*n1/n2, tir = Math.abs(sx)>1;
+    const out = tir ? { x:d.x, y:-d.y } : { x:sx, y:Math.sign(d.y)*Math.sqrt(1-sx*sx) };
+    faces.push({ p:q, d, out, n1, n2, tir, i:deg(Math.asin(Math.min(1,Math.abs(d.x)))), r:deg(Math.asin(Math.min(1,Math.abs(out.x)))) });
+    d = out; p = q;
   }
+  return { segs, faces };
+}
+function bendModel(kind, a){
+  const o = OPT[kind];
+  const src = { x:o.O.x + o.R*Math.sin(rad(a)), y:o.O.y - o.R*Math.cos(rad(a)) };
+  const d = { x:-Math.sin(rad(a)), y:Math.cos(rad(a)) };
+  return { o, src, d, ...trace(o, src, d), below: Math.abs(a)>90 };
 }
 
-function compute(){
-  const v = {
-    mode:S.mode, paths:[], hits:[], chars:{type:"—",ori:"—",size:"—",lat:false},
-    i:null, r:null, note:"nEqual", extra:{},
-    img:null, rays:[], axisY: H*0.5
-  };
-
-  if(S.mode===1){
-    const mirrors = activeMirrors();
-    const dirs = S.fan
-      ? [-2,-1,0,1,2].map(k => S.source.ang + k*CONFIG.FAN_SPREAD)
-      : [S.source.ang];
-    const tgt = S.target.on ? S.target : null;
-    v.paths = dirs.map((a,i)=>({
-      ...traceRay(S.source, fromA(a), mirrors, tgt),
-      main: a===S.source.ang || (!S.fan && i===0)
-    }));
-    const main = v.paths.find(p=>p.main) || v.paths[0];
-    if(main.hits[0]){
-      v.i = deg(main.hits[0].i);
-      v.r = deg(main.hits[0].r);
-      v.hits = main.hits;
-    }
-    const img = mirrorPoint(S.arrow, mirrors[0]);
-    const srcImg = mirrorPoint(S.source, mirrors[0]);
-    v.img = { obj:S.arrow, img, srcImg, m:mirrors[0] };
-    v.chars = { type:T("virt"), ori:T("erect"), size:T("same"), lat:true };
-    v.extra.bounces = main.bounces;
-    v.extra.hitTarget = main.hitTarget;
-    v.extra.two = main.bounces===2 && main.hitTarget;
-    if(S.fan) v.note = "nFan";
-    else if(v.extra.two) v.note = "nPeri";
-    else v.note = "nEqual";
-    if(v.i!=null) pushSample({i:v.i, r:v.r});
-  }
-
-  if(S.mode===2){
-    const tr = traceBlock(S.ray2, fromA(S.ray2.ang), S.block);
-    v.paths = [tr];
-    v.extra = tr;
-    if(tr.faces[0]){ v.i = deg(tr.faces[0].i); v.r = deg(tr.faces[0].r); }
-    v.chars = { type:T("none"), ori:T("none"), size:T("none"), lat:false };
-    if(tr.tir) v.note = "nTir";
-    else if(!S.denserIn) v.note = "nFlip";
-    else if(tr.parallel) v.note = "nDisp";
-    else if(tr.faces[0] && tr.faces[0].toward) v.note = "nIn";
-    else if(tr.faces[0] && tr.faces[0].away) v.note = "nOut";
-    else v.note = "nIn";
-    if(v.i!=null) pushSample({i:v.i, r:v.r});
-  }
-
-  if(S.mode===3){
-    const Vtx = 620, cy = 270, f = CONFIG.MIRROR_F;
-    const concave = S.curved==="concave";
-    const F = concave ? f : -f;
-    const u = clamp(S.objU, 36, 420);
-    const h = CONFIG.OBJ_H;
-    const ox = Vtx - u, oy = cy - h;
-    const im = imageUV(u, F);
-    const vx = Vtx - im.v;
-    const iy = cy - h*im.m;
-    const inf = im.inf;
-    const size = inf ? T("none") : (Math.abs(im.m)>1.06 ? T("mag") : Math.abs(im.m)<0.94 ? T("dimn") : T("same"));
-    v.chars = inf
-      ? { type:T("none"), ori:T("none"), size:T("none"), lat:false }
-      : { type: im.real?T("real"):T("virt"), ori: im.m<0?T("inv"):T("erect"), size, lat:false };
-    const scrX = Vtx - S.screenU;
-    const sharp = (!im.real || inf) ? 0 : Math.exp(-(((S.screenU - im.v)/CONFIG.SHARP_PX)**2));
-    v.img = { Vtx, cy, f, concave, ox, oy, u, h, im, vx, iy, inf, scrX, sharp, caught: sharp>0.55 };
-    const rays = [];
-    const Fpt = { x: Vtx - F, y: cy };
-    const Cpt = { x: Vtx - 2*F, y: cy };
-    if(S.showRP){
-      const hit = {x:Vtx, y:oy};
-      rays.push({ id:"P", label:T("showP"), a:{x:ox,y:oy}, b:hit, c: Fpt, virt:!im.real, throughF:true });
-    }
-    if(S.showRF && Math.abs(u-Math.abs(F))>8){
-      const t = (Vtx - Fpt.x)!==0 ? (Vtx - Fpt.x) / ((ox - Fpt.x)||1e-6) : 1;
-      const hitY = Fpt.y + t*(oy - Fpt.y);
-      const hit = {x:Vtx, y: hitY};
-      rays.push({ id:"F", label:T("showF"), a:{x:ox,y:oy}, b:hit, c:{x:hit.x-200, y:hit.y}, virt:!im.real, par:true });
-    }
-    if(S.showRC){
-      rays.push({ id:"C", label:T("showC"), a:{x:ox,y:oy}, b:{x:Vtx,y: cy + (oy-cy)*(Vtx-ox)/((Cpt.x-ox)||1)}, c:Cpt, virt:!im.real, back:true });
-    }
-    v.rays = rays;
-    v.extra = { zone: u>2*f-8 ? "beyondC" : u>f+8 ? "CF" : "inF" };
-    if(!concave) v.note = "nConvexM";
-    else if(!im.real) v.note = "nVirtScr";
-    else if(v.img.caught) v.note = "nCatch";
-    else v.note = "nConcaveC";
-    pushSample({i:u, r: im.inf?0:Math.abs(im.v)});
-  }
-
-  if(S.mode===4){
-    const Lx = 420, cy = 270, f = CONFIG.LENS_F;
-    const convex = S.lens==="convex";
-    const F = convex ? f : -f;
-    const u = clamp(S.lensU, 28, 390);
-    const h = CONFIG.OBJ_H;
-    const ox = Lx - u, oy = cy - h;
-    const im = imageUV(u, F);
-    const vx = Lx + im.v;
-    const iy = cy - h*im.m;
-    const size = im.inf ? T("none") : (Math.abs(im.m)>1.06 ? T("mag") : Math.abs(im.m)<0.94 ? T("dimn") : T("same"));
-    v.chars = im.inf
-      ? { type:T("none"), ori:T("none"), size:T("none"), lat:false }
-      : { type: im.real?T("real"):T("virt"), ori: im.m<0?T("inv"):T("erect"), size, lat:false };
-    const scrX = Lx + S.lensScr;
-    const sharp = (!im.real || im.inf || S.hideScr) ? 0 : Math.exp(-(((S.lensScr - im.v)/CONFIG.SHARP_PX)**2));
-    v.img = { Lx, cy, f, convex, ox, oy, u, h, im, vx, iy, inf:im.inf, scrX, sharp, caught:sharp>0.55, hide:S.hideScr };
-    v.rays = [];
-    if(S.showRP){
-      v.rays.push({ id:"P", label:T("showP"), a:{x:ox,y:oy}, b:{x:Lx,y:oy}, c:{x:Lx+F, y:cy} });
-    }
-    if(S.showRF){
-      v.rays.push({ id:"O", label:T("showO"), a:{x:ox,y:oy}, b:{x:Lx,y:cy}, c:{x:Lx+200, y: cy+(oy-cy)*200/(Lx-ox||1)} });
-    }
-    if(S.showRC){
-      const Fl = {x:Lx-F,y:cy};
-      const t = (Lx-Fl.x)/((ox-Fl.x)||1e-6);
-      const hitY = Fl.y + t*(oy-Fl.y);
-      v.rays.push({ id:"F", label:T("showF"), a:{x:ox,y:oy}, b:{x:Lx,y:hitY}, c:{x:Lx+180,y:hitY} });
-    }
-    if(!convex) v.note = "nLensC";
-    else if(S.hideScr) v.note = "nMag";
-    else if(!im.real) v.note = "nVirtScr";
-    else if(v.img.caught) v.note = "nCatch";
-    else v.note = "nLensR";
-    pushSample({i:u, r: im.inf?0:Math.abs(im.v)});
-  }
-
-  S.view = v;
-  return v;
+/* Lenses and curved mirrors. u: candle distance, v: image distance (+ is real). */
+const AXIS = 310;
+function imageModel(kind, u, scr){
+  const mirror = kind==="concM" || kind==="convM";
+  const f = (kind==="convL"||kind==="concM") ? CONFIG.F : -CONFIG.F;
+  const den = Math.abs(u-f)<0.5 ? 0.5 : u-f;
+  const v = f*u/den, m = -v/u, side = mirror ? -1 : 1;     // side: which way a real image lies
+  const x = mirror ? 760 : 440, real = v>0;
+  const sharp = real ? Math.exp(-(((scr-v)/CONFIG.SHARP_PX)**2)) : 0;
+  return { kind, mirror, u, v, m, x, side, real, sharp, ox:x-u, ix:x+side*v, sx:x+side*scr, h:CONFIG.OBJ_H };
 }
-
-/* The light pulse runs along the main ray; nothing else moves on its own. */
-function step(dt){
-  S.pulse += dt;
-  const pathLen = pathLength();
-  S.photon += dt * CONFIG.PHOTON_SPEED;
-  if(pathLen>8) S.photon = S.photon % pathLen;
+/* where the ray from an object point (height h above the axis) through height hh of the optic crosses x = X */
+function landY(im, h, hh, X){
+  const I = { x:im.ix, y:AXIS - h*im.m }, H = { x:im.x, y:AXIS - hh };
+  return H.y + (I.y - H.y) * (X - H.x) / (I.x - H.x || 1e-6);
 }
-/* Dragged things glide toward the pointer instead of jumping. */
-function animate(dt){
-  if(!glide) return;
-  const k = REDUCED ? 1 : 1 - Math.exp(-dt*28);
-  let moving = false;
-  for(const key in glide.tgt){
-    let d = glide.tgt[key] - glide.obj[key];
-    if(key==="ang") d = Math.atan2(Math.sin(d), Math.cos(d));
-    if(Math.abs(d) > (key==="ang" ? 1e-4 : 0.05)){ glide.obj[key] += d*k; moving = true; }
-    else glide.obj[key] += d;
-  }
-  if(!moving && !drag.kind) glide = null;
-}
-
-function mainSegs(){
-  const v=S.view; if(!v) return [];
-  if(S.mode===1){ const p = v.paths.find(x=>x.main) || v.paths[0]; return p ? p.segs : []; }
-  if(S.mode===2) return v.paths[0] ? v.paths[0].segs : [];
-  if(!v.img) return [];
-  const A = {x:v.img.ox, y:v.img.oy};
-  const B = S.mode===3 ? {x:v.img.Vtx, y:v.img.oy} : {x:v.img.Lx, y:v.img.oy};
-  const C2 = S.mode===3
-    ? (v.img.im.real ? {x:v.img.vx, y:v.img.iy} : {x:v.img.Vtx-40, y:v.img.oy})
-    : (v.img.im.real ? {x:v.img.vx, y:v.img.iy} : {x:v.img.Lx+80, y:v.img.oy});
-  return [{a:A,b:B},{a:B,b:C2}];
-}
-function pathLength(){
-  let L = 0;
-  for(const s of mainSegs()) L += dist(s.a, s.b);
-  return Math.max(L, 40);
-}
-function pointOnPath(s){
-  const segs = mainSegs();
-  let L=0; const lens=segs.map(sg=>{const d=dist(sg.a,sg.b); L+=d; return d;});
-  if(L<1) return segs[0]? segs[0].a : {x:100,y:100};
-  let t = ((s%L)+L)%L;
-  for(let i=0;i<segs.length;i++){
-    if(t<=lens[i]) {
-      const k = lens[i]? t/lens[i] : 0;
-      return {x: segs[i].a.x + (segs[i].b.x-segs[i].a.x)*k, y: segs[i].a.y + (segs[i].b.y-segs[i].a.y)*k};
-    }
-    t -= lens[i];
-  }
-  return segs.length? segs[segs.length-1].b : {x:0,y:0};
-}
+const RAY_H = [56, 28, 0, -35, -70];                 // 56 = the ray that starts parallel to the axis
+const open = hh => !S.cover || hh>=0;
 
 /* ======================================================================
    5. RENDER
    ====================================================================== */
-const SW = 1024, SH = 564;
-/* The 900×520 optical world sits between the left and right panel columns. */
-const VIEW = { x:170, y:56, k:0.74 };
-const FONT = "Arial,Helvetica,sans-serif", MONO = "ui-monospace,Menlo,Consolas,monospace";
+const SW=1024, SH=564;
 const stage = el("stage"), ctx = stage.getContext("2d");
-const eCan = el("eChart"), ectx = eCan.getContext("2d");
-const EW = 172, EH = 96;
-let C = {}, K = 1;
-const CVARS = ["board","grid","text","text2","text3","ray","ghost","glass","rayF","rayC","knob","good","warn","crit","candle","chip","chipline","screen"];
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for(const k of CVARS) C[k] = cs.getPropertyValue("--c-"+k).trim();
-}
+let K = 1;
+const THEMES = {
+  light:{ bg:["#fbfcfe","#e6ecf3"], ink:"#14202A", ink2:"#55657a", ray:"#e2420c", ray2:"#ff9d2e", glow:"rgba(255,106,0,.22)", ghost:"#7447b8",
+          water:"rgba(30,140,215,.22)", glass:"rgba(30,170,160,.22)", edge:"#12807d", silver:"#8fa3b8", chip:"rgba(255,255,255,.94)", line:"rgba(20,32,42,.22)", good:"#1d7a43", wall:"#b5673f", dust:"rgba(120,100,60,.25)" },
+  dark:{ bg:["#141c28","#090d14"], ink:"#e8eef4", ink2:"#a3b2c4", ray:"#ff6b3d", ray2:"#ffd36b", glow:"rgba(255,120,40,.24)", ghost:"#c4a5f5",
+          water:"rgba(60,160,255,.20)", glass:"rgba(80,220,205,.18)", edge:"#4ecdc4", silver:"#b7c9dd", chip:"rgba(14,20,28,.92)", line:"rgba(255,255,255,.2)", good:"#5fd18a", wall:"#8a4b30", dust:"rgba(255,235,190,.22)" }
+};
+let C = THEMES.light;
+function readTheme(){ C = THEMES[document.documentElement.dataset.theme] || THEMES.light; }
+const font = (px,b) => `${b?"bold ":""}${px}px ${LANG==="ur"?'system-ui,"Noto Nastaliq Urdu",sans-serif':"Arial,Helvetica,sans-serif"}`;
 
-function strokeLine(a,b,color,w,dash,glow){
-  if(glow){
-    ctx.save(); ctx.strokeStyle=color; ctx.globalAlpha=0.22; ctx.lineWidth=w+10; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
-  }
-  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round"; ctx.lineJoin="round";
-  if(dash) ctx.setLineDash(dash);
+function line(a,b,color,w,dash,off){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap="round";
+  if(dash){ ctx.setLineDash(dash); ctx.lineDashOffset=off||0; }
   ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
 }
-function arrowHead(p, dir, color, s){
-  const d=nor(dir), L=s||10;
-  const l={x:d.x*L - d.y*L*0.45, y:d.y*L + d.x*L*0.45};
-  const r={x:d.x*L + d.y*L*0.45, y:d.y*L - d.x*L*0.45};
-  ctx.fillStyle=color;
-  ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x-l.x,p.y-l.y); ctx.lineTo(p.x-r.x,p.y-r.y); ctx.closePath(); ctx.fill();
-}
-function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
-  else {
-    ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
-  }
-}
-/* Text is drawn at screen size even though the world is scaled down. */
-function label(text, x, y, color, px, bold, align){
-  ctx.save(); ctx.translate(x,y); ctx.scale(1/VIEW.k, 1/VIEW.k);
-  ctx.font = `${bold?"bold ":""}${px}px ${FONT}`; ctx.textAlign = align||"left"; ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = color; ctx.fillText(text, 0, 0); ctx.restore();
-}
-function chip(text, x, y, color, align){
-  ctx.save(); ctx.translate(x,y); ctx.scale(1/VIEW.k, 1/VIEW.k);
-  ctx.font = `bold 12px ${MONO}`;
-  ctx.textAlign = align||"center";
-  ctx.textBaseline = "middle";
-  const w = ctx.measureText(text).width, h = 20;
-  const bx = (align==="right") ? -w : (align==="left") ? 0 : -w/2;
-  ctx.fillStyle = C.chip; roundRect(bx-6, -h/2, w+12, h, 5); ctx.fill();
-  ctx.strokeStyle = C.chipline; ctx.lineWidth=1; ctx.stroke();
-  ctx.fillStyle = color; ctx.fillText(text, 0, 0);
-  ctx.restore();
-}
-function drawLamp(p, on){
-  ctx.save();
-  ctx.fillStyle = on? C.ray : C.text3;
-  ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, 7); ctx.fill();
-  ctx.fillStyle = "#F8E07A";
-  ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill();
-  ctx.strokeStyle = C.text; ctx.lineWidth=2;
-  ctx.strokeRect(p.x-6, p.y+16, 12, 7);
-  ctx.restore();
-}
-function drawKnob(src, held){
-  const kn = add(src, sc(fromA(src.ang), 48));
-  ctx.fillStyle=C.knob; ctx.beginPath(); ctx.arc(kn.x,kn.y, held?10:8, 0, 7); ctx.fill();
-  ctx.strokeStyle=C.board; ctx.lineWidth=2; ctx.stroke();
-}
-function drawArrowObj(p, h, ghost, flipX, inv){
-  const col = ghost? C.ghost : C.text;
-  ctx.save(); ctx.globalAlpha = ghost? 0.55 : 1;
-  const dir = inv? 1 : -1;
-  const tip = {x:p.x, y:p.y + dir*h};
-  strokeLine(p, tip, col, ghost?2:3, ghost?[6,5]:null, false);
-  arrowHead(tip, {x:0,y:dir}, col, 12);
-  const flag = flipX? 16 : -16;
-  ctx.strokeStyle=col; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.moveTo(p.x, p.y+dir*h*0.35); ctx.lineTo(p.x+flag, p.y+dir*h*0.35); ctx.stroke();
-  ctx.restore();
-}
-function drawMirror(m, hi){
-  const g=mirrorGeom(m);
-  ctx.save();
-  ctx.strokeStyle = hi? C.knob : C.text;
-  ctx.lineWidth = 5; ctx.lineCap="round";
-  ctx.beginPath(); ctx.moveTo(g.p1.x,g.p1.y); ctx.lineTo(g.p2.x,g.p2.y); ctx.stroke();
-  const hatch = nor(g.n);
-  for(let s=0;s<=8;s++){
-    const t=s/8;
-    const q={x:g.p1.x+(g.p2.x-g.p1.x)*t, y:g.p1.y+(g.p2.y-g.p1.y)*t};
-    const b=add(q, sc(hatch,-10));
-    ctx.strokeStyle=C.text3; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(b.x,b.y); ctx.stroke();
-  }
-  ctx.fillStyle=C.board; ctx.strokeStyle=C.knob; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(m.x,m.y,8,0,7); ctx.fill(); ctx.stroke();
-  const rh=g.p2;
-  ctx.beginPath(); ctx.arc(rh.x,rh.y,7,0,7); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-function drawProtractor(hit){
-  if(!hit) return;
-  const Hpt=hit.p, N=nor(hit.n), inc=nor(hit.inc), ref=nor(hit.ref);
-  const pulse = REDUCED ? 1 : 1+0.08*Math.sin(S.pulse*8);
-  const eq = Math.abs(hit.i-hit.r)<1e-4;
-  const col = eq? C.good : C.warn;
-  strokeLine(sub(Hpt,sc(N,70)), add(Hpt,sc(N,70)), C.text2, 1.6, [5,5], false);
-  const nLab = add(Hpt, sc(N, 96));
-  chip("N", nLab.x, nLab.y, C.text2);
-  const R=46;
-  function arcFrom(from, to){
-    const a0=Math.atan2(from.y, from.x), a1=Math.atan2(to.y,to.x);
-    let d=a1-a0; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
-    ctx.beginPath(); ctx.arc(Hpt.x,Hpt.y,R, a0, a0+d, d<0); ctx.stroke();
-    return a0+d/2;
-  }
-  ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=2.4*pulse; ctx.globalAlpha=0.95;
-  const midI = arcFrom(N, inc);
-  const midR = arcFrom(N, ref);
-  ctx.restore();
-  let rr=78;
-  const li={x:Hpt.x+Math.cos(midI)*78, y:Hpt.y+Math.sin(midI)*78};
-  let lr={x:Hpt.x+Math.cos(midR)*rr, y:Hpt.y+Math.sin(midR)*rr};
-  const dx=li.x-lr.x, dy=li.y-lr.y;
-  if(dx*dx+dy*dy < 60*60){
-    rr = 108;
-    lr={x:Hpt.x+Math.cos(midR)*rr, y:Hpt.y+Math.sin(midR)*rr};
-  }
-  chip("i  "+deg(hit.i).toFixed(1)+"°", li.x, li.y, col);
-  chip("r  "+deg(hit.r).toFixed(1)+"°", lr.x, lr.y, col);
-}
-function drawCandle(x, yBase, h, ghost, inv, mag){
-  const m = mag==null?1:Math.abs(mag);
-  const hh = h*m;
-  const dir = inv?1:-1;
-  const col = ghost? C.ghost : C.candle;
-  ctx.save(); ctx.globalAlpha = ghost?0.5:1;
-  ctx.fillStyle = ghost? col : "#F4D7A0";
-  ctx.fillRect(x-6, yBase, 12, dir>0? hh*0.15 : -hh*0.15);
-  ctx.fillStyle = col;
-  ctx.beginPath();
-  ctx.moveTo(x, yBase + (dir>0? 4 : -4));
-  ctx.quadraticCurveTo(x-10, yBase+dir*hh*0.55, x, yBase+dir*hh);
-  ctx.quadraticCurveTo(x+10, yBase+dir*hh*0.55, x, yBase+(dir>0?4:-4));
-  ctx.fill();
-  if(!ghost){
-    ctx.fillStyle="#F8E07A";
-    ctx.beginPath(); ctx.ellipse(x, yBase+dir*hh*0.7, 4, 8, 0, 0, 7); ctx.fill();
-  }
-  ctx.restore();
-}
-
-function drawMode1(){
-  const v=S.view;
-  ctx.strokeStyle=C.grid; ctx.lineWidth=1;
-  for(let x=0;x<=W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for(let y=0;y<=H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
-
-  if(S.target.on){
-    ctx.save();
-    ctx.fillStyle=C.ray; ctx.globalAlpha=0.2;
-    ctx.beginPath(); ctx.arc(S.target.x,S.target.y, CONFIG.TARGET_R,0,7); ctx.fill();
-    ctx.globalAlpha=1; ctx.strokeStyle=C.ray; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.arc(S.target.x,S.target.y, CONFIG.TARGET_R,0,7); ctx.stroke();
-    ctx.fillRect(40, S.windowY-22, 16, 44);
-    ctx.restore();
-    label(LANG==="ur"?"ہدف":"TARGET", S.target.x, S.target.y-CONFIG.TARGET_R-8, C.ray, 13, true, "center");
-    label(LANG==="ur"?"کھڑکی":"WINDOW", 62, S.windowY+4, C.text, 13, true);
-  }
-
-  activeMirrors().forEach((m,i)=> drawMirror(m, (drag.kind==="mirror"||drag.kind==="mrot") && drag.i===i));
-
-  if(v.img){
-    strokeLine(v.img.obj, v.img.img, C.ghost, 1.4, [4,6], false);
-    drawArrowObj(v.img.obj, 70, false, false, false);
-    drawArrowObj(v.img.img, 70, true, true, false);
-    label(T("virt")+" · "+T("lat"), v.img.img.x, v.img.img.y-80, C.ghost, 12.5, false, "center");
-  }
-
-  const rayCol = C.ray;
-  (v.paths||[]).forEach(path=>{
-    const w = path.main? 3.4 : 1.6;
-    ctx.globalAlpha = path.main? 1 : 0.45;
-    (path.segs||[]).forEach((s,si)=>{
-      strokeLine(s.a,s.b, rayCol, w, null, path.main && si===0);
-      if(si===path.segs.length-1 || s.kind==="hit") arrowHead(s.b, sub(s.b,s.a), rayCol, 9);
-    });
-    ctx.globalAlpha=1;
-  });
-  if(S.fan && v.img && v.img.srcImg){
-    (v.paths||[]).forEach(path=>{
-      if(path.hits[0]) strokeLine(path.hits[0].p, v.img.srcImg, C.ghost, 1.2, [4,5], false);
-    });
-    ctx.fillStyle=C.ghost; ctx.globalAlpha=0.5;
-    ctx.beginPath(); ctx.arc(v.img.srcImg.x, v.img.srcImg.y, 8, 0, 7); ctx.fill();
-    ctx.globalAlpha=1;
-  }
-
-  const main = (v.paths||[]).find(p=>p.main);
-  if(main) (main.hits||[]).slice(0,2).forEach(drawProtractor);
-
-  drawLamp(S.source, true);
-  drawKnob(S.source, drag.kind==="dir");
-}
-
-function drawMode2(){
-  const v=S.view, b=S.block;
-  const surrGlass = !S.denserIn;
-  if(surrGlass){
-    ctx.save(); ctx.fillStyle=C.glass; ctx.globalAlpha=0.18; ctx.fillRect(0,0,W,H); ctx.restore();
-  }
-  ctx.save();
-  if(surrGlass){ ctx.fillStyle=C.board; ctx.fillRect(b.x,b.y,b.w,b.h); }
-  else { ctx.fillStyle=C.glass; ctx.globalAlpha=0.28; ctx.fillRect(b.x,b.y,b.w,b.h); ctx.globalAlpha=1; }
-  ctx.strokeStyle=C.glass; ctx.lineWidth=3; ctx.strokeRect(b.x,b.y,b.w,b.h);
-  ctx.restore();
-  const lab = S.denserIn
-    ? (S.material==="water"? (LANG==="ur"?"پانی":"WATER n=1.33") : (LANG==="ur"?"شیشہ":"GLASS n=1.50"))
-    : (LANG==="ur"?"ہوا n=1.00":"AIR n=1.00");
-  label(lab, b.x+12, b.y+24, C.glass, 13, true);
-  label(surrGlass?(LANG==="ur"?"ارد گرد شیشہ":"surrounding: glass"):(LANG==="ur"?"ارد گرد ہوا":"surrounding: air"), 16, 26, C.text3, 13, true);
-
-  const tr = v.paths[0];
-  if(tr){
-    (tr.segs||[]).forEach((s,i)=>{
-      const col = s.kind==="in"? C.glass : C.ray;
-      strokeLine(s.a,s.b, col, s.kind==="in"?3.6:3, null, i===0);
-      arrowHead(s.b, sub(s.b,s.a), col, 9);
-    });
-    (tr.faces||[]).forEach((f,i)=>{
-      strokeLine(sub(f.p,sc(f.n,55)), add(f.p,sc(f.n,55)), C.text2, 1.5, [5,5], false);
-      const nPos = add(f.p, sc(f.n, 72));
-      chip("N", nPos.x, nPos.y, C.text2);
-      const tag = f.tir ? "TIR" : (f.toward? T("toward") : f.away? T("away") : "");
-      if(tag) chip(tag, f.p.x+18, f.p.y-34, f.tir? C.warn : C.good, "left");
-      if(i===0){
-        chip("i "+deg(f.i).toFixed(1)+"°", f.p.x-8, f.p.y-58, C.good, "right");
-        chip("r "+deg(f.r).toFixed(1)+"°", f.p.x-8, f.p.y-28, C.good, "right");
-      }
-    });
-  }
-  drawLamp(S.ray2, true);
-  drawKnob(S.ray2, drag.kind==="dir2");
-}
-
-function drawAxis(x0,x1,cy){
-  strokeLine({x:x0,y:cy},{x:x1,y:cy}, C.text3, 1.2, [4,4], false);
-}
-function markF(x,y,lab){
-  ctx.fillStyle=C.crit;
-  ctx.beginPath(); ctx.arc(x,y,5,0,7); ctx.fill();
-  chip(lab, x, y+24, C.crit);
-}
-function drawScreen(im, glow){
-  ctx.fillStyle=C.screen; ctx.strokeStyle=C.text; ctx.lineWidth=2;
-  ctx.fillRect(im.scrX-5, im.cy-90, 10, 180); ctx.strokeRect(im.scrX-5, im.cy-90, 10, 180);
-  if(im.im.real && !im.inf){
-    ctx.globalAlpha = 0.25 + 0.75*im.sharp;
-    const blur = (1-im.sharp)*10;
-    ctx.fillStyle=C.ray;
-    ctx.beginPath(); ctx.ellipse(im.scrX, glow, 4+blur, Math.abs(im.h*im.im.m)*0.5+blur, 0,0,7); ctx.fill();
-  }
-}
-
-function drawMode3(){
-  const v=S.view, im=v.img; if(!im) return;
-  drawAxis(40, 860, im.cy);
-  ctx.save();
-  ctx.strokeStyle=C.text; ctx.lineWidth=5; ctx.lineCap="round";
-  ctx.beginPath();
-  if(im.concave) ctx.arc(im.Vtx - 2*im.f, im.cy, 2*im.f, -0.55, 0.55);
-  else ctx.arc(im.Vtx + 2*im.f, im.cy, 2*im.f, Math.PI-0.55, Math.PI+0.55);
-  ctx.stroke();
-  for(let s=0;s<=6;s++){
-    const y=im.cy-90+180*s/6;
-    ctx.strokeStyle=C.text3; ctx.lineWidth=1.3;
-    ctx.beginPath(); ctx.moveTo(im.Vtx,y); ctx.lineTo(im.Vtx+10,y+6); ctx.stroke();
-  }
-  ctx.restore();
-  markF(im.Vtx - (im.concave?im.f:-im.f), im.cy, "F");
-  markF(im.Vtx - (im.concave?2*im.f:-2*im.f), im.cy, "C");
-  label("P", im.Vtx-6, im.cy+80, C.text3, 12.5);
-
-  const cols = { P:C.ray, F:C.rayF, C:C.rayC, O:C.rayC };
-  v.rays.forEach(r=>{
-    const c = cols[r.id]||C.ray;
-    strokeLine(r.a, r.b, c, 2.4, null, false);
-    if(r.throughF || r.par) strokeLine(r.b, {x:im.vx, y:im.iy}, c, 2.4, im.im.real?null:[6,5], false);
-    else if(r.back) strokeLine(r.a, {x:im.vx, y:im.iy}, c, 2.2, im.im.real?null:[6,5], false);
-  });
-
-  if(!im.inf){
-    if(im.im.real){
-      drawCandle(im.vx, im.cy, im.h, false, im.im.m<0, Math.abs(im.im.m));
-    } else {
-      strokeLine({x:im.ox,y:im.oy},{x:im.vx,y:im.iy}, C.ghost, 1.3, [4,6], false);
-      drawCandle(im.vx, im.cy, im.h, true, false, Math.abs(im.im.m));
+function dot(p,r,color){ ctx.fillStyle=color; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,7); ctx.fill(); }
+/* a light ray: glow, core, and bright beads travelling the way the light goes. dist keeps beads continuous round corners */
+function beam(pts, w, alpha){
+  let dist=0; ctx.save(); ctx.globalAlpha=alpha??1;
+  for(let k=1;k<pts.length;k++){
+    const a=pts[k-1], b=pts[k], L=Math.hypot(b.x-a.x,b.y-a.y);
+    line(a,b,C.glow,w+7); line(a,b,C.ray,w);
+    line(a,b,C.ray2,w+1.5,[2,24], dist - TT*CONFIG.LIGHT_SPEED);
+    if(L>50){                                            // arrow head half way along
+      const ux=(b.x-a.x)/L, uy=(b.y-a.y)/L, m={x:a.x+ux*L*0.55, y:a.y+uy*L*0.55};
+      ctx.fillStyle=C.ray; ctx.beginPath(); ctx.moveTo(m.x+ux*7,m.y+uy*7);
+      ctx.lineTo(m.x-ux*5-uy*6, m.y-uy*5+ux*6); ctx.lineTo(m.x-ux*5+uy*6, m.y-uy*5-ux*6); ctx.fill();
     }
+    dist += L;
   }
-  drawCandle(im.ox, im.cy, im.h, false, false, 1);
-
-  ctx.save(); ctx.globalAlpha = im.im.real? 1 : 0.35;
-  drawScreen(im, im.cy - (im.im.m<0? -1:1)*im.h*Math.abs(im.im.m)*0.5);
   ctx.restore();
-  chip(T("scr"), im.scrX, im.cy+110, C.text2);
-  if(!im.im.real){
-    const vy = im.iy - Math.abs(im.h * (im.im.m||1)) - 18;
-    chip(T("virt"), im.vx, Number.isFinite(vy)? vy : im.cy-70, C.text2);
-  }
-  drawRayLegend(v.rays, cols);
+}
+function text(s,x,y,color,px,bold,align){
+  ctx.font=font(px||13,bold); ctx.textAlign=align||"center"; ctx.textBaseline="middle"; ctx.fillStyle=color||C.ink; ctx.fillText(s,x,y);
+}
+function chip(s,x,y,color){
+  ctx.font=font(12.5,true); const w=ctx.measureText(s).width+14, h=LANG==="ur"?26:21;
+  x=clamp(x,w/2+4,SW-w/2-4);
+  ctx.fillStyle=C.chip; ctx.beginPath(); ctx.roundRect(x-w/2,y-h/2,w,h,6); ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.stroke();
+  text(s,x,y+(LANG==="ur"?0:0.5),color,12.5,true);
+}
+function handle(p, r){                                   // "you can drag this" pulsing ring
+  ctx.save(); ctx.strokeStyle=C.ink2; ctx.lineWidth=1.5; ctx.setLineDash([4,5]); ctx.lineDashOffset=-TT*8;
+  ctx.beginPath(); ctx.arc(p.x,p.y,r+Math.sin(TT*3)*1.5,0,7); ctx.stroke(); ctx.restore();
+}
+function angleMark(O, from, to, label, color, R){
+  const a0=Math.atan2(from.y,from.x); let d=Math.atan2(to.y,to.x)-a0;
+  d=Math.atan2(Math.sin(d),Math.cos(d));
+  ctx.strokeStyle=color; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(O.x,O.y,R,a0,a0+d,d<0); ctx.stroke();
+  const mid=a0+(Math.abs(d)<0.7 ? (d<0?-0.35:0.35) : d/2);
+  chip(label, O.x+Math.cos(mid)*(R+30), O.y+Math.sin(mid)*(R+24), color);
+}
+function eye(p, dir){                                    // side/top view of an eye looking toward dir (radians)
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(dir);
+  ctx.fillStyle="#fff"; ctx.strokeStyle=C.ink; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(14,0); ctx.quadraticCurveTo(0,-17,-17,0); ctx.quadraticCurveTo(0,17,14,0); ctx.fill(); ctx.stroke();
+  const blink = (TT%5)>4.85;
+  if(!blink){ dot({x:5,y:0},6.5,"#3a78c9"); dot({x:7,y:0},3,"#101820"); }
+  ctx.restore();
+}
+function laser(p, d){
+  ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(Math.atan2(d.y,d.x));
+  const g=ctx.createLinearGradient(0,-13,0,13); g.addColorStop(0,"#7d8a9a"); g.addColorStop(.45,"#d7dee7"); g.addColorStop(1,"#3d4652");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(-46,-13,48,26,6); ctx.fill();
+  ctx.fillStyle=C.ray; ctx.fillRect(0,-9,4,18); dot({x:-28,y:-13},4,"#d83a2e");
+  ctx.restore();
 }
 
-function drawMode4(){
-  const v=S.view, im=v.img; if(!im) return;
-  drawAxis(40, 860, im.cy);
+/* ---------- Mirrors ---------- */
+const F_SHAPE = [[-22,-34],[22,-34],[22,-20],[-6,-20],[-6,-7],[13,-7],[13,7],[-6,7],[-6,34],[-22,34]];
+function fShape(cx,cy,flip,ghost){
+  ctx.save(); ctx.beginPath();
+  F_SHAPE.forEach(([x,y],k)=> ctx[k?"lineTo":"moveTo"](cx+flip*x, cy+y)); ctx.closePath();
+  if(ghost){ ctx.globalAlpha=.28; ctx.fillStyle=C.ghost; ctx.fill(); ctx.globalAlpha=1; ctx.setLineDash([5,4]); ctx.strokeStyle=C.ghost; ctx.lineWidth=2; ctx.stroke(); }
+  else { ctx.fillStyle="#2f9e6e"; ctx.fill(); ctx.strokeStyle=C.ink; ctx.lineWidth=1.5; ctx.stroke(); }
+  ctx.restore();
+}
+/* the marked corner of the F that the drawn rays come from */
+const TIP = { x:22, y:-34 };
+function drawPlane(){
+  const n = { ...S.now, objX:S.now.objX+TIP.x, objY:S.now.objY+TIP.y }, m = planeModel(n);
+  ctx.fillStyle=C.silver; ctx.globalAlpha=.12; ctx.fillRect(MX,MY0,SW-MX,MY1-MY0); ctx.globalAlpha=1;
+  const g=ctx.createLinearGradient(MX,0,MX+12,0); g.addColorStop(0,"#e8f4ff"); g.addColorStop(1,C.silver);
+  ctx.fillStyle=g; ctx.fillRect(MX,MY0,9,MY1-MY0);
+  for(let y=MY0+6;y<MY1;y+=14) line({x:MX+9,y},{x:MX+18,y:y+8},C.ink2,1.2);
+  text(T("mirror"), MX+4, MY1+12, C.ink2, 12.5, true);
+
+  const sy = S.now.objY-52;
+  line({x:S.now.objX,y:sy},{x:2*MX-S.now.objX,y:sy},C.ink2,1.2,[3,4]);
+  for(const x of [(S.now.objX+MX)/2, MX+(MX-S.now.objX)/2]){ line({x:x-3,y:sy-7},{x:x-3,y:sy+7},C.ink,1.5); line({x:x+3,y:sy-7},{x:x+3,y:sy+7},C.ink,1.5); }
+  chip(T("same"), MX, sy-17, C.ink2);
+
+  fShape(S.now.objX,S.now.objY,1,false); fShape(2*MX-S.now.objX,S.now.objY,-1,true);
+  chip(T("object"), S.now.objX-62, S.now.objY, C.ink);
+  chip(T("image"), 2*MX-S.now.objX+62, S.now.objY, C.ghost);
+
+  m.rays.forEach((r,k)=>{
+    if(!r.ok) return;
+    beam([m.P, r.hit, r.end], k?1.4:2.8, k?.6:1);
+    line(r.hit, m.I, C.ghost, 1.5, [6,6], TT*14);
+  });
+  dot(m.P,5,C.ray); dot(m.I,5,C.ghost);
+  const r=m.rays[0];
+  if(r.ok){
+    line({x:MX,y:r.hit.y},{x:MX-120,y:r.hit.y},C.ink2,1.5,[5,5]);
+    chip(T("normalL"), MX-142, r.hit.y, C.ink2);
+    const N={x:-1,y:0};
+    angleMark(r.hit, N, {x:m.P.x-r.hit.x, y:m.P.y-r.hit.y}, `i ${Math.round(m.i)}°`, C.good, 40);
+    angleMark(r.hit, N, {x:m.E.x-r.hit.x, y:m.E.y-r.hit.y}, `r ${Math.round(m.r)}°`, C.good, 50);
+  }
+  const look = r.ok ? Math.atan2(r.hit.y-m.E.y, r.hit.x-m.E.x) : Math.atan2(m.I.y-m.E.y, m.I.x-m.E.x);
+  handle(m.E,27); eye(m.E,look); chip(T("eye"), m.E.x-66, m.E.y, C.ink);
+}
+function bird(x,y,s){
+  ctx.save(); ctx.translate(x,y+Math.sin(TT*2.4)*2); ctx.scale(s,s);
+  dot({x:0,y:4},15,"#f4b625"); dot({x:11,y:-9},10,"#f4b625"); dot({x:14,y:-11},2.2,"#111");
+  ctx.fillStyle="#e2601c"; ctx.beginPath(); ctx.moveTo(20,-9); ctx.lineTo(30,-6); ctx.lineTo(20,-3); ctx.fill();
+  ctx.fillStyle="#d4941a"; ctx.beginPath(); ctx.ellipse(-4,4,10,6,-0.4-Math.abs(Math.sin(TT*3))*0.3,0,7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-13,2); ctx.lineTo(-27,-5); ctx.lineTo(-23,9); ctx.fill();
+  ctx.restore();
+}
+function drawPeri(){
+  const m = periModel(S.now.m1, S.now.m2);
+  ctx.fillStyle=C.line; ctx.fillRect(0,490,SW,4);
+  ctx.fillStyle=C.wall; ctx.fillRect(300,235,30,255);
+  for(let y=235,k=0;y<490;y+=17,k++){ line({x:300,y},{x:330,y},C.chip,1); line({x:300+(k%2?10:20),y},{x:300+(k%2?10:20),y:y+17},C.chip,1); }
+  text(T("wall"), 315, 502, C.ink2, 12.5, true);
+  ctx.fillStyle=C.line; ctx.fillRect(440,150,90,290);
+  for(const w of WALLS.slice(0,6)) line({x:w[0],y:w[1]},{x:w[2],y:w[3]},C.ink,5);
+  line({x:110,y:212},{x:240,y:212},"#8a5a33",6);
+  bird(158,190,1.15);
+  beam(m.pts,3);
+  m.ms.forEach((mm,k)=>{ line(mm.a,mm.b,C.silver,8); line(mm.a,mm.b,"#eef7ff",3); handle(PM[k],48); });
+  eye({x:EYE.x+14,y:EYE.y}, Math.PI);
+  /* linked view: what reaches the eye */
+  const c={x:840,y:300}, R=92;
+  line({x:EYE.x+34,y:EYE.y},{x:c.x-R*0.8,y:c.y+R*0.55},C.ink2,1.2,[3,4]);
+  ctx.save(); ctx.beginPath(); ctx.arc(c.x,c.y,R,0,7); ctx.clip();
+  if(m.sees){ ctx.fillStyle="#bfe3ff"; ctx.fillRect(c.x-R,c.y-R,2*R,2*R); line({x:c.x-R,y:c.y+42},{x:c.x+R,y:c.y+42},"#8a5a33",12); bird(c.x,c.y+6,2.5); }
+  else { ctx.fillStyle="#232830"; ctx.fillRect(c.x-R,c.y-R,2*R,2*R); }
+  ctx.restore();
+  ctx.strokeStyle=m.sees?C.good:C.ink2; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(c.x,c.y,R,0,7); ctx.stroke();
+  chip(T("youSee"), c.x, c.y-R-18, C.ink);
+}
+
+/* ---------- Bending ---------- */
+/* Wave lines: the same optical distance along seven side-by-side rays is one wavefront. It kinks by itself. */
+function waves(m){
+  const nx=-m.d.y, ny=m.d.x;
+  const rays = [-3,-2,-1,0,1,2,3].map(j => trace(m.o, {x:m.src.x+nx*j*6, y:m.src.y+ny*j*6}, m.d).segs);
+  const at = (segs, L) => { for(const s of segs){ const l=Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y), ol=l*s.n;
+      if(L<=ol){ const k=L/ol; return {x:s.a.x+(s.b.x-s.a.x)*k, y:s.a.y+(s.b.y-s.a.y)*k}; } L-=ol; } return null; };
+  for(let L=(TT*CONFIG.LIGHT_SPEED)%CONFIG.WAVE; L<1500; L+=CONFIG.WAVE){
+    ctx.strokeStyle=C.ray2; ctx.lineWidth=3; ctx.lineCap="round"; ctx.beginPath();
+    rays.forEach((segs,j)=>{ const p=at(segs,L); if(p) ctx[j?"lineTo":"moveTo"](p.x,p.y); });
+    ctx.stroke();
+  }
+}
+function drawBend(kind){
+  const a = kind==="slab" ? S.now.aSlab : S.now.aPool, m = bendModel(kind,a), o=m.o;
+  const bottom = o.faces[1] ?? 500, x0 = kind==="slab" ? 130 : 0, w = kind==="slab" ? 760 : SW;
+  ctx.fillStyle = kind==="slab" ? C.glass : C.water; ctx.fillRect(x0,o.faces[0],w,bottom-o.faces[0]);
+  if(kind==="slab"){ ctx.strokeStyle=C.edge; ctx.lineWidth=2.5; ctx.strokeRect(x0,o.faces[0],w,bottom-o.faces[0]); }
+  else {
+    ctx.strokeStyle=C.edge; ctx.lineWidth=2.5; ctx.beginPath();
+    for(let x=0;x<=SW;x+=8) ctx[x?"lineTo":"moveTo"](x, o.faces[0]+Math.sin(x/26+TT*2)*1.2);
+    ctx.stroke();
+  }
+  text(T("air"), 880, o.faces[0]-18, C.ink2, 13, true, "center");
+  text(T(kind==="slab"?"glassB":"water"), 760, o.faces[0]+22, C.edge, 13, true);
+  /* beam body, wave lines, and the faint partial reflection */
+  const pts=[m.segs[0].a, ...m.segs.map(s=>s.b)];
+  ctx.save(); ctx.lineCap="butt"; ctx.lineJoin="round"; ctx.strokeStyle=C.glow; ctx.lineWidth=38; ctx.beginPath();
+  pts.forEach((p,k)=>ctx[k?"lineTo":"moveTo"](p.x,p.y)); ctx.stroke(); ctx.restore();
+  waves(m);
+  const f0=m.faces[0];
+  if(f0 && !f0.tir){ const back={x:f0.p.x+f0.d.x*110, y:f0.p.y-f0.d.y*110}; line(f0.p,back,C.ray,1.4,[10,6],-TT*CONFIG.LIGHT_SPEED); }
+  beam(pts,2.2);
+  if(kind==="slab" && Math.abs(a)>4 && m.faces[1]){
+    const s={ x:f0.p.x + m.d.x*(450-f0.p.y)/m.d.y, y:450 };
+    line(f0.p,s,C.ink2,1.6,[3,5]);
+    chip(T("noShift"), s.x + (a<0?80:-80), 462, C.ink2);
+  }
+  m.faces.forEach((f,k)=>{
+    line({x:f.p.x,y:f.p.y-72},{x:f.p.x,y:f.p.y+72},C.ink2,1.4,[5,5]);
+    if(k===0) chip(T("normalL"), f.p.x, f.p.y + (f.d.y>0?-84:84), C.ink2);
+    const into={x:-f.d.x,y:-f.d.y}, N1={x:0,y:-Math.sign(f.d.y)}, N2={x:0,y:Math.sign(f.out.y)};
+    if(k===0){
+      angleMark(f.p, N1, into, `i ${Math.round(f.i)}°`, C.good, 36);
+      angleMark(f.p, N2, f.out, `r ${Math.round(f.r)}°`, C.good, 44);
+    }
+    const tag = f.tir ? "tir" : Math.abs(f.i-f.r)<0.5 ? "straight" : f.r<f.i ? "toward" : "away";
+    chip(T(tag), kind==="slab" ? (k?820:230) : 150, kind==="slab" ? (k? o.faces[1]-20 : o.faces[0]+22) : o.faces[0]+(m.below?-22:24), f.tir?C.ray:C.ink);
+  });
+  handle(m.src,34); laser(m.src,m.d);
+}
+
+/* ---------- Images ---------- */
+function candle(x, base, height, flicker, alpha, tint){   // height < 0 draws it upside down
+  ctx.save(); ctx.globalAlpha*=alpha??1; ctx.translate(x,base); const k=height/CONFIG.OBJ_H; ctx.scale(Math.abs(k),k);
+  ctx.fillStyle=tint||"#f0e4c8"; ctx.beginPath(); ctx.roundRect(-8,-30,16,30,3); ctx.fill();
+  if(!tint){ ctx.strokeStyle="#a58f62"; ctx.lineWidth=1; ctx.stroke(); }
+  const w=flicker ? Math.sin(TT*11)*1.2+Math.sin(TT*17)*.8 : 0;
+  ctx.fillStyle=tint||"#ff8a1e"; ctx.beginPath(); ctx.moveTo(0,-32); ctx.bezierCurveTo(-12,-40,-3,-48,w,-56); ctx.bezierCurveTo(3,-48,12,-40,0,-32); ctx.fill();
+  if(!tint){ ctx.fillStyle="#ffe680"; ctx.beginPath(); ctx.ellipse(w*.3,-39,3,6,0,0,7); ctx.fill(); }
+  ctx.restore();
+}
+const surfaceX = (im, hh) => im.mirror ? im.x + (im.kind==="concM"?-1:1)*12*(hh/110)**2 : im.x;
+function drawOptic(im){
   ctx.save();
-  ctx.strokeStyle=C.glass; ctx.lineWidth=3;
-  ctx.fillStyle=C.glass; ctx.globalAlpha=0.18;
-  ctx.beginPath();
-  if(im.convex){
-    ctx.moveTo(im.Lx, im.cy-110);
-    ctx.quadraticCurveTo(im.Lx+22, im.cy, im.Lx, im.cy+110);
-    ctx.quadraticCurveTo(im.Lx-22, im.cy, im.Lx, im.cy-110);
+  if(im.mirror){
+    ctx.lineCap="round";
+    const path=dx=>{ ctx.beginPath(); for(let y=-110;y<=110;y+=10) ctx[y>-110?"lineTo":"moveTo"](surfaceX(im,y)+dx, AXIS+y); };
+    path(5); ctx.strokeStyle=C.ink2; ctx.lineWidth=5; ctx.setLineDash([3,6]); ctx.stroke(); ctx.setLineDash([]);
+    path(0); ctx.strokeStyle=C.silver; ctx.lineWidth=7; ctx.stroke();
   } else {
-    ctx.moveTo(im.Lx-16, im.cy-110);
-    ctx.quadraticCurveTo(im.Lx+6, im.cy, im.Lx-16, im.cy+110);
-    ctx.lineTo(im.Lx+16, im.cy+110);
-    ctx.quadraticCurveTo(im.Lx-6, im.cy, im.Lx+16, im.cy-110);
-    ctx.closePath();
+    const x=im.x, g=ctx.createLinearGradient(x-24,0,x+24,0);
+    g.addColorStop(0,"rgba(90,190,230,.5)"); g.addColorStop(.5,"rgba(200,240,255,.22)"); g.addColorStop(1,"rgba(90,190,230,.5)");
+    ctx.fillStyle=g; ctx.strokeStyle=C.edge; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x-(im.kind==="convL"?0:20),AXIS-112);
+    if(im.kind==="convL"){ ctx.quadraticCurveTo(x+38,AXIS,x,AXIS+112); ctx.quadraticCurveTo(x-38,AXIS,x,AXIS-112); }
+    else { ctx.lineTo(x+20,AXIS-112); ctx.quadraticCurveTo(x-6,AXIS,x+20,AXIS+112); ctx.lineTo(x-20,AXIS+112); ctx.quadraticCurveTo(x+6,AXIS,x-20,AXIS-112); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
-  ctx.fill(); ctx.globalAlpha=1; ctx.stroke();
-  ctx.restore();
-  markF(im.Lx-im.f, im.cy, "F");
-  markF(im.Lx+im.f, im.cy, "F");
-  markF(im.Lx-2*im.f, im.cy, "2F");
-  markF(im.Lx+2*im.f, im.cy, "2F");
-
-  const cols = { P:C.ray, F:C.rayF, C:C.rayC, O:C.rayC };
-  v.rays.forEach(r=>{
-    const c = cols[r.id]||C.ray;
-    strokeLine(r.a, r.b, c, 2.4, null, false);
-    strokeLine(r.b, {x:im.vx, y:im.iy}, c, 2.4, im.im.real?null:[6,5], false);
-  });
-
-  drawCandle(im.ox, im.cy, im.h, false, false, 1);
-  if(!im.inf){
-    if(im.im.real) drawCandle(im.vx, im.cy, im.h, false, im.im.m<0, Math.abs(im.im.m));
-    else drawCandle(im.vx, im.cy, im.h, true, false, Math.abs(im.im.m));
-  }
-
-  if(!im.hide){
-    ctx.save(); ctx.globalAlpha = im.im.real? 1 : 0.35;
-    drawScreen(im, im.cy);
-    ctx.restore();
-    chip(T("scr"), im.scrX, im.cy+110, C.text2);
-  }
-  drawRayLegend(v.rays, cols);
-}
-
-/* Legend sits in screen space at the top-left of the bench. */
-function drawRayLegend(rays, cols){
-  if(!rays || !rays.length) return;
-  ctx.save(); ctx.setTransform(K,0,0,K,0,0);
-  ctx.font = `bold 12px ${FONT}`;
-  let maxW = 0;
-  rays.forEach(r => { maxW = Math.max(maxW, ctx.measureText(r.label).width); });
-  const x = VIEW.x + 8, y = 12, rowH = 20, pad = 8;
-  ctx.fillStyle = C.chip; roundRect(x, y, maxW + 28, rays.length*rowH + pad*2, 8); ctx.fill();
-  ctx.strokeStyle = C.chipline; ctx.lineWidth=1; ctx.stroke();
-  rays.forEach((r,i)=>{
-    const c = cols[r.id]||C.ray, yy = y+pad+10+i*rowH;
-    ctx.fillStyle=c;
-    ctx.beginPath(); ctx.arc(x+12, yy, 4, 0, 7); ctx.fill();
-    ctx.textAlign="left"; ctx.textBaseline="middle";
-    ctx.fillText(r.label, x+22, yy);
-  });
+  if(S.cover){ ctx.fillStyle="#2b2f36"; ctx.beginPath(); ctx.roundRect(im.x-(im.mirror?20:24), AXIS+3, im.mirror?20:48, 112, 4); ctx.fill(); }
   ctx.restore();
 }
+function words(im){
+  if(im.real && im.v>900) return "";
+  const size = Math.abs(im.m)>1.06 ? "mag" : Math.abs(im.m)<0.94 ? "dimn" : "sameSize";
+  return [T(im.real?"real":"virt"), T(im.real?"inv":"erect"), T(size)].join(" · ");
+}
+function card(x,y,title){
+  ctx.fillStyle=C.chip; ctx.beginPath(); ctx.roundRect(x,y,150,182,10); ctx.fill(); ctx.strokeStyle=C.line; ctx.lineWidth=1; ctx.stroke();
+  text(title, x+75, y+14, C.ink, 12.5, true);
+  ctx.fillStyle="#171b24"; ctx.fillRect(x+8,y+28,134,146);
+}
+function drawImages(){
+  const im = imageModel(scene(), S.now.u, S.now.scr);
+  line({x:0,y:AXIS},{x:SW,y:AXIS},C.ink2,1,[4,5]);
+  const f = (im.kind==="convL"||im.kind==="concM") ? 1 : -1;
+  const marks = im.mirror ? [["F",im.x-f*CONFIG.F],["C",im.x-f*2*CONFIG.F]] : [["F",im.x-CONFIG.F],["F",im.x+CONFIG.F],["2F",im.x-2*CONFIG.F],["2F",im.x+2*CONFIG.F]];
+  for(const [s,x] of marks){ dot({x,y:AXIS},4.5,C.ink); text(s,x,AXIS+15,C.ink,13,true); }
 
-function drawPhoton(){
-  if(S.mode>2) return;
-  if(REDUCED && !S.running) return;
-  const p = pointOnPath(S.photon);
-  ctx.save();
-  ctx.fillStyle=C.ray; ctx.globalAlpha=0.35;
-  ctx.beginPath(); ctx.arc(p.x,p.y,11,0,7); ctx.fill();
-  ctx.globalAlpha=1; ctx.fillStyle="#fff";
-  ctx.beginPath(); ctx.arc(p.x,p.y,4.5,0,7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(0,122,SW,372); ctx.clip();
+  /* screen: below the axis, so it never blocks the candle */
+  ctx.fillStyle="#f7f7f2"; ctx.strokeStyle=C.ink; ctx.lineWidth=2;
+  ctx.fillRect(im.sx-5,AXIS-6,10,162); ctx.strokeRect(im.sx-5,AXIS-6,10,162);
+  if(im.sharp>0.05){ line({x:im.sx,y:AXIS},{x:im.sx,y:AXIS-im.h*im.m},C.ray2,3+(1-im.sharp)*8); }
+  drawOptic(im);
+  const tip={x:im.ox,y:AXIS-im.h};
+  for(const hh of RAY_H){
+    if(!open(hh)) continue;
+    const H={x:surfaceX(im,hh), y:AXIS-hh}, I={x:im.ix, y:AXIS-im.h*im.m};
+    let dx=I.x-H.x, dy=I.y-H.y; if(!im.real){ dx=-dx; dy=-dy; }
+    const L=Math.hypot(dx,dy)||1, end={x:H.x+dx/L*1100, y:H.y+dy/L*1100};
+    beam([tip,H,end], hh===56?2.4:1.5, hh===56?1:.75);
+    if(!im.real) line(H,I,C.ghost,1.4,[6,6],TT*14);
+  }
+  candle(im.ox, AXIS, im.h, true);
+  const ih=im.h*im.m;
+  if(Math.abs(im.v)<900) candle(im.ix, AXIS, ih, true, im.real?.85:.6, im.real?null:C.ghost);
   ctx.restore();
+  handle({x:im.ox,y:AXIS-28},38);
+  handle({x:im.sx,y:AXIS+130},17);
+  if(Math.abs(im.v)<900 && im.ix>0 && im.ix<SW){
+    const y = im.real ? clamp(AXIS-ih+24, AXIS+40, 468) : clamp(AXIS-ih-14, 134, AXIS-70);
+    chip(T(im.real?"realImg":"virtImg"), im.ix, y, im.real?C.ray:C.ghost);
+  }
+
+  /* linked view: the face of the screen, built from where each ray lands */
+  const x = im.mirror ? 12 : 862, y = 124;
+  card(x,y,T("onScreen"));
+  ctx.save(); ctx.beginPath(); ctx.rect(x+8,y+28,134,146); ctx.clip();
+  const cx=x+75, top=y+42;
+  if(im.real){
+    ctx.globalCompositeOperation="lighter";
+    const N=40;                                          // points spread over the round lens or mirror
+    for(let j=0;j<N;j++){
+      const r=70*Math.sqrt((j+.5)/N), hx=r*Math.cos(j*2.4), hh=r*Math.sin(j*2.4);
+      if(!open(hh)) continue;
+      const base=landY(im,0,hh,im.sx), tp=landY(im,im.h,hh,im.sx);
+      if(Math.abs(tp-base)>1) candle(cx + hx*(1-S.now.scr/im.v)*0.6, top+base-AXIS, base-tp, im.sharp>.5, 1.2/N);
+    }
+  } else { const g=ctx.createRadialGradient(cx,y+100,5,cx,y+100,80); g.addColorStop(0,"rgba(255,170,80,.22)"); g.addColorStop(1,"rgba(255,170,80,0)"); ctx.fillStyle=g; ctx.fillRect(x+8,y+28,134,146); }
+  ctx.restore();
+  if(!im.real) text(T("blank"), cx, y+160, "#cfd6e2", 12.5, true);
+  if(!im.real){                                          /* second view: looking into the optic */
+    const y2=y+190; card(x,y2,T("lookIn"));
+    ctx.save(); ctx.beginPath(); ctx.arc(cx,y2+100,62,0,7); ctx.clip(); ctx.fillStyle="#cfe6f5"; ctx.fillRect(cx-62,y2+38,124,124);
+    const h=clamp(60*Math.abs(im.m), 20, 130); candle(cx, y2+100+h/2, h, true);
+    ctx.restore(); ctx.strokeStyle=C.silver; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(cx,y2+100,62,0,7); ctx.stroke();
+  }
+  if(words(im)) chip(words(im), im.mirror?260:SW/2-40, 484, C.ink);
 }
 
+/* seeded dust drifting in the air */
+const DUST = (()=>{ let s=7; const r=()=>(s=s*16807%2147483647)/2147483647; return Array.from({length:60},()=>({x:r()*SW,y:125+r()*360,p:r()*7,s:.6+r()})); })();
 function draw(){
-  if(!S.view) compute();
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle=C.board; ctx.fillRect(0,0,SW,SH);
-  ctx.setTransform(K*VIEW.k, 0, 0, K*VIEW.k, K*VIEW.x, K*VIEW.y);
-  if(S.mode===1) drawMode1();
-  else if(S.mode===2) drawMode2();
-  else if(S.mode===3) drawMode3();
-  else drawMode4();
-  drawPhoton();
+  const g=ctx.createLinearGradient(0,0,0,SH); g.addColorStop(0,C.bg[0]); g.addColorStop(1,C.bg[1]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH);
+  for(const d of DUST) dot({x:(d.x+TT*4*d.s)%SW, y:d.y+Math.sin(TT*.5+d.p)*8}, d.s, C.dust);
+  const s=scene();
+  if(s==="plane") drawPlane(); else if(s==="peri") drawPeri(); else if(S.mode==="bend") drawBend(s); else drawImages();
 }
 
-function drawChart(){
-  const g = ectx, w = EW, h = EH;
-  g.clearRect(0,0,w,h);
-  const padL=34, padB=18, padT=8, padR=8;
-  const pw=w-padL-padR, ph=h-padT-padB, bw=36;
-  g.strokeStyle=C.text3; g.lineWidth=1;
-  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
-  g.font=`11px ${FONT}`; g.textBaseline="alphabetic";
-  let a, b, max, ca, cb, la, lb;
-  if(S.mode<=2){
-    a = S.view && S.view.i!=null ? S.view.i : 0;
-    b = S.view && S.view.r!=null ? S.view.r : 0;
-    max = Math.max(50, a, b, 1); ca = C.ray; cb = C.good; la = "i"; lb = "r";
-  } else {
-    const last = S.samples[S.samples.length-1] || {i:0,r:0};
-    a = last.i; b = last.r;
-    max = Math.max(CONFIG.MIRROR_F*3, a, b, 1); ca = C.rayC; cb = C.ghost; la = "u"; lb = "v";
-  }
-  const x1 = padL+pw*0.22, x2 = padL+pw*0.58, ah = Math.min(a,max)/max*ph, bh = Math.min(b,max)/max*ph;
-  g.fillStyle=ca; g.fillRect(x1, padT+ph-ah, bw, ah);
-  g.fillStyle=cb; g.fillRect(x2, padT+ph-bh, bw, bh);
-  g.fillStyle=C.text; g.textAlign="center"; g.font=`bold 12px ${FONT}`;
-  g.fillText(la, x1+bw/2, padT+ph+14);
-  g.fillText(lb, x2+bw/2, padT+ph+14);
-  if(S.mode<=2){
-    g.textAlign="right"; g.fillStyle=C.text3; g.font=`11px ${FONT}`;
-    g.fillText(max.toFixed(0)+"°", padL-5, padT+10);
-  }
+/* ---------- words that react to what the student is doing ---------- */
+function noteKey(){
+  const s=scene(), n=S.now;
+  if(s==="plane") return planeModel({...n, objX:n.objX+TIP.x, objY:n.objY+TIP.y}).sees ? "nPlane" : "nNoSee";
+  if(s==="peri") return periModel(n.m1,n.m2).sees ? "nPeriYes" : "nPeriNo";
+  if(s==="slab") return Math.abs(n.aSlab)<4 ? "nSlab0" : "nSlabIn";
+  if(s==="pool"){ const m=bendModel("pool",n.aPool); return !m.below ? "nPoolIn" : m.faces[0].tir ? "nPoolTir" : "nPoolOut"; }
+  const im=imageModel(s,n.u,n.scr);
+  if(s==="convM") return "nConvM";
+  if(s==="concL") return "nConcL";
+  if(s==="concM" && Math.abs(n.u-CONFIG.F)<5) return "nTorch";
+  if(!im.real) return s==="convL" ? "nMag" : "nDent";
+  if(im.v>400) return "nFar";
+  if(S.cover) return "nHalf";
+  return im.sharp>0.6 ? "nSharp" : "nMeet";
 }
-
-/* Push state into every readout and control, so Reset and "Show me" never leave one lying. */
-function sync(){
-  if(!S.view) compute();
-  const v=S.view;
-  setText("rType", v.chars.type + (v.chars.lat? " · "+T("lat") : ""));
-  setText("rOri", v.chars.ori);
-  setText("rSize", v.chars.size);
-  setText("rI", v.i==null? "—" : v.i.toFixed(1)+"°");
-  setText("rR", v.r==null? "—" : v.r.toFixed(1)+"°");
-  const eq = v.i!=null && Math.abs(v.i-v.r)<0.15;
-  el("rI").style.color = eq? C.good : "";
-  el("rR").style.color = eq? C.good : "";
-  setText("narr", T(v.note));
-  setText("tGraph", S.mode<=2 ? T("graph") : T("objU")+" / v");
-  setText("tGraphNote", S.mode<=2 ? T("graphNote") : T("graphNote2"));
-  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value)===S.mode);
-  document.querySelectorAll("#world .wbtn").forEach(b => b.setAttribute("aria-pressed", String(!!S.visited[b.dataset.id])));
-  el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  syncOptions();
-  drawChart();
+function readoutText(){
+  const s=scene(), n=S.now;
+  if(s==="plane"){ const m=planeModel({...n, objX:n.objX+TIP.x, objY:n.objY+TIP.y}); return m.sees ? `i ${Math.round(m.i)}°, r ${Math.round(m.r)}°` : ""; }
+  if(S.mode==="bend"){ const f=bendModel(s, s==="slab"?n.aSlab:n.aPool).faces[0]; return `i ${Math.round(f.i)}°, ${f.tir?T("tir"):"r "+Math.round(f.r)+"°"}`; }
+  if(S.mode==="image") return words(imageModel(s,n.u,n.scr));
+  return "";
 }
 
 /* ======================================================================
    6. CONTROLS
    ====================================================================== */
-/* Options panel: one list per bench. radio items are [label, isOn, pick, isCorrect?]. */
-function faceOk(i, which){
-  const f = S.view && S.view.extra && S.view.extra.faces && S.view.extra.faces[i];
-  return !!(f && f[which]);
-}
-function rayChecks(){
-  const m3 = S.mode===3;
-  return [
-    { type:"chk", k:"showP", get:()=>S.showRP, set:v=>{ S.showRP=v; }, sw:"ray" },
-    { type:"chk", k:m3?"showF":"showO", get:()=>S.showRF, set:v=>{ S.showRF=v; }, sw:m3?"rayF":"rayC" },
-    { type:"chk", k:m3?"showC":"showF", get:()=>S.showRC, set:v=>{ S.showRC=v; }, sw:m3?"rayC":"rayF" }
-  ];
-}
-function distSliders(){
-  const m3 = ()=>S.mode===3;
-  return [
-    { type:"slider", k:"objU", min:40, max:400, step:1, nudge:10, unit:" px",
-      get:()=> m3()? S.objU : S.lensU, set:v=>{ if(m3()) S.objU=v; else S.lensU=v; } },
-    { type:"slider", k:"scr", min:20, max:400, step:1, nudge:10, unit:" px",
-      get:()=> m3()? S.screenU : S.lensScr, set:v=>{ if(m3()) S.screenU=v; else S.lensScr=v; }, hide:()=> !m3() && S.hideScr }
-  ];
-}
-const OPTS = {
-  1: ()=>[
-    { type:"radio", name:"fan", items:[ ["oneRay", ()=>!S.fan, ()=>{ S.fan=false; }], ["fiveRay", ()=>S.fan, ()=>{ S.fan=true; }] ] },
-    { type:"chk", k:"addM2", get:()=>S.showM2, set:v=>{ S.showM2=v; if(v && !S.mirrors[1]) S.mirrors[1]={x:430,y:400,ang:-Math.PI/4,len:160}; } }
-  ],
-  2: ()=>[
-    { type:"radio", name:"mat", items:[ ["glass", ()=>S.material==="glass", ()=>{ S.material="glass"; }], ["water", ()=>S.material==="water", ()=>{ S.material="water"; }] ] },
-    { type:"radio", name:"path", items:[ ["pathAG", ()=>S.denserIn, ()=>{ S.denserIn=true; }], ["pathGA", ()=>!S.denserIn, ()=>{ S.denserIn=false; }] ] },
-    { type:"radio", name:"pin", title:"predIn", items:[ ["toward", ()=>S.predIn==="t", ()=>{ S.predIn="t"; }, ()=>faceOk(0,"toward")], ["away", ()=>S.predIn==="a", ()=>{ S.predIn="a"; }, ()=>faceOk(0,"away")] ] },
-    { type:"radio", name:"pout", title:"predOut", items:[ ["toward", ()=>S.predOut==="t", ()=>{ S.predOut="t"; }, ()=>faceOk(1,"toward")], ["away", ()=>S.predOut==="a", ()=>{ S.predOut="a"; }, ()=>faceOk(1,"away")] ] }
-  ],
-  3: ()=>[
-    { type:"radio", name:"curv", items:[ ["concave", ()=>S.curved==="concave", ()=>{ S.curved="concave"; }], ["convex", ()=>S.curved==="convex", ()=>{ S.curved="convex"; }] ] },
-    ...rayChecks(), ...distSliders()
-  ],
-  4: ()=>[
-    { type:"radio", name:"lens", items:[ ["convL", ()=>S.lens==="convex", ()=>{ S.lens="convex"; S.hideScr=false; }], ["concL", ()=>S.lens==="concave", ()=>{ S.lens="concave"; S.hideScr=false; }] ] },
-    ...rayChecks(), ...distSliders()
-  ]
+const ICON = (d) => `<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">${d}</svg>`;
+const ICONS = {
+  mirror:ICON('<path d="M15 2v16M3 4l12 6-12 6"/>'), bend:ICON('<path d="M1 10h18M4 2l6 8 3 9"/>'), image:ICON('<path d="M10 2q7 8 0 16q-7-8 0-16zM1 10h18"/>'),
+  plane:ICON('<path d="M14 2v16M16 4l2 2M16 10l2 2"/>'), peri:ICON('<path d="M3 3h10v14h5M5 3l6 5M9 12l6 5"/>'),
+  slab:ICON('<rect x="2" y="6" width="16" height="8"/>'), pool:ICON('<path d="M1 9q3-3 6 0t6 0t6 0M2 14h16M2 18h16"/>'),
+  convL:ICON('<path d="M10 2q9 8 0 16q-9-8 0-16z"/>'), concL:ICON('<path d="M5 2h10q-7 8 0 16H5q7-8 0-16z"/>'),
+  concM:ICON('<path d="M7 2q12 8 0 16"/>'), convM:ICON('<path d="M13 2q-12 8 0 16"/>')
 };
-let OPT_LIST = [];
-function optHTML(o, oi){
-  if(o.type==="radio") return `<div role="radiogroup" ${o.title?`aria-labelledby="t${oi}"`:""}>${o.title?`<div class="sub" id="t${oi}">${T(o.title)}</div>`:""}`
-    + o.items.map((it,ii)=>`<label class="chk" id="o${oi}_${ii}"><input type="radio" name="${o.name}" data-o="${oi}" data-i="${ii}"><span>${T(it[0])}</span></label>`).join("") + `</div>`;
-  if(o.type==="chk") return `<label class="chk"><input type="checkbox" id="o${oi}" data-o="${oi}"><span>${T(o.k)}</span>${o.sw?`<i class="sw" style="background:var(--c-${o.sw})"></i>`:""}</label>`;
-  return `<div class="ctl" id="row${oi}">
-    <div class="between"><h3 id="h${oi}">${T(o.k)}</h3><span class="vbox" id="v${oi}"></span></div>
-    <div class="ends arrows"><span>${o.min}</span><span>${o.max}</span></div>
-    <div class="row"><button type="button" class="arrowbtn" data-o="${oi}" data-d="-1" aria-label="−">−</button>
-      <input type="range" id="s${oi}" data-o="${oi}" min="${o.min}" max="${o.max}" step="${o.step}" aria-labelledby="h${oi}">
-      <button type="button" class="arrowbtn" data-o="${oi}" data-d="1" aria-label="+">+</button></div></div>`;
+function tabs(host, ids, prefix, current, pick){
+  host.innerHTML = ids.map(id=>`<button type="button" class="tab" data-id="${id}" aria-pressed="${id===current}">${ICONS[id]}<span>${T(prefix+id)}</span></button>`).join("");
+  host.querySelectorAll("button").forEach(b=> b.addEventListener("click", ()=>{ pick(b.dataset.id); host.querySelector(`[data-id="${b.dataset.id}"]`).focus(); }));
 }
-function buildOptions(){
-  OPT_LIST = OPTS[S.mode]();
-  el("optPanel").innerHTML = `<h3>${T("options")}</h3>` + OPT_LIST.map(optHTML).join("");
-  syncOptions();
+const poolAngle = v => { const a=Math.abs(v); return Math.sign(v||1) * (a>84 && a<96 ? (a<90?84:96) : a); };   // never graze along the surface
+/* sliders run left-to-right like the thing they move, so candle and mirror-screen values are negated */
+const sliders = {
+  plane:()=>[["eyeS","eyeY",160,475,1],["objS","objX",150,470,1]],
+  slab:()=>[["laserS","aSlab",-70,70,1]],
+  pool:()=>[["laserS","aPool",-172,172,1]],
+  image:()=>{ const mir=scene()==="concM"||scene()==="convM"; return [["candleS","u",-400,-40,-1],["screenS","scr", mir?-380:30, mir?-30:380, mir?-1:1]]; }
+};
+function buildControls(){
+  tabs(el("modes"), Object.keys(SUBS), "m_", S.mode, id=>{ S.mode=id; changed(); buildControls(); });
+  tabs(el("subs"), SUBS[S.mode], "s_", scene(), id=>{ S.sub[S.mode]=id; S.cover=false; changed(); buildControls(); });
+  el("modes").setAttribute("aria-label",T("modesL")); el("subs").setAttribute("aria-label",T("subsL"));
+  const s=scene(), dock=el("dock");
+  if(s==="peri"){
+    dock.innerHTML = [["m1","turnTop"],["m2","turnBot"]].map(([k,t])=>`<button type="button" class="tab" data-turn="${k}">${T(t)} ↻</button>`).join("");
+    dock.querySelectorAll("button").forEach(b=> b.addEventListener("click", ()=> turn(b.dataset.turn)));
+  } else {
+    const list = sliders[S.mode==="image" ? "image" : s]();
+    dock.innerHTML = list.map(([t,k,min,max,sign])=>`<label><span>${T(t)}</span><input type="range" dir="ltr" data-k="${k}" data-sign="${sign}" min="${min}" max="${max}"></label>`).join("")
+      + (S.mode==="image" ? `<button type="button" class="tab" id="coverBtn" aria-pressed="${S.cover}">${T("cover")}</button>` : "");
+    dock.querySelectorAll("input").forEach(i=> i.addEventListener("input", ()=>{
+      const k=i.dataset.k; let v=Number(i.value)*Number(i.dataset.sign);
+      if(k==="aPool") v=poolAngle(v);
+      S.to[k]=v; G.demo=null; changed();
+    }));
+    if(el("coverBtn")) el("coverBtn").addEventListener("click", e=>{ S.cover=!S.cover; e.currentTarget.setAttribute("aria-pressed",S.cover); changed(); });
+  }
+  // the dock stays left-to-right so each slider sits on the same side as the thing it moves
+  dock.querySelectorAll("label span, button").forEach(n=> n.dir = LANG==="ur" ? "rtl" : "ltr");
+  setText("view", T(s==="plane" ? "vPlane" : S.mode==="image" ? "vScale" : "vSide"));
+  sync();
 }
-function syncOptions(){
-  OPT_LIST.forEach((o,oi)=>{
-    if(o.type==="radio") o.items.forEach((it,ii)=>{
-      const lab = el(`o${oi}_${ii}`), on = it[1]();
-      lab.querySelector("input").checked = on;
-      lab.classList.toggle("ok", on && !!it[3] && it[3]());
-    });
-    else if(o.type==="chk") el("o"+oi).checked = o.get();
-    else {
-      const v = o.get();
-      if(Number(el("s"+oi).value)!==v) el("s"+oi).value = v;
-      setText("v"+oi, Math.round(v)+o.unit);
-      el("row"+oi).hidden = !!(o.hide && o.hide());
-    }
-  });
+function turn(k){ S.to[k]+=45; changed(); }
+function changed(){ G.touched=true; }
+function sync(){
+  el("dock").querySelectorAll("input").forEach(i=>{ const v=Math.round(S.to[i.dataset.k]*Number(i.dataset.sign)); if(Number(i.value)!==v) i.value=v; });
+  setText("narr", T(noteKey()));
+  setText("readout", readoutText());
 }
-function afterChange(){ compute(); sync(); checkGuide(); }
-el("optPanel").addEventListener("change", e=>{
-  const t = e.target, o = OPT_LIST[t.dataset.o]; if(!o) return;
-  if(o.type==="radio") o.items[t.dataset.i][2]();
-  else if(o.type==="chk") o.set(t.checked);
-  else return;
-  afterChange();
-});
-el("optPanel").addEventListener("input", e=>{
-  const t = e.target, o = OPT_LIST[t.dataset.o]; if(!o || o.type!=="slider") return;
-  glide = null; o.set(Number(t.value)); afterChange();
-});
-el("optPanel").addEventListener("click", e=>{
-  const b = e.target.closest(".arrowbtn"); if(!b) return;
-  const o = OPT_LIST[b.dataset.o];
-  glide = null; o.set(clamp(o.get() + Number(b.dataset.d)*o.nudge, o.min, o.max)); afterChange();
-});
-document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", ()=> setMode(Number(r.value))));
 
+function ptr(e){ const r=stage.getBoundingClientRect(); return { x:(e.clientX-r.left)/r.width*SW, y:(e.clientY-r.top)/r.height*SH }; }
+const near=(p,x,y,r)=>Math.hypot(p.x-x,p.y-y)<r;
 function hitTest(p){
-  if(S.mode===1){
-    if(dist(p, S.source)<22) return {kind:"source"};
-    const kn = add(S.source, sc(fromA(S.source.ang), 48));
-    if(dist(p, kn)<18) return {kind:"dir"};
-    if(dist(p, S.arrow)<22) return {kind:"arrow"};
-    const ms = activeMirrors();
-    for(let i=0;i<ms.length;i++){
-      const g=mirrorGeom(ms[i]);
-      if(dist(p, g.p2)<18) return {kind:"mrot", i};
-      if(dist(p, ms[i])<20) return {kind:"mirror", i};
-      const ab=dist(g.p1,g.p2), ap=dist(p,g.p1)+dist(p,g.p2);
-      if(ap-ab<12) return {kind:"mirror", i};
-    }
-    if(S.target.on && dist(p,S.target)<CONFIG.TARGET_R) return {kind:"target"};
-  }
-  if(S.mode===2){
-    if(dist(p, S.ray2)<22) return {kind:"ray2"};
-    const kn = add(S.ray2, sc(fromA(S.ray2.ang), 48));
-    if(dist(p, kn)<18) return {kind:"dir2"};
-  }
-  if(S.mode===3 && S.view && S.view.img){
-    const im=S.view.img;
-    if(Math.abs(p.x-im.ox)<26 && Math.abs(p.y-im.cy)<im.h+12) return {kind:"obj3"};
-    if(Math.abs(p.x-im.scrX)<18 && Math.abs(p.y-im.cy)<100) return {kind:"scr3"};
-  }
-  if(S.mode===4 && S.view && S.view.img){
-    const im=S.view.img;
-    if(Math.abs(p.x-im.ox)<26 && Math.abs(p.y-im.cy)<im.h+12) return {kind:"obj4"};
-    if(!im.hide && Math.abs(p.x-im.scrX)<18 && Math.abs(p.y-im.cy)<100) return {kind:"scr4"};
-  }
-  return null;
+  const s=scene(), n=S.now;
+  if(s==="plane") return near(p,n.eyeX,n.eyeY,34) ? "eye" : near(p,n.objX,n.objY,44) ? "obj" : null;
+  if(s==="peri") return near(p,PM[0].x,PM[0].y,50) ? "m1" : near(p,PM[1].x,PM[1].y,50) ? "m2" : null;
+  if(S.mode==="bend"){ const m=bendModel(s, s==="slab"?n.aSlab:n.aPool); return near(p,m.src.x,m.src.y,55) ? "laser" : null; }
+  const im=imageModel(s,n.u,n.scr);
+  if(Math.abs(p.x-im.sx)<22 && p.y>AXIS+(Math.abs(im.sx-im.ox)<30?20:-8) && p.y<AXIS+165) return "scr";
+  return Math.abs(p.x-im.ox)<32 && p.y>AXIS-75 && p.y<AXIS+18 ? "candle" : null;
 }
-function worldPtr(e){
-  const r = stage.getBoundingClientRect();
-  const sx = (e.clientX - r.left) / r.width * SW, sy = (e.clientY - r.top) / r.height * SH;
-  return { x:(sx - VIEW.x) / VIEW.k, y:(sy - VIEW.y) / VIEW.k };
-}
-/* Where the pointer wants the held thing to be; animate() eases toward it. */
-function dragTarget(p){
-  const k = drag.kind;
-  if(k==="source") return { obj:S.source, tgt:{ x:clamp(p.x+drag.dx, 30, 520), y:clamp(p.y+drag.dy, 40, H-40) } };
-  if(k==="dir")    return { obj:S.source, tgt:{ ang:ang(sub(p, S.source)) } };
-  if(k==="arrow")  return { obj:S.arrow,  tgt:{ x:clamp(p.x+drag.dx, 40, 600), y:clamp(p.y+drag.dy, 80, H-40) } };
-  if(k==="mirror"){ const m=S.mirrors[drag.i]; return { obj:m, tgt:{ x:clamp(p.x+drag.dx, 80, W-40), y:clamp(p.y+drag.dy, 60, H-60) } }; }
-  if(k==="mrot"){ const m=S.mirrors[drag.i]; return { obj:m, tgt:{ ang:ang(sub(p,{x:m.x,y:m.y})) - Math.PI/2 } }; }
-  if(k==="target") return { obj:S.target, tgt:{ x:clamp(p.x+drag.dx, 40, W-70), y:clamp(p.y+drag.dy, 40, H-40) } };   // W-70 keeps it clear of the right panels
-  if(k==="ray2")   return { obj:S.ray2,   tgt:{ x:clamp(p.x+drag.dx, 20, 300), y:clamp(p.y+drag.dy, 40, H-40) } };
-  if(k==="dir2")   return { obj:S.ray2,   tgt:{ ang:ang(sub(p, S.ray2)) } };
-  if(k==="obj3")   return { obj:S, tgt:{ objU:clamp(620 - p.x, 36, 420) } };
-  if(k==="scr3")   return { obj:S, tgt:{ screenU:clamp(620 - p.x, 20, 400) } };
-  if(k==="obj4")   return { obj:S, tgt:{ lensU:clamp(420 - p.x, 28, 390) } };
-  if(k==="scr4")   return { obj:S, tgt:{ lensScr:clamp(p.x - 420, 20, 400) } };
-  return null;
+function dragTo(p){
+  const q={x:p.x+drag.dx, y:p.y+drag.dy}, t=S.to, s=scene();
+  if(drag.kind==="eye"){ t.eyeX=clamp(q.x,150,500); t.eyeY=clamp(q.y,160,475); }
+  if(drag.kind==="obj"){ t.objX=clamp(q.x,150,470); t.objY=clamp(q.y,180,420); }
+  if(drag.kind==="laser"){
+    const o=OPT[s].O, a=deg(Math.atan2(p.x-o.x, o.y-p.y));
+    if(s==="slab") t.aSlab=clamp(a,-70,70); else t.aPool=poolAngle(clamp(a,-172,172));
+  }
+  if(drag.kind==="candle" || drag.kind==="scr"){
+    const im=imageModel(s, t.u, t.scr);
+    if(drag.kind==="candle") t.u=clamp(im.x-q.x,40,400); else t.scr=clamp((q.x-im.x)*im.side,30,380);
+  }
+  changed();
 }
 stage.addEventListener("pointerdown", e=>{
-  const p=worldPtr(e), h=hitTest(p);
-  if(!h) return;
+  const p=ptr(e), k=hitTest(p); if(!k) return;
+  G.demo=null;
+  if(k==="m1"||k==="m2"){ turn(k); return; }
   stage.setPointerCapture(e.pointerId);
-  drag.kind=h.kind; drag.i=h.i||0; drag.dx=0; drag.dy=0;
-  const held = { source:S.source, arrow:S.arrow, mirror:S.mirrors[drag.i], ray2:S.ray2, target:S.target }[h.kind];
-  if(held){ drag.dx=held.x-p.x; drag.dy=held.y-p.y; }
-  stage.style.cursor="grabbing";
-  glide = dragTarget(p);
+  drag={ kind:k, dx:0, dy:0 };
+  const n=S.now, im = S.mode==="image" ? imageModel(scene(),n.u,n.scr) : null;
+  if(k==="eye"){ drag.dx=n.eyeX-p.x; drag.dy=n.eyeY-p.y; }
+  if(k==="obj"){ drag.dx=n.objX-p.x; drag.dy=n.objY-p.y; }
+  if(k==="candle") drag.dx=im.ox-p.x;
+  if(k==="scr") drag.dx=im.sx-p.x;
 });
 stage.addEventListener("pointermove", e=>{
-  const p=worldPtr(e);
-  if(!drag.kind){ stage.style.cursor = hitTest(p) ? "grab" : "crosshair"; return; }
-  glide = dragTarget(p);
+  const p=ptr(e);
+  if(drag) dragTo(p);
+  stage.style.cursor = drag ? "grabbing" : hitTest(p) ? "grab" : "default";
 });
-function endDrag(){ if(drag.kind){ drag.kind=null; stage.style.cursor="grab"; } }
-stage.addEventListener("pointerup", endDrag);
-stage.addEventListener("pointercancel", endDrag);
-
-stage.addEventListener("keydown", e=>{
-  const stepN = e.shiftKey? 14 : 6;
-  let used = true;
-  if(S.mode===1 && e.key==="ArrowLeft") S.source.x=clamp(S.source.x-stepN,30,520);
-  else if(S.mode===1 && e.key==="ArrowRight") S.source.x=clamp(S.source.x+stepN,30,520);
-  else if(S.mode===1 && e.key==="ArrowUp") S.source.y=clamp(S.source.y-stepN,40,H-40);
-  else if(S.mode===1 && e.key==="ArrowDown") S.source.y=clamp(S.source.y+stepN,40,H-40);
-  else if(S.mode===1 && e.key==="[") S.source.ang -= 0.06;
-  else if(S.mode===1 && e.key==="]") S.source.ang += 0.06;
-  else if(S.mode===3 && e.key==="ArrowLeft") S.objU=clamp(S.objU+stepN,36,420);
-  else if(S.mode===3 && e.key==="ArrowRight") S.objU=clamp(S.objU-stepN,36,420);
-  else if(S.mode===4 && e.key==="ArrowLeft") S.lensU=clamp(S.lensU+stepN,28,390);
-  else if(S.mode===4 && e.key==="ArrowRight") S.lensU=clamp(S.lensU-stepN,28,390);
-  else if(e.key===" ") setRunning(!S.running);
-  else used = false;
-  if(used){ e.preventDefault(); glide=null; afterChange(); }
-});
-
-function setMode(m){
-  S.mode=m;
-  S.samples=[];
-  glide=null;
-  if(m===1 && S.guide.i===1){ S.target.on=true; S.showM2=true; }
-  if(m!==1) S.target.on = false;
-  buildOptions(); compute(); sync(); renderGuide();
-}
-
-const WORLD = [
-  { id:"car", key:"wCar", short:"car", icon:'<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M4 18h20l-2-6H8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="20" r="2.2" fill="currentColor"/><circle cx="19" cy="20" r="2.2" fill="currentColor"/><path d="M20 10c3 0 5 3 5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-  { id:"dentist", key:"wDent", short:"dentist", icon:'<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 6c8-2 14 4 12 12" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 20c2-3 6-3 8 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-  { id:"torch", key:"wTorch", short:"torch", icon:'<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="11" width="10" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 9l8-3v16l-8-3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-  { id:"mag", key:"wMag", short:"magG", icon:'<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 17l6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' },
-  { id:"peri", key:"wPeri", short:"peri", icon:'<svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path d="M6 7h10l-8 14h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>' }
-];
-function loadWorld(id){
-  S.visited[id]=true;
-  if(id==="car"){
-    setMode(3); S.curved="convex"; S.objU=200; S.screenU=80; S.hideScr=false;
-  } else if(id==="dentist"){
-    setMode(3); S.curved="concave"; S.objU=70; S.screenU=80;
-  } else if(id==="torch"){
-    setMode(3); S.curved="concave"; S.objU=CONFIG.MIRROR_F; S.screenU=90;
-  } else if(id==="mag"){
-    setMode(4); S.lens="convex"; S.lensU=48; S.hideScr=true;
-  } else if(id==="peri"){
-    setMode(1); S.showM2=true; S.fan=false; S.target.on=true;
-    S.mirrors[0]={x:400,y:140,ang:-Math.PI/4,len:150};
-    S.mirrors[1]={x:400,y:400,ang:-Math.PI/4,len:150};
-    S.source={x:90,y:140,ang:0}; S.arrow={x:180,y:200};
-    S.target={x:760,y:400,on:true}; S.windowY=140;
-  }
-  afterChange();
-}
-function buildWorld(){
-  const host=el("world"); host.innerHTML="";
-  WORLD.forEach(w=>{
-    const b=document.createElement("button");
-    b.className="wbtn"; b.type="button"; b.dataset.id=w.id;
-    b.innerHTML = `${w.icon}<span></span>`;
-    b.addEventListener("click", ()=>loadWorld(w.id));
-    host.appendChild(b);
-  });
-}
-function labelWorld(){
-  el("world").setAttribute("aria-label", T("world"));
-  el("world").querySelectorAll(".wbtn").forEach((b,i)=>{
-    const w = WORLD[i];
-    b.querySelector("span").textContent = T(w.short);
-    b.title = T(w.key); b.setAttribute("aria-label", T(w.key));
-  });
-}
+for(const ev of ["pointerup","pointercancel"]) stage.addEventListener(ev, ()=>{ drag=null; });
 
 function setRunning(on){
-  S.running=on;
+  running=on;
   el("playBtn").innerHTML = on
     ? '<svg width="16" height="16" aria-hidden="true"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
     : '<svg width="16" height="16" aria-hidden="true"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", on? T("pause"):T("play"));
-  el("stepBtn").disabled = on;
+  el("playBtn").setAttribute("aria-label", T(on?"pause":"play"));
 }
-el("playBtn").addEventListener("click", ()=> setRunning(!S.running));
-el("stepBtn").addEventListener("click", ()=>{ step(0.25); compute(); sync(); checkGuide(); });
-el("spdN").addEventListener("change", ()=>{ S.slow=false; });
-el("spdS").addEventListener("change", ()=>{ S.slow=true; });
+el("playBtn").addEventListener("click", ()=> setRunning(!running));
 el("resetBtn").addEventListener("click", ()=>{
-  Object.assign(S, seed());
-  glide=null; drag.kind=null;
-  setRunning(true);
-  buildOptions(); renderGuide(); compute(); sync();
+  Object.assign(S, seed()); G.i=0; startTask(); drag=null;
+  setRunning(true); buildControls(); renderGuide();
 });
 
 /* ======================================================================
-   7. GUIDE — five tasks that notice by themselves when they are done
+   7. GUIDE — tasks notice by themselves, but only after the student acts
    ====================================================================== */
+function go(mode, sub, to){ drag=null; S.mode=mode; S.sub[mode]=sub; Object.assign(S.to,to); S.cover=false; changed(); buildControls(); }
+const arrived = (...k) => k.every(x=>Math.abs(S.now[x]-S.to[x])<0.6);
 const TASKS = [
-  { keys:["t1","t1h","t1p"],
-    fix:()=>{
-      setMode(1); S.fan=false; S.showM2=false; S.target.on=false;
-      S.mirrors=[{x:640,y:260,ang:0,len:300}];
-      S.source={x:200,y:180,ang:0.35};   // aimed so the ray lands on the mirror
-      S.guide.memo.angs=[18,42,66];
-      afterChange();
-    },
-    done:()=>{
-      if(S.mode!==1 || S.view.i==null) return false;
-      const a = S.guide.memo.angs || (S.guide.memo.angs=[]);
-      const i=S.view.i;
-      if(a.every(x=>Math.abs(x-i)>CONFIG.ANGLE_BUCKET)) a.push(i);
+  { check(){
+      if(scene()!=="plane") return false;
+      const n=S.now, m=planeModel({...n, objX:n.objX+TIP.x, objY:n.objY+TIP.y}), a=G.memo.angs||(G.memo.angs=[]);
+      if(!drag && arrived("eyeX","eyeY") && m.sees && (S.to.eyeY!==G.memo.y0 || S.to.eyeX!==G.memo.x0) && a.every(x=>Math.abs(x-m.i)>CONFIG.ANGLE_STEP)) a.push(m.i);
       return a.length>=3;
-    } },
-  { keys:["t2","t2h","t2p"],
-    fix:()=> loadWorld("peri"),
-    done:()=> S.mode===1 && S.view && S.view.extra && S.view.extra.two },
-  { keys:["t3","t3h","t3p"],
-    fix:()=>{
-      setMode(2); S.denserIn=true; S.material="glass";
-      S.ray2={x:90,y:210,ang:0.28}; S.predIn="t"; S.predOut="a";
-      afterChange();
     },
-    done:()=> S.mode===2 && S.view && S.view.extra && S.view.extra.both && S.predIn && S.predOut },
-  { keys:["t4","t4h","t4p"],
-    fix:()=>{
-      setMode(3); S.curved="concave"; S.objU=300; S.screenU=174; S.hideScr=false;
-      S.guide.memo.z={beyondC:true, CF:true, inF:true}; S.guide.memo.caught=true; S.guide.memo.virt=true;
-      afterChange();
+    show(){ go("mirror","plane",{ objX:370, objY:250, eyeX:370 }); const seq=[200,330,470]; G.demo={ k:"eyeY", seq, t:0 }; } },
+  { check:()=> scene()==="peri" && arrived("m1","m2") && periModel(S.now.m1,S.now.m2).sees,
+    show(){ go("mirror","peri",{ m1:S.to.m1+((45-S.to.m1)%180+180)%180, m2:S.to.m2+((45-S.to.m2)%180+180)%180 }); } },
+  { check(){
+      if(scene()!=="pool") return false;
+      const m=bendModel("pool",S.now.aPool);
+      if(m.below && !m.faces[0].tir && m.faces[0].i>10) G.memo.out=true;
+      return !!G.memo.out && m.faces[0].tir;
     },
-    done:()=>{
-      if(S.mode!==3 || S.curved!=="concave" || !S.view.extra) return false;
-      const m=S.guide.memo;
-      m.z = m.z||{}; m.z[S.view.extra.zone]=true;
-      if(S.view.img && S.view.img.caught) m.caught=true;
-      if(S.view.img && S.view.img.im && !S.view.img.im.real) m.virt=true;
-      return m.caught && m.virt && m.z.beyondC && m.z.CF && m.z.inF;
-    } },
-  { keys:["t5","t5h","t5p"],
-    fix:()=>{ loadWorld("car"); loadWorld("dentist"); },
-    done:()=> S.visited.car && S.visited.dentist }
+    show(){ go("bend","pool",{}); G.demo={ k:"aPool", seq:[-150,-115], t:0 }; } },
+  { check(){
+      if(scene()!=="convL") return false;
+      const im=imageModel("convL",S.now.u,S.now.scr);
+      return S.cover && im.sharp>0.8;
+    },
+    show(){ go("image","convL",{ u:220, scr:220 }); G.demo={ cover:true, t:0 }; } },
+  { check:()=> scene()==="concM" && arrived("u") && S.now.u<CONFIG.F-10,
+    show(){ go("image","concM",{ u:65 }); } }
 ];
-
-function renderGuide(){
-  const n = TASKS.length, i = S.guide.i, all = i >= n, done = S.guide.done;
-  el("tBadge").className = "badge" + (done || all ? " done" : "");
-  el("tBadge").innerHTML = `${T("step")} <span class="num">${all ? n : i+1}/${n}</span>`;
-  el("tTask").textContent = all ? T("allDone") : (done ? "✓ " : "") + T(TASKS[i].keys[0]);
-  el("tHint").textContent = all ? T("allDoneHint") : T(TASKS[i].keys[done ? 2 : 1]);
-  el("gBtn").hidden = all;
-  el("gBtn").textContent = done ? T(i === n-1 ? "finish" : "next") : T("showMe");
+/* "Show me" with more than one step plays them one after another so each can be seen */
+function runDemo(dt){
+  const d=G.demo; if(!d) return;
+  d.t-=dt; if(d.t>0) return;
+  if(d.cover){ if(d.armed){ S.cover=true; buildControls(); G.demo=null; } else { d.armed=true; d.t=1.4; } return; }
+  S.to[d.k]=d.seq.shift(); d.t=1.4; if(!d.seq.length) G.demo=null;
 }
 function checkGuide(){
-  if(S.guide.done || S.guide.i >= TASKS.length) return;
-  if(TASKS[S.guide.i].done()){ S.guide.done = true; renderGuide(); }
+  if(!G.touched || G.done || G.i>=TASKS.length) return;
+  if(TASKS[G.i].check()){ G.done=true; renderGuide(); }
 }
+function renderGuide(){
+  const n=TASKS.length, all=G.i>=n, k=Math.min(G.i,n-1)+1;
+  el("tBadge").className="badge"+(G.done||all?" done":"");
+  el("tBadge").innerHTML=`${T("step")} <span class="num">${k}/${n}</span>`;
+  el("tTask").textContent = all ? T("allDone") : (G.done?"✓ ":"")+T("t"+k);
+  el("tHint").textContent = all ? T("allDoneHint") : T("t"+k+(G.done?"p":"h"));
+  el("gBtn").hidden=all;
+  el("gBtn").textContent=T(G.done ? (k===n?"finish":"next") : "showMe");
+}
+function startTask(){ Object.assign(G,{ done:false, memo:{ x0:S.to.eyeX, y0:S.to.eyeY }, touched:false, demo:null }); }
 el("gBtn").addEventListener("click", ()=>{
-  if(S.guide.done){
-    S.guide.i++; S.guide.done=false;
-    if(S.guide.i>=TASKS.length){ renderGuide(); openQuiz(); return; }
-    S.target.on = S.guide.i===1;
-    if(S.guide.i===1) S.showM2=true;
-    buildOptions(); afterChange();
-  } else {
-    TASKS[S.guide.i].fix();
-    checkGuide();
-  }
+  if(G.done){
+    G.i++; startTask();
+    if(G.i>=TASKS.length){ renderGuide(); openQuiz(); return; }
+  } else TASKS[G.i].show();
   renderGuide();
 });
 
 /* ======================================================================
    8. QUIZ
    ====================================================================== */
-const QUESTIONS = [
-  { q:"q1", opts:["q1a","q1b","q1c","q1d"], a:1, why:"q1w" },
-  { q:"q2", opts:["q2a","q2b","q2c","q2d"], a:1, why:"q2w" },
-  { q:"q3", opts:["q3a","q3b","q3c","q3d"], a:2, why:"q3w" },
-  { q:"q4", opts:["q4a","q4b","q4c","q4d"], a:1, why:"q4w" },
-  { q:"q5", opts:["q5a","q5b","q5c","q5d"], a:1, why:"q5w" }
-];
+const QUESTIONS = [["q1",1],["q2",2],["q3",0],["q4",1],["q5",2]].map(([q,a])=>({ q, a, opts:[q+"a",q+"b",q+"c"], why:q+"w" }));
 function buildQuiz(){
   const body = el("quizBody"); body.innerHTML = "";
   let answered = 0, score = 0;
@@ -1772,32 +955,24 @@ el("againBtn").addEventListener("click", buildQuiz);
 /* ======================================================================
    9. LOOP
    ====================================================================== */
-let scale = 1;
 function layout(){
-  scale = Math.min(innerWidth / 1024, innerHeight / 618);
-  el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
-  stage.width = Math.round(SW * K); stage.height = Math.round(SH * K);
-  stage.style.width = SW + "px"; stage.style.height = SH + "px";
-  eCan.width = Math.round(EW * K); eCan.height = Math.round(EH * K); ectx.setTransform(K,0,0,K,0,0);
-  drawChart();
+  const scale=Math.min(innerWidth/1024, innerHeight/618);
+  el("sim").style.transform=`translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
+  K=scale*Math.min(2, devicePixelRatio||1);
+  stage.width=Math.round(SW*K); stage.height=Math.round(SH*K);
 }
 function applyLang(){
-  const dir = LANG === "ur" ? "rtl" : "ltr";
-  document.documentElement.lang = LANG;
-  for(const id of ["nav", "quizDlg"]) el(id).dir = dir;
-  document.querySelectorAll(".panel").forEach(p => p.dir = dir);
-  document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
-  el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset"));
-  el("stepBtn").setAttribute("aria-label", T("stepBtn"));
-  el("eChart").setAttribute("aria-label", T("graph"));
-  stage.setAttribute("aria-label", T("boardDesc") + " " + T("stageKeys"));
-  document.title = T("title");
-  labelWorld(); setRunning(S.running); buildOptions(); renderGuide(); buildQuiz(); themeLabel();
-  compute(); sync();
+  const dir=LANG==="ur"?"rtl":"ltr";
+  document.documentElement.lang=LANG;
+  for(const id of ["nav","quizDlg","narr","view","modes","subs"]) el(id).dir=dir;
+  document.querySelectorAll("[data-t]").forEach(n=> n.textContent=T(n.dataset.t));
+  el("langBtn").textContent=T("lang");
+  el("resetBtn").setAttribute("aria-label",T("reset"));
+  stage.setAttribute("aria-label",T("title"));
+  document.title=T("title");
+  setRunning(running); buildControls(); renderGuide(); buildQuiz(); themeLabel();
 }
-el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
+el("langBtn").addEventListener("click", ()=>{ LANG=LANG==="en"?"ur":"en"; applyLang(); });
 
 /* Dark mode: follows the computer's setting until the student picks one, then remembers it */
 const THEME_KEY = "simlab-theme";
@@ -1820,31 +995,41 @@ el("themeBtn").addEventListener("click", ()=> setTheme(document.documentElement.
   document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 }
 
-if(!CanvasRenderingContext2D.prototype.roundRect){
-  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
-    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
-    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r);
-  };
-}
-
-const mqReduce = matchMedia("(prefers-reduced-motion: reduce)");
-let REDUCED = mqReduce.matches;
-mqReduce.addEventListener("change", ()=>{ REDUCED = mqReduce.matches; });
-let last = 0, lastDraw = 0, lastRead = 0;
-document.addEventListener("visibilitychange", ()=>{ last = performance.now(); });
-function frame(now){
-  const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if(S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt);
-  compute();
+const mqReduce=matchMedia("(prefers-reduced-motion: reduce)");
+let REDUCED=mqReduce.matches;
+mqReduce.addEventListener("change", ()=>{ REDUCED=mqReduce.matches; });
+function tick(dt){
+  if(running && !REDUCED) TT+=dt;                         // reduced motion: still light, no beads
+  runDemo(dt);
+  const k = REDUCED ? 1 : 1-Math.exp(-dt*10);
+  for(const key in S.to){ const d=S.to[key]-S.now[key]; S.now[key] = Math.abs(d)<0.3 ? S.to[key] : S.now[key]+d*k; }
   checkGuide();
-  if(!REDUCED || now - lastDraw > 250){ draw(); lastDraw = now; }   // reduced motion: still pictures
-  if(now - lastRead > 50){ sync(); lastRead = now; }
+}
+let last=0;
+document.addEventListener("visibilitychange", ()=>{ last=performance.now(); });
+function frame(now){
+  const dt=Math.min(1/30, Math.max(0,(now-last)/1000)); last=now;
+  tick(dt); draw(); sync();
   requestAnimationFrame(frame);
 }
-readTheme(); buildWorld(); layout(); applyLang();
+// older Android / Safari have no roundRect: square corners there
+CanvasRenderingContext2D.prototype.roundRect ||= function(x,y,w,h){ this.rect(x,y,w,h); };
+startTask(); readTheme(); layout(); applyLang();
 addEventListener("resize", layout);
-requestAnimationFrame(t => { last = t; frame(t); });
+requestAnimationFrame(t=>{ last=t; frame(t); });
+
+/* self-checks of the science */
+{
+  const p=planeModel({objX:370,objY:250,eyeX:300,eyeY:420});
+  console.assert(Math.abs(p.i-p.r)<1e-6, "i = r");
+  const b=bendModel("slab",-40).faces;
+  console.assert(b[0].r<b[0].i && b[1].r>b[1].i && Math.abs(b[1].r-b[0].i)<1e-6, "slab: toward, away, parallel");
+  console.assert(bendModel("pool",-150).faces[0].r > bendModel("pool",-150).faces[0].i && bendModel("pool",-120).faces[0].tir, "water to air");
+  console.assert(periModel(45,45).sees && !periModel(135,0).sees, "periscope");
+  const im=imageModel("convL",220,220);
+  console.assert(im.real && Math.abs(im.m+1)<1e-9 && Math.abs(landY(im,56,56,im.sx)-landY(im,56,-70,im.sx))<1e-6, "all lens parts meet at the image");
+  console.assert(!imageModel("concM",70,100).real && imageModel("concM",70,100).m>1 && !imageModel("convM",200,100).real, "virtual images");
+}
 </script>
 </body>
 </html>
