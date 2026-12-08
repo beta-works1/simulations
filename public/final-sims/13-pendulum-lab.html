@@ -8,10 +8,12 @@
 ==========================================================================
  PENDULUM LAB  ·  Sim 13
  Class 8 General Science — Force, motion and energy
+ Also the shell reference for the suite (grid, theme, nav, quiz).
 
- Layout follows the familiar "lab bench" style of open-source physics sims:
- a white stage, a protractor at the pivot, floating control panels, and
- measuring tools (ruler, stopwatch, period timer) the student can drag.
+ One scene, three views:
+   Time a swing — one oscillation is A → B → A; the lab times it for you.
+   Compare two  — two pendulums; the swing record shows who keeps step.
+   Energy       — height and speed, stored / motion / heat energy.
 
  LEARNING OBJECTIVES
    1. One full swing (there and back) is one oscillation; its time is the period.
@@ -20,7 +22,7 @@
    4. Energy swaps between stored (height) and motion (speed) on every swing;
       friction turns some of it into heat.
 
- MISCONCEPTIONS (quiz)
+ MISCONCEPTIONS
    - A heavier bob swings slower (or faster).
    - The bob is fastest at the ends of the swing.
    - Gravity has nothing to do with the swing time.
@@ -35,35 +37,35 @@
   --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
   --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
   /* canvas colours (read by the drawing code) */
-  --c-tick:#666; --c-rest:#5560d8; --c-string:#000; --c-pivot:#2236d8; --c-chart:#fff; --c-axis:#000; --c-shadow:rgba(0,0,0,.22);
+  --c-card:rgba(255,255,255,.94); --c-ink:#14202a; --c-string:#222; --c-dim:0;
 }
 :root[data-theme="dark"]{
   --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
   --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-tick:#8d9aa8; --c-rest:#8b96ff; --c-string:#d8e0e8; --c-pivot:#9fb0ff; --c-chart:#0e141a; --c-axis:#e8eef4; --c-shadow:rgba(0,0,0,.6);
+  --c-card:rgba(20,27,36,.94); --c-ink:#e8eef4; --c-string:#e6ecf2; --c-dim:.48;
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
 body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
 :focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+[hidden]{ display:none !important; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
 /* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
 #stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
 .abs{ position:absolute; }
-/* one grid for every edge: 12px inset, bottom row 66px above the stage edge */
-.col-l{ left:12px; top:12px; width:156px; }
-.col-r{ right:12px; top:12px; width:168px; }
-.dock-l{ left:12px; bottom:66px; width:156px; }
+/* one grid for every edge: 12px inset, bottom row 66px above the sim edge */
+.col-l{ left:12px; top:12px; width:176px; }
+.col-r{ right:12px; top:12px; width:190px; }
 .dock-c{ left:50%; bottom:66px; height:44px; transform:translateX(-50%); }
+.dock-o{ left:212px; width:600px; top:412px; height:88px; }
 .dock-r{ right:12px; bottom:66px; }
 
 /* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 4px 14px rgba(0,0,0,.28); }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
@@ -71,51 +73,57 @@ button{ display:inline-grid; place-items:center; font-family:inherit; color:inhe
 /* end labels sit centred over the thumb's two extreme positions */
 .ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
 .ends.arrows{ padding:0 24px; }
+.ends.words{ height:auto; line-height:20px; margin-top:0; }
+.ends.words span{ width:auto; }
 .ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
 .arrowbtn{ width:18px; height:18px; padding:0; border:1px solid var(--track-border); border-radius:3px; background:var(--btn); cursor:pointer; font-size:9px; flex:none; }
 .ctl + .ctl{ margin-top:10px; }
 .panel + .panel{ margin-top:8px; }
 label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-select{ font:inherit; font-size:12.5px; width:100%; height:24px; margin-top:6px; border:1px solid var(--track-border); border-radius:4px; background:var(--field); color:var(--text); padding:0 4px; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; min-height:70px; }
+.planets{ display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:4px; }
+.planets button{ grid-auto-flow:column; justify-content:start; gap:5px; height:30px; padding:0 5px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); font-size:11.5px; white-space:nowrap; cursor:pointer; }
+.planets button[aria-pressed="true"]{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.25); font-weight:700; }
+.planets i{ width:14px; height:14px; border-radius:50%; box-shadow:inset -3px -3px 5px rgba(0,0,0,.45); }
+.gval{ margin:5px 0 0; font-size:11.5px; color:var(--text-2); text-align:center; }
+.who{ display:flex; align-items:center; gap:6px; font-weight:700; margin-bottom:6px; }
+.who i{ width:12px; height:12px; border-radius:50%; }
+.big{ display:block; font-size:30px; line-height:36px; text-align:center; font-variant-numeric:tabular-nums; }
+.sub{ margin:2px 0 0; font-size:11.5px; line-height:16px; text-align:center; color:var(--text-2); font-variant-numeric:tabular-nums; }
+.ebar{ display:grid; grid-template-columns:120px 1fr 44px; align-items:center; gap:8px; height:23px; font-size:12px; font-weight:700; }
+.ebar .tr{ height:15px; background:var(--field); border:1px solid var(--field-border); border-radius:4px; overflow:hidden; }
+.ebar .tr span{ display:block; height:100%; width:0; }
+.ebar b{ font-variant-numeric:tabular-nums; }
+.spot{ position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; padding:0; border-radius:50%; border:2px dashed #fff; background:rgba(20,30,50,.72); color:#fff; font-weight:700; font-size:16px; cursor:pointer; }
+.spot.no{ border:2px solid #fff; background:#b3304f; }
+.spot.ok{ border:2px solid #fff; background:#237a46; }
+.pbtn{ height:34px; padding:0 14px; border:1px solid #a35b00; border-radius:17px; background:#f7a11a; color:#000; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; }
 
 /* Sliders: thin track, upright thumb with a white centre line */
-input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
+input[type=range]{ direction:ltr; -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
 input[type=range]::-webkit-slider-runnable-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
 input[type=range]::-moz-range-track{ height:3px; background:var(--track); border:1px solid var(--track-border); }
 input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:12px; height:24px; margin-top:-12px; border:1px solid #000; border-radius:3px;
   background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
 input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #000; border-radius:3px;
   background:linear-gradient(90deg,#2236d8 0 42%,#fff 42% 58%,#2236d8 58%); cursor:pointer; }
-input.cyan::-webkit-slider-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
-input.cyan::-moz-range-thumb{ background:linear-gradient(90deg,#11b8d0 0 42%,#fff 42% 58%,#11b8d0 58%); }
 input.red::-webkit-slider-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff 42% 58%,#c8141e 58%); }
 
-/* Bottom bar */
-.tbtn{ width:38px; height:38px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); cursor:pointer; padding:0; }
-.tbtn svg .ink{ stroke:var(--text); }
-.tbtn[aria-pressed="true"]{ border:2px solid var(--text); }
-.sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
+/* Bottom controls */
 .round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
 #playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
 #stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
 #stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed label.chk{ min-height:20px; }
-
-/* Draggable tools */
-.tool{ background:linear-gradient(#8ab4f4,#3a6fd8); border:1px solid #1d3f8c; border-radius:8px; padding:6px; cursor:move; touch-action:none; color:#000; text-align:center; }
-.tool .read{ background:#fff; border:1px solid #333; border-radius:4px; font-size:20px; height:30px; line-height:28px; padding:0 8px; font-variant-numeric:tabular-nums; min-width:110px; }
-.tool .read small{ font-size:13px; }
-.tool .tiny{ width:32px; height:24px; border:1px solid #333; border-radius:4px; background:#e4e4e4; cursor:pointer; margin-top:6px; padding:0; font-size:12px; }
-.tool .lbl{ color:#fff; font-weight:700; font-size:12px; margin-bottom:4px; }
+.speed{ gap:12px; height:34px; padding:0 12px; border-radius:17px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
 #nav .title{ font-size:17px; white-space:nowrap; }
 #task{ flex:1; min-width:0; display:flex; align-items:center; gap:10px; }
-#task .badge{ display:inline-grid; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#task .badge{ display:inline-grid; grid-auto-flow:column; place-items:center; height:24px; border:1px solid #888; border-radius:5px; padding:0 8px; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
 #task .badge.done{ border-color:#5fd18a; color:#5fd18a; }
 #tTask{ font-weight:700; font-size:13.5px; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #tHint{ font-size:12.5px; line-height:16px; color:#cfd6dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -123,6 +131,10 @@ input.red::-moz-range-thumb{ background:linear-gradient(90deg,#c8141e 0 42%,#fff
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+[dir="rtl"] .narr{ line-height:1.9; font-size:12px; }
+[dir="rtl"] h3{ line-height:24px; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
@@ -141,77 +153,54 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: vectors + energy graph -->
+
+  <!-- top left: what to explore, what is happening, which world -->
   <div class="abs col-l">
+    <div class="panel" role="radiogroup" aria-labelledby="hMode">
+      <h3 id="hMode" data-t="mode"></h3>
+      <label class="chk"><input type="radio" name="mode" value="time"><span data-t="mTime"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="two"><span data-t="mTwo"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="energy"><span data-t="mEnergy"></span></label>
+    </div>
+    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
     <div class="panel">
-      <label class="chk"><input type="checkbox" id="cVel"><span data-t="velocity"></span>
-        <svg width="22" height="12" style="margin-inline-start:auto"><path d="M1 4h12V0l8 6-8 6V8H1z" fill="rgb(41,253,46)" stroke="#000"/></svg></label>
-      <label class="chk"><input type="checkbox" id="cAcc"><span data-t="acceleration"></span>
-        <svg width="22" height="12" style="margin-inline-start:auto"><path d="M1 4h12V0l8 6-8 6V8H1z" fill="rgb(255,253,56)" stroke="#000"/></svg></label>
-    </div>
-    <div class="panel" id="ePanel">
-      <label class="chk"><input type="checkbox" id="cEnergy"><b data-t="energyGraph"></b></label>
-      <div id="eBody" hidden>
-        <div class="row" id="eSelRow" style="justify-content:center; margin:4px 0" hidden>
-          <label class="chk"><input type="radio" name="esel" value="0" checked>1</label>
-          <label class="chk"><input type="radio" name="esel" value="1">2</label>
-        </div>
-        <canvas id="eChart" width="134" height="250" style="width:134px; height:250px; background:var(--c-chart); border:1px solid var(--panel-border); border-radius:4px; display:block"></canvas>
-        <div class="row" style="justify-content:center; margin-top:5px">
-          <button type="button" class="arrowbtn" id="zOut" style="width:26px;height:22px;font-size:14px" aria-label="Zoom out">−</button>
-          <button type="button" class="arrowbtn" id="zIn" style="width:26px;height:22px;font-size:14px" aria-label="Zoom in">+</button>
-        </div>
-      </div>
+      <h3 data-t="world"></h3>
+      <div class="planets" id="planets"></div>
+      <p class="gval" id="gVal" aria-live="polite"></p>
     </div>
   </div>
 
-  <!-- top right: pendulum + world controls -->
+  <!-- top right: the pendulum itself, and the timer -->
   <div class="abs col-r">
-    <div class="panel" id="pPanel"></div>
-    <div class="panel" id="wPanel"></div>
+    <div class="panel" id="p1"><div class="who" id="who1"><i style="background:#2f6fe0"></i><span></span></div></div>
+    <div class="panel" id="p2"><div class="who"><i style="background:#d8343c"></i><span></span></div></div>
+    <div class="panel" id="timerPanel">
+      <h3 data-t="oneSwing"></h3>
+      <b class="big" id="tPeriod" dir="ltr" aria-live="polite"></b>
+      <p class="sub" id="tNow"></p>
+      <p class="sub" id="tMany"></p>
+    </div>
   </div>
 
-  <!-- bottom left: tools -->
-  <div class="panel abs dock-l">
-    <label class="chk"><input type="checkbox" id="cRuler"><span data-t="ruler"></span></label>
-    <label class="chk"><input type="checkbox" id="cWatch"><span data-t="stopwatch"></span></label>
-    <label class="chk"><input type="checkbox" id="cTimer"><span data-t="periodTimer"></span></label>
-    <label class="chk"><input type="checkbox" id="cTrace"><span data-t="periodTrace"></span></label>
+  <div class="panel abs dock-o" id="ePanel">
+    <div class="ebar"><span data-t="pe"></span><div class="tr"><span id="bPe" style="background:#3784d5"></span></div><b id="vPe" dir="ltr"></b></div>
+    <div class="ebar"><span data-t="ke"></span><div class="tr"><span id="bKe" style="background:#1fa83a"></span></div><b id="vKe" dir="ltr"></b></div>
+    <div class="ebar"><span data-t="heat"></span><div class="tr"><span id="bTh" style="background:#f4631f"></span></div><b id="vTh" dir="ltr"></b></div>
   </div>
+  <div id="spots"></div>
 
-  <!-- bottom centre: one/two pendulums, stop, play/step, speed -->
   <div class="abs row dock-c" style="gap:8px">
-    <button type="button" class="tbtn" id="one" aria-label="One pendulum">
-      <svg viewBox="0 0 36 36" width="34" height="34"><path class="ink" d="M18 3v20"/><rect x="13" y="21" width="10" height="12" fill="#2236d8" stroke="#000"/></svg></button>
-    <button type="button" class="tbtn" id="two" aria-label="Two pendulums">
-      <svg viewBox="0 0 36 36" width="34" height="34"><path class="ink" d="M18 3l-8 18M18 3l8 14"/><rect x="5" y="20" width="9" height="11" fill="#2236d8" stroke="#000"/><rect x="22" y="16" width="9" height="11" fill="#c8141e" stroke="#000"/></svg></button>
-    <span class="sep"></span>
-    <button type="button" class="tbtn" id="stopBtn"><svg viewBox="0 0 36 36" width="34" height="34"><rect x="9" y="9" width="18" height="18" rx="2" fill="#e11" stroke="#700"/></svg></button>
-    <span class="sep"></span>
+    <button type="button" class="pbtn" id="goBtn" data-t="together"></button>
     <button type="button" class="round" id="playBtn"></button>
     <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="speed">
-      <label class="chk"><input type="radio" name="spd" id="spdN" checked><span data-t="normal"></span></label>
+    <div class="row speed panel">
+      <label class="chk"><input type="radio" name="spd" id="spdN"><span data-t="normal"></span></label>
       <label class="chk"><input type="radio" name="spd" id="spdS"><span data-t="slow"></span></label>
     </div>
   </div>
 
   <button type="button" class="round abs dock-r" id="resetBtn">
     <svg width="26" height="26" viewBox="0 0 26 26"><path d="M20 8A9 9 0 1 0 21 17" fill="none" stroke="#fff" stroke-width="3.4"/><path d="M15 3l7 1-1 7z" fill="#fff"/></svg></button>
-
-  <!-- draggable measuring tools -->
-  <div class="tool abs" id="watch" style="left:200px; top:330px" hidden>
-    <div class="read" id="watchRead">00:00<small>.00</small></div>
-    <div class="row" style="justify-content:center; gap:6px">
-      <button type="button" class="tiny" id="watchReset" aria-label="Reset stopwatch">↺</button>
-      <button type="button" class="tiny" id="watchGo" aria-label="Start or stop stopwatch">▶</button>
-    </div>
-  </div>
-  <div class="tool abs" id="timer" style="left:680px; top:400px" hidden>
-    <div class="lbl" data-t="period"></div>
-    <div class="read" id="timerRead">—</div>
-  </div>
 
   <nav id="nav">
     <span class="title" data-t="title"></span>
@@ -224,7 +213,6 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
     <button type="button" class="nbtn" id="themeBtn"></button>
     <button type="button" class="nbtn" id="langBtn"></button>
   </nav>
-  <p class="sr" id="narr" aria-live="polite"></p>
 </div>
 
 <dialog id="quizDlg">
@@ -243,10 +231,12 @@ const CONFIG = {
   LENGTH_2: 1.0,  MASS_2: 0.5,      // pendulum 2 at start
   GRAVITY: 9.81,                     // m/s²
   FRICTION: 0,                       // 0 = swings forever
-  START_DEG: 0,                      // starts at rest, like a real bench
+  START_DEG: 20,                     // pendulum is already swinging when the lab opens
+  TWO_DEG: 25, TWO_MAX_DEG: 30,      // "Compare two": release angle and limit (so the two never tangle)
+  ENERGY_DEG: 50,                    // "Energy": release angle (high enough to see the height)
+  RECORD_S: 8,                       // seconds shown in the swing record
   L_MIN: 0.1, L_MAX: 1.0,
   M_MIN: 0.1, M_MAX: 1.5,
-  G_MAX: 25,
   FRICTION_MAX: 0.6,
   MAX_DEG: 85,
   SLOW: 0.125,                       // "Slow" speed factor
@@ -261,82 +251,106 @@ en: {
   title:"Pendulum Lab", task:"Task", showMe:"Show me", next:"Next task", finish:"Finish",
   allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
   t1:"Pull the bob to one side and let it go.",
-  h1:"Drag the bob. Turn on the Period Timer to time one full swing.",
-  p1:"One full swing, there and back, is one oscillation. Its time is the period.",
-  t2:"Make the bob much heavier or lighter. Does the swing take longer?",
-  h2:"Predict first. Then change Mass 1 by at least 0.5 kg and watch the Period Timer.",
-  p2:"The period did not change. Heavy and light bobs swing in the same time.",
-  t3:"Build a pendulum whose period is about 2.0 seconds.",
-  h3:"On Earth, only one slider can do this. Which one?",
-  p3:"A longer string gives a longer period. About 1 m gives 2 s — clock makers used this.",
-  t4:"Release the bob from more than 70°.",
-  h4:"Compare the period with a small swing. Is it still the same?",
-  p4:"Big swings take a little longer. The simple rule only works for small swings.",
+  h1:"Drag the bob. Watch it go from A to B and back to A.",
+  p1:"There and back is one oscillation. Its time is the period.",
+  t2:"Does a heavy bob swing faster than a light one?",
+  h2:"Compare two: make both lengths equal, then Release together.",
+  p2:"They keep step. Mass does not change the period.",
+  t3:"Make one swing take about 2.0 seconds (on Earth).",
+  h3:"Which slider can do it? Try length and mass.",
+  p3:"Longer string, longer period. About 1 m gives 2 s.",
+  t4:"Where is the bob moving fastest?",
+  h4:"Open Energy and tap one of the ? marks.",
+  p4:"Fastest at the lowest point. At the ends it stops for a moment.",
   t5:"Take your pendulum to the Moon and time one swing.",
-  h5:"Choose Moon in the Gravity panel.",
-  p5:"Weaker gravity pulls the bob back more gently, so every swing is slower.",
-  velocity:"Velocity", acceleration:"Acceleration", energyGraph:"Energy Graph",
-  ruler:"Ruler", stopwatch:"Stopwatch", periodTimer:"Period Timer", periodTrace:"Period Trace", period:"Period",
-  length:"Length", mass:"Mass", gravity:"Gravity", friction:"Friction", none:"None", lots:"Lots",
-  moon:"Moon", earth:"Earth", mars:"Mars", jupiter:"Jupiter", planetX:"Planet X", custom:"Custom",
-  normal:"Normal", slow:"Slow", ke:"KE", pe:"PE", therm:"Therm", total:"Total",
-  narrPeriod:"Pendulum {who}: one full swing took {T} seconds.",
-  narrDrag:"Holding bob {who} at {deg} degrees. Let go to start.",
+  h5:"Choose Moon in the World panel.",
+  p5:"Weaker gravity pulls back gently, so each swing is slower.",
+  mode:"Explore", mTime:"Time a swing", mTwo:"Compare two", mEnergy:"Energy", world:"World",
+  length:"Length", mass:"Mass", friction:"Friction", none:"None", lots:"Lots", pendulum:"Pendulum {n}",
+  moon:"Moon", earth:"Earth", mars:"Mars", jupiter:"Jupiter", planetX:"Planet X",
+  oneSwing:"Time for one swing", now:"This swing: {t}", many:"{n} swings took {t}", together:"Release together",
+  pe:"Stored (height)", ke:"Motion (speed)", heat:"Heat (friction)",
+  record:"Swing record: one block = one full swing", lowest:"lowest point",
+  normal:"Normal", slow:"Slow",
+  nTime:"One full swing is A to B and back to A. Drag the bob to try another start.",
+  nBig:"A very big swing takes a little longer than a small one.",
+  nDrag:"Holding the bob at {deg}. Let go!",
+  nDone:"There and back took {T}. Each swing takes the same time.",
+  nSame:"Same length, same time, even if one bob is heavier. They keep step.",
+  nDiff:"The longer string needs more time for each swing, so it falls behind.",
+  nEnergy:"High up: stored energy. Low down: motion energy. Where is it fastest? Tap a ?",
+  nFric:"Friction turns motion into heat, so the bob climbs less each time.",
+  nMid:"Yes! At the lowest point it is fastest. The dots are far apart there.",
+  nEnd:"Not here. At the ends the bob stops for a moment. Look where the dots are far apart.",
+  nWorld:"{w}: gravity {g}. Watch how long one swing takes now.",
+  spotEnd:"Fastest at this end?", spotMid:"Fastest at the lowest point?",
   stageLabel:"Pendulum scene. Drag a bob to pull it aside and let go. Arrow keys move bob 1 by 5 degrees; space plays or pauses.",
   quiz:"Quiz", quizTitle:"Check your understanding", score:"Score: {n} / 5", again:"Try again", close:"Close", lang:"اردو", dark:"Dark mode", light:"Light mode",
-  play:"Play", pause:"Pause", step:"Step", reset:"Reset all", stop:"Stop the pendulums",
+  play:"Play", pause:"Pause", step:"Step", reset:"Reset all",
   quizQ:[
     {q:"You double the mass of the bob. What happens to the period?", o:["It doubles","It halves","It stays the same"], a:2,
      why:"Gravity pulls harder on a heavier bob, but a heavier bob is also harder to move. The two effects cancel."},
     {q:"You want a slower swing (longer period). What should you do?", o:["Use a longer string","Use a heavier bob","Use a shorter string"], a:0,
-     why:"A longer string means a longer path for each swing, so the period is longer."},
+     why:"On a longer string the bob moves on a wider, gentler curve, so each swing takes longer."},
     {q:"The same pendulum is taken to the Moon. It will…", o:["swing faster","swing slower","not swing at all"], a:1,
      why:"The Moon's gravity is weaker, so the bob is pulled back more gently and each swing takes longer."},
     {q:"Where is the bob moving fastest?", o:["At the ends of the swing","At the lowest point","It is the same everywhere"], a:1,
      why:"At the lowest point all the stored energy has become motion energy. At the ends the bob stops for a moment."},
     {q:"Why does a real pendulum slowly stop?", o:["Gravity gets tired","The bob loses mass","Friction turns its energy into heat"], a:2,
-     why:"Friction takes a little energy away on every swing. Watch the Therm bar grow in the Energy Graph."},
+     why:"Friction takes a little energy away on every swing. Watch the Heat bar grow in the Energy view."},
   ],
 },
 ur: {
   title:"پینڈولم لیب", task:"کام", showMe:"دکھائیں", next:"اگلا کام", finish:"مکمل",
   allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
   t1:"گولے کو ایک طرف کھینچیں اور چھوڑ دیں۔",
-  h1:"گولے کو کھینچیں۔ ایک پورے جھولے کا وقت ناپنے کے لیے پیریڈ ٹائمر آن کریں۔",
-  p1:"ایک پورا جھولا، جانا اور واپس آنا، ایک ارتعاش ہے۔ اس کا وقت دورانیہ کہلاتا ہے۔",
-  t2:"گولے کو بہت بھاری یا ہلکا کریں۔ کیا جھولے میں زیادہ وقت لگتا ہے؟",
-  h2:"پہلے اندازہ لگائیں۔ پھر کمیت 1 کم از کم 0.5 کلوگرام بدلیں اور ٹائمر دیکھیں۔",
-  p2:"دورانیہ نہیں بدلا۔ بھاری اور ہلکا گولا ایک ہی وقت میں جھولتے ہیں۔",
-  t3:"ایسا پینڈولم بنائیں جس کا دورانیہ تقریباً 2.0 سیکنڈ ہو۔",
-  h3:"زمین پر صرف ایک سلائیڈر یہ کر سکتا ہے۔ کون سا؟",
-  p3:"لمبا دھاگا، لمبا دورانیہ۔ تقریباً 1 میٹر سے 2 سیکنڈ ملتے ہیں — گھڑی ساز یہی استعمال کرتے تھے۔",
-  t4:"گولے کو 70° سے زیادہ زاویے سے چھوڑیں۔",
-  h4:"دورانیے کا چھوٹے جھولے سے موازنہ کریں۔ کیا یہ اب بھی وہی ہے؟",
-  p4:"بڑے جھولے تھوڑا زیادہ وقت لیتے ہیں۔ سادہ اصول صرف چھوٹے جھولوں کے لیے درست ہے۔",
-  t5:"اپنا پینڈولم چاند پر لے جائیں اور ایک جھولے کا وقت ناپیں۔",
-  h5:"کششِ ثقل والے پینل میں چاند منتخب کریں۔",
-  p5:"کمزور کششِ ثقل گولے کو آہستہ واپس کھینچتی ہے، اس لیے ہر جھولا سست ہوتا ہے۔",
-  velocity:"رفتار", acceleration:"اسراع", energyGraph:"توانائی گراف",
-  ruler:"پیمانہ", stopwatch:"اسٹاپ واچ", periodTimer:"پیریڈ ٹائمر", periodTrace:"جھولے کا نشان", period:"دورانیہ",
-  length:"لمبائی", mass:"کمیت", gravity:"کششِ ثقل", friction:"رگڑ", none:"کوئی نہیں", lots:"بہت",
-  moon:"چاند", earth:"زمین", mars:"مریخ", jupiter:"مشتری", planetX:"سیارہ X", custom:"اپنی مرضی",
-  normal:"عام", slow:"آہستہ", ke:"حرکی", pe:"مخفی", therm:"حرارت", total:"کل",
-  narrPeriod:"پینڈولم {who}: ایک پورے جھولے میں {T} سیکنڈ لگے۔",
-  narrDrag:"گولا {who} {deg} درجے پر تھاما ہوا ہے۔ شروع کرنے کے لیے چھوڑ دیں۔",
+  h1:"گولا کھینچیں۔ اسے A سے B اور واپس A تک جاتا دیکھیں۔",
+  p1:"جانا اور واپس آنا ایک ارتعاش ہے۔ اس کا وقت دورانیہ ہے۔",
+  t2:"کیا بھاری گولا ہلکے گولے سے تیز جھولتا ہے؟",
+  h2:"دو کا موازنہ: دونوں لمبائیاں برابر کریں، پھر ساتھ چھوڑیں۔",
+  p2:"دونوں ساتھ ساتھ رہے۔ کمیت دورانیہ نہیں بدلتی۔",
+  t3:"ایک جھولا تقریباً 2.0 سیکنڈ کا بنائیں (زمین پر)۔",
+  h3:"کون سا سلائیڈر یہ کر سکتا ہے؟ لمبائی اور کمیت آزمائیں۔",
+  p3:"لمبا دھاگا، لمبا دورانیہ۔ تقریباً 1 میٹر سے 2 سیکنڈ۔",
+  t4:"گولا سب سے تیز کہاں حرکت کرتا ہے؟",
+  h4:"توانائی کھولیں اور کسی ایک ؟ نشان کو دبائیں۔",
+  p4:"سب سے نچلے مقام پر سب سے تیز۔ کناروں پر پل بھر رکتا ہے۔",
+  t5:"اپنا پینڈولم چاند پر لے جائیں اور ایک جھولے کا وقت دیکھیں۔",
+  h5:"دنیا والے خانے میں چاند منتخب کریں۔",
+  p5:"کمزور کشش آہستہ واپس کھینچتی ہے، اس لیے ہر جھولا سست ہے۔",
+  mode:"دیکھیں", mTime:"جھولے کا وقت", mTwo:"دو کا موازنہ", mEnergy:"توانائی", world:"دنیا",
+  length:"لمبائی", mass:"کمیت", friction:"رگڑ", none:"کوئی نہیں", lots:"بہت", pendulum:"پینڈولم {n}",
+  moon:"چاند", earth:"زمین", mars:"مریخ", jupiter:"مشتری", planetX:"سیارہ X",
+  oneSwing:"ایک جھولے کا وقت", now:"موجودہ جھولا: {t}", many:"{n} جھولوں میں {t}", together:"ساتھ چھوڑیں",
+  pe:"مخفی (اونچائی)", ke:"حرکی (رفتار)", heat:"حرارت (رگڑ)",
+  record:"جھولوں کا ریکارڈ: ایک خانہ = ایک پورا جھولا", lowest:"سب سے نچلا مقام",
+  normal:"عام", slow:"آہستہ",
+  nTime:"ایک پورا جھولا A سے B اور واپس A تک ہے۔ نیا آغاز آزمانے کے لیے گولا کھینچیں۔",
+  nBig:"بہت بڑا جھولا چھوٹے جھولے سے تھوڑا زیادہ وقت لیتا ہے۔",
+  nDrag:"گولا {deg} پر تھاما ہوا ہے۔ چھوڑ دیں!",
+  nDone:"جانے اور آنے میں {T} لگے۔ ہر جھولا اتنا ہی وقت لیتا ہے۔",
+  nSame:"لمبائی برابر تو وقت برابر، چاہے ایک گولا بھاری ہو۔",
+  nDiff:"لمبے دھاگے کو ہر جھولے میں زیادہ وقت لگتا ہے، اس لیے وہ پیچھے رہ جاتا ہے۔",
+  nEnergy:"اوپر: مخفی توانائی۔ نیچے: حرکی توانائی۔ سب سے تیز کہاں ہے؟ ؟ دبائیں۔",
+  nFric:"رگڑ حرکت کو حرارت میں بدلتی ہے، اس لیے گولا ہر بار کم اونچا چڑھتا ہے۔",
+  nMid:"درست! نچلے مقام پر سب سے تیز۔ وہاں نقطے دور دور ہیں۔",
+  nEnd:"یہاں نہیں۔ کناروں پر گولا پل بھر رکتا ہے۔ دیکھیں نقطے کہاں دور دور ہیں۔",
+  nWorld:"{w}: کششِ ثقل {g}۔ دیکھیں اب ایک جھولے میں کتنا وقت لگتا ہے۔",
+  spotEnd:"کیا اس کنارے پر سب سے تیز؟", spotMid:"کیا نچلے مقام پر سب سے تیز؟",
   stageLabel:"پینڈولم کا منظر۔ گولے کو کھینچ کر چھوڑیں۔ تیر والے بٹن گولا 1 کو 5 درجے ہلاتے ہیں۔",
   quiz:"کوئز", quizTitle:"اپنی سمجھ جانچیں", score:"اسکور: {n} / 5", again:"دوبارہ کوشش کریں", close:"بند کریں", lang:"English", dark:"تاریک موڈ", light:"روشن موڈ",
-  play:"چلائیں", pause:"روکیں", step:"ایک قدم", reset:"سب دوبارہ", stop:"پینڈولم روکیں",
+  play:"چلائیں", pause:"روکیں", step:"ایک قدم", reset:"سب دوبارہ",
   quizQ:[
     {q:"آپ گولے کی کمیت دگنی کر دیتے ہیں۔ دورانیے کا کیا ہوتا ہے؟", o:["دگنا ہو جاتا ہے","آدھا ہو جاتا ہے","وہی رہتا ہے"], a:2,
      why:"کششِ ثقل بھاری گولے کو زیادہ کھینچتی ہے، مگر بھاری گولے کو ہلانا بھی مشکل ہے۔ دونوں اثر ختم ہو جاتے ہیں۔"},
     {q:"آپ سست جھولا (لمبا دورانیہ) چاہتے ہیں۔ کیا کریں گے؟", o:["دھاگا لمبا کریں","گولا بھاری کریں","دھاگا چھوٹا کریں"], a:0,
-     why:"لمبے دھاگے کا مطلب ہر جھولے کا لمبا راستہ ہے، اس لیے دورانیہ بڑھ جاتا ہے۔"},
+     why:"لمبے دھاگے پر گولا چوڑے اور ہلکے خم پر چلتا ہے، اس لیے ہر جھولے میں زیادہ وقت لگتا ہے۔"},
     {q:"وہی پینڈولم چاند پر لے جایا جائے تو وہ…", o:["تیز جھولے گا","سست جھولے گا","بالکل نہیں جھولے گا"], a:1,
      why:"چاند کی کششِ ثقل کمزور ہے، اس لیے گولا آہستہ واپس آتا ہے اور ہر جھولے میں زیادہ وقت لگتا ہے۔"},
     {q:"گولا سب سے تیز کہاں حرکت کرتا ہے؟", o:["جھولے کے کناروں پر","سب سے نچلے مقام پر","ہر جگہ برابر"], a:1,
      why:"سب سے نچلے مقام پر ساری مخفی توانائی حرکی توانائی بن چکی ہوتی ہے۔"},
     {q:"اصل پینڈولم آہستہ آہستہ کیوں رک جاتا ہے؟", o:["کششِ ثقل تھک جاتی ہے","گولے کی کمیت کم ہو جاتی ہے","رگڑ اس کی توانائی کو حرارت میں بدل دیتی ہے"], a:2,
-     why:"رگڑ ہر جھولے میں تھوڑی توانائی لے لیتی ہے۔ توانائی گراف میں حرارت کا خانہ بڑھتا دیکھیں۔"},
+     why:"رگڑ ہر جھولے میں تھوڑی توانائی لے لیتی ہے۔ توانائی والے منظر میں حرارت کی پٹی بڑھتی دیکھیں۔"},
   ],
 },
 };
@@ -350,35 +364,44 @@ const rad = d => d*Math.PI/180, deg = r => r*180/Math.PI;
    STATE
    ====================================================================== */
 function pend(L, m){
-  return { L, m, th:rad(CONFIG.START_DEG), om:0, target:null, settle:false, ampShow:0, ghost:[], lastCross:null, cycMax:0, period:null, amp:rad(CONFIG.START_DEG), therm:0, trace:[], done:null, fade:0 };
+  return { L, m, th:0, om:0, target:null, side:1, amp:0, therm:0, lastA:null, period:null, count:0, t0:0, marks:[], flash:0 };
 }
 function initial(){
   return {
-    t:0, running:true, slow:false, g:CONFIG.GRAVITY, fr:CONFIG.FRICTION, count:1, drag:-1,
-    vel:false, acc:false, energy:false, eSel:0, zoom:1, ruler:false, watch:false, timer:false, traceOn:false,
-    rulerPos:{ x:150, y:20 }, sw:{ t:0, on:false },
+    mode:"time", t:0, running:true, slow:false, g:CONFIG.GRAVITY, fr:CONFIG.FRICTION, drag:-1,
+    dots:[], dotT:0, spot:null, note:null,
     p:[ pend(CONFIG.LENGTH_M, CONFIG.MASS_KG), pend(CONFIG.LENGTH_2, CONFIG.MASS_2) ],
   };
 }
-let S = initial();
-const G = { i:0, done:false, released:false, base:{} };
+let S = initial(), TT = 0;
+const G = { i:0, done:false, released:false, picked:false };
 
 /* ======================================================================
    MODEL
    ====================================================================== */
+const count = () => S.mode === "two" ? 2 : 1;
+const maxDeg = () => S.mode === "two" ? CONFIG.TWO_MAX_DEG : CONFIG.MAX_DEG;
+const friction = () => S.mode === "energy" ? S.fr : 0;
+/* Restart the timing (something about the pendulum changed). */
 function invalidate(i){
-  const p = S.p[i]; p.lastCross = null; p.cycMax = 0; p.period = null; p.trace = []; p.done = null;
+  const p = S.p[i]; p.lastA = null; p.period = null; p.count = 0; p.marks = [];
 }
 function release(i, d){
-  const p = S.p[i]; p.th = rad(d); p.om = 0; p.settle = false; p.amp = Math.abs(p.th); p.therm = 0; invalidate(i);
-  G.released = true; S.running = true;
+  const p = S.p[i]; p.th = rad(d); p.om = 0; p.target = null; p.amp = Math.abs(p.th); p.therm = 0; invalidate(i);
+  p.side = p.th < 0 ? -1 : 1;
+  if (p.amp > 0.01){ p.lastA = p.t0 = S.t; p.marks = [S.t]; }   // let go at A: the first swing starts now
+  S.dots = []; S.running = true;
 }
+/* A release made by the student (drag, keys, button, Show me) can complete a task. */
+function studentRelease(i, d){ G.released = S.mode !== "two"; S.note = null; release(i, d); }   // a fair race needs "Release together"
+function releaseTogether(){ S.t = 0; release(0, CONFIG.TWO_DEG); release(1, CONFIG.TWO_DEG); }
 function energy(p){
   const v = p.L * p.om;
   return { pe: p.m * S.g * p.L * (1 - Math.cos(p.th)), ke: 0.5 * p.m * v * v, therm: p.therm };
 }
-function accel(p, th, om){ return -(S.g / p.L) * Math.sin(th) - S.fr * om; }
-function alpha(p){ return accel(p, p.th, p.om); }
+/* Gravity pulls the bob back to the middle. Mass is not in this rule,
+   which is why mass does not change the period. */
+function accel(p, th, om){ return -(S.g / p.L) * Math.sin(th) - friction() * om; }
 /* Runge–Kutta 4: keeps the swing height steady over many minutes instead of slowly gaining energy. */
 function rk4(p, h){
   const a1 = accel(p, p.th, p.om),                   v1 = p.om;
@@ -388,208 +411,308 @@ function rk4(p, h){
   p.th += h/6 * (v1 + 2*v2 + 2*v3 + v4);
   p.om += h/6 * (a1 + 2*a2 + 2*a3 + a4);
 }
-const STEP_H = 1/480;   // physics step (s) — small enough that the period timer is exact to 0.01 s
+const STEP_H = 1/480;   // physics step (s) — small enough that the period is exact to 0.01 s
 function step(dt){
-  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n;
-  for (let i = 0; i < S.count; i++){
+  const n = Math.max(1, Math.ceil(dt / STEP_H)), h = dt / n, t = S.t;
+  for (let i = 0; i < count(); i++){
     const p = S.p[i];
-    if (S.drag === i || p.settle) continue;
+    if (S.drag === i) continue;
     for (let k = 0; k < n; k++){
-      /* Gravity pulls the bob back to the middle; mass is not in this rule,
-         which is why mass does not change the period. */
-      const omBefore = p.om, thBefore = p.th;
+      const om0 = p.om;
       rk4(p, h);
-      p.therm += p.m * p.L * p.L * S.fr * 0.25 * (omBefore + p.om) ** 2 * h;   // energy friction turns into heat
-      if (omBefore * p.om < 0) p.amp = Math.abs(p.th);                         // turning point = how far it swings
-      p.cycMax = Math.max(p.cycMax, Math.abs(p.th));
-      if (thBefore < 0 && p.th >= 0){
-        const tc = S.t + (k + (-thBefore / (p.th - thBefore))) * h;           // exact moment it passed the middle
-        if (p.lastCross !== null && p.cycMax > 0.01){
-          p.period = tc - p.lastCross;
-          p.done = p.trace; p.fade = 1;
-          onPeriod(i, p.period, p.cycMax);
+      p.therm += p.m * p.L * p.L * friction() * 0.25 * (om0 + p.om) ** 2 * h;   // energy friction turns into heat
+      if (om0 * p.om < 0){                                                      // turning point
+        p.amp = Math.abs(p.th);
+        if (p.th * p.side > 0 && p.amp > 0.02){                                 // back at A: one oscillation
+          const ta = t + (k + om0 / (om0 - p.om)) * h;
+          if (p.lastA !== null){
+            p.period = ta - p.lastA; p.count++; p.flash = 1;
+            p.marks.push(ta); onPeriod(i, p.period, p.amp);
+          } else { p.t0 = ta; p.marks = [ta]; }
+          p.lastA = ta;
         }
-        p.trace = []; p.lastCross = tc; p.cycMax = 0;
       }
     }
-    if (S.traceOn && p.lastCross !== null) p.trace.push(p.th);
-    p.fade = Math.max(0, p.fade - dt / 3);
+    while (p.marks.length > 2 && p.marks[1] < t - CONFIG.RECORD_S) p.marks.shift();
   }
-  if (S.sw.on) S.sw.t += dt;
-  S.t += dt;
+  S.t = t + dt;
+  /* strobe dots: one every 0.07 s, so wide gaps mean fast */
+  if (S.mode === "energy" && S.drag < 0 && S.p[0].amp > 0.02 && (S.dotT += dt) >= 0.07){
+    S.dotT %= 0.07; S.dots.push(S.p[0].th); if (S.dots.length > 28) S.dots.shift();
+  }
 }
-/* Things that should glide even while paused: dragging, the Stop button, the swing markers, the motion trail. */
-function animate(dt, now){
-  const ease = r => 1 - Math.exp(-dt * r);
+/* Things that glide even while paused. */
+function animate(dt){
   for (let i = 0; i < 2; i++){
     const p = S.p[i];
-    if (S.drag === i && p.target !== null) p.th += (p.target - p.th) * ease(30);
-    if (p.settle){ p.th += -p.th * ease(9); p.om = 0; if (Math.abs(p.th) < 0.002){ p.th = 0; p.settle = false; } }
-    p.ampShow += (p.amp - p.ampShow) * ease(14);
-    const b = bob(i); p.ghost.push({ x:b.x, y:b.y, t:now });
-    while (p.ghost.length && now - p.ghost[0].t > 220) p.ghost.shift();
+    if (S.drag === i && p.target !== null) p.th += (p.target - p.th) * (1 - Math.exp(-dt * 30));
+    p.flash = Math.max(0, p.flash - dt * 1.4);
+    shown[i].L += (p.L - shown[i].L) * (1 - Math.exp(-dt * 14));
+    shown[i].r += (radius(p.m) - shown[i].r) * (1 - Math.exp(-dt * 14));
   }
 }
-function onPeriod(i, period, amp){
-  el("narr").textContent = T("narrPeriod", { who:i+1, T:period.toFixed(2) });
-  if (!G.done && G.i < TASKS.length && TASKS[G.i].check({ i, T:period, amp })){ G.done = true; renderGuide(); }
+function onPeriod(){
+  if (G.done || G.i >= TASKS.length) return;
+  if (TASKS[G.i].check?.()){ G.done = true; renderGuide(); }
+}
+function setWorld(id){
+  const w = CONFIG.PLANETS.find(x => x.id === id);
+  S.g = w.g; invalidate(0); invalidate(1); G.picked = true;
+  S.note = { k:"nWorld", until:TT + 6 };
+}
+function setMode(m){
+  S.mode = m; S.drag = -1; S.spot = null; S.note = null; S.dots = []; S.t = 0; G.released = false;
+  if (m === "two") releaseTogether();
+  else release(0, m === "energy" ? CONFIG.ENERGY_DEG : CONFIG.START_DEG);
+}
+function tapSpot(k){
+  S.spot = k; S.note = { k: k === 1 ? "nMid" : "nEnd", until:TT + 9 };
+  if (k === 1 && !G.done && TASKS[G.i]?.spot){ G.done = true; renderGuide(); }
 }
 
 /* ======================================================================
    RENDER
    ====================================================================== */
-const W = 1024, H = 564, PIV = { x:512, y:16 }, PPM = 400, PROT = 100;
-const COLORS = [ ["#00008c","#8080ff","#0000ff"], ["#8c0000","#ff8080","#ff0000"] ];
+const W = 1024, H = 564, PIVY = 54, PPM = 300, TABLE = 392;
+const pivX = i => S.mode === "two" ? (i ? 669 : 355) : 512;
+const COLORS = [ ["#0d2f77","#8fb8ff","#2f6fe0"], ["#7a1016","#ff9a9e","#d8343c"] ];
+const WORLD_DOT = { moon:"#c9ccd3", earth:"#3d8fe0", mars:"#d9693a", jupiter:"#d9a972", planetX:"#9a6ae0" };
+const radius = m => 12 + 12 * Math.cbrt(m);
+const shown = [ { L:CONFIG.LENGTH_M, r:radius(CONFIG.MASS_KG) }, { L:CONFIG.LENGTH_2, r:radius(CONFIG.MASS_2) } ];   // eased for drawing
 const stage = el("stage"), ctx = stage.getContext("2d");
-let C = {};
+let C = {}, K = 1;
 function readTheme(){
   const cs = getComputedStyle(document.documentElement);
-  for (const k of ["stage","c-tick","c-rest","c-string","c-pivot","c-chart","c-axis","c-shadow"]) C[k] = cs.getPropertyValue("--"+k).trim();
+  for (const k of ["c-card","c-ink","c-string","c-dim"]) C[k] = cs.getPropertyValue("--"+k).trim();
 }
-let K = 1;
-function bob(i){
-  const p = S.p[i], L = p.L * PPM, w = 20 + 18 * Math.cbrt(p.m);
-  return { x: PIV.x + L*Math.sin(p.th), y: PIV.y + L*Math.cos(p.th), w, h: w*1.25 };
+function at(i, th, r){ return { x: pivX(i) + r*Math.sin(th), y: PIVY + r*Math.cos(th) }; }
+function bob(i){ return { ...at(i, S.p[i].th, shown[i].L * PPM), r:shown[i].r }; }
+const worldId = () => (CONFIG.PLANETS.find(p => Math.abs(p.g - S.g) < 0.005) || CONFIG.PLANETS[1]).id;
+
+/* seeded random so the scenery is the same on every load */
+function rng(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function disc(c, x, y, r, fill){ c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function sphere(c, x, y, r, light, mid, dark){
+  const g = c.createRadialGradient(x - r*0.35, y - r*0.4, r*0.1, x, y, r*1.05);
+  g.addColorStop(0, light); g.addColorStop(0.45, mid); g.addColorStop(1, dark);
+  disc(c, x, y, r, g);
+}
+function rrect(c, x, y, w, h, r){ c.beginPath(); c.roundRect(x, y, w, h, r); }
+
+/* The far scenery of each world, painted once and cached. */
+const bgCache = {};
+function background(id){
+  if (bgCache[id]) return bgCache[id];
+  const cv = document.createElement("canvas"); cv.width = stage.width; cv.height = stage.height;
+  const c = cv.getContext("2d"), R = rng(7 + id.length); c.setTransform(K,0,0,K,0,0);
+  const sky = (a, b) => { const g = c.createLinearGradient(0,0,0,TABLE); g.addColorStop(0,a); g.addColorStop(1,b); c.fillStyle = g; c.fillRect(0,0,W,H); };
+  const hills = (col, base, amp) => {
+    c.fillStyle = col; c.beginPath(); c.moveTo(0, H);
+    for (let x = 0; x <= W; x += 64) c.lineTo(x, base - R()*amp);
+    c.lineTo(W, H); c.fill();
+  };
+  const stars = n => { for (let k = 0; k < n; k++) disc(c, R()*W, R()*TABLE, R()*1.3 + 0.3, "rgba(255,255,255," + (0.35 + R()*0.6) + ")"); };
+  if (id === "earth"){
+    sky("#8fd0f5", "#e6f6ff");
+    disc(c, 742, 118, 30, "#fff2a8");
+    hills("#a7cf8f", 340, 44); hills("#7cb56a", 372, 30);
+  } else if (id === "moon"){
+    sky("#03040a", "#151a2a"); stars(170);
+    sphere(c, 718, 124, 34, "#bfe3ff", "#3d8fe0", "#0a2452");
+    disc(c, 708, 112, 9, "rgba(90,170,90,.8)"); disc(c, 728, 134, 12, "rgba(90,170,90,.8)");
+    hills("#6d7079", 360, 40);
+    for (let k = 0; k < 16; k++){ const x = R()*W, y = 366 + R()*22; c.fillStyle = "#555861"; c.beginPath(); c.ellipse(x, y, 8 + R()*20, 3 + R()*4, 0, 0, 7); c.fill(); }
+  } else if (id === "mars"){
+    sky("#c9825a", "#f3c9a0"); disc(c, 730, 110, 15, "#fff3e0");
+    hills("#b96a45", 335, 55); hills("#93482c", 374, 32);
+  } else if (id === "jupiter"){
+    sky("#d99a62", "#fbe6c4");
+    for (let y = 0; y < TABLE; y += 26 + R()*18){
+      c.fillStyle = R() < 0.5 ? "rgba(196,98,50,.4)" : "rgba(255,248,232,.6)";
+      c.beginPath(); c.moveTo(0, y);
+      for (let x = 0; x <= W; x += 32) c.lineTo(x, y + Math.sin(x/90 + y)*6);
+      for (let x = W; x >= 0; x -= 32) c.lineTo(x, y + 14 + Math.sin(x/70 + y)*6);
+      c.fill();
+    }
+    c.fillStyle = "#b4533a"; c.beginPath(); c.ellipse(300, 290, 46, 24, 0, 0, 7); c.fill();
+  } else {
+    sky("#251446", "#8a5bb0"); stars(90);
+    sphere(c, 300, 120, 26, "#ffe9c0", "#e0a060", "#6a3a20"); sphere(c, 735, 150, 15, "#d8fff0", "#60c0a8", "#1d5a50");
+    hills("#4d2f74", 345, 60); hills("#33204f", 376, 30);
+  }
+  if (+C["c-dim"]){ c.fillStyle = "rgba(4,8,18," + C["c-dim"] + ")"; c.fillRect(0,0,W,H); }
+
+  /* wooden bench */
+  const wood = c.createLinearGradient(0, TABLE, 0, H);
+  wood.addColorStop(0, "#b98250"); wood.addColorStop(0.07, "#d29c66"); wood.addColorStop(0.09, "#8a5a33"); wood.addColorStop(1, "#4f3019");
+  c.fillStyle = wood; c.fillRect(0, TABLE, W, H - TABLE);
+  c.strokeStyle = "rgba(40,20,5,.22)"; c.lineWidth = 1;
+  for (let k = 0; k < 46; k++){ const y = TABLE + 18 + R()*(H - TABLE - 20), x = R()*W; c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x+50, y-3, x+110, y+3, x+170, y); c.stroke(); }
+  if (+C["c-dim"]){ c.fillStyle = "rgba(4,8,18,.3)"; c.fillRect(0, TABLE, W, H - TABLE); }
+
+  /* the wooden frame the pendulums hang from */
+  const timber = (x, y, w, h) => {
+    const g = w > h ? c.createLinearGradient(0, y, 0, y+h) : c.createLinearGradient(x, 0, x+w, 0);
+    g.addColorStop(0, "#c8915c"); g.addColorStop(0.5, "#a16c3d"); g.addColorStop(1, "#6e4524");
+    c.fillStyle = g; rrect(c, x, y, w, h, 4); c.fill();
+  };
+  timber(200, 24, 14, TABLE - 20); timber(810, 24, 14, TABLE - 20);
+  timber(190, TABLE - 4, 34, 12); timber(800, TABLE - 4, 34, 12);
+  timber(194, 20, 636, 22);
+  return bgCache[id] = cv;
+}
+function text(str, x, y, o = {}){
+  ctx.font = (o.bold === false ? "" : "bold ") + (o.size || 12) + "px Arial";
+  ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle";
+  ctx.direction = LANG === "ur" && o.words ? "rtl" : "ltr";
+  if (o.halo){ ctx.strokeStyle = o.halo; ctx.lineWidth = 3.5; ctx.lineJoin = "round"; ctx.strokeText(str, x, y); }
+  ctx.fillStyle = o.fill || C["c-ink"]; ctx.fillText(str, x, y);
+}
+function chip(str, x, y, words){
+  ctx.font = "bold 12px Arial";
+  const w = ctx.measureText(str).width + 14;
+  ctx.fillStyle = C["c-card"]; rrect(ctx, x - w/2, y - 10, w, 20, 6); ctx.fill();
+  text(str, x, y + 0.5, { words });
+}
+function drawScale(){
+  const x = 234;
+  ctx.fillStyle = "#ffe27a"; ctx.strokeStyle = "#7a6420"; ctx.lineWidth = 1;
+  rrect(ctx, x, PIVY - 8, 30, PPM + 16, 3); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = "#000";
+  for (let cm = 0; cm <= 100; cm += 5){
+    const y = PIVY + cm*PPM/100;
+    ctx.beginPath(); ctx.moveTo(x + 30, y); ctx.lineTo(x + 30 - (cm % 10 ? 5 : 9), y); ctx.stroke();
+    if (cm % 20 === 0) text(String(cm), x + 10, y, { size:10, fill:"#000", bold:false });
+  }
+  text("cm", x + 15, PIVY + PPM + 17, { size:10, fill:"#000", halo:"#ffe27a" });
+  for (let i = 0; i < count(); i++){
+    const y = PIVY + shown[i].L*PPM;
+    ctx.fillStyle = COLORS[i][2]; ctx.strokeStyle = "#fff";
+    ctx.beginPath(); ctx.moveTo(x + 31, y); ctx.lineTo(x + 43, y - 7); ctx.lineTo(x + 43, y + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+}
+function arcPath(i, r, a, b){ ctx.beginPath(); ctx.arc(pivX(i), PIVY, r, Math.PI/2 - a, Math.PI/2 - b, b > a); ctx.stroke(); }
+/* "Time a swing": ghost bobs at A and B, and the path of this one oscillation drawing itself. */
+function drawOscillation(){
+  const p = S.p[0], r = shown[0].L*PPM, A = p.side*p.amp;
+  if (p.amp < 0.09 || S.drag === 0) return;
+  ctx.setLineDash([4,4]); ctx.lineWidth = 2;
+  for (const [th, name] of [[A,"A"], [-A,"B"]]){
+    const q = at(0, th, r);
+    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(q.x, q.y, shown[0].r, 0, 7); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (p.flash > 0){
+    const q = at(0, A, r);
+    ctx.strokeStyle = "rgba(255,214,10," + p.flash + ")"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(q.x, q.y, shown[0].r + (1 - p.flash)*30, 0, 7); ctx.stroke();
+  }
+  /* there (inner line), then back (outer line) */
+  const now = clamp(p.th, -p.amp, p.amp), back = p.om * p.side > 0, r1 = r + shown[0].r + 8;
+  ctx.lineCap = "round"; ctx.lineWidth = 5; ctx.strokeStyle = "#ffd60a";
+  arcPath(0, r1, A, back ? -A : now);
+  if (back){ ctx.strokeStyle = "#ff8a00"; arcPath(0, r1 + 7, -A, now); }
+  ctx.lineCap = "butt";
+}
+/* A and B sit inside the swing, so they never slide under the side panels */
+function drawEndNames(){
+  const p = S.p[0];
+  if (p.amp < 0.09 || S.drag === 0) return;
+  for (const [s, name] of [[p.side,"A"], [-p.side,"B"]]){ const l = at(0, s*p.amp, shown[0].L*PPM - shown[0].r - 15); chip(name, l.x, l.y); }
 }
 function arrow(x, y, dx, dy, fill){
-  const len = Math.hypot(dx, dy); if (len < 4) return;
-  const ux = dx/len, uy = dy/len, nx = -uy, ny = ux, hw = 7, tw = 3, hl = Math.min(14, len*0.6);
+  const len = Math.hypot(dx, dy); if (len < 6) return;
+  const ux = dx/len, uy = dy/len, nx = -uy, ny = ux, hl = Math.min(15, len*0.6);
   const bx = x + ux*(len-hl), by = y + uy*(len-hl);
   ctx.beginPath();
-  ctx.moveTo(x+nx*tw, y+ny*tw); ctx.lineTo(bx+nx*tw, by+ny*tw); ctx.lineTo(bx+nx*hw, by+ny*hw);
+  ctx.moveTo(x+nx*3.5, y+ny*3.5); ctx.lineTo(bx+nx*3.5, by+ny*3.5); ctx.lineTo(bx+nx*8, by+ny*8);
   ctx.lineTo(x+dx, y+dy);
-  ctx.lineTo(bx-nx*hw, by-ny*hw); ctx.lineTo(bx-nx*tw, by-ny*tw); ctx.lineTo(x-nx*tw, y-ny*tw); ctx.closePath();
-  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.lineTo(bx-nx*8, by-ny*8); ctx.lineTo(bx-nx*3.5, by-ny*3.5); ctx.lineTo(x-nx*3.5, y-ny*3.5); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = "#063"; ctx.lineWidth = 1; ctx.stroke();
 }
-function drawRuler(){
-  const { x, y } = S.rulerPos, len = PPM * 1.0, w = 34;
-  ctx.fillStyle = "#ffdf4f"; ctx.strokeStyle = "#555"; ctx.lineWidth = 1;
-  ctx.fillRect(x, y, w, len + 16); ctx.strokeRect(x, y, w, len + 16);
-  ctx.fillStyle = "#000"; ctx.strokeStyle = "#000"; ctx.font = "10px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  for (let cm = 0; cm <= 100; cm++){
-    const yy = y + 8 + cm * PPM/100, t = cm % 10 === 0 ? 12 : cm % 5 === 0 ? 8 : 4;
-    ctx.beginPath(); ctx.moveTo(x + w, yy); ctx.lineTo(x + w - t, yy); ctx.stroke();
-    if (cm % 10 === 0 && cm){
-      ctx.save(); ctx.translate(x + 11, yy); ctx.rotate(Math.PI/2); ctx.fillText(cm === 100 ? "100 cm" : cm, 0, 0); ctx.restore();
-    }
+/* "Energy": height above the lowest point, and strobe dots that show speed. */
+function drawHeight(){
+  const r = shown[0].L*PPM, low = PIVY + r, b = bob(0);
+  ctx.setLineDash([6,5]); ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.moveTo(290, low); ctx.lineTo(734, low); ctx.stroke();
+  ctx.setLineDash([]);
+  chip(T("lowest"), 598, low + 13, true);
+  S.dots.forEach((th, k) => { const q = at(0, th, r); disc(ctx, q.x, q.y, 3.5, "rgba(255,255,255," + (0.25 + 0.75*k/S.dots.length) + ")"); });
+  if (low - b.y > 6){
+    ctx.strokeStyle = "#1f6fd0"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(b.x, low); ctx.lineTo(b.x, b.y); ctx.stroke();
   }
 }
-function drawBob(i){
-  const p = S.p[i], b = bob(i), [d, l, mid] = COLORS[i];
-  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(-p.th);
-  const g = ctx.createLinearGradient(-b.w/2, 0, b.w/2, 0);
-  g.addColorStop(0, d); g.addColorStop(0.45, l); g.addColorStop(1, d);
-  ctx.shadowColor = C["c-shadow"]; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
-  ctx.fillStyle = g; ctx.fillRect(-b.w/2, -b.h/2, b.w, b.h);
-  ctx.shadowColor = "transparent";
-  if (S.drag === i){ ctx.strokeStyle = "rgba(255,200,0,.9)"; ctx.lineWidth = 3; ctx.strokeRect(-b.w/2 - 3, -b.h/2 - 3, b.w + 6, b.h + 6); ctx.lineWidth = 1; }
-  ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.moveTo(-b.w/2, -b.h*0.2); ctx.lineTo(b.w/2, -b.h*0.2); ctx.stroke();
-  ctx.strokeStyle = mid; ctx.strokeRect(-b.w/2, -b.h/2, b.w, b.h);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 15px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(i + 1, 0, b.h*0.15);
-  ctx.restore();
+function drawPendulum(i){
+  const p = S.p[i], b = bob(i), [dark, light, mid] = COLORS[i], px = pivX(i);
+  /* shadow on the bench: darker when the bob is lower */
+  ctx.fillStyle = "rgba(20,10,0," + clamp(0.4 - (TABLE - b.y)/1200, 0.1, 0.4) + ")";
+  ctx.beginPath(); ctx.ellipse(b.x, TABLE + 10, b.r*1.1, 5, 0, 0, 7); ctx.fill();
+  /* soft streak behind a fast bob */
+  const v = p.L * p.om;
+  if (!REDUCED && S.running && S.drag !== i) for (let k = 4; k >= 1; k--){
+    const q = at(i, p.th - p.om*0.022*k, shown[i].L*PPM);
+    if (Math.abs(v) > 0.15) disc(ctx, q.x, q.y, b.r*(1 - k*0.08), "rgba(255,255,255," + (0.22 - k*0.04) + ")");
+  }
+  ctx.strokeStyle = C["c-string"]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, PIVY); ctx.lineTo(b.x, b.y); ctx.stroke();
+  sphere(ctx, b.x, b.y, b.r, light, mid, dark);
+  if (S.drag === i){ ctx.strokeStyle = "#ffc800"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 4, 0, 7); ctx.stroke(); }
+  if (S.mode === "two") text(String(i+1), b.x, b.y + 1, { size:15, fill:"#fff" });
+  /* clamp at the top of the string */
+  ctx.fillStyle = "#555d66"; rrect(ctx, px - 9, 40, 18, 12, 3); ctx.fill();
+  disc(ctx, px, PIVY, 3.5, "#d9dee4");
+}
+/* Swing record: a moving paper strip. One block = one oscillation. */
+function drawRecord(){
+  const x = 212, y = 412, w = 600, h = 88, n = count(), left = x + 14, right = x + w - 14;
+  ctx.fillStyle = C["c-card"]; rrect(ctx, x, y, w, h, 10); ctx.fill();
+  text(T("record"), x + w/2, y + 12, { size:11.5, words:true });
+  const X = t => right - (S.t - t) / CONFIG.RECORD_S * (right - left);
+  for (let i = 0; i < n; i++){
+    const p = S.p[i], lh = n > 1 ? 28 : 48, ly = y + 24 + i*(lh + 4);
+    ctx.save(); rrect(ctx, left, ly, right - left, lh, 5); ctx.clip();
+    ctx.fillStyle = "rgba(128,140,160,.18)"; ctx.fillRect(left, ly, right - left, lh);
+    const ends = p.lastA === null ? p.marks : [...p.marks, S.t];
+    for (let k = 0; k + 1 < ends.length; k++){
+      const a = X(ends[k]), b = X(ends[k+1]), full = k + 1 < p.marks.length;
+      ctx.globalAlpha = full ? 1 : 0.45;
+      ctx.fillStyle = COLORS[i][2]; rrect(ctx, a + 1.5, ly + 2, Math.max(0, b - a - 3), lh - 4, 4); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (full && b - a > 40) text((ends[k+1] - ends[k]).toFixed(2) + " s", (Math.max(a, left) + b)/2, ly + lh/2 + 0.5, { fill:"#fff" });
+    }
+    ctx.restore();
+  }
 }
 function draw(){
+  const id = worldId();
+  ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(background(id), 0, 0);
   ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle = C.stage; ctx.fillRect(0,0,W,H);
-
-  /* protractor: fine degree ticks around the pivot */
-  ctx.strokeStyle = C["c-tick"]; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.arc(PIV.x, PIV.y, PROT, 0, Math.PI); ctx.stroke();
-  for (let d = -90; d <= 90; d++){
-    const a = rad(d), t = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4;
-    ctx.beginPath();
-    ctx.moveTo(PIV.x + PROT*Math.sin(a), PIV.y + PROT*Math.cos(a));
-    ctx.lineTo(PIV.x + (PROT+t)*Math.sin(a), PIV.y + (PROT+t)*Math.cos(a)); ctx.stroke();
-  }
-  /* rest line */
-  ctx.setLineDash([4,5]); ctx.strokeStyle = C["c-rest"]; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(PIV.x, PIV.y); ctx.lineTo(PIV.x, PIV.y + PPM*CONFIG.L_MAX + 40); ctx.stroke(); ctx.setLineDash([]);
-
-  for (let i = 0; i < S.count; i++){
-    const p = S.p[i], col = COLORS[i][2];
-    /* swing-limit markers on the protractor */
-    if (p.ampShow > 0.01) for (const s of [-1, 1]){
-      const a = s * p.ampShow;
-      ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
-      ctx.moveTo(PIV.x + (PROT-8)*Math.sin(a), PIV.y + (PROT-8)*Math.cos(a));
-      ctx.lineTo(PIV.x + (PROT+10)*Math.sin(a), PIV.y + (PROT+10)*Math.cos(a)); ctx.stroke();
-    }
-    /* period trace: the bob's path for one full period, fading once done */
-    if (S.traceOn){
-      const path = (arr, alphaV) => {
-        if (!arr || arr.length < 2) return;
-        ctx.strokeStyle = col; ctx.globalAlpha = alphaV; ctx.lineWidth = 3; ctx.beginPath();
-        arr.forEach((th, k) => { const r = p.L*PPM*0.82; const x = PIV.x + r*Math.sin(th), y = PIV.y + r*Math.cos(th); k ? ctx.lineTo(x,y) : ctx.moveTo(x,y); });
-        ctx.stroke(); ctx.globalAlpha = 1;
-      };
-      path(p.done, p.fade); path(p.trace, 1);
+  if (id === "earth" || id === "mars" || id === "planetX"){        // drifting clouds
+    ctx.fillStyle = id === "earth" ? "rgba(255,255,255," + (+C["c-dim"] ? 0.3 : 0.85) + ")" : "rgba(255,240,235,.22)";
+    for (const [x0, y, s, v] of [[250,110,1,7], [640,200,0.7,11], [900,80,0.85,5]]){
+      const x = (x0 + (REDUCED ? 0 : TT*v)) % 1180 - 80;
+      ctx.beginPath(); ctx.ellipse(x, y, 46*s, 15*s, 0, 0, 7); ctx.ellipse(x - 16*s, y - 10*s, 22*s, 16*s, 0, 0, 7); ctx.ellipse(x + 17*s, y - 7*s, 26*s, 18*s, 0, 0, 7); ctx.fill();
     }
   }
-  if (S.ruler) drawRuler();
-  /* motion trail: a short fading streak behind each moving bob */
-  if (!REDUCED) for (let i = 0; i < S.count; i++){
-    const g = S.p[i].ghost, now = performance.now();
-    ctx.lineCap = "round";
-    for (let k = 1; k < g.length; k++){
-      const a = 1 - (now - g[k].t) / 220; if (a <= 0) continue;
-      ctx.strokeStyle = COLORS[i][2]; ctx.globalAlpha = a * 0.28; ctx.lineWidth = bob(i).w * 0.55 * a;
-      ctx.beginPath(); ctx.moveTo(g[k-1].x, g[k-1].y); ctx.lineTo(g[k].x, g[k].y); ctx.stroke();
-    }
-    ctx.globalAlpha = 1; ctx.lineCap = "butt";
+  drawScale();
+  /* protractor and the straight-down rest line */
+  for (let i = 0; i < count(); i++){
+    const px = pivX(i);
+    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.beginPath(); ctx.moveTo(px, PIVY); ctx.arc(px, PIVY, 62, 0, Math.PI); ctx.fill();
+    ctx.strokeStyle = "#333"; ctx.lineWidth = 1;
+    for (let d = -90; d <= 90; d += 10){ const a = at(i, rad(d), d % 30 ? 56 : 51), b = at(i, rad(d), 62); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.setLineDash([3,5]); ctx.beginPath(); ctx.moveTo(px, PIVY); ctx.lineTo(px, TABLE); ctx.stroke(); ctx.setLineDash([]);
   }
-  for (let i = S.count - 1; i >= 0; i--){
-    const b = bob(i);
-    ctx.strokeStyle = C["c-string"]; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(PIV.x, PIV.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    drawBob(i);
+  if (S.mode === "time") drawOscillation();
+  if (S.mode === "energy") drawHeight();
+  for (let i = 0; i < count(); i++) drawPendulum(i);
+  if (S.mode === "time") drawEndNames();
+  for (let i = 0; i < count(); i++){
+    const p = S.p[i], b = bob(i);
+    chip(p.m.toFixed(2) + " kg  ·  " + p.L.toFixed(2) + " m", pivX(i) + (count() > 1 && i ? -86 : 86), 56);
+    if (S.drag === i) chip(Math.abs(Math.round(deg(p.th))) + "°", pivX(i), PIVY + 78);
+    if (S.mode === "energy" && S.drag !== i){ const v = p.L*p.om*42; arrow(b.x, b.y, v*Math.cos(p.th), -v*Math.sin(p.th), "#29e05a"); }
   }
-  ctx.strokeStyle = C["c-pivot"]; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 4, 0, 7); ctx.stroke();
-  ctx.fillStyle = C["c-pivot"]; ctx.beginPath(); ctx.arc(PIV.x, PIV.y, 1.5, 0, 7); ctx.fill();
-
-  /* vectors: velocity along the swing, acceleration toward where gravity and the string pull */
-  for (let i = 0; i < S.count; i++){
-    if (S.drag === i) continue;
-    const p = S.p[i], b = bob(i), tx = Math.cos(p.th), ty = -Math.sin(p.th);
-    if (S.vel){ const v = p.L*p.om*45; arrow(b.x, b.y, v*tx, v*ty, "rgb(41,253,46)"); }
-    if (S.acc){
-      const at = p.L*alpha(p), ac = p.L*p.om*p.om, k = 9;
-      arrow(b.x, b.y, (at*tx - ac*Math.sin(p.th))*k, (at*ty - ac*Math.cos(p.th))*k, "rgb(255,253,56)");
-    }
-  }
-}
-const eCan = el("eChart"), ectx = eCan.getContext("2d");
-function drawEnergy(){
-  if (!S.energy) return;
-  const c = ectx, p = S.p[S.eSel], e = energy(p), base = 196, k = 60 * S.zoom;
-  c.clearRect(0,0,134,250);
-  c.fillStyle = S.eSel ? "#ff5a5a" : (C["c-pivot"]); c.font = "bold 11px Arial"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(T("mass") + " " + (S.eSel+1), 67, 14);
-  c.strokeStyle = C["c-axis"]; c.fillStyle = C["c-axis"]; c.lineWidth = 1.5;
-  c.beginPath(); c.moveTo(12, base); c.lineTo(124, base); c.moveTo(14, base); c.lineTo(14, 24); c.stroke();
-  c.beginPath(); c.moveTo(10, 30); c.lineTo(14, 22); c.lineTo(18, 30); c.fill();
-  const bar = (x, vals) => { let y = base; for (const [v, col] of vals){ const hgt = Math.min(v*k, y - 22); c.fillStyle = col; c.fillRect(x, y - hgt, 18, hgt); y -= hgt; } };
-  const cols = { ke:"rgb(31,202,46)", pe:"rgb(55,132,213)", therm:"rgb(253,87,31)", total:C["c-axis"] };
-  // four 18px bars on a 26px pitch, centred between the axis and the right edge
-  bar(25, [[e.ke, cols.ke]]); bar(51, [[e.pe, cols.pe]]); bar(77, [[e.therm, cols.therm]]);
-  bar(103, [[e.ke, cols.ke], [e.pe, cols.pe], [e.therm, cols.therm]]);
-  c.font = "bold 11px Arial";
-  [["ke",34],["pe",60],["therm",86],["total",112]].forEach(([key, x]) => {
-    c.save(); c.translate(x, base + 6); c.rotate(-Math.PI/2); c.textAlign = "right"; c.textBaseline = "middle";
-    c.fillStyle = cols[key]; c.fillText(T(key), 0, 0); c.restore();
-  });
-}
-function fmtWatch(t){
-  const m = Math.floor(t/60), s = Math.floor(t%60), cs = Math.floor(t*100%100);
-  return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0") + "<small>." + String(cs).padStart(2,"0") + "</small>";
-}
-function readouts(){
-  el("watchRead").innerHTML = fmtWatch(S.sw.t);
-  el("watchGo").textContent = S.sw.on ? "❚❚" : "▶";
-  el("timerRead").textContent = [0,1].slice(0, S.count).map(i => (S.count > 1 ? (i+1) + ": " : "") + (S.p[i].period ? S.p[i].period.toFixed(2) + " s" : "—")).join("  ");
-  el("playBtn").innerHTML = S.running
-    ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
-    : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
-  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
+  if (S.mode !== "energy") drawRecord();
 }
 
 /* ======================================================================
@@ -597,150 +720,159 @@ function readouts(){
    ====================================================================== */
 function sliderCtl(c){
   const id = c.id;
-  return `<div class="ctl">
-    <div class="between"><h3 id="h_${id}"></h3>${c.box ? `<span class="vbox" id="o_${id}"></span>` : ""}</div>
-    <div class="ends${c.arrows ? " arrows" : ""}"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
-    <div class="row">${c.arrows ? `<button type="button" class="arrowbtn" data-d="-1" data-for="${id}" aria-label="−">◀</button>` : ""}
+  return `<div class="ctl" id="ctl_${id}">
+    <div class="between"><h3 id="h_${id}"></h3>${c.box ? `<span class="vbox" dir="ltr" id="o_${id}"></span>` : ""}</div>
+    <div class="ends${c.arrows ? " arrows" : ""}${c.words ? " words" : ""}" dir="ltr"><span id="lo_${id}"></span><span id="hi_${id}"></span></div>
+    <div class="row" dir="ltr">${c.arrows ? `<button type="button" class="arrowbtn" data-d="-1" data-for="${id}">◀</button>` : ""}
       <input type="range" id="s_${id}" class="${c.cls||""}" min="${c.min}" max="${c.max}" step="${c.step}" aria-labelledby="h_${id}">
-      ${c.arrows ? `<button type="button" class="arrowbtn" data-d="1" data-for="${id}" aria-label="+">▶</button>` : ""}</div>
-    ${c.after || ""}</div>`;
+      ${c.arrows ? `<button type="button" class="arrowbtn" data-d="1" data-for="${id}">▶</button>` : ""}</div></div>`;
 }
+const slider = (id, panel, key, i, prop, unit, min, max, cls) => ({ id, panel, key, unit, d:2, min, max, step:0.01, box:1, arrows:1, cls,
+  get:()=>S.p[i][prop], set:v=>{ S.p[i][prop] = v; invalidate(i); S.note = null; if (S.mode === "two") G.released = false; } });   // compare: release again
 const CTLS = [
-  { id:"L1", panel:"pPanel", key:"length", n:1, unit:" m", d:2, min:CONFIG.L_MIN, max:CONFIG.L_MAX, step:0.01, box:1, arrows:1, ends:"num", get:()=>S.p[0].L, set:v=>{ S.p[0].L=v; invalidate(0); } },
-  { id:"M1", panel:"pPanel", key:"mass",   n:1, unit:" kg", d:2, min:CONFIG.M_MIN, max:CONFIG.M_MAX, step:0.01, box:1, arrows:1, ends:"num", get:()=>S.p[0].m, set:v=>{ S.p[0].m=v; invalidate(0); } },
-  { id:"L2", panel:"pPanel", key:"length", n:2, unit:" m", d:2, min:CONFIG.L_MIN, max:CONFIG.L_MAX, step:0.01, box:1, arrows:1, ends:"num", cls:"red", two:1, get:()=>S.p[1].L, set:v=>{ S.p[1].L=v; invalidate(1); } },
-  { id:"M2", panel:"pPanel", key:"mass",   n:2, unit:" kg", d:2, min:CONFIG.M_MIN, max:CONFIG.M_MAX, step:0.01, box:1, arrows:1, ends:"num", cls:"red", two:1, get:()=>S.p[1].m, set:v=>{ S.p[1].m=v; invalidate(1); } },
-  { id:"G",  panel:"wPanel", key:"gravity", unit:" m/s²", d:2, min:0, max:CONFIG.G_MAX, step:0.01, box:1, arrows:1, ends:"num", cls:"cyan",
-    after:`<select id="planet" aria-label="Planet"></select>`, get:()=>S.g, set:v=>{ S.g=v; invalidate(0); invalidate(1); } },
-  { id:"F",  panel:"wPanel", key:"friction", d:2, min:0, max:CONFIG.FRICTION_MAX, step:0.01, ends:"words", cls:"cyan", get:()=>S.fr, set:v=>{ S.fr=v; } },
+  slider("L1","p1","length",0,"L"," m", CONFIG.L_MIN, CONFIG.L_MAX),
+  slider("M1","p1","mass",  0,"m"," kg", CONFIG.M_MIN, CONFIG.M_MAX),
+  slider("L2","p2","length",1,"L"," m", CONFIG.L_MIN, CONFIG.L_MAX, "red"),
+  slider("M2","p2","mass",  1,"m"," kg", CONFIG.M_MIN, CONFIG.M_MAX, "red"),
+  { id:"F", panel:"p1", key:"friction", min:0, max:CONFIG.FRICTION_MAX, step:0.01, words:1, get:()=>S.fr, set:v=>{ S.fr = v; S.note = null; } },
 ];
 function buildControls(){
   for (const c of CTLS) el(c.panel).insertAdjacentHTML("beforeend", sliderCtl(c));
   for (const c of CTLS){
     const s = el("s_"+c.id);
     s.addEventListener("input", () => { c.set(Number(s.value)); sync(); });
-    c.row = s.closest(".ctl");
   }
   document.querySelectorAll(".arrowbtn[data-for]").forEach(b => b.addEventListener("click", () => {
     const c = CTLS.find(x => x.id === b.dataset.for);
     c.set(clamp(+(c.get() + Number(b.dataset.d) * c.step).toFixed(4), c.min, c.max)); sync();
   }));
-  el("planet").addEventListener("change", e => { const p = CONFIG.PLANETS.find(x => x.id === e.target.value); if (p){ S.g = p.g; invalidate(0); invalidate(1); } sync(); });
+  for (const w of CONFIG.PLANETS){
+    const b = document.createElement("button"); b.type = "button"; b.id = "w_" + w.id;
+    b.innerHTML = `<i style="background:${WORLD_DOT[w.id]}"></i><span data-t="${w.id}"></span>`;
+    b.addEventListener("click", () => { setWorld(w.id); sync(); });
+    el("planets").appendChild(b);
+  }
+  [0,1,2].forEach(k => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "spot"; b.id = "spot" + k; b.textContent = "?";
+    b.addEventListener("click", () => { tapSpot(k); sync(); });
+    el("spots").appendChild(b);
+  });
+}
+/* write to the page only when the value really changed (keeps aria-live quiet) */
+const put = (id, v) => { const n = el(id); if (n.textContent !== v) n.textContent = v; };
+const ltr = s => "\u2066" + String(s).replace(/ /g, "\u00a0") + "\u2069";   // never split "1.69 s"
+function narration(){
+  const p = S.p[0];
+  if (S.drag >= 0) return T("nDrag", { deg:ltr(Math.abs(Math.round(deg(S.p[S.drag].target ?? 0))) + "°") });
+  if (S.note && TT < S.note.until) return T(S.note.k, { w:T(worldId()), g:ltr(S.g.toFixed(2) + " m/s²") });
+  if (S.mode === "two") return T(Math.abs(S.p[0].L - S.p[1].L) < 0.005 ? "nSame" : "nDiff");
+  if (S.mode === "energy") return T(S.fr > 0 ? "nFric" : "nEnergy");
+  if (p.amp > rad(50)) return T("nBig");
+  return p.period ? T("nDone", { T:ltr(p.period.toFixed(2) + " s") }) : T("nTime");
 }
 /* Push state into every control, so Reset and "Show me" never leave a slider lying. */
 function sync(){
+  const m = S.mode, p = S.p[0];
   for (const c of CTLS){
     el("s_"+c.id).value = c.get();
-    if (c.box) el("o_"+c.id).textContent = c.get().toFixed(c.d) + c.unit;
-    if (c.two) c.row.hidden = S.count < 2;
+    if (c.box) put("o_"+c.id, c.get().toFixed(c.d) + c.unit);
   }
-  const hit = CONFIG.PLANETS.find(p => Math.abs(p.g - S.g) < 0.005);
-  el("planet").value = hit ? hit.id : "custom";
-  el("one").setAttribute("aria-pressed", S.count === 1); el("two").setAttribute("aria-pressed", S.count === 2);
-  el("eSelRow").hidden = S.count < 2; if (S.count < 2) S.eSel = 0;
-  document.querySelector(`input[name=esel][value="${S.eSel}"]`).checked = true;
+  el("ctl_F").hidden = m !== "energy";
+  el("p2").hidden = m !== "two"; el("who1").hidden = m !== "two";
+  el("timerPanel").hidden = m !== "time"; el("ePanel").hidden = m !== "energy"; el("goBtn").hidden = m !== "two";
+  document.querySelector(`input[name=mode][value="${m}"]`).checked = true;
   el("spdS").checked = S.slow; el("spdN").checked = !S.slow;
-  for (const [id, key] of [["cVel","vel"],["cAcc","acc"],["cEnergy","energy"],["cRuler","ruler"],["cWatch","watch"],["cTimer","timer"],["cTrace","traceOn"]]) el(id).checked = S[key];
-  el("eBody").hidden = !S.energy; el("watch").hidden = !S.watch; el("timer").hidden = !S.timer;
-  readouts();
+  for (const w of CONFIG.PLANETS) el("w_"+w.id).setAttribute("aria-pressed", w.id === worldId());
+  put("gVal", ltr("g = " + S.g.toFixed(2) + " m/s²"));
+
+  put("tPeriod", p.period ? p.period.toFixed(2) + " s" : "—");
+  put("tNow", T("now", { t:ltr((p.lastA === null ? 0 : S.t - p.lastA).toFixed(1) + " s") }));
+  put("tMany", p.count > 1 ? T("many", { n:ltr(p.count), t:ltr((p.lastA - p.t0).toFixed(2) + " s") }) : " ");
+
+  const e = energy(p), total = e.pe + e.ke + e.therm;
+  for (const [k, v] of [["Pe", e.pe], ["Ke", e.ke], ["Th", e.therm]]){
+    const pc = total > 1e-4 ? Math.round(100 * v / total) : 0;
+    el("b"+k).style.width = pc + "%"; put("v"+k, pc + "%");
+  }
+  /* the three "fastest here?" marks sit just outside the swing: end, lowest, end */
+  [-1,0,1].forEach((s, k) => {
+    const b = el("spot"+k), r = shown[0].L*PPM + shown[0].r + 22, q = { x:512 + r*Math.sin(s*p.amp), y:PIVY + r*Math.cos(p.amp*s) };
+    b.hidden = m !== "energy" || p.amp < 0.25 || S.drag >= 0;
+    b.style.left = q.x + "px"; b.style.top = Math.min(q.y, 394) + "px";
+    b.className = "spot" + (S.spot === k ? (k === 1 ? " ok" : " no") : "");
+  });
+  put("narr", narration());
+
+  const icon = S.running ? "pause" : "play";
+  if (el("playBtn").dataset.icon !== icon){
+    el("playBtn").dataset.icon = icon;
+    el("playBtn").innerHTML = S.running
+      ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
+      : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
+  }
+  el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
+  el("stepBtn").disabled = S.running;
 }
-for (const [id, key] of [["cVel","vel"],["cAcc","acc"],["cEnergy","energy"],["cRuler","ruler"],["cWatch","watch"],["cTimer","timer"],["cTrace","traceOn"]]){
-  el(id).addEventListener("change", e => { S[key] = e.target.checked; sync(); });
-}
-document.querySelectorAll("input[name=esel]").forEach(r => r.addEventListener("change", () => { S.eSel = Number(r.value); }));
-el("zIn").addEventListener("click", () => { S.zoom = Math.min(8, S.zoom * 1.5); });
-el("zOut").addEventListener("click", () => { S.zoom = Math.max(0.125, S.zoom / 1.5); });
-el("one").addEventListener("click", () => { S.count = 1; sync(); });
-el("two").addEventListener("click", () => { S.count = 2; invalidate(1); sync(); });
-el("stopBtn").addEventListener("click", () => { for (const i of [0,1]){ const p = S.p[i]; p.settle = true; p.om = 0; p.amp = 0; invalidate(i); } });
-el("playBtn").addEventListener("click", () => { S.running = !S.running; readouts(); });
-el("stepBtn").addEventListener("click", () => { step(1/60); readouts(); });
+document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => { setMode(r.value); sync(); }));
+el("goBtn").addEventListener("click", () => { G.released = true; S.note = null; releaseTogether(); sync(); });
+el("playBtn").addEventListener("click", () => { S.running = !S.running; sync(); });
+el("stepBtn").addEventListener("click", () => { step(1/20); sync(); });
 el("spdN").addEventListener("change", () => { S.slow = false; });
 el("spdS").addEventListener("change", () => { S.slow = true; });
-el("resetBtn").addEventListener("click", () => {
-  S = initial(); el("watch").style.left = "200px"; el("watch").style.top = "330px"; el("timer").style.left = "680px"; el("timer").style.top = "400px"; sync();
-});
-el("watchGo").addEventListener("click", () => { S.sw.on = !S.sw.on; readouts(); });
-el("watchReset").addEventListener("click", () => { S.sw = { t:0, on:false }; readouts(); });
+el("resetBtn").addEventListener("click", () => { S = initial(); release(0, CONFIG.START_DEG); G.released = false; sync(); });
 
-/* Dragging on the stage: a bob, or the ruler */
-let rulerGrab = null;
+/* Dragging a bob on the stage */
 function worldPtr(e){
   const r = stage.getBoundingClientRect();
   return { x:(e.clientX - r.left) / r.width * W, y:(e.clientY - r.top) / r.height * H };
 }
+function hitBob(q){
+  for (let i = 0; i < count(); i++){ const b = bob(i); if (Math.hypot(q.x - b.x, q.y - b.y) < b.r + 14) return i; }
+  return -1;
+}
 function dragBob(e){
-  const q = worldPtr(e), i = S.drag, p = S.p[i];
-  p.target = clamp(Math.atan2(q.x - PIV.x, Math.max(1, q.y - PIV.y)), -rad(CONFIG.MAX_DEG), rad(CONFIG.MAX_DEG));
-  p.om = 0; p.settle = false; p.amp = Math.abs(p.target);
-  el("narr").textContent = T("narrDrag", { who:i+1, deg:Math.round(deg(p.target)) });
+  const q = worldPtr(e), p = S.p[S.drag], lim = rad(maxDeg());
+  p.target = clamp(Math.atan2(q.x - pivX(S.drag), Math.max(1, q.y - PIVY)), -lim, lim);
+  p.om = 0; p.amp = Math.abs(p.target); invalidate(S.drag); S.dots = [];
 }
 stage.addEventListener("pointerdown", e => {
-  const q = worldPtr(e);
-  for (let i = 0; i < S.count; i++){
-    const b = bob(i);
-    if (Math.hypot(q.x - b.x, q.y - b.y) < b.h * 0.75){ S.drag = i; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragBob(e); return; }
-  }
-  const r = S.rulerPos;
-  if (S.ruler && q.x >= r.x && q.x <= r.x + 34 && q.y >= r.y && q.y <= r.y + PPM + 16){
-    rulerGrab = { dx:q.x - r.x, dy:q.y - r.y }; stage.setPointerCapture(e.pointerId);
-  }
+  const i = hitBob(worldPtr(e));
+  if (i >= 0){ S.drag = i; stage.setPointerCapture(e.pointerId); stage.style.cursor = "grabbing"; dragBob(e); sync(); }
 });
 stage.addEventListener("pointermove", e => {
   if (S.drag >= 0) dragBob(e);
-  else if (rulerGrab){ const q = worldPtr(e); S.rulerPos = { x:clamp(q.x - rulerGrab.dx, 0, W - 34), y:clamp(q.y - rulerGrab.dy, -PPM + 40, H - 40) }; }
-  else {
-    const q = worldPtr(e), r = S.rulerPos;
-    const overBob = [0,1].slice(0, S.count).some(i => { const b = bob(i); return Math.hypot(q.x-b.x, q.y-b.y) < b.h*0.75; });
-    const overRuler = S.ruler && q.x >= r.x && q.x <= r.x + 34 && q.y >= r.y && q.y <= r.y + PPM + 16;
-    stage.style.cursor = overBob ? "grab" : overRuler ? "move" : "default";
-  }
+  else stage.style.cursor = hitBob(worldPtr(e)) >= 0 ? "grab" : "default";
 });
 function endDrag(){
-  if (S.drag >= 0){ const p = S.p[S.drag]; release(S.drag, deg(p.target ?? p.th)); p.target = null; S.drag = -1; stage.style.cursor = "grab"; readouts(); }
-  rulerGrab = null;
+  if (S.drag < 0) return;
+  const i = S.drag, p = S.p[i], d = deg(p.target ?? p.th);
+  S.drag = -1; stage.style.cursor = "grab"; studentRelease(i, d); sync();
 }
 stage.addEventListener("pointerup", endDrag);
 stage.addEventListener("pointercancel", endDrag);
 stage.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight"){
     e.preventDefault();
-    release(0, clamp(Math.round(deg(S.p[0].th)/5)*5 + (e.key === "ArrowRight" ? 5 : -5), -CONFIG.MAX_DEG, CONFIG.MAX_DEG));
+    studentRelease(0, clamp(Math.round(deg(S.p[0].side*S.p[0].amp)/5)*5 + (e.key === "ArrowRight" ? 5 : -5), -maxDeg(), maxDeg()));
   } else if (e.key === " "){ e.preventDefault(); S.running = !S.running; }
-  readouts();
+  sync();
 });
-
-/* Stopwatch and period timer float above the stage and can be dragged anywhere */
-function makeDraggable(box){
-  let start = null;
-  box.addEventListener("pointerdown", e => {
-    if (e.target.closest("button")) return;
-    start = { x:e.clientX, y:e.clientY, l:box.offsetLeft, t:box.offsetTop }; box.setPointerCapture(e.pointerId);
-  });
-  box.addEventListener("pointermove", e => {
-    if (!start) return;
-    box.style.left = clamp(start.l + (e.clientX - start.x) / scale, 0, W - box.offsetWidth) + "px";
-    box.style.top  = clamp(start.t + (e.clientY - start.y) / scale, 0, H - box.offsetHeight) + "px";
-  });
-  box.addEventListener("pointerup", () => { start = null; });
-}
-makeDraggable(el("watch")); makeDraggable(el("timer"));
 
 /* ======================================================================
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  { show(){ S.timer = true; release(0, 30); },
-    check: e => G.released && e.amp > rad(10) },
-  { start(){ G.base.m = S.p[0].m; },
-    show(){ S.timer = true; S.p[0].m = G.base.m >= 1.0 ? G.base.m - 0.8 : G.base.m + 0.5; release(0, 25); },
-    check: e => e.i === 0 && Math.abs(S.p[0].m - G.base.m) >= 0.45 },
-  { show(){ S.timer = true; S.p[0].L = 1.0; S.g = 9.81; invalidate(0); release(0, 15); },
-    check: e => e.T >= 1.9 && e.T <= 2.1 },
-  { show(){ S.fr = 0; release(0, 80); },
-    check: e => e.amp > rad(65) },          // a little slack for friction before the swing is timed
-  { show(){ S.g = 1.62; invalidate(0); invalidate(1); release(0, 20); },
-    check: () => S.g <= 2 },
+  { show(){ setMode("time"); studentRelease(0, 30); },
+    check: () => S.mode === "time" && G.released && S.p[0].amp > rad(10) },
+  { show(){ setMode("two"); S.p[0].m = 1.2; S.p[1].m = 0.3; S.p[1].L = S.p[0].L; G.released = true; releaseTogether(); },
+    check: () => S.mode === "two" && G.released && Math.abs(S.p[0].L - S.p[1].L) < 0.005 && Math.abs(S.p[0].m - S.p[1].m) >= 0.45 },
+  { start(){ S.p[0].L = CONFIG.LENGTH_M; invalidate(0); },
+    show(){ S.g = CONFIG.GRAVITY; setMode("time"); S.p[0].L = 1.0; release(0, 15); },
+    check: () => S.mode === "time" && Math.abs(S.g - 9.81) < 0.01 && S.p[0].period >= 1.9 && S.p[0].period <= 2.1 },
+  { spot:true, show(){ setMode("energy"); tapSpot(1); } },
+  { start(){ G.picked = false; },
+    show(){ setMode("time"); setWorld("moon"); },
+    check: () => G.picked && S.g <= 2 },
 ];
 function renderGuide(){
   const all = G.i >= TASKS.length, n = G.i + 1;
@@ -752,7 +884,7 @@ function renderGuide(){
   el("gBtn").textContent = T(G.done ? (n === TASKS.length ? "finish" : "next") : "showMe");
 }
 el("gBtn").addEventListener("click", () => {
-  if (G.done){ G.i++; G.done = false; TASKS[G.i]?.start?.(); }
+  if (G.done){ G.i++; G.done = false; G.released = false; S.spot = null; TASKS[G.i]?.start?.(); }
   else TASKS[G.i].show();
   renderGuide(); sync();
 });
@@ -790,25 +922,27 @@ let scale = 1;
 function layout(){
   scale = Math.min(innerWidth / 1024, innerHeight / 618);
   el("sim").style.transform = `translate(${(innerWidth - 1024*scale)/2}px, ${(innerHeight - 618*scale)/2}px) scale(${scale})`;
-  K = scale * Math.min(2, devicePixelRatio || 1);
+  K = Math.max(0.25, scale * Math.min(2, devicePixelRatio || 1));
   stage.width = Math.round(W * K); stage.height = Math.round(H * K);
   stage.style.width = W + "px"; stage.style.height = H + "px";
-  const ek = Math.min(2, devicePixelRatio || 1) * scale;
-  eCan.width = Math.round(134 * ek); eCan.height = Math.round(250 * ek); ectx.setTransform(ek,0,0,ek,0,0);
+  clearScenery();
 }
+function clearScenery(){ for (const k in bgCache) delete bgCache[k]; }
 function applyLang(){
-  const ur = LANG === "ur";
+  const ur = LANG === "ur", dir = ur ? "rtl" : "ltr";
   document.documentElement.lang = LANG;
-  for (const id of ["nav", "quizDlg"]) el(id).dir = ur ? "rtl" : "ltr";
+  for (const n of [el("nav"), el("quizDlg"), ...document.querySelectorAll(".panel")]) n.dir = dir;
   document.querySelectorAll("[data-t]").forEach(n => n.textContent = T(n.dataset.t));
   for (const c of CTLS){
-    el("h_"+c.id).textContent = T(c.key) + (c.n ? " " + c.n : "");
-    el("lo_"+c.id).textContent = c.ends === "words" ? T("none") : c.min;
-    el("hi_"+c.id).textContent = c.ends === "words" ? T("lots") : c.max;
+    el("h_"+c.id).textContent = T(c.key);
+    el("lo_"+c.id).textContent = c.words ? T("none") : c.min;
+    el("hi_"+c.id).textContent = c.words ? T("lots") : c.max;
+    document.querySelectorAll(`[data-for="${c.id}"]`).forEach(b => b.setAttribute("aria-label", T(c.key) + (+b.dataset.d > 0 ? " +" : " −")));
   }
-  el("planet").innerHTML = [...CONFIG.PLANETS.map(p => p.id), "custom"].map(id => `<option value="${id}">${T(id)}</option>`).join("");
+  [1,2].forEach(n => document.querySelector(`#p${n} .who span`).textContent = T("pendulum", { n }));
+  [0,1,2].forEach(k => el("spot"+k).setAttribute("aria-label", T(k === 1 ? "spotMid" : "spotEnd")));
   el("langBtn").textContent = T("lang");
-  el("resetBtn").setAttribute("aria-label", T("reset")); el("stopBtn").setAttribute("aria-label", T("stop")); el("stepBtn").setAttribute("aria-label", T("step"));
+  el("resetBtn").setAttribute("aria-label", T("reset")); el("stepBtn").setAttribute("aria-label", T("step"));
   stage.setAttribute("aria-label", T("stageLabel"));
   document.title = T("title");
   renderGuide(); buildQuiz(); sync(); themeLabel();
@@ -820,7 +954,7 @@ const THEME_KEY = "simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme = t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel();
+  readTheme(); clearScenery(); themeLabel();
 }
 function themeLabel(){
   const dark = document.documentElement.dataset.theme === "dark";
@@ -837,19 +971,35 @@ el("themeBtn").addEventListener("click", () => setTheme(document.documentElement
 }
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let last = 0, lastDraw = 0, lastRead = 0;
+let last = 0, lastDraw = 0;
 document.addEventListener("visibilitychange", () => { last = performance.now(); });
+function tick(dt){
+  TT += dt;
+  if (S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
+  animate(dt);
+}
 function frame(now){
   const dt = Math.min(1/30, Math.max(0, (now - last) / 1000)); last = now;
-  if (S.running) step(dt * (S.slow ? CONFIG.SLOW : 1));
-  animate(dt, now);
-  if (!REDUCED || now - lastDraw > 250){ draw(); drawEnergy(); lastDraw = now; }   // reduced motion: still pictures
-  if (now - lastRead > 50){ readouts(); lastRead = now; }
+  tick(dt);
+  if (!REDUCED || now - lastDraw > 250){ draw(); sync(); lastDraw = now; }   // reduced motion: still pictures
   requestAnimationFrame(frame);
 }
-readTheme(); buildControls(); layout(); applyLang();
+readTheme(); buildControls(); release(0, CONFIG.START_DEG); layout(); applyLang();
 addEventListener("resize", layout);
 requestAnimationFrame(t => { last = t; frame(t); });
+
+/* Self-checks of the core science */
+{
+  const time = (L, m, g, d) => {                       // seconds for one full oscillation, no friction
+    const p = { L, th:rad(d), om:0 }, keep = S.g, mode = S.mode, h = 1/960; S.g = g; S.mode = "time";
+    let t = 0, turns = 0;
+    while (turns < 2 && t < 20){ const o = p.om; rk4(p, h); t += h; if (o * p.om < 0) turns++; }
+    S.g = keep; S.mode = mode; return t;
+  };
+  console.assert(Math.abs(time(1, 1, 9.81, 5) - 2*Math.PI*Math.sqrt(1/9.81)) < 0.01, "small-swing period");
+  console.assert(time(0.7, 0.1, 9.81, 20) === time(0.7, 1.5, 9.81, 20), "mass does not change the period");
+  console.assert(time(1, 1, 9.81, 20) > time(0.5, 1, 9.81, 20) && time(0.7, 1, 1.62, 20) > time(0.7, 1, 9.81, 20), "length and gravity do");
+}
 </script>
 </body>
 </html>
