@@ -85,3 +85,14 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 - A movable "look inside" magnifier lets a task require a real comparison (before vs after the bulb).
 - List particle paths in their direction of travel; no sign logic needed.
 - Dragged things ease to their target, including on release.
+
+### Wave 2 (heat transfer, sound)
+- `button{display:inline-grid}` overrides the `hidden` attribute. Always include `[hidden]{display:none !important}`.
+- `public/final-sims/00-SHARED-SPEC.md` is the older suite spec. Keep its offline, accessibility and
+  discovery rules; where it asks for a chart, Step or speed control that adds clutter, you may drop it, and say so.
+- For waves, make displacement a function of (time - distance/speed): delay and vacuum silence come free.
+- Canvas textAlign does not need flipping for Urdu. Keep artwork in picture-card buttons short (Nastaliq is tall).
+- Native range inputs and transparent buttons over the canvas give keyboard and aria support cheaply.
+- A "break it" control must be physically true; check what the old lab's version claimed.
+- Screenshots right after a theme toggle can catch a CSS transition half done.
+- Use the whole stage: do not leave a large empty band above the bottom controls.
