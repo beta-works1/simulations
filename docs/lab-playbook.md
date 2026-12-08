@@ -96,3 +96,10 @@ Shell reference (grid, theme, nav, quiz): `public/final-sims/13-pendulum-lab.htm
 - A "break it" control must be physically true; check what the old lab's version claimed.
 - Screenshots right after a theme toggle can catch a CSS transition half done.
 - Use the whole stage: do not leave a large empty band above the bottom controls.
+
+### Wave 2 (simple machines)
+- On canvas set `ctx.direction` per string, or in Urdu "= 24 J" renders as "24 J =".
+- Wrap number+unit inside Urdu strings in LTR isolates, or "150 N" flips to "N 150".
+- If anything auto-plays, check that no task completes without student input.
+- Check every picker option can actually succeed (one old load could never be lifted).
+- Search Urdu strings for stray non-Urdu characters (Devanagari had slipped in).
