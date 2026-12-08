@@ -9,9 +9,9 @@
  MOON PHASES & ECLIPSES  ·  Sim 12
  PCTB / SNC Class 8 General Science — Earth and Space
 
- Layout follows the "lab bench" style of the Pendulum Lab: a fixed 1024×618
- sim scaled to the window, a top-down Sun-Earth-Moon stage, floating panels
- (mode, readings, what Earth sees, lit-face graph) and a black task bar.
+ Two linked views, after the university lunar-phase simulators: the Sun-Earth-
+ Moon system seen from space, and the same Moon as seen from the ground.
+ A fixed 1024×618 sim scaled to the window, floating panels and a task bar.
 
  LEARNING OBJECTIVES
    1. The Moon makes no light. Exactly half is always lit by the Sun.
@@ -29,42 +29,32 @@
    - A full moon means the Sun shines harder that night.
    - The Moon does not rotate.
 
- TEACHER: CONFIG. ORBIT_S, SYNODIC, TILT_HIT, ECLIPSE_ANG.
+ TEACHER: CONFIG. ORBIT_S, SYNODIC, TILT_LIFT, ECLIPSE_ANG.
  Not to scale — labelled on the board. Tilt is a teaching exaggeration.
  Everything works with no internet: save this one file.
 ==========================================================================
 -->
 <style>
 :root{
-  --bg:#fff; --stage:#fff; --panel:rgb(230,230,230); --panel-border:#888; --text:#000; --text-2:#333;
-  --field:#fff; --field-border:#999; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#555;
-  --accent:#000; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
-  /* canvas colours (read by the drawing code) */
-  --c-text:#14202A; --c-text2:#46565F; --c-text3:#71828C; --c-hair:#DCE1E4; --c-axis:#888; --c-chart:#fff;
-  --c-sun:#E4A61A; --c-warn:#8C5A05; --c-moon-lit:#F3E6C0; --c-moon-dark:#3C4A56;
-  --c-earth:#3A7A56; --c-sea:#2F6F8E; --c-umbra:#1A2430; --c-blood:#A0173F; --c-accent:#1F6FD0; --c-crit:#A0173F;
-  --c-shade:rgba(20,32,42,.28);
+  --bg:#070b18; --panel:rgb(236,239,243); --panel-border:#9aa3b2; --text:#0b1220; --text-2:#3c4656;
+  --field:#fff; --field-border:#aab2c0; --track:#bbb; --track-border:#333; --btn:#fff; --btn-border:#667;
+  --accent:#1F4FD0; --nav:#000; --dlg:#fff; --dlg-text:#000; --dlg-2:#46565F;
 }
 :root[data-theme="dark"]{
-  --bg:#0b0f14; --stage:#11171e; --panel:#1d252f; --panel-border:#4a5868; --text:#e8eef4; --text-2:#aebbc8;
-  --field:#0e141a; --field-border:#5a6878; --track:#3a4756; --track-border:#8f9eae; --btn:#26303c; --btn-border:#6b7a8b;
+  --panel:#161d2b; --panel-border:#3d4a60; --text:#e8eef8; --text-2:#aebbd0;
+  --field:#0c111c; --field-border:#4a5870; --track:#3a4756; --track-border:#8f9eae; --btn:#222c3c; --btn-border:#6b7a8b;
   --accent:#9fb0ff; --nav:#05080c; --dlg:#18202a; --dlg-text:#e8eef4; --dlg-2:#aebbc8;
-  --c-text:#e8eef4; --c-text2:#aebbc8; --c-text3:#8d9aa8; --c-hair:#2a3542; --c-axis:#5a6878; --c-chart:#0e141a;
-  --c-sun:#F0C040; --c-warn:#F0C040; --c-moon-lit:#E8D9A8; --c-moon-dark:#2C3944;
-  --c-earth:#4F9A70; --c-sea:#4E8AA8; --c-umbra:#000; --c-blood:#E0648F; --c-accent:#9fb0ff; --c-crit:#E0648F;
-  --c-shade:rgba(0,0,0,.45);
 }
 *,*::before,*::after{ box-sizing:border-box; }
 html,body{ margin:0; height:100%; background:var(--bg); overflow:hidden; color-scheme:light; }
 :root[data-theme="dark"] body{ color-scheme:dark; }
-body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); transition:background .2s; }
-:focus-visible{ outline:3px solid #1F6FD0; outline-offset:2px; }
-.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+body{ font-family:Arial,Helvetica,sans-serif; color:var(--text); }
+:focus-visible{ outline:3px solid #f7a11a; outline-offset:2px; }
 button{ display:inline-grid; place-items:center; font-family:inherit; color:inherit; line-height:1; }
 
 /* Fixed 1024×618 sim, scaled and centred in the window */
 #sim{ position:fixed; left:0; top:0; width:1024px; height:618px; transform-origin:0 0; font-size:13px; }
-#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; }
+#stage{ position:absolute; left:0; top:0; width:1024px; height:564px; touch-action:none; background:#070b18; }
 .abs{ position:absolute; }
 /* one grid for every edge: 12px inset, bottom row 66px above the sim edge */
 .col-l{ left:12px; top:12px; width:176px; }
@@ -73,22 +63,29 @@ button{ display:inline-grid; place-items:center; font-family:inherit; color:inhe
 .dock-r{ right:12px; bottom:66px; }
 .dock-o{ left:50%; bottom:118px; transform:translateX(-50%); }
 
-/* Panels */
-.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:8px; padding:8px 10px; }
+/* Panels float over the space scene */
+.panel{ background:var(--panel); border:1px solid var(--panel-border); border-radius:10px; padding:8px 10px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
 .panel h3{ margin:0; font-size:13px; font-weight:700; line-height:20px; }
 .row{ display:flex; align-items:center; gap:6px; }
 .between{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:3px; height:20px; line-height:18px; padding:0 6px; min-width:72px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.rd{ display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px; font-size:12px; }
-.rd .vbox{ min-width:56px; max-width:106px; overflow:hidden; text-overflow:ellipsis; font-size:12px; }
-.vbox.wide{ height:auto; min-height:20px; line-height:16px; padding:1px 6px; text-align:start; white-space:normal; min-width:0; margin-top:3px; font-size:12px; }
-.narr{ margin:0; font-size:12.5px; line-height:1.38; }
-.note{ margin:4px 0 0; font-size:11px; line-height:1.3; color:var(--text-2); }
-.legend{ display:flex; flex-wrap:wrap; gap:2px 10px; font-size:11.5px; line-height:16px; }
-.sw{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:4px; vertical-align:-1px; border:1px solid var(--panel-border); }
-.cap{ min-height:15px; font-size:11.5px; line-height:15px; text-align:center; font-weight:700; }
-.panel canvas.fig{ display:block; margin:4px auto 2px; border-radius:4px; }
-/* end labels sit centred over the thumb's two extreme positions */
+.vbox{ background:var(--field); border:1px solid var(--field-border); border-radius:4px; height:20px; line-height:18px; padding:0 6px; text-align:right; font-size:12px; white-space:nowrap; }
+.status{ background:var(--field); border:1px solid var(--field-border); border-radius:6px; padding:5px 8px; margin-top:6px; font-size:12px; line-height:16px; font-weight:700; text-align:center; }
+.status.solar{ border-color:#e0a020; color:#a86a00; }
+.status.lunar{ border-color:#c2503a; color:#b0402c; }
+:root[data-theme="dark"] .status.solar{ color:#ffcf5a; }
+:root[data-theme="dark"] .status.lunar{ color:#ff9278; }
+.narr{ margin:0; font-size:12.5px; line-height:1.4; }
+#opts:not(:empty){ margin-bottom:8px; }
+.note{ margin:5px 0 0; font-size:11px; line-height:1.3; color:var(--text-2); }
+.legend{ display:grid; gap:3px; font-size:11.5px; line-height:16px; }
+.sw{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-inline-end:6px; vertical-align:-1px; border:1px solid var(--panel-border); }
+.sw.arc{ background:transparent; border:2.5px solid #2aa9e0; border-inline-start-color:transparent; border-bottom-color:transparent; }
+.panel canvas.fig{ display:block; margin:4px auto 4px; border-radius:10px; }
+.pname{ text-align:center; font-weight:700; font-size:14px; line-height:20px; min-height:20px; }
+.stats{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:4px; }
+.stats div{ background:var(--field); border:1px solid var(--field-border); border-radius:6px; padding:3px 4px 4px; text-align:center; }
+.stats span{ display:block; font-size:10.5px; line-height:14px; color:var(--text-2); }
+.stats b{ font-size:14px; line-height:17px; font-variant-numeric:tabular-nums; }
 .ends{ display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-top:5px; height:12px; }
 .ends.arrows{ padding:0 24px; }
 .ends span{ width:12px; display:flex; justify-content:center; white-space:nowrap; }
@@ -96,17 +93,19 @@ button{ display:inline-grid; place-items:center; font-family:inherit; color:inhe
 .panel + .panel{ margin-top:8px; }
 label.chk{ display:flex; align-items:center; gap:7px; min-height:22px; cursor:pointer; }
 label.chk input{ width:15px; height:15px; margin:0; accent-color:var(--accent); flex:none; }
-.pbtn{ height:26px; padding:0 10px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; }
+.pbtn{ height:28px; width:100%; padding:0 10px; border:1px solid var(--btn-border); border-radius:6px; background:var(--btn); color:var(--text); font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap; }
 
-/* Phase strip (calendar + predict) */
-.phases{ display:flex; gap:6px; margin-top:6px; }
-.phases button{ width:70px; height:80px; grid-template-rows:42px auto; place-items:center; align-content:start; gap:3px; padding:5px 2px;
-  border:1px solid var(--field-border); border-radius:6px; background:var(--field); color:var(--text); font-size:11px; line-height:1.15; text-align:center; cursor:pointer; }
-.phases button:disabled{ cursor:default; color:var(--text); }
-.phases button[aria-pressed="true"]{ border:2px solid var(--accent); }
-.phases button.ok{ border:2px solid #2fa35a; }
-.phases button.no{ border:2px solid #d0335f; }
-.phases canvas{ width:40px; height:40px; display:block; }
+/* Phase strip: one month, left to right. Tap a picture to send the Moon there. */
+.phases{ display:flex; gap:6px; }
+.phases button{ position:relative; width:62px; height:72px; grid-template-rows:38px auto; place-items:center; align-content:start; gap:3px; padding:5px 2px 4px;
+  border:1px solid var(--field-border); border-radius:8px; background:var(--field); color:var(--text); font-size:10.5px; line-height:1.15; text-align:center; cursor:pointer;
+  transition:transform .15s, border-color .15s, box-shadow .15s; }
+.phases button:hover{ transform:translateY(-2px); }
+.phases button.cur{ border:2px solid #f7a11a; box-shadow:0 0 0 3px rgba(247,161,26,.25); }
+.phases button.seen::after{ content:""; position:absolute; top:4px; inset-inline-end:4px; width:7px; height:7px; border-radius:50%; background:#2fa35a; }
+.phases button.ok{ border:2px solid #2fa35a; box-shadow:0 0 0 3px rgba(47,163,90,.25); }
+.phases button.no{ border:2px solid #d0335f; box-shadow:0 0 0 3px rgba(208,51,95,.25); }
+.phases canvas{ width:36px; height:36px; display:block; border-radius:50%; background:#0a1020; }
 
 /* Sliders: thin track, upright thumb with a white centre line */
 input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:26px; margin:0; background:transparent; }
@@ -119,12 +118,12 @@ input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #
 
 /* Bottom controls */
 .sep{ width:1px; height:30px; background:var(--panel-border); margin:0 8px; }
-.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; }
+.round{ border-radius:50%; border:1px solid #446; cursor:pointer; padding:0; box-shadow:0 4px 12px rgba(0,0,0,.45); }
 #playBtn{ width:42px; height:42px; background:radial-gradient(circle at 40% 35%,#e4f3ff,#8cc6f2 70%,#5aa2dd); }
 #stepBtn{ width:30px; height:30px; background:radial-gradient(circle at 40% 35%,#fff,#cfcfcf 75%); }
 #stepBtn:disabled{ opacity:.45; cursor:default; }
 #resetBtn{ width:44px; height:44px; background:radial-gradient(circle at 40% 35%,#ffd08a,#f7a11a 70%,#e3820a); border-color:#a35b00; }
-.speed{ gap:12px; }
+.speed{ gap:12px; height:34px; padding:0 12px; border-radius:17px; }
 
 /* Navigation bar */
 #nav{ position:absolute; left:0; top:564px; width:1024px; height:54px; background:var(--nav); color:#fff; display:flex; align-items:center; gap:10px; padding:0 12px; border-top:1px solid #222; }
@@ -138,10 +137,13 @@ input[type=range]::-moz-range-thumb{ width:12px; height:24px; border:1px solid #
 .nbtn.primary{ background:#f7a11a; border-color:#f7a11a; color:#000; }
 #themeBtn{ width:32px; padding:0; }
 [dir="rtl"]{ font-family:system-ui,"Noto Nastaliq Urdu","Segoe UI",Tahoma,sans-serif; }
+[dir="rtl"] .narr, [dir="rtl"] .note{ line-height:1.9; }
+[dir="rtl"] #tTask{ line-height:24px; font-size:13px; }
+[dir="rtl"] #tHint{ line-height:20px; font-size:11.5px; }
 
 /* Quiz dialog */
 dialog{ border:1px solid var(--panel-border); border-radius:12px; padding:18px 22px; max-width:560px; width:92vw; max-height:88vh; font-family:Arial,sans-serif; background:var(--dlg); color:var(--dlg-text); }
-dialog::backdrop{ background:rgba(0,0,0,.5); }
+dialog::backdrop{ background:rgba(0,0,0,.6); }
 dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--btn-border); }
 .q{ border:0; padding:0; margin:0 0 14px; }
 .q legend{ font-weight:700; margin-bottom:6px; padding:0; }
@@ -149,63 +151,56 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 .q button.right{ border:2px solid #2fa35a; }
 .q button.wrong{ border:2px solid #d0335f; }
 .q p{ margin:4px 0 0; color:var(--dlg-2); }
-@media (prefers-reduced-motion: reduce){ body{ transition:none; } }
+@media (prefers-reduced-motion: reduce){ .phases button{ transition:none; } }
 </style>
 </head>
 <body>
 <div id="sim">
   <canvas id="stage" tabindex="0" role="img"></canvas>
 
-  <!-- top left: mode, readings, narration -->
+  <!-- top left: what to explore, and what is happening right now -->
   <div class="abs col-l">
     <div class="panel" role="radiogroup" aria-labelledby="hMode">
       <h3 id="hMode" data-t="mode"></h3>
-      <label class="chk"><input type="radio" name="mode" value="1"><span data-t="m1"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="2"><span data-t="m2"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="3"><span data-t="m3"></span></label>
-      <label class="chk"><input type="radio" name="mode" value="4"><span data-t="m4"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="phases"><span data-t="mPh"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="eclipse"><span data-t="mEc"></span></label>
+      <label class="chk"><input type="radio" name="mode" value="predict"><span data-t="mPr"></span></label>
     </div>
     <div class="panel">
-      <h3 data-t="readings"></h3>
-      <div class="rd"><span id="kA"></span><span class="vbox" id="rA" aria-live="polite"></span></div>
-      <div class="rd"><span id="kB"></span><span class="vbox" id="rB" dir="ltr"></span></div>
-      <div class="rd"><span id="kC"></span><span class="vbox" id="rC" dir="ltr"></span></div>
-      <div style="margin-top:4px; font-size:12px"><span id="kD"></span><div class="vbox wide" id="rD" aria-live="polite"></div></div>
+      <div id="opts"></div>
+      <p class="narr" id="narr" aria-live="polite"></p>
     </div>
-    <div class="panel"><p class="narr" id="narr" aria-live="polite"></p></div>
   </div>
 
-  <!-- top right: what Earth sees, lit-face graph, legend -->
+  <!-- top right: the same Moon, seen from the ground -->
   <div class="abs col-r">
     <div class="panel">
       <h3 data-t="earthSees"></h3>
-      <canvas class="fig" id="inset" role="img" style="width:104px; height:104px"></canvas>
-      <div class="cap" id="insetCap"></div>
-    </div>
-    <div class="panel">
-      <h3 data-t="graph"></h3>
-      <canvas class="fig" id="graph" role="img" style="width:146px; height:72px; background:var(--c-chart); border:1px solid var(--panel-border)"></canvas>
-      <p class="note" data-t="graphNote"></p>
+      <canvas class="fig" id="inset" role="img" style="width:144px; height:144px"></canvas>
+      <div class="pname" id="rA" aria-live="polite"></div>
+      <div class="stats">
+        <div><span data-t="day"></span><b id="rDay" dir="ltr"></b></div>
+        <div><span data-t="lit"></span><b id="rLit" dir="ltr"></b></div>
+      </div>
     </div>
     <div class="panel">
       <div class="legend">
-        <span><i class="sw" style="background:var(--c-moon-lit)"></i><span data-t="legLit"></span></span>
-        <span><i class="sw" style="background:var(--c-moon-dark)"></i><span data-t="legDark"></span></span>
-        <span><i class="sw" style="background:var(--c-sun)"></i><span data-t="legSun"></span></span>
+        <span><i class="sw" style="background:#f3e6c0"></i><span data-t="legLit"></span></span>
+        <span><i class="sw" style="background:#2b3546"></i><span data-t="legDark"></span></span>
+        <span><i class="sw arc"></i><span data-t="legFace"></span></span>
       </div>
       <p class="note" data-t="legNote"></p>
     </div>
   </div>
 
-  <!-- centre: options for the current mode -->
-  <div class="panel abs dock-o" id="opts"></div>
+  <!-- one month of phases -->
+  <div class="panel abs dock-o" id="strip"></div>
 
   <!-- bottom centre: play/step, speed -->
   <div class="abs row dock-c" style="gap:8px">
     <button type="button" class="round" id="playBtn"></button>
     <button type="button" class="round" id="stepBtn"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2v10M5 2l7 5-7 5z" fill="#555" stroke="#555" stroke-width="2"/></svg></button>
-    <span class="sep"></span>
-    <div class="row speed" role="radiogroup" id="spdGroup">
+    <div class="row speed panel" role="radiogroup" id="spdGroup">
       <label class="chk"><input type="radio" name="spd" value="slow"><span data-t="slow"></span></label>
       <label class="chk"><input type="radio" name="spd" value="normal"><span data-t="normal"></span></label>
       <label class="chk"><input type="radio" name="spd" value="fast"><span data-t="fast"></span></label>
@@ -241,25 +236,28 @@ dialog .nbtn{ background:var(--btn); color:var(--dlg-text); border-color:var(--b
 /* ======================================================================
    CONFIG — teachers may edit these numbers
    θ = 0 at new moon (Moon between Sun and Earth, left of Earth).
-   θ increases as the Moon goes counter-clockwise. Full moon is π.
-   Nodes sit at the quarters, so tilt makes new/full miss the shadow.
+   Seen from above the north pole the Moon goes counter-clockwise, so with
+   the Sun on the left it passes BELOW Earth while waxing. Full moon is π.
+   The tilted orbit is highest at new and lowest at full, so tilt makes
+   both shadows miss.
    ====================================================================== */
 const CONFIG = {
-  ORBIT_S: 18,         // seconds for one visual orbit at normal speed
-  SYNODIC: 29.5,       // days shown on the phase-calendar counter
-  ORBIT_R: 148,
-  EARTH_R: 36,
-  MOON_R: 17,
-  SUN_R: 46,
+  ORBIT_S: 20,         // seconds for one orbit at normal speed
+  SYNODIC: 29.5,       // days from new moon to new moon
+  ORBIT_R: 150,
+  EARTH_R: 30,
+  MOON_R: 14,
+  SUN_R: 40,
   PHASE_HALF: Math.PI/8,   // ±22.5° counts as that named phase
-  ECLIPSE_ANG: 0.16,       // how close to exact new/full for a shadow hit
-  TILT_HIT: 0.22,          // |z| below this (tilt units) still counts as eclipse
-  HOLD: 0.4,               // seconds parked in range to auto-complete tasks 1–2
-  SLOW: 0.25, FAST: 2      // speed factors for the Slow / Fast buttons
+  ECLIPSE_ANG: 0.16,       // how close to exact new/full an eclipse lasts
+  TILT_LIFT: 60,           // pixels the Moon rises above the Sun–Earth line at full tilt (exaggerated)
+  VIEW_K: 0.42,            // how flat the orbit looks in the side-on eclipse view
+  HOLD: 0.4,               // seconds parked at new/full to complete tasks 1–2
+  SLOW: 0.3, FAST: 2.5     // speed factors for the Slow / Fast buttons
 };
-const SUN = { x: 262, y: 200 };
-const EARTH = { x: 560, y: 200 };
-const XCAP = EARTH.x + 212;   // sunlight stops drawing here
+const SUN = { x: 258, y: 206 };
+const EARTH = { x: 572, y: 206 };
+const XCAP = 836;   // sunlight and Earth's shadow stop drawing here
 
 /* ======================================================================
    STRINGS — every word the student sees
@@ -273,21 +271,21 @@ const STRINGS = {
     slow:"Slow", normal:"Normal", fast:"Fast", mode:"Mode",
     readings:"Live readings", graph:"Lit face around one orbit",
     graphNote:"The curve is geometry: Earth looking at a ball that is always half sunny.",
-    boardDesc:"Top-down Sun, Earth and Moon. Drag the Moon, or use the arrow keys; space plays or pauses. The panel on the right is what a person on Earth would see.",
+    boardDesc:"Sun, Earth and Moon seen from space. Drag the Moon, or use the arrow keys; space plays or pauses. The panel on the right is what a person on Earth would see.",
     quizTitle:"Check what you have learned", quizSub:"Five questions, with the answer explained straight away.",
     tryAgain:"Try again", score:"Score", next:"Next task", finish:"Finish", show:"Show me", task:"Task",
     allDone:"All 5 tasks done!", allDoneHint:"Open the quiz to check your understanding.",
-    m1:"Orbit view", m2:"Phase calendar", m3:"Eclipse explorer", m4:"Predict the phase",
+    mPh:"Moon phases", mEc:"Eclipses", mPr:"Predict the phase",
     phase:"Phase", day:"Day", lit:"Lit face", eclipse:"Eclipse", angle:"Angle",
-    tilt:"Orbit tilt", tilt0:"flat (teaching)", tilt1:"~5° real, drawn larger", tiltLo:"0°", tiltHi:"~5°",
+    tilt:"Orbit tilt", tiltLo:"flat", tiltHi:"real tilt",
     solar:"Solar", lunar:"Lunar", both:"Both",
-    newSky:"New sky",
+    newSky:"New position",
     eclSolar:"Solar eclipse in progress",
     eclLunar:"Lunar eclipse in progress",
     eclMiss:"No eclipse — shadow misses",
     eclNone:"No eclipse",
     scale:"Not to scale — the real Moon is much farther away.",
-    earthSees:"What Earth sees",
+    earthSees:"Seen from Earth",
     hidden:"Hidden until you pick a phase",
     dragHint:"Drag the Moon around Earth",
     sunlight:"sunlight",
@@ -297,8 +295,8 @@ const STRINGS = {
     shadowEarth:"Earth's shadow on the Moon",
     shadowMiss:"shadow misses",
     sunL:"SUN", earthL:"EARTH", moonL:"MOON",
-    legLit:"lit by the Sun", legDark:"night side", legSun:"sunlight",
-    legNote:"Gold rays are sunlight. They light the facing half and stop — they do not wrap around. A shadow on the next body is an eclipse.",
+    legLit:"lit by the Sun", legDark:"night side", legFace:"side facing Earth", eShadow:"Earth's shadow",
+    legNote:"Sunlight always comes from the left. The blue arc is the half of the Moon we can see. Sizes and distances are not to scale.",
     ph0:"New moon", ph1:"Waxing crescent", ph2:"First quarter", ph3:"Waxing gibbous",
     ph4:"Full moon", ph5:"Waning gibbous", ph6:"Last quarter", ph7:"Waning crescent",
     nCrescent:"The Sun still lights a whole hemisphere. Earth just happens to see a sliver of it.",
@@ -310,24 +308,24 @@ const STRINGS = {
     nSolar:"New moon AND lined up. The Moon's shadow is sweeping onto Earth. That is the only time a shadow makes the sky go dark.",
     nLunar:"Full moon AND lined up. Earth's shadow is falling on the Moon. Ordinary full moons do not look like this.",
     nMiss:"New or full, but the tilted path lifts the Moon off the Sun-Earth line. The shadow sails past. Most months look like this.",
-    nTilt:"The real tilt is only about 5°. This slider is drawn larger on purpose so you can see the miss.",
-    nPredict:"Look at the Sun-Earth-Moon angle. Which slice should Earth see? Pick before the inset opens.",
+    nTilt:"The real tilt is only about 5°. It is drawn bigger here so you can see the Moon pass above and below the shadows.",
+    nPredict:"Look where the Moon is. Which shape would you see from Earth? Tap a picture below.",
     nGuessOk:"That is the phase Earth sees at this angle.",
-    nGuessNo:"Compare your pick with the inset. The shape is just the day side, seen from Earth.",
+    nGuessNo:"Not quite — the green one is right. The shape is just the sunlit side, seen from Earth.",
     pickPhase:"Pick the phase Earth would see.",
     t1:"Drag the Moon to new moon and watch the Earth-view go dark.",
-    h1:"Park it between the Sun and Earth. You do not press “I’m done”.",
-    p1:"Dark inset, fully lit top-down hemisphere. New moon is a viewing angle.",
+    h1:"Park it between the Sun and Earth — or tap the New moon picture.",
+    p1:"The Earth view goes dark, yet half the Moon is still sunlit. New moon is a viewing angle.",
     t2:"Drag the Moon to the opposite side — full moon — and confirm a bright circle.",
     h2:"Earth should sit between the Sun and the Moon.",
     p2:"Same half-lit Moon. We just finally face the sunny side.",
-    t3:"In the calendar, drag the Moon once around and unlock all eight phases in order.",
-    h3:"Keep going the same way. Each icon snaps when you reach that slice.",
+    t3:"Press play and follow one whole month — collect all eight phases.",
+    h3:"Each picture gets a green dot when the Moon reaches it.",
     p3:"Eight names, one loop, about 29.5 days. That is a month of phases.",
-    t4:"In Eclipse explorer, set tilt to 0 and trigger both a solar and a lunar eclipse.",
+    t4:"In Eclipses, keep the orbit flat and catch both a solar and a lunar eclipse.",
     h4:"Flat orbit. New moon for solar, full moon for lunar.",
     p4:"Shadows appear only at those two alignments — and only if the path is flat enough.",
-    t5:"Raise the tilt to the realistic end and pass new and full without an eclipse.",
+    t5:"Slide the tilt to “real tilt” and pass new and full moon without an eclipse.",
     h5:"Leave the slider high, then sweep past both. The shadow should miss.",
     p5:"That is why eclipses are rare and phases are monthly.",
     q1:"What causes the everyday changing shape of the Moon?",
@@ -368,17 +366,17 @@ const STRINGS = {
     quizTitle:"جو سیکھا ہے جانچیں", quizSub:"پانچ سوال، جواب فوراً سمجھایا جاتا ہے۔",
     tryAgain:"دوبارہ کوشش", score:"اسکور", next:"اگلا کام", finish:"مکمل", show:"دکھاؤ", task:"کام",
     allDone:"پانچوں کام مکمل!", allDoneHint:"اپنی سمجھ جانچنے کے لیے کوئز کھولیں۔",
-    m1:"مدار منظر", m2:"شکل کا کیلنڈر", m3:"گرہن کھوجی", m4:"شکل بتاؤ",
+    mPh:"چاند کی شکلیں", mEc:"گرہن", mPr:"شکل بتاؤ",
     phase:"شکل", day:"دن", lit:"روشن چہرہ", eclipse:"گرہن", angle:"زاویہ",
-    tilt:"مدار کا جھکاؤ", tilt0:"ہموار (سبق)", tilt1:"اصل ~5°، بڑا کھینچا", tiltLo:"0°", tiltHi:"~5°",
+    tilt:"مدار کا جھکاؤ", tiltLo:"ہموار", tiltHi:"اصل جھکاؤ",
     solar:"سورج گرہن", lunar:"چاند گرہن", both:"دونوں",
-    newSky:"نئی آسمان",
+    newSky:"نئی جگہ",
     eclSolar:"سورج گرہن جاری",
     eclLunar:"چاند گرہن جاری",
     eclMiss:"گرہن نہیں — سایہ چوک گیا",
     eclNone:"گرہن نہیں",
     scale:"پیمائش درست نہیں — اصل چاند بہت دور ہے۔",
-    earthSees:"زمین کیا دیکھتی ہے",
+    earthSees:"زمین سے منظر",
     hidden:"شکل چننے تک چھپا",
     dragHint:"چاند کو زمین کے گرد گھسیٹیں",
     sunlight:"دھوپ کی کرنیں",
@@ -388,8 +386,8 @@ const STRINGS = {
     shadowEarth:"زمین کا سایہ چاند پر",
     shadowMiss:"سایہ چوک گیا",
     sunL:"سورج", earthL:"زمین", moonL:"چاند",
-    legLit:"سورج سے روشن", legDark:"رات والا رخ", legSun:"دھوپ",
-    legNote:"سنہری لکیریں دھوپ ہیں۔ سامنے والا آدھا روشن کرتی ہیں اور رک جاتی ہیں — گھٹ کے پار نہیں جاتیں۔ اگلی چیز پر سایہ گرہن ہے۔",
+    legLit:"سورج سے روشن", legDark:"رات والا رخ", legFace:"زمین کی طرف والا رخ", eShadow:"زمین کا سایہ",
+    legNote:"دھوپ ہمیشہ بائیں سے آتی ہے۔ نیلی قوس چاند کا وہ آدھا حصہ ہے جو ہمیں نظر آتا ہے۔ جسامت اور فاصلے اصل پیمانے پر نہیں۔",
     ph0:"نیا چاند", ph1:"بڑھتا ہلال", ph2:"پہلی تربیع", ph3:"بڑھتا گیبس",
     ph4:"پورا چاند", ph5:"گھٹتا گیبس", ph6:"آخری تربیع", ph7:"گھٹتا ہلال",
     nCrescent:"سورج پھر بھی پورا آدھا روشن کرتا ہے۔ زمین کو اس کا صرف پتلا کنارہ دکھ رہا ہے۔",
@@ -402,23 +400,23 @@ const STRINGS = {
     nLunar:"پورا چاند اور سیدھ۔ زمین کا سایہ چاند پر ہے۔ عام پورے چاند ایسے نہیں ہوتے۔",
     nMiss:"نیا یا پورا، مگر جھکا مدار چاند کو لکیر سے اٹھا دیتا ہے۔ سایہ نکل جاتا ہے۔ زیادہ مہینے ایسے ہیں۔",
     nTilt:"اصل جھکاؤ صرف تقریباً 5° ہے۔ سلائیڈر جان بوجھ کر بڑا ہے تاکہ چوک نظر آئے۔",
-    nPredict:"سورج-زمین-چاند کا زاویہ دیکھو۔ زمین کو کون سا ٹکڑا دکھے؟ پہلے چنو۔",
+    nPredict:"دیکھو چاند کہاں ہے۔ زمین سے کون سی شکل دکھے گی؟ نیچے تصویر دباؤ۔",
     nGuessOk:"اسی زاویے پر زمین یہی شکل دیکھتی ہے۔",
-    nGuessNo:"اپنی چن اور چھوٹا دائرہ ملاؤ۔ شکل صرف دن والا رخ ہے، زمین سے۔",
+    nGuessNo:"بالکل نہیں — سبز والی درست ہے۔ شکل صرف دھوپ والا رخ ہے، زمین سے دیکھا ہوا۔",
     pickPhase:"وہ شکل چنیں جو زمین دیکھے گی۔",
     t1:"چاند کو نئے چاند پر لے جائیں اور زمین-نظر کو سیاہ دیکھیں۔",
-    h1:"سورج اور زمین کے بیچ رکھیں۔ 'میں ہو گیا' نہیں دبانا۔",
-    p1:"چھوٹا دائرہ سیاہ، اوپر سے آدھا روشن۔ نیا چاند صرف زاویہ ہے۔",
+    h1:"سورج اور زمین کے بیچ رکھیں — یا نئے چاند کی تصویر دبائیں۔",
+    p1:"زمین کا منظر سیاہ ہو جاتا ہے، مگر چاند کا آدھا حصہ اب بھی روشن ہے۔ نیا چاند صرف زاویہ ہے۔",
     t2:"الٹی طرف پورا چاند، اور چمکتا دائرہ دیکھیں۔",
     h2:"زمین سورج اور چاند کے بیچ ہونی چاہیے۔",
     p2:"وہی آدھا روشن چاند۔ اب ہم دھوپ والے رخ کے سامنے ہیں۔",
-    t3:"کیلنڈر میں ایک پورا چکر گھسیٹیں اور آٹھ شکلیں کھولیں۔",
-    h3:"اسی سمت رہیں۔ ہر نشان اس ٹکڑے پر جمے گا۔",
+    t3:"چلائیں اور پورا ایک مہینہ دیکھیں — آٹھوں شکلیں جمع کریں۔",
+    h3:"چاند پہنچے تو ہر تصویر پر سبز نقطہ لگ جاتا ہے۔",
     p3:"آٹھ نام، ایک حلقہ، تقریباً 29.5 دن۔ یہ مہینے کی شکلیں ہیں۔",
-    t4:"گرہن کھوجی میں جھکاؤ 0 رکھیں اور سورج و چاند دونوں گرہن دیکھیں۔",
+    t4:"گرہن موڈ میں مدار ہموار رکھیں اور سورج و چاند دونوں گرہن دیکھیں۔",
     h4:"ہموار مدار۔ نیا چاند سورج گرہن، پورا چاند چاند گرہن۔",
     p4:"سایہ صرف ان دو سیدھوں پر — اور تب جب راستہ کافی ہموار ہو۔",
-    t5:"جھکاؤ اصلی سرے تک چڑھائیں اور نئے و پورے سے گریں بغیر گرہن کے۔",
+    t5:"جھکاؤ ”اصل جھکاؤ“ تک لے جائیں اور نئے اور پورے چاند سے بغیر گرہن کے گزریں۔",
     h5:"سلائیڈر اونچا رکھیں، دونوں کے پاس سے گزریں۔ سایہ چوکے۔",
     p5:"اسی لیے گرہن کم اور شکلیں ہر مہینے ہیں۔",
     q1:"چاند کی روزمرہ بدلتی شکل کی وجہ کیا ہے؟",
@@ -462,54 +460,59 @@ function num(s){ return '<bdi dir="ltr">'+s+'</bdi>'; }
    ====================================================================== */
 function initial(){
   return {
-    mode: 1,
+    mode: "phases",        // "phases" | "eclipse" | "predict"
     running: true,
     speed: 1,
     theta: 0.7,
-    target: null,          // where the Moon is gliding to (drag, keys, Show me)
+    target: null,          // where the Moon is gliding to (drag, keys, phase strip, Show me)
     tilt: 0,
-    focus: "both",
+    cam: 0,                // 0 = looking straight down, 1 = side-on eclipse view
+    om: 0,                 // smoothed angular speed, for the motion trail
     unlocked: [false,false,false,false,false,false,false,false],
     progressed: 0,
     holdNew: 0,
     holdFull: 0,
     guess: null,
     revealed: false,
+    reveal: 1,             // fade-in of the Earth view after a guess
     dragging: false,
     seen: { newMoon:false, fullMoon:false, cycle:false, solar:false, lunar:false, tiltUp:false, missNew:false, missFull:false }
   };
 }
 let S = initial();
 const G = { i:0, done:false };   // guide: current task index and whether it is done
+let TT = 0;                      // clock for the scenery (stars, sunlight) — keeps running when the Moon is paused
 
 /* ======================================================================
    MODEL
    ====================================================================== */
-function moonPos(th){
-  return {
-    x: EARTH.x + CONFIG.ORBIT_R * Math.cos(th + Math.PI),
-    y: EARTH.y + CONFIG.ORBIT_R * Math.sin(th + Math.PI)
-  };
-}
 function phaseIndex(th){ return Math.round(wrap(th) / (Math.PI/4)) % 8; }
 function litFrac(th){ return (1 - Math.cos(th)) / 2; }
 function nearNew(th){ return angDiff(th, 0) < CONFIG.PHASE_HALF; }
 function nearFull(th){ return angDiff(th, Math.PI) < CONFIG.PHASE_HALF; }
-
-function eclipseKindAt(th, tilt, focus){
-  const z=Math.abs(Math.cos(th))*tilt;
-  const hit=z<CONFIG.TILT_HIT;
-  const solar=angDiff(th,0)<CONFIG.ECLIPSE_ANG;
-  const lunar=angDiff(th,Math.PI)<CONFIG.ECLIPSE_ANG;
-  if(focus==="solar" && !solar) return "none";
-  if(focus==="lunar" && !lunar) return "none";
-  if(solar && hit) return "solar";
-  if(lunar && hit) return "lunar";
+function viewK(){ const e=S.cam*S.cam*(3-2*S.cam); return 1+(CONFIG.VIEW_K-1)*e; }
+/* Screen position of a point on the Moon's path. */
+function moonPos(th){
+  return {
+    x: EARTH.x - CONFIG.ORBIT_R*Math.cos(th),
+    y: EARTH.y + CONFIG.ORBIT_R*Math.sin(th)*viewK() - Math.cos(th)*S.tilt*CONFIG.TILT_LIFT*S.cam
+  };
+}
+/* An eclipse needs new/full AND the Moon close enough to the Sun–Earth line for the shadow to land. */
+function eclipseKindAt(th, tilt){
+  const lift=Math.abs(Math.cos(th))*tilt*CONFIG.TILT_LIFT;
+  if(angDiff(th,0)<CONFIG.ECLIPSE_ANG && lift<CONFIG.EARTH_R) return "solar";
+  if(angDiff(th,Math.PI)<CONFIG.ECLIPSE_ANG && lift<CONFIG.EARTH_R*0.87) return "lunar";
   return "none";
 }
-function eclipseKind(){ return S.mode===3 ? eclipseKindAt(S.theta, S.tilt, S.focus) : "none"; }
+function eclipseKind(){ return S.mode==="eclipse" ? eclipseKindAt(S.theta, S.tilt) : "none"; }
 function atSyzygy(){
   return angDiff(S.theta,0) < CONFIG.ECLIPSE_ANG || angDiff(S.theta, Math.PI) < CONFIG.ECLIPSE_ANG;
+}
+/* −1 … +1 across an eclipse: how far the Moon is from the exact line-up. */
+function eclipseOffset(){
+  const c = angDiff(S.theta,0) < Math.PI/2 ? 0 : Math.PI;
+  return clamp((wrap(S.theta-c+Math.PI)-Math.PI)/CONFIG.ECLIPSE_ANG, -1, 1);
 }
 /* Move the Moon in small sub-steps so no phase or eclipse is skipped. */
 function advanceTheta(dth){
@@ -526,55 +529,49 @@ function advanceTheta(dth){
   if(S.progressed >= Math.PI*2 - 0.02 && S.unlocked.every(Boolean)) S.seen.cycle=true;
 }
 function markPass(t){
-  if(S.mode!==3) return;
+  if(S.mode!=="eclipse") return;
+  const e=eclipseKindAt(t, S.tilt);
+  if(e==="solar") S.seen.solar=true;
+  if(e==="lunar") S.seen.lunar=true;
   if(S.tilt>=0.85){
     S.seen.tiltUp=true;
-    const e=eclipseKindAt(t, S.tilt, S.focus);
     if(nearNew(t) && e==="none") S.seen.missNew=true;
     if(nearFull(t) && e==="none") S.seen.missFull=true;
   }
 }
-/* The orbit: the Moon goes round on its own unless held, gliding, or hidden in Predict. */
+/* The orbit: the Moon goes round on its own unless held, gliding, or waiting for a guess. */
 function step(dt){
-  if(S.mode!==4 && !S.dragging && S.target===null) advanceTheta(dt * (Math.PI*2 / CONFIG.ORBIT_S));
+  if(S.mode!=="predict" && !S.dragging && S.target===null) advanceTheta(dt * (Math.PI*2 / CONFIG.ORBIT_S));
 }
-/* Eased glide toward the drag / key / Show-me target, even while paused. */
+/* Glide toward the drag / key / phase-strip target, even while paused. */
 function animate(dt){
   if(S.target===null) return;
-  const d=wrap(S.target-S.theta+Math.PI)-Math.PI;
-  if(REDUCED || (Math.abs(d)<0.002 && !S.dragging)){ advanceTheta(d); if(!S.dragging) S.target=null; }
-  else advanceTheta(d*(1-Math.exp(-dt*18)));
+  const d=wrap(S.target-S.theta+Math.PI)-Math.PI, ad=Math.abs(d);
+  if(REDUCED || ad<0.002){ advanceTheta(d); if(!S.dragging) S.target=null; return; }
+  const move = S.dragging ? ad*(1-Math.exp(-dt*18)) : Math.min(ad, clamp(ad*5, 0.5, 7)*dt);
+  advanceTheta(Math.sign(d)*move);
 }
-/* Noticing what the student has seen (drives the task checks). */
+/* Noticing what the student has done (drives the task checks). */
 function observe(dt){
-  if(S.mode===1){
+  if(S.mode==="phases" && !S.running){
     if(nearNew(S.theta)) S.holdNew += dt; else S.holdNew=0;
     if(nearFull(S.theta)) S.holdFull += dt; else S.holdFull=0;
     if(S.holdNew > CONFIG.HOLD) S.seen.newMoon=true;
     if(S.holdFull > CONFIG.HOLD) S.seen.fullMoon=true;
   }
-  if(S.mode===3){
-    const e=eclipseKind();
-    if(e==="solar") S.seen.solar=true;
-    if(e==="lunar") S.seen.lunar=true;
-    if(S.tilt>=0.85){
-      S.seen.tiltUp=true;
-      if(nearNew(S.theta) && e==="none") S.seen.missNew=true;
-      if(nearFull(S.theta) && e==="none") S.seen.missFull=true;
-    }
-  }
+  if(S.mode==="eclipse") markPass(S.theta);
 }
-function daysNow(){ return Math.min(CONFIG.SYNODIC, CONFIG.SYNODIC * (S.progressed / (Math.PI*2))); }
+function dayNow(){ return CONFIG.SYNODIC * wrap(S.theta) / (Math.PI*2); }
 function narrFor(){
-  if(S.mode===4){
+  if(S.mode==="predict"){
     if(S.revealed) return S.guess===phaseIndex(S.theta) ? T("nGuessOk") : T("nGuessNo");
     return T("nPredict");
   }
-  if(S.mode===3){
+  if(S.mode==="eclipse"){
     const e=eclipseKind();
     if(e==="solar") return T("nSolar");
     if(e==="lunar") return T("nLunar");
-    if(atSyzygy() && S.tilt>CONFIG.TILT_HIT) return T("nMiss");
+    if(atSyzygy()) return T("nMiss");
     if(S.tilt>0.15) return T("nTilt");
   }
   const i=phaseIndex(S.theta);
@@ -582,11 +579,9 @@ function narrFor(){
   if(i===2) return T("nFirst");
   if(i===4) return T("nFull");
   if(i===6) return T("nLast");
-  if(i===1 || i===3 || i===5 || i===7) return T("nCrescent");
-  return T("nLock");
+  return T("nCrescent");
 }
 function eclReadout(){
-  if(S.mode!==3) return "—";
   const e=eclipseKind();
   if(e==="solar") return T("eclSolar");
   if(e==="lunar") return T("eclLunar");
@@ -594,355 +589,431 @@ function eclReadout(){
   return T("eclNone");
 }
 function newChallenge(){
-  const i=Math.floor(Math.random()*8);
-  S.theta = i*Math.PI/4 + (Math.random()-0.5)*0.12;
-  S.target=null; S.guess=null; S.revealed=false;
+  let i; do { i=Math.floor(Math.random()*8); } while(i===phaseIndex(S.theta));
+  S.theta = wrap(i*Math.PI/4 + (Math.random()-0.5)*0.12);
+  S.target=null; S.guess=null; S.revealed=false; S.reveal=0;
 }
 
 /* ======================================================================
-   RENDER
+   RENDER — the stage is always night-sky dark; only the panels change with the theme
    ====================================================================== */
 const W = 1024, H = 564, FONT = "Arial, Helvetica, sans-serif";
+const INK = "#e8eef8", INK2 = "#9fb2cc", GOLD = "#ffd76a", CYAN = "#5ad1ff", COPPER = "#ff9278";
 const stage = el("stage"), ctx = stage.getContext("2d");
 const inset = el("inset"), ictx = inset.getContext("2d");
-const gcv = el("graph"), gctx = gcv.getContext("2d");
-const lightBuf = document.createElement("canvas");
-lightBuf.width = W*2; lightBuf.height = H*2;
-const lightB = lightBuf.getContext("2d");
-const rayStrip = document.createElement("canvas");
-rayStrip.width = 1; rayStrip.height = H*2;
-let rayStripKey = "";
 let K = 1, EK = 1;          // stage and panel-canvas pixel ratios
 let mini = [];
-let C = {};
-const CKEYS = ["stage","c-text","c-text2","c-text3","c-hair","c-axis","c-chart","c-sun","c-warn","c-moon-lit","c-moon-dark","c-earth","c-sea","c-umbra","c-blood","c-accent","c-crit","c-shade"];
-function readTheme(){
-  const cs = getComputedStyle(document.documentElement);
-  for (const k of CKEYS) C[k] = cs.getPropertyValue("--"+k).trim();
-}
-function rgbOf(k){
-  const v=C[k]||"";
-  if(v[0]==="#"){
-    const h=v.length===4 ? v[1]+v[1]+v[2]+v[2]+v[3]+v[3] : v.slice(1);
-    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
-  }
-  const m=v.match(/\d+/g);
-  return m ? [+m[0], +m[1], +m[2]] : [200,200,200];
+let insetKey = "";
+
+/* Stars: the same sky every time (fixed seed), each with its own slow twinkle. */
+const STARS = [];
+{
+  let s = 20260812;
+  const rnd = ()=> (s = (s*1664525 + 1013904223) >>> 0) / 4294967296;
+  for(let i=0;i<160;i++) STARS.push({ x:rnd()*W, y:rnd()*H, r:0.4+rnd()*1.1, p:rnd()*6.28, v:0.5+rnd()*1.6 });
 }
 function label(text,x,y,opt){
   opt=opt||{};
   ctx.font=(opt.bold?"700 ":"600 ")+(opt.size||13)+"px "+FONT;
-  ctx.fillStyle=opt.fill||C["c-text"];
+  ctx.fillStyle=opt.fill||INK;
   ctx.textAlign=opt.align||"center";
   ctx.textBaseline=opt.base||"middle";
   ctx.fillText(text,x,y);
 }
-function drawMoonTop(x,y,r){
-  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=C["c-moon-dark"]; ctx.fill();
+function pill(text,x,y,col){
+  ctx.font="700 13px "+FONT;
+  const w=ctx.measureText(text).width+26;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x-w/2, y-14, w, 28, 14); else ctx.rect(x-w/2, y-14, w, 28);
+  ctx.fillStyle="rgba(8,12,26,.88)"; ctx.fill();
+  ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.stroke();
+  label(text, x, y+0.5, { bold:true, fill:col });
+}
+function drawBackdrop(){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#060a17"); g.addColorStop(1,"#0d1632");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#fff";
+  for(const s of STARS){
+    ctx.globalAlpha=0.22+0.5*(0.5+0.5*Math.sin(TT*s.v+s.p));
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+function drawSun(){
+  const x=SUN.x, y=SUN.y, R=CONFIG.SUN_R, pulse=1+0.05*Math.sin(TT*1.4);
+  let g=ctx.createRadialGradient(x,y,R*0.6,x,y,(R+44)*pulse);
+  g.addColorStop(0,"rgba(255,205,90,.6)"); g.addColorStop(0.45,"rgba(255,170,40,.2)"); g.addColorStop(1,"rgba(255,150,20,0)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,(R+44)*pulse,0,Math.PI*2); ctx.fill();
+  ctx.save(); ctx.translate(x,y); ctx.rotate(TT*0.07);
+  ctx.fillStyle="rgba(255,210,100,.2)";
+  for(let i=0;i<12;i++){
+    ctx.rotate(Math.PI/6);
+    const len=R+16+7*Math.sin(TT*1.8+i*1.7);
+    ctx.beginPath(); ctx.moveTo(R*0.9,-6); ctx.lineTo(len,0); ctx.lineTo(R*0.9,6); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  g=ctx.createRadialGradient(x-R*0.3,y-R*0.3,R*0.1,x,y,R);
+  g.addColorStop(0,"#fffbe0"); g.addColorStop(0.5,"#ffd24a"); g.addColorStop(1,"#f39a12");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2); ctx.fill();
+  label(T("sunL"), x, y+R+20, { size:12, bold:true, fill:GOLD });
+}
+/* The flat sheet the Earth goes round the Sun in — only shown in the side-on eclipse view. */
+function drawPlane(){
+  if(S.cam<0.02) return;
+  const k=viewK(), rx=CONFIG.ORBIT_R+26;
+  ctx.save();
+  ctx.globalAlpha=S.cam;
+  ctx.beginPath(); ctx.ellipse(EARTH.x, EARTH.y, rx, rx*k, 0, 0, Math.PI*2);
+  ctx.fillStyle="rgba(90,140,230,.09)"; ctx.fill();
+  ctx.strokeStyle="rgba(130,170,240,.4)"; ctx.lineWidth=1; ctx.stroke();
+  ctx.restore();
+}
+function drawOrbit(){
+  ctx.save();
+  ctx.strokeStyle="rgba(170,195,230,.5)"; ctx.lineWidth=1.4; ctx.setLineDash([5,6]);
+  ctx.beginPath();
+  for(let i=0;i<=96;i++){ const p=moonPos(i/96*Math.PI*2); if(i) ctx.lineTo(p.x,p.y); else ctx.moveTo(p.x,p.y); }
+  ctx.stroke(); ctx.setLineDash([]);
+  /* eight stops, one per named phase; they light up once the Moon has been there */
+  for(let i=0;i<8;i++){
+    const p=moonPos(i*Math.PI/4);
+    ctx.beginPath(); ctx.arc(p.x,p.y,3.2,0,Math.PI*2);
+    ctx.fillStyle = S.unlocked[i] && S.mode!=="predict" ? GOLD : "#0b1226"; ctx.fill();
+    ctx.strokeStyle="rgba(190,210,240,.8)"; ctx.lineWidth=1; ctx.stroke();
+  }
+  ctx.restore();
+}
+/* Where a body's shadow blocks a horizontal ray at height y: [from, to] or null. */
+function blockOf(b, y){
+  const dy=Math.abs(y-b.y);
+  if(dy>=b.r) return null;
+  const xs=b.x-Math.sqrt(b.r*b.r-dy*dy);
+  const xe=dy<=b.h1 ? b.x1 : b.x+(b.x1-b.x)*(b.r-dy)/(b.r-b.h1);
+  return [xs, xe];
+}
+function raySeg(y, xa, xb, blocks){
+  let segs=[[xa,xb]];
+  for(const b of blocks){
+    if(!b) continue;
+    const out=[];
+    for(const [a,c] of segs){
+      if(b[1]<=a || b[0]>=c){ out.push([a,c]); continue; }
+      if(b[0]>a) out.push([a,b[0]]);
+      if(b[1]<c) out.push([b[1],c]);
+    }
+    segs=out;
+  }
+  for(const [a,c] of segs){ ctx.moveTo(a,y); ctx.lineTo(c,y); }
+}
+function shadowBodies(m){
+  const lenM=70+(CONFIG.ORBIT_R+30-70)*S.cam;
+  return [
+    { x:m.x, y:m.y, r:CONFIG.MOON_R, x1:Math.min(XCAP, m.x+lenM), h1:CONFIG.MOON_R*0.25 },
+    { x:EARTH.x, y:EARTH.y, r:CONFIG.EARTH_R, x1:XCAP, h1:CONFIG.EARTH_R*0.45 }
+  ];
+}
+/* Sunlight: parallel streaks flowing left to right. They stop where a body is in the way. */
+function drawLight(m){
+  const start=SUN.x+CONFIG.SUN_R+14, span=XCAP-start, k=viewK(), bodies=shadowBodies(m);
+  const fade=ctx.createLinearGradient(start,0,XCAP,0);
+  fade.addColorStop(0,"rgba(255,215,106,0)"); fade.addColorStop(0.08,"rgba(255,215,106,1)");
+  fade.addColorStop(0.85,"rgba(255,215,106,1)"); fade.addColorStop(1,"rgba(255,215,106,0)");
+  ctx.save();
+  ctx.strokeStyle=fade; ctx.lineCap="round";
+  for(let i=0;i<15;i++){
+    const y=EARTH.y+(-170+i*24.3)*k;
+    const blocks=bodies.map(b=> blockOf(b,y));
+    ctx.beginPath(); raySeg(y, start, XCAP, blocks);
+    ctx.globalAlpha=0.09; ctx.lineWidth=1; ctx.stroke();
+    ctx.beginPath();
+    for(let j=0;j<4;j++){
+      const x=start+((TT*95 + i*137.5 + j*span/4) % span);
+      raySeg(y, x, Math.min(XCAP, x+38), blocks);
+    }
+    ctx.globalAlpha=0.6; ctx.lineWidth=1.8; ctx.stroke();
+  }
+  ctx.restore();
+  label(T("sunlight")+" →", SUN.x, SUN.y+CONFIG.SUN_R+37, { size:11, fill:GOLD });
+}
+function drawTail(b, a0, a1){
+  const g=ctx.createLinearGradient(b.x,0,b.x1,0);
+  g.addColorStop(0,"rgba(0,0,0,"+a0+")"); g.addColorStop(1,"rgba(0,0,0,"+a1+")");
+  ctx.beginPath();
+  ctx.moveTo(b.x,b.y-b.r); ctx.lineTo(b.x1,b.y-b.h1); ctx.lineTo(b.x1,b.y+b.h1); ctx.lineTo(b.x,b.y+b.r); ctx.closePath();
+  ctx.fillStyle=g; ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(b.x,b.y-b.r); ctx.lineTo(b.x1,b.y-b.h1); ctx.moveTo(b.x,b.y+b.r); ctx.lineTo(b.x1,b.y+b.h1);
+  ctx.setLineDash([3,4]); ctx.strokeStyle="rgba(150,175,220,"+(a0*0.7)+")"; ctx.lineWidth=1; ctx.stroke(); ctx.setLineDash([]);
+}
+function drawEarth(spot){
+  const x=EARTH.x, y=EARTH.y, r=CONFIG.EARTH_R;
+  let g=ctx.createRadialGradient(x,y,r*0.9,x,y,r+11);
+  g.addColorStop(0,"rgba(110,180,255,.5)"); g.addColorStop(1,"rgba(110,180,255,0)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r+11,0,Math.PI*2); ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
-  ctx.translate(x,y); ctx.rotate(Math.PI); /* +x toward the Sun (left) */
-  ctx.fillStyle=C["c-moon-lit"]; ctx.fillRect(0,-r-1,r+1,2*r+2);
+  g=ctx.createRadialGradient(x-r*0.4,y-r*0.3,r*0.1,x,y,r);
+  g.addColorStop(0,"#6dbcf5"); g.addColorStop(0.6,"#2468bd"); g.addColorStop(1,"#143f85");
+  ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
+  ctx.fillStyle="#52b06f";
+  ctx.beginPath(); ctx.ellipse(x-r*0.3,y-r*0.25,r*0.42,r*0.3,0.5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x-r*0.05,y+r*0.4,r*0.3,r*0.22,-0.4,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+r*0.5,y-r*0.1,r*0.28,r*0.4,0.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.4)";
+  ctx.beginPath(); ctx.ellipse(x-r*0.1,y-r*0.55,r*0.5,r*0.09,0.15,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+r*0.15,y+r*0.12,r*0.45,r*0.08,-0.2,0,Math.PI*2); ctx.fill();
+  /* night side: the half facing away from the Sun */
+  g=ctx.createLinearGradient(x-r,0,x+r,0);
+  g.addColorStop(0,"rgba(3,6,20,0)"); g.addColorStop(0.44,"rgba(3,6,20,0)"); g.addColorStop(0.6,"rgba(3,6,20,.72)"); g.addColorStop(1,"rgba(3,6,20,.88)");
+  ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
+  if(spot){ /* the Moon's shadow landing on the daytime side */
+    ctx.fillStyle="rgba(0,0,0,.35)"; ctx.beginPath(); ctx.arc(spot.x,spot.y,11,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.9)"; ctx.beginPath(); ctx.arc(spot.x,spot.y,4.5,0,Math.PI*2); ctx.fill();
+  }
   ctx.restore();
-  ctx.strokeStyle=C["c-text"]; ctx.lineWidth=1.3;
+  ctx.strokeStyle="rgba(170,215,255,.55)"; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
-  /* crater locked toward Earth — one rotation per orbit */
+}
+/* The Moon from space: the half facing the Sun is always lit. The blue arc is the half we can see. */
+function drawMoonTop(x,y,r,copper){
   const a=Math.atan2(EARTH.y-y, EARTH.x-x);
-  ctx.beginPath(); ctx.arc(x+Math.cos(a)*r*0.42, y+Math.sin(a)*r*0.42, r*0.2, 0, Math.PI*2);
-  ctx.fillStyle="rgba(20,32,42,.28)"; ctx.fill();
-}
-function drawEarth(x,y,r){
-  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=C["c-sea"]; ctx.fill();
+  let g=ctx.createRadialGradient(x,y,r,x,y,r+9);
+  g.addColorStop(0,"rgba(255,245,210,.28)"); g.addColorStop(1,"rgba(255,245,210,0)");
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r+9,0,Math.PI*2); ctx.fill();
   ctx.save();
   ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip();
-  ctx.translate(x,y); ctx.rotate(Math.PI);
-  ctx.fillStyle=C["c-earth"];
-  ctx.beginPath(); ctx.ellipse(r*0.15,-r*0.1,r*0.55,r*0.7,0.4,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle=C["c-shade"];
-  ctx.fillRect(-r-2,-r-1,r+1,2*r+2);
+  g=ctx.createLinearGradient(x-r,0,x+r,0);
+  g.addColorStop(0,"#fff8dc"); g.addColorStop(0.42,"#e3d29c"); g.addColorStop(0.56,"#2b3546"); g.addColorStop(1,"#1a2130");
+  ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r);
+  /* craters turn with the Moon: the same ones always face Earth (one spin per orbit) */
+  ctx.fillStyle="rgba(10,16,30,.22)";
+  for(const [da,d,s] of [[0,0.45,0.2],[0.9,0.5,0.13],[-1.1,0.55,0.11],[2.6,0.5,0.16]]){
+    ctx.beginPath(); ctx.arc(x+Math.cos(a+da)*r*d, y+Math.sin(a+da)*r*d, r*s, 0, Math.PI*2); ctx.fill();
+  }
+  if(copper>0){ ctx.fillStyle="rgba(176,60,36,"+(0.82*copper)+")"; ctx.fillRect(x-r,y-r,2*r,2*r); }
   ctx.restore();
-  ctx.strokeStyle=C["c-text"]; ctx.lineWidth=1.4;
-  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+  ctx.strokeStyle=CYAN; ctx.lineWidth=2.5; ctx.lineCap="round";
+  ctx.beginPath(); ctx.arc(x,y,r+4.5,a-Math.PI/2+0.2,a+Math.PI/2-0.2); ctx.stroke();
+  ctx.lineCap="butt";
 }
-/* Moon as Earth sees it: a ball always half lit by parallel sunlight from the left. */
-function drawMoonSphere(g, cx, cy, r, th, lunar){
-  const n=clamp(Math.round(r*2*g.getTransform().a), 28, 260);
-  const img=g.createImageData(n,n);
-  const Lcol=rgbOf("c-moon-lit"), Dcol=rgbOf("c-moon-dark"), Rcol=rgbOf("c-blood");
-  const m=moonPos(th);
-  const lookx=m.x-EARTH.x, looky=m.y-EARTH.y;
-  const llen=Math.hypot(lookx,looky)||1;
-  const lx=lookx/llen, ly=looky/llen;
-  const rx=ly, ry=-lx; /* flip so waxing lights the right, northern-sky convention */
-  const sx=-1, sy=0;   /* parallel sunlight from the left — not a nearby point sun */
+function drawTrail(){
+  const len=clamp(Math.abs(S.om)*1.7, 0, 1.2);
+  if(len<0.03) return;
+  const dir=Math.sign(S.om), n=18;
+  ctx.save(); ctx.lineCap="round";
+  for(let j=0;j<n;j++){
+    const p0=moonPos(S.theta-dir*len*j/n), p1=moonPos(S.theta-dir*len*(j+1)/n);
+    ctx.strokeStyle="rgba(255,240,200,"+(0.5*(1-j/n))+")";
+    ctx.lineWidth=5*(1-j/n)+1;
+    ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function draw(){
+  ctx.setTransform(K,0,0,K,0,0);
+  const m=moonPos(S.theta), e=eclipseKind(), r=CONFIG.MOON_R, cam=S.cam;
+  const bodies=shadowBodies(m), behind=Math.sin(S.theta)<0;
+  drawBackdrop();
+  drawSun();
+  drawPlane();
+  drawLight(m);
+  /* shadows always point straight away from the Sun */
+  drawTail(bodies[1], 0.55, 0.08+0.4*cam);
+  drawTail(bodies[0], 0.5, 0.05+0.3*cam*(e==="solar"?1:0.5));
+  if(Math.hypot(m.x-(XCAP-50), m.y-EARTH.y)>70) label(T("eShadow"), XCAP-50, EARTH.y, { size:10.5, fill:INK2 });
+  drawOrbit();
+  /* height above the flat sheet, so the tilt reads as "above" and "below" */
+  if(cam>0.3 && S.tilt>0.05){
+    const foot=EARTH.y+CONFIG.ORBIT_R*Math.sin(S.theta)*viewK();
+    ctx.strokeStyle="rgba(190,210,240,"+(0.55*cam)+")"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(m.x,foot); ctx.stroke();
+    ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(m.x,foot,9,3.5,0,0,Math.PI*2); ctx.fill();
+  }
+  drawTrail();
+  const moon=()=>{
+    if(S.dragging){
+      ctx.strokeStyle="rgba(255,200,0,.9)"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.arc(m.x,m.y,r+9,0,Math.PI*2); ctx.stroke();
+    }
+    drawMoonTop(m.x, m.y, r, e==="lunar" ? 1-Math.abs(eclipseOffset())*0.6 : 0);
+  };
+  if(behind) moon();
+  /* line of sight: what a person on Earth is looking along */
+  const a=Math.atan2(m.y-EARTH.y, m.x-EARTH.x), d=Math.hypot(m.x-EARTH.x, m.y-EARTH.y);
+  if(d>CONFIG.EARTH_R+r+14){
+    ctx.save(); ctx.setLineDash([2,5]); ctx.strokeStyle="rgba(90,209,255,.6)"; ctx.lineWidth=1.3;
+    ctx.beginPath();
+    ctx.moveTo(EARTH.x+Math.cos(a)*(CONFIG.EARTH_R+4), EARTH.y+Math.sin(a)*(CONFIG.EARTH_R+4));
+    ctx.lineTo(m.x-Math.cos(a)*(r+8), m.y-Math.sin(a)*(r+8)); ctx.stroke(); ctx.restore();
+  }
+  let spot=null;
+  if(e==="solar"){
+    const dy=clamp(m.y-EARTH.y, -CONFIG.EARTH_R+3, CONFIG.EARTH_R-3);
+    spot={ x:EARTH.x-Math.sqrt(CONFIG.EARTH_R*CONFIG.EARTH_R-dy*dy)*0.72, y:EARTH.y+dy };
+  }
+  drawEarth(spot);
+  ctx.fillStyle=CYAN; ctx.beginPath();
+  ctx.arc(EARTH.x+Math.cos(a)*CONFIG.EARTH_R, EARTH.y+Math.sin(a)*CONFIG.EARTH_R, 3, 0, Math.PI*2); ctx.fill();
+  if(!behind) moon();
+  label(T("earthL"), EARTH.x, EARTH.y+CONFIG.EARTH_R+17, { size:12, bold:true, fill:"#8fd0ff" });
+  const above=m.y-r-15;
+  label(T("moonL"), m.x, above<30 ? m.y+r+16 : above, { size:12, bold:true });
+  /* eclipse call-outs */
+  if(S.mode==="eclipse" && cam>0.6){
+    const pulse=6+3*Math.sin(TT*5);
+    if(e==="solar"){
+      ctx.strokeStyle="rgba(255,215,106,.7)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(EARTH.x,EARTH.y,CONFIG.EARTH_R+pulse,0,Math.PI*2); ctx.stroke();
+      pill(T("eclSolar"), EARTH.x, 44, GOLD);
+    } else if(e==="lunar"){
+      ctx.strokeStyle="rgba(255,146,120,.75)"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(m.x,m.y,r+pulse,0,Math.PI*2); ctx.stroke();
+      pill(T("eclLunar"), EARTH.x, 44, COPPER);
+    } else if(atSyzygy()){
+      pill(T("eclMiss"), EARTH.x, 44, INK2);
+    }
+  }
+  if(S.mode!=="predict") label(T("dragHint"), 204, 18, { size:12, align:"left", fill:INK2 });
+  drawInset();
+}
+
+/* ---- the Moon as a person on Earth sees it ---- */
+/* A made-up but fixed pattern of dark "seas". It never changes, because the Moon keeps one face to Earth. */
+const MARIA = [[-0.38,-0.42,0.34,0.30],[-0.05,-0.50,0.26,0.26],[0.30,-0.34,0.24,0.28],[0.46,-0.08,0.20,0.26],[0.26,0.02,0.20,0.22],
+               [-0.50,0.02,0.36,0.24],[-0.22,0.34,0.24,0.20],[0.52,-0.42,0.14,0.26],[0.02,0.12,0.16,0.14]];
+const RAYS = [[-0.12,0.72,0.10],[-0.62,-0.14,0.05],[0.22,0.5,0.05]];
+const ALB = new Map();
+function albedo(n){
+  if(ALB.has(n)) return ALB.get(n);
+  const A=new Float32Array(n*n);
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++){
+    const px=(i+0.5)/n*2-1, py=(j+0.5)/n*2-1;
+    let a=1;
+    for(const [x,y,r,dep] of MARIA){ const d2=((px-x)*(px-x)+(py-y)*(py-y))/(r*r); if(d2<1) a-=dep*(1-d2)*(1-d2)*1.6; }
+    for(const [x,y,r] of RAYS){ const d2=((px-x)*(px-x)+(py-y)*(py-y))/(r*r); if(d2<1) a+=0.2*(1-d2); }
+    const h=Math.sin(i*12.9898+j*78.233)*43758.5453;
+    a+=((h-Math.floor(h))-0.5)*0.05;
+    A[j*n+i]=clamp(a,0.5,1.12);
+  }
+  ALB.set(n,A);
+  return A;
+}
+/* th = phase angle. umbra = where Earth's round shadow sits, in Moon radii, during a lunar eclipse. */
+function drawMoonSphere(g, cx, cy, r, th, umbra){
+  const n=clamp(Math.round(r*2*g.getTransform().a), 24, 300);
+  const A=albedo(n), img=g.createImageData(n,n), D=img.data;
+  const sn=Math.sin(th), cs=Math.cos(th), UR=2.4;
   for(let j=0;j<n;j++){
     for(let i=0;i<n;i++){
       const px=(i+0.5)/n*2-1, py=(j+0.5)/n*2-1;
       const rr=px*px+py*py;
       if(rr>1) continue;
       const z=Math.sqrt(1-rr);
-      const Nx=px*rx + z*(-lx);
-      const Ny=px*ry + z*(-ly);
-      const nd=Nx*sx + Ny*sy;
-      const t=nd>0.06?1: nd>-0.06? (nd+0.06)/0.12 : 0;
-      let R,Gc,B;
-      if(lunar){
-        R=Lcol[0]*0.28 + Rcol[0]*0.62*Math.max(0.35,t);
-        Gc=Lcol[1]*0.16*t + Rcol[1]*0.18;
-        B=Lcol[2]*0.12*t;
-      } else {
-        R=Dcol[0]+(Lcol[0]-Dcol[0])*t;
-        Gc=Dcol[1]+(Lcol[1]-Dcol[1])*t;
-        B=Dcol[2]+(Lcol[2]-Dcol[2])*t;
+      const nd=px*sn - z*cs;               /* waxing lights the right-hand side (northern sky) */
+      let t=nd<=-0.04 ? 0 : nd>=0.1 ? 1 : (nd+0.04)/0.14;
+      t=t*t*(3-2*t);
+      const a=A[j*n+i], lim=0.8+0.2*z;
+      let R=(30+(247*lim-30)*t)*a, Gc=(37+(240*lim-37)*t)*a, B=(54+(214*lim-54)*t)*a;
+      if(umbra){
+        const du=Math.hypot(px-umbra.x, py-umbra.y);
+        let s=clamp((UR+0.14-du)/0.28, 0, 1); s=s*s*(3-2*s);
+        const c=a*(0.5+0.5*z);
+        R+=(170*c-R)*s; Gc+=(60*c-Gc)*s; B+=(38*c-B)*s;
       }
       const o=(j*n+i)*4;
-      img.data[o]=R; img.data[o+1]=Gc; img.data[o+2]=B; img.data[o+3]=255;
+      D[o]=R; D[o+1]=Gc; D[o+2]=B;
+      D[o+3]=clamp((1-Math.sqrt(rr))*n*0.5, 0, 1)*255;
     }
   }
   const tmp=drawMoonSphere._c || (drawMoonSphere._c=document.createElement("canvas"));
   if(tmp.width!==n){ tmp.width=n; tmp.height=n; }
   tmp.getContext("2d").putImageData(img,0,0);
-  g.save();
-  g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.clip();
   g.drawImage(tmp, cx-r, cy-r, r*2, r*2);
-  g.restore();
-  g.strokeStyle=C["c-text"]; g.lineWidth=1.2;
-  g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
 }
-function drawSolarSky(g, cx, cy, r){
-  g.save();
-  g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.clip();
-  g.fillStyle="#1A2438"; g.fillRect(cx-r,cy-r,r*2,r*2);
-  g.fillStyle=C["c-sun"];
-  g.beginPath(); g.arc(cx,cy,r*0.42,0,Math.PI*2); g.fill();
-  g.fillStyle="#0B1016";
-  g.beginPath(); g.arc(cx-r*0.12, cy, r*0.4, 0, Math.PI*2); g.fill();
-  g.restore();
-  g.strokeStyle=C["c-text"]; g.lineWidth=1.2;
-  g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
+/* Daytime sky during a solar eclipse: the Moon's dark disc slides across the Sun. */
+function drawSolarSky(g, s, off){
+  const c=s/2, sr=30;
+  const mx=c+off*2*sr, my=c-(S.tilt*CONFIG.TILT_LIFT/CONFIG.EARTH_R)*2*sr;
+  const cover=clamp(1-Math.hypot(mx-c,my-c)/(2*sr), 0, 1), dark=cover*cover;
+  const mix=(a,b)=> Math.round(a+(b-a)*dark);
+  const sky="rgb("+mix(70,6)+","+mix(132,9)+","+mix(210,22)+")";
+  g.fillStyle=sky; g.fillRect(0,0,s,s);
+  let gr=g.createRadialGradient(c,c,sr*0.8,c,c,sr*2.3);
+  gr.addColorStop(0,"rgba(255,250,225,"+(0.35+0.55*dark)+")"); gr.addColorStop(1,"rgba(255,250,225,0)");
+  g.fillStyle=gr; g.beginPath(); g.arc(c,c,sr*2.3,0,Math.PI*2); g.fill();
+  if(dark>0.5){ /* the corona only shows when the bright disc is covered */
+    g.save(); g.translate(c,c); g.rotate(TT*0.05); g.fillStyle="rgba(255,255,255,"+(0.5*(dark-0.5)*2)+")";
+    for(let i=0;i<10;i++){ g.rotate(Math.PI/5); g.beginPath(); g.moveTo(sr*0.9,-5); g.lineTo(sr*(1.7+0.25*Math.sin(TT*1.5+i*2)),0); g.lineTo(sr*0.9,5); g.fill(); }
+    g.restore();
+  }
+  g.fillStyle="#ffd24a"; g.beginPath(); g.arc(c,c,sr,0,Math.PI*2); g.fill();
+  g.fillStyle="rgb("+mix(40,5)+","+mix(70,7)+","+mix(120,15)+")";
+  g.beginPath(); g.arc(mx,my,sr*1.03,0,Math.PI*2); g.fill();
 }
-/* "What Earth sees" panel */
 function drawInset(){
-  const g=ictx, s=104, x=52, y=52, r=48, hidden=S.mode===4 && !S.revealed;
+  const s=144, c=72, r=56, hidden=S.mode==="predict" && !S.revealed;
+  const e=eclipseKind(), off=e==="none" ? 0 : eclipseOffset();
+  const key=[hidden, e, S.theta.toFixed(3), off.toFixed(3), S.tilt, S.reveal.toFixed(2), e==="solar" ? Math.round(TT*20) : 0, EK].join("|");
+  if(key===insetKey) return;
+  insetKey=key;
+  const g=ictx;
   g.setTransform(EK,0,0,EK,0,0); g.clearRect(0,0,s,s);
-  let cap="", capCol="";
-  if(hidden){
-    g.fillStyle=C["c-hair"]; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
-    g.setLineDash([5,5]); g.strokeStyle=C["c-text3"]; g.lineWidth=2;
-    g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
-    g.font="700 28px "+FONT; g.fillStyle=C["c-text3"]; g.textAlign="center"; g.textBaseline="middle"; g.fillText("?", x, y);
-    cap=T("hidden"); capCol=C["c-text3"];
-  } else {
-    const e=eclipseKind();
-    if(e==="solar") drawSolarSky(g, x, y, r);
-    else drawMoonSphere(g, x, y, r, S.theta, e==="lunar");
-    if(e==="lunar"){ cap=T("eclLunar"); capCol=C["c-blood"]; }
-    else if(e==="solar"){ cap=T("eclSolar"); capCol=C["c-warn"]; }
+  if(e==="solar"){ drawSolarSky(g, s, off); return; }
+  const sky=g.createLinearGradient(0,0,0,s);
+  sky.addColorStop(0,"#050814"); sky.addColorStop(1,"#101a38");
+  g.fillStyle=sky; g.fillRect(0,0,s,s);
+  g.fillStyle="rgba(255,255,255,.7)";
+  for(const [x,y,q] of [[14,20,1],[120,14,1.2],[132,96,0.9],[20,118,1.1],[100,132,0.8],[36,60,0.7],[126,50,0.7]]){ g.beginPath(); g.arc(x,y,q,0,Math.PI*2); g.fill(); }
+  if(S.reveal<1){
+    g.globalAlpha=1-S.reveal;
+    g.setLineDash([5,5]); g.strokeStyle=INK2; g.lineWidth=2;
+    g.beginPath(); g.arc(c,c,r,0,Math.PI*2); g.stroke(); g.setLineDash([]);
+    g.font="700 44px "+FONT; g.fillStyle=INK2; g.textAlign="center"; g.textBaseline="middle"; g.fillText("?", c, c+2);
+    g.globalAlpha=1;
   }
-  const c=el("insetCap");
-  if(c.textContent!==cap){ c.textContent=cap; c.style.color=capCol; }
-}
-function moonLift(){ return S.mode===3 ? -Math.cos(S.theta)*S.tilt*26 : 0; }
-function punchBehind(c, cx, cy, r, xRight){
-  c.moveTo(xRight, cy-r);
-  c.lineTo(cx, cy-r);
-  c.arc(cx, cy, r, -Math.PI/2, Math.PI/2, true);
-  c.lineTo(xRight, cy+r);
-  c.closePath();
-}
-function fillRayStrip(){
-  const key=C["c-sun"];
-  if(key===rayStripKey) return;
-  rayStripKey=key;
-  const [sr,sg,sb]=rgbOf("c-sun");
-  const period=18, s=2;
-  const img=lightB.createImageData(1, H*s);
-  const yTop=26, yBot=H-26;
-  for(let i=0;i<H*s;i++){
-    const y=i/s;
-    const inside=y>=yTop && y<=yBot;
-    const k=inside ? 0.5-0.5*Math.cos(((y-yTop)/period)*Math.PI*2) : 0;
-    const a=inside ? 0.10+0.20*k : 0;
-    const o=i*4;
-    img.data[o]=sr; img.data[o+1]=sg; img.data[o+2]=sb;
-    img.data[o+3]=Math.round(a*255);
-  }
-  rayStrip.getContext("2d").putImageData(img, 0, 0);
-}
-function drawSun(){
-  const halo=ctx.createRadialGradient(SUN.x, SUN.y, CONFIG.SUN_R*0.35, SUN.x, SUN.y, CONFIG.SUN_R+26);
-  halo.addColorStop(0, C["c-sun"]);
-  halo.addColorStop(0.62, C["c-sun"]);
-  halo.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.globalAlpha=0.55;
-  ctx.fillStyle=halo;
-  ctx.beginPath(); ctx.arc(SUN.x, SUN.y, CONFIG.SUN_R+26, 0, Math.PI*2); ctx.fill();
-  ctx.globalAlpha=1;
-  ctx.fillStyle=C["c-sun"];
-  ctx.beginPath(); ctx.arc(SUN.x, SUN.y, CONFIG.SUN_R, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle=C["c-warn"]; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(SUN.x, SUN.y, CONFIG.SUN_R, 0, Math.PI*2); ctx.stroke();
-  label(T("sunL"), SUN.x, SUN.y-CONFIG.SUN_R-18, { size:13, bold:true, fill:C["c-warn"] });
-}
-/* Sunlight: parallel rays from the Sun, cut off behind the Moon and Earth. */
-function drawLight(){
-  const m=moonPos(S.theta);
-  const mx=m.x, my=m.y+moonLift();
-  const start=SUN.x+CONFIG.SUN_R+2;
-  fillRayStrip();
-  const b=lightB, s=2;
-  b.setTransform(1,0,0,1,0,0);
-  b.globalCompositeOperation="source-over";
-  b.globalAlpha=1;
-  b.clearRect(0,0,W*s,H*s);
-  b.drawImage(rayStrip, start*s, 0, (XCAP-start)*s, H*s);
-  b.setTransform(s,0,0,s,0,0);
-  b.globalCompositeOperation="destination-out";
-  b.beginPath();
-  punchBehind(b, mx, my, CONFIG.MOON_R, XCAP);
-  punchBehind(b, EARTH.x, EARTH.y, CONFIG.EARTH_R, XCAP);
-  b.fillStyle="#000";
-  b.fill();
-  b.globalCompositeOperation="source-over";
-  ctx.save();
-  ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(lightBuf, 0, 0, W, H);
-  ctx.restore();
-  label(T("sunlight"), SUN.x+70, 64, { size:12, bold:true, fill:C["c-warn"], align:"left" });
-}
-function cone(pts, strong){
-  ctx.beginPath(); pts.forEach(([x,y],k)=> k ? ctx.lineTo(x,y) : ctx.moveTo(x,y)); ctx.closePath();
-  ctx.fillStyle=C["c-umbra"]; ctx.globalAlpha = strong ? 0.5 : 0.18; ctx.fill();
-  /* dashed edge keeps the shadow visible on the dark stage too */
-  ctx.globalAlpha = strong ? 0.9 : 0.5; ctx.setLineDash([4,4]); ctx.strokeStyle=C["c-text3"]; ctx.lineWidth=1; ctx.stroke();
-  ctx.setLineDash([]); ctx.globalAlpha=1;
-}
-function drawUmbra(){
-  const m=moonPos(S.theta);
-  const mx=m.x, my=m.y+moonLift();
-  const e=eclipseKind();
-  ctx.save();
-  const showSolar = nearNew(S.theta) || (S.focus==="solar" && angDiff(S.theta,0)<0.55);
-  const showLunar = nearFull(S.theta) || (S.focus==="lunar" && angDiff(S.theta,Math.PI)<0.55);
-  if(showSolar){
-    const x0=mx+4, x1=Math.min(XCAP, EARTH.x+CONFIG.EARTH_R*0.2), sp=e==="solar"?6:14;
-    cone([[x0, my-CONFIG.MOON_R],[x0, my+CONFIG.MOON_R],[x1, my+CONFIG.MOON_R+sp],[x1, my-CONFIG.MOON_R-sp]], e==="solar");
-    label(e==="solar"?T("shadowMoon"):T("shadowMiss"), (x0+x1)/2, my-CONFIG.MOON_R-14, { size:12, bold:true });
-  }
-  if(showLunar){
-    const x0=EARTH.x+CONFIG.EARTH_R*0.15, x1=mx-4;
-    if(x1>x0+8){
-      cone([[x0, EARTH.y-CONFIG.EARTH_R*0.58],[x0, EARTH.y+CONFIG.EARTH_R*0.58],[x1, my+CONFIG.MOON_R],[x1, my-CONFIG.MOON_R]], e==="lunar");
-      label(e==="lunar"?T("shadowEarth"):T("shadowMiss"), (x0+x1)/2, Math.min(EARTH.y,my)-CONFIG.EARTH_R-8, { size:12, bold:true });
-    }
-  }
-  ctx.restore();
-}
-function drawOrbit(){
-  const tilt=S.mode===3 ? S.tilt : 0;
-  ctx.save();
-  ctx.strokeStyle=C["c-text3"]; ctx.lineWidth=1.6; ctx.setLineDash([6,6]);
-  ctx.beginPath();
-  ctx.ellipse(EARTH.x, EARTH.y, CONFIG.ORBIT_R, CONFIG.ORBIT_R*(1-0.34*tilt), 0, 0, Math.PI*2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  if(S.mode===3){
-    ctx.strokeStyle=C["c-accent"]; ctx.globalAlpha=0.45; ctx.lineWidth=1.2;
-    ctx.beginPath(); ctx.moveTo(EARTH.x-CONFIG.ORBIT_R-20, EARTH.y); ctx.lineTo(EARTH.x+CONFIG.ORBIT_R+20, EARTH.y); ctx.stroke();
-    ctx.globalAlpha=1;
-    label(T("tilt")+" · "+T("tilt1").split(/[,،]/)[0], EARTH.x, EARTH.y+CONFIG.ORBIT_R+22, { size:11, fill:C["c-text3"] });
-  }
-  ctx.restore();
-}
-function draw(){
-  ctx.setTransform(K,0,0,K,0,0);
-  ctx.fillStyle=C.stage; ctx.fillRect(0,0,W,H);
-  drawSun();
-  drawOrbit();
-  drawLight();
-  if(S.mode===3) drawUmbra();
-  drawEarth(EARTH.x, EARTH.y, CONFIG.EARTH_R);
-  label(T("earthL"), EARTH.x, EARTH.y+CONFIG.EARTH_R+16, { size:12, bold:true, fill:C["c-earth"] });
-  const m=moonPos(S.theta), lift=moonLift();
-  if(S.mode===3 && S.tilt>0.05){
-    ctx.fillStyle=C["c-shade"];
-    ctx.beginPath(); ctx.ellipse(m.x, EARTH.y+CONFIG.ORBIT_R*(1-0.34*S.tilt)*Math.sin(S.theta+Math.PI), 10, 4, 0, 0, Math.PI*2); ctx.fill();
-  }
-  if(S.dragging){
-    ctx.strokeStyle="rgba(255,200,0,.9)"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.arc(m.x, m.y+lift, CONFIG.MOON_R+4, 0, Math.PI*2); ctx.stroke();
-  }
-  drawMoonTop(m.x, m.y+lift, CONFIG.MOON_R);
-  const above = m.y+lift-CONFIG.MOON_R-14;
-  // near the top of the orbit the label would sit on the caption lines, so flip it below the Moon
-  label(T("moonL"), m.x, above < 56 ? m.y+lift+CONFIG.MOON_R+14 : above, { size:12, bold:true });
-  label(T("rayHit"), Math.max(SUN.x+74, m.x-CONFIG.MOON_R-8), m.y+lift, { size:12, bold:true, fill:C["c-warn"], align:"right" });
-  if(m.x < EARTH.x - 20) label(T("rayStop"), m.x+CONFIG.MOON_R+8, m.y+lift, { size:12, fill:C["c-text2"], align:"left" });
-  label(T("dragHint"), 200, 20, { size:13, align:"left", fill:C["c-text2"] });
-  label(T("scale"), 200, 40, { size:12, align:"left", fill:C["c-text3"] });
-  drawInset();
-}
-function paintMini(c, th, locked){
-  const g=c.getContext("2d"), px=Math.round(40*EK);
-  if(c.width!==px){ c.width=px; c.height=px; }
-  g.setTransform(EK,0,0,EK,0,0);
-  g.clearRect(0,0,40,40);
-  if(locked){
-    g.fillStyle=C["c-hair"];
-    g.beginPath(); g.arc(20,20,17,0,Math.PI*2); g.fill();
-    g.fillStyle=C["c-text3"];
-    g.font="700 16px "+FONT; g.textAlign="center"; g.textBaseline="middle";
-    g.fillText("?", 20, 20);
-  } else {
-    drawMoonSphere(g, 20, 20, 17, th, false);
+  if(!hidden){
+    g.globalAlpha=S.reveal;
+    const lit=litFrac(S.theta);
+    const halo=g.createRadialGradient(c,c,r*0.9,c,c,r+14);
+    halo.addColorStop(0,"rgba(255,245,210,"+(0.3*lit)+")"); halo.addColorStop(1,"rgba(255,245,210,0)");
+    g.fillStyle=halo; g.beginPath(); g.arc(c,c,r+14,0,Math.PI*2); g.fill();
+    drawMoonSphere(g, c, c, r, S.theta, e==="lunar" ? { x:-off*3.3, y:S.tilt*CONFIG.TILT_LIFT/CONFIG.MOON_R*0.55 } : null);
+    g.globalAlpha=1;
   }
 }
 function paintMinis(){
-  mini.forEach(({c,i})=> paintMini(c, i*Math.PI/4, S.mode===2 && !S.unlocked[i]));
-}
-function drawGraph(){
-  const g=gctx, w=146, h=72;
-  g.setTransform(EK,0,0,EK,0,0);
-  g.clearRect(0,0,w,h);
-  const padL=30, padB=16, padT=6, padR=8;
-  const pw=w-padL-padR, ph=h-padT-padB;
-  g.strokeStyle=C["c-axis"]; g.lineWidth=1;
-  g.beginPath(); g.moveTo(padL,padT); g.lineTo(padL,padT+ph); g.lineTo(padL+pw,padT+ph); g.stroke();
-  g.beginPath(); g.strokeStyle=C["c-sun"]; g.lineWidth=2;
-  for(let i=0;i<=60;i++){
-    const u=i/60, X=padL+u*pw, Y=padT+ph-litFrac(u*Math.PI*2)*ph;
-    if(i===0) g.moveTo(X,Y); else g.lineTo(X,Y);
-  }
-  g.stroke();
-  const u=wrap(S.theta)/(Math.PI*2);
-  g.fillStyle = eclipseKind()!=="none" ? C["c-crit"] : C["c-accent"];
-  g.beginPath(); g.arc(padL+u*pw, padT+ph-litFrac(S.theta)*ph, 4, 0, Math.PI*2); g.fill();
-  g.fillStyle=C["c-text3"]; g.font="10px "+FONT; g.textAlign="center"; g.textBaseline="alphabetic";
-  g.fillText(T("ph0"), padL, h-4);
-  g.fillText(T("ph4"), padL+0.5*pw, h-4);
+  mini.forEach(({c,i})=>{
+    const g=c.getContext("2d"), px=Math.round(36*EK);
+    if(c.width!==px){ c.width=px; c.height=px; }
+    g.setTransform(EK,0,0,EK,0,0); g.clearRect(0,0,36,36);
+    drawMoonSphere(g, 18, 18, 15, i*Math.PI/4, null);
+  });
 }
 function setText(id, s){ const n=el(id); if(n.textContent!==s) n.textContent=s; }
 /* Push state into every readout and control, so Reset and "Show me" never leave one lying. */
 function sync(){
-  const i=phaseIndex(S.theta), hide=S.mode===4 && !S.revealed;
-  setText("kA", T("phase"));
-  setText("kB", S.mode===2 ? T("day") : T("angle"));
-  setText("kC", T("lit"));
-  setText("kD", S.mode===3 ? T("eclipse") : T("tilt"));
+  const i=phaseIndex(S.theta), hide=S.mode==="predict" && !S.revealed;
   setText("rA", hide ? "?" : T("ph"+i));
-  setText("rB", S.mode===2 ? daysNow().toFixed(1) : Math.round(wrap(S.theta)*180/Math.PI)+"°");
-  setText("rC", Math.round(litFrac(S.theta)*100)+"%");
-  setText("rD", S.mode===3 ? eclReadout() : (S.mode===2 ? "~"+CONFIG.SYNODIC : "—"));
+  setText("rDay", hide ? "?" : dayNow().toFixed(1));
+  setText("rLit", hide ? "?" : Math.round(litFrac(S.theta)*100)+"%");
   setText("narr", narrFor());
-  const dayEl=el("dayLive");
-  if(dayEl) setText("dayLive", daysNow().toFixed(1)+" / "+CONFIG.SYNODIC);
+  const rD=el("rD");
+  if(rD){ const e=eclipseKind(); setText("rD", eclReadout()); rD.className="status"+(e==="none" ? "" : " "+e); }
   inset.setAttribute("aria-label", T("earthSees")+": "+(hide ? "?" : T("ph"+i)));
-  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = Number(r.value)===S.mode);
+  document.querySelectorAll("input[name=mode]").forEach(r => r.checked = r.value===S.mode);
   const spd = S.speed===CONFIG.SLOW ? "slow" : S.speed===CONFIG.FAST ? "fast" : "normal";
   document.querySelectorAll("input[name=spd]").forEach(r => r.checked = r.value===spd);
-  const ts=el("s_tilt"); if(ts){ ts.value=S.tilt; setText("o_tilt", S.tilt<0.08?T("tilt0"):T("tilt1")); }
-  document.querySelectorAll("input[name=focus]").forEach(r => r.checked = r.value===S.focus);
-  drawGraph(); paintMinis(); readouts();
+  const ts=el("s_tilt"); if(ts){ ts.value=S.tilt; setText("o_tilt", S.tilt<0.08 ? T("tiltLo") : S.tilt>=0.85 ? T("tiltHi") : "…"); }
+  const ans=S.mode==="predict" && S.revealed;
+  mini.forEach(({b,i:k})=>{
+    b.classList.toggle("cur", !hide && !ans && k===i);
+    b.classList.toggle("seen", S.mode!=="predict" && S.unlocked[k]);
+    b.classList.toggle("ok", ans && k===i);
+    b.classList.toggle("no", ans && k===S.guess && k!==i);
+    b.setAttribute("aria-pressed", String(S.mode==="predict" ? S.guess===k : k===i));
+  });
+  readouts();
   checkGuide();
 }
 function readouts(){
@@ -950,7 +1021,7 @@ function readouts(){
     ? '<svg width="16" height="16"><rect x="2" y="1" width="4" height="14" fill="#000"/><rect x="10" y="1" width="4" height="14" fill="#000"/></svg>'
     : '<svg width="16" height="16"><path d="M3 1l12 7-12 7z" fill="#000"/></svg>';
   el("playBtn").setAttribute("aria-label", T(S.running ? "pause" : "play"));
-  el("stepBtn").disabled = S.running;
+  el("stepBtn").disabled = S.running || S.mode==="predict";
 }
 
 /* ======================================================================
@@ -958,8 +1029,7 @@ function readouts(){
    ====================================================================== */
 function setMode(m){
   S.mode=m;
-  if(m===4 && S.guess==null) newChallenge();
-  if(m===2) S.unlocked[phaseIndex(S.theta)]=true;
+  if(m==="predict") newChallenge(); else { S.revealed=false; S.reveal=1; S.guess=null; }
   buildOpts(); sync();
 }
 function setTilt(v){
@@ -967,112 +1037,93 @@ function setTilt(v){
   if(S.tilt>=0.85) S.seen.tiltUp=true;
   sync();
 }
+/* The few extra controls a mode needs, above the narration. */
 function buildOpts(){
-  const host=el("opts"); mini=[];
-  if(S.mode===1){
-    host.innerHTML='<p class="narr" style="max-width:340px; font-size:12px">'+T("nLock")+'</p>';
-  } else if(S.mode===2){
-    host.innerHTML='<div class="between"><h3>'+T("day")+'</h3><span class="vbox" id="dayLive" dir="ltr"></span></div>';
-    host.appendChild(phaseGrid(false));
-  } else if(S.mode===3){
-    host.innerHTML='<div class="row" style="gap:14px; align-items:flex-start"><div class="ctl" dir="ltr" style="width:236px">'
+  const host=el("opts");
+  if(S.mode==="eclipse"){
+    host.innerHTML='<div dir="ltr">'
       +'<div class="between"><h3 id="h_tilt">'+T("tilt")+'</h3><span class="vbox" id="o_tilt"></span></div>'
-      +'<div class="ends arrows"><span>'+T("tiltLo")+'</span><span>'+T("tiltHi")+'</span></div>'
-      +'<div class="row"><button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>'
+      +'<div class="row" style="margin-top:4px"><button type="button" class="arrowbtn" data-d="-1" aria-label="−">◀</button>'
       +'<input type="range" id="s_tilt" min="0" max="1" step="0.01" aria-labelledby="h_tilt">'
       +'<button type="button" class="arrowbtn" data-d="1" aria-label="+">▶</button></div></div>'
-      +'<div role="radiogroup" aria-label="'+T("eclipse")+'">'
-      +["both","solar","lunar"].map(k=>'<label class="chk"><input type="radio" name="focus" value="'+k+'"><span>'+T(k)+'</span></label>').join("")
-      +'</div></div>';
+      +'<div class="status" id="rD" aria-live="polite"></div>';
     el("s_tilt").addEventListener("input", e=> setTilt(+e.target.value));
     host.querySelectorAll(".arrowbtn").forEach(b=> b.addEventListener("click", ()=> setTilt(+(S.tilt + Number(b.dataset.d)*0.05).toFixed(2))));
-    host.querySelectorAll("input[name=focus]").forEach(r=> r.addEventListener("change", ()=>{
-      S.focus=r.value;
-      if(r.value==="solar") S.target=0;
-      if(r.value==="lunar") S.target=Math.PI;
-      sync();
-    }));
-  } else {
-    host.innerHTML='<div class="between"><span>'+T("pickPhase")+'</span><button type="button" class="pbtn" id="newSky">'+T("newSky")+'</button></div>';
-    host.appendChild(phaseGrid(true));
-    el("newSky").addEventListener("click", ()=>{ newChallenge(); buildOpts(); sync(); });
-  }
+  } else if(S.mode==="predict"){
+    host.innerHTML='<button type="button" class="pbtn" id="newSky">'+T("newSky")+'</button>';
+    el("newSky").addEventListener("click", ()=>{ newChallenge(); sync(); });
+  } else host.innerHTML="";
 }
-function phaseGrid(guessable){
+/* Eight pictures, one month. Tap one to send the Moon there — or, in Predict, to answer. */
+function buildStrip(){
+  const host=el("strip"); host.innerHTML=""; mini=[];
   const grid=document.createElement("div"); grid.className="phases";
   for(let i=0;i<8;i++){
     const b=document.createElement("button"); b.type="button";
     const c=document.createElement("canvas"); c.setAttribute("aria-hidden","true");
-    const lab=document.createElement("span");
-    const locked=S.mode===2 && !S.unlocked[i];
-    lab.textContent=locked ? "—" : T("ph"+i);
+    const lab=document.createElement("span"); lab.textContent=T("ph"+i);
     b.appendChild(c); b.appendChild(lab);
-    if(guessable){
-      b.setAttribute("aria-pressed", String(S.guess===i));
-      if(S.revealed && S.guess===i) b.classList.add(S.guess===phaseIndex(S.theta)?"ok":"no");
-      if(S.revealed && i===phaseIndex(S.theta)) b.classList.add("ok");
-      b.addEventListener("click", ()=>{
-        if(S.revealed) return;
-        S.guess=i; S.revealed=true; buildOpts(); sync();
-      });
-    } else {
-      b.disabled=true;
-    }
+    b.addEventListener("click", ()=> pickPhase(i));
     grid.appendChild(b);
-    mini.push({c,i});
+    mini.push({ b, c, i });
   }
-  return grid;
+  host.appendChild(grid);
+  paintMinis();
 }
-/* phase-calendar labels unlock as the Moon reaches them */
-function refreshCalendar(){
-  if(S.mode!==2) return;
-  el("opts").querySelectorAll(".phases span").forEach((s,i)=>{ const t=S.unlocked[i] ? T("ph"+i) : "—"; if(s.textContent!==t) s.textContent=t; });
+function pickPhase(i){
+  if(S.mode==="predict"){
+    if(S.revealed) return;
+    S.guess=i; S.revealed=true; S.reveal=REDUCED ? 1 : 0;
+  } else { S.running=false; S.target=i*Math.PI/4; }
+  sync();
 }
-document.querySelectorAll("input[name=mode]").forEach(r=> r.addEventListener("change", ()=> setMode(Number(r.value))));
+document.querySelectorAll("input[name=mode]").forEach(r=> r.addEventListener("change", ()=> setMode(r.value)));
 document.querySelectorAll("input[name=spd]").forEach(r=> r.addEventListener("change", ()=>{
   S.speed = r.value==="slow" ? CONFIG.SLOW : r.value==="fast" ? CONFIG.FAST : 1;
 }));
-el("playBtn").addEventListener("click", ()=>{ S.running=!S.running; readouts(); });
-el("stepBtn").addEventListener("click", ()=>{ step(0.25*S.speed); observe(0.25); sync(); });
+el("playBtn").addEventListener("click", ()=>{ S.running=!S.running; if(S.running) S.target=null; readouts(); });
+/* Step = one day later */
+el("stepBtn").addEventListener("click", ()=>{ S.target=wrap((S.target ?? S.theta) + Math.PI*2/CONFIG.SYNODIC); sync(); });
 el("resetBtn").addEventListener("click", ()=>{
-  const mode=S.mode, seen=S.seen;
-  S=initial(); S.seen=seen;
+  const mode=S.mode, seen=S.seen, cam=S.cam;
+  S=initial(); S.seen=seen; S.cam=cam;
   setMode(mode);
 });
 
-/* Dragging the Moon around its orbit (eased: it glides toward the pointer) */
+/* Dragging the Moon around its orbit (eased: it glides toward the pointer, then stays put) */
 function worldPtr(e){
   const r=stage.getBoundingClientRect();
   return { x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H };
 }
-function thetaFromPtr(p){ return wrap(Math.atan2(p.y-EARTH.y, p.x-EARTH.x)+Math.PI); }
+function thetaFromPtr(p){ return wrap(Math.atan2((p.y-EARTH.y)/viewK(), EARTH.x-p.x)); }
 function nearMoonOrOrbit(p){
   const m=moonPos(S.theta);
-  if(Math.hypot(p.x-m.x, p.y-m.y) < 36) return true;
-  const d=Math.hypot(p.x-EARTH.x, p.y-EARTH.y);
-  return Math.abs(d-CONFIG.ORBIT_R) < 28;
+  if(Math.hypot(p.x-m.x, p.y-m.y) < 34) return true;
+  const d=Math.hypot(p.x-EARTH.x, (p.y-EARTH.y)/viewK());
+  return S.cam<0.5 && Math.abs(d-CONFIG.ORBIT_R) < 26;
 }
 stage.addEventListener("pointerdown", e=>{
-  if(S.mode===4) return;
+  if(S.mode==="predict") return;
   const p=worldPtr(e);
   if(!nearMoonOrOrbit(p)) return;
-  S.dragging=true; stage.style.cursor="grabbing";
+  S.dragging=true; S.running=false; stage.style.cursor="grabbing";
   stage.setPointerCapture(e.pointerId);
-  S.target=thetaFromPtr(p);
+  S.target=thetaFromPtr(p); readouts();
 });
 stage.addEventListener("pointermove", e=>{
   const p=worldPtr(e);
   if(S.dragging){ S.target=thetaFromPtr(p); return; }
-  stage.style.cursor = S.mode!==4 && nearMoonOrOrbit(p) ? "grab" : "default";
+  stage.style.cursor = S.mode!=="predict" && nearMoonOrOrbit(p) ? "grab" : "default";
 });
 function endDrag(){ if(S.dragging){ S.dragging=false; stage.style.cursor="grab"; } }
 stage.addEventListener("pointerup", endDrag);
 stage.addEventListener("pointercancel", endDrag);
 stage.addEventListener("keydown", e=>{
-  if(e.key===" "){ e.preventDefault(); S.running=!S.running; readouts(); return; }
-  if(S.mode===4) return;
+  if(e.key===" "){ e.preventDefault(); el("playBtn").click(); return; }
+  if(S.mode==="predict") return;
   if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
     e.preventDefault();
+    S.running=false; readouts();
     S.target=wrap((S.target ?? S.theta) + (e.key==="ArrowRight"?1:-1)*0.08);
   }
 });
@@ -1081,11 +1132,11 @@ stage.addEventListener("keydown", e=>{
    GUIDE — five tasks that notice by themselves when they are done
    ====================================================================== */
 const TASKS = [
-  { check:()=>S.seen.newMoon,  show(){ setMode(1); S.target=0; S.holdNew=1; S.seen.newMoon=true; } },
-  { check:()=>S.seen.fullMoon, show(){ setMode(1); S.target=Math.PI; S.holdFull=1; S.seen.fullMoon=true; } },
-  { check:()=>S.seen.cycle,    show(){ setMode(2); S.unlocked=S.unlocked.map(()=>true); S.progressed=Math.PI*2; S.seen.cycle=true; buildOpts(); } },
-  { check:()=>S.seen.solar && S.seen.lunar, show(){ setMode(3); S.tilt=0; S.focus="both"; S.target=0; S.seen.solar=true; S.seen.lunar=true; } },
-  { check:()=>S.seen.tiltUp && S.seen.missNew && S.seen.missFull, show(){ setMode(3); S.tilt=1; S.focus="both"; S.seen.tiltUp=true; S.seen.missNew=true; S.seen.missFull=true; } }
+  { check:()=>S.seen.newMoon,  show(){ setMode("phases"); S.running=false; S.target=0; S.seen.newMoon=true; } },
+  { check:()=>S.seen.fullMoon, show(){ setMode("phases"); S.running=false; S.target=Math.PI; S.seen.fullMoon=true; } },
+  { check:()=>S.seen.cycle,    show(){ setMode("phases"); S.unlocked=S.unlocked.map(()=>true); S.progressed=Math.PI*2; S.seen.cycle=true; } },
+  { check:()=>S.seen.solar && S.seen.lunar, show(){ setMode("eclipse"); S.tilt=0; S.running=false; S.target=0; S.seen.solar=true; S.seen.lunar=true; } },
+  { check:()=>S.seen.tiltUp && S.seen.missNew && S.seen.missFull, show(){ setMode("eclipse"); S.tilt=1; S.running=false; S.target=0; S.seen.tiltUp=true; S.seen.missNew=true; S.seen.missFull=true; } }
 ];
 function checkGuide(){
   if(!G.done && G.i<TASKS.length && TASKS[G.i].check()){ G.done=true; renderGuide(); }
@@ -1155,26 +1206,25 @@ function layout(){
   el("sim").style.transform=`translate(${(innerWidth-1024*scale)/2}px, ${(innerHeight-618*scale)/2}px) scale(${scale})`;
   K=scale*Math.min(2, devicePixelRatio||1);
   stage.width=Math.round(W*K); stage.height=Math.round(H*K);
-  stage.style.width=W+"px"; stage.style.height=H+"px";
-  EK=Math.min(2, devicePixelRatio||1)*scale;
-  inset.width=Math.round(104*EK); inset.height=Math.round(104*EK);
-  gcv.width=Math.round(146*EK); gcv.height=Math.round(72*EK);
-  sync(); draw();
+  EK=K;
+  inset.width=Math.round(144*EK); inset.height=Math.round(144*EK);
+  insetKey="";
+  paintMinis(); sync(); draw();
 }
 function applyLang(){
   const ur=LANG==="ur";
   document.documentElement.lang=LANG;
   document.querySelectorAll(".panel, #nav, #quizDlg").forEach(n=> n.dir = ur ? "rtl" : "ltr");
+  el("strip").dir="ltr";   /* the month always runs left to right, matching the orbit picture */
   document.querySelectorAll("[data-t]").forEach(n=> n.textContent=T(n.dataset.t));
   el("navTitle").title=T("sub");
   el("langBtn").textContent=T("lang");
   el("resetBtn").setAttribute("aria-label", T("reset"));
   el("stepBtn").setAttribute("aria-label", T("stepBtn"));
   el("spdGroup").setAttribute("aria-label", T("speed"));
-  el("graph").setAttribute("aria-label", T("graph"));
   stage.setAttribute("aria-label", T("boardDesc"));
   document.title=T("title");
-  buildOpts(); renderGuide(); buildQuiz(); sync(); themeLabel();
+  buildStrip(); buildOpts(); renderGuide(); buildQuiz(); sync(); themeLabel();
 }
 el("langBtn").addEventListener("click", ()=>{ LANG = LANG==="en" ? "ur" : "en"; applyLang(); });
 
@@ -1183,7 +1233,7 @@ const THEME_KEY="simlab-theme";
 function setTheme(t){
   document.documentElement.dataset.theme=t;
   try { localStorage.setItem(THEME_KEY, t); } catch {}
-  readTheme(); themeLabel(); sync(); draw();
+  themeLabel();
 }
 function themeLabel(){
   const dark=document.documentElement.dataset.theme==="dark";
@@ -1202,18 +1252,32 @@ el("themeBtn").addEventListener("click", ()=> setTheme(document.documentElement.
 const mqReduce=matchMedia("(prefers-reduced-motion: reduce)");
 let REDUCED=mqReduce.matches;
 mqReduce.addEventListener("change", ()=>{ REDUCED=mqReduce.matches; });
+/* One tick of everything that moves. Split out so it can be driven by hand in tests. */
+function tick(dt){
+  if(!REDUCED) TT+=dt;
+  const prev=S.theta;
+  if(S.running) step(dt*S.speed);
+  animate(dt);
+  observe(dt);
+  const camT = S.mode==="eclipse" ? 1 : 0;
+  S.cam = REDUCED || Math.abs(camT-S.cam)<0.002 ? camT : S.cam+(camT-S.cam)*(1-Math.exp(-dt*4));
+  if(S.revealed && S.reveal<1) S.reveal=Math.min(1, S.reveal+dt*2.5);
+  if(dt>0) S.om += ((wrap(S.theta-prev+Math.PI)-Math.PI)/dt - S.om)*Math.min(1, dt*8);
+}
 let last=0, lastDraw=0, lastSync=0;
 document.addEventListener("visibilitychange", ()=>{ last=performance.now(); });
 function frame(now){
   const dt=Math.min(1/30, Math.max(0, (now-last)/1000)); last=now;
-  if(S.running) step(dt*S.speed);
-  animate(dt);
-  observe(dt);
+  tick(dt);
   if(!REDUCED || now-lastDraw>250){ draw(); lastDraw=now; }   // reduced motion: still pictures
-  if(now-lastSync>100){ refreshCalendar(); sync(); lastSync=now; }
+  if(now-lastSync>100){ sync(); lastSync=now; }
   requestAnimationFrame(frame);
 }
-readTheme(); applyLang(); layout();
+/* self-check: the geometry the whole lesson rests on */
+console.assert(phaseIndex(0)===0 && phaseIndex(Math.PI)===4 && litFrac(Math.PI)===1, "phase maths");
+console.assert(eclipseKindAt(0,0)==="solar" && eclipseKindAt(Math.PI,0)==="lunar" && eclipseKindAt(0,1)==="none" && eclipseKindAt(Math.PI,1)==="none", "eclipse maths");
+console.assert(moonPos(Math.PI/2).y > EARTH.y, "waxing Moon passes below Earth (counter-clockwise from the north)");
+applyLang(); layout();
 addEventListener("resize", layout);
 requestAnimationFrame(t=>{ last=t; frame(t); });
 </script>
