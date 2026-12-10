@@ -1,6 +1,7 @@
 import { Hero } from '../components/Hero'
 import { PageMeta } from '../components/PageMeta'
 import { SimulationGrid } from '../components/SimulationGrid'
+import { VrLabsSection } from '../components/VrLabsSection'
 import { simulations } from '../data/simulations'
 import './HomePage.css'
 
@@ -16,6 +17,9 @@ export function HomePage() {
       <Hero />
 
       <div id="main-content" className="home-body">
+        <div className="home-vr">
+          <VrLabsSection />
+        </div>
         <section className="featured" aria-labelledby="labs-heading">
           <header className="section-head">
             <p className="section-kicker">Final PCTB Labs</p>

@@ -21,7 +21,7 @@
   color: #ffd76a;
 }
 
-.vr-section-head h2 {
+.vr-section .vr-section-head h2 {
   margin: 0 0 6px;
   font-size: clamp(1.4rem, 3vw, 1.85rem);
   font-weight: 700;
@@ -29,7 +29,7 @@
   color: #fff;
 }
 
-.vr-section-head p {
+.vr-section .vr-section-head p {
   margin: 0 auto;
   max-width: 600px;
   color: #a9bad0;
