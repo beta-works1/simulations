@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Moon Phases &amp; Eclipses — VR Lab</title>
+<!--
+==========================================================================
+ MOON PHASES & ECLIPSES — VR LAB  ·  Sim 12 (VR)
+ PCTB / SNC Class 8 General Science — Earth and Space
+
+ WebXR + three.js 0.170 (bundled in ./lib, no network needed once loaded).
+ Works in a VR headset browser (Meta Quest, Pico, PC VR via Chrome/Edge)
+ and on an ordinary screen with mouse and keyboard.
+
+ LEARNING OBJECTIVES (same as the 2D lab)
+   1. The Moon makes no light. Exactly half is always lit by the Sun.
+   2. A phase is which slice of that lit half Earth can see — not Earth's shadow.
+   3. Eight phases in a fixed order, ~29.5 days around.
+   4. New = Moon between Sun and Earth. Full = Earth between Sun and Moon.
+   5. Solar eclipse only at new moon; lunar eclipse only at full moon.
+   6. Eclipses are rare because the orbit is tilted.
+
+ ASSETS: deck modelled in Blender (vr/moon-phases/blender, scripts included).
+ Moon: NASA LRO colour + LOLA heights (CGI Moon Kit). Earth: NASA Blue Marble,
+ Black Marble city lights, GEBCO relief. Stars: NASA Deep Star Maps 2020.
+ All NASA imagery is public domain. Clouds are procedural (Blender).
+
+ TEACHER: edit src/config.js (orbit time, sizes, tilt range).
+ Not to scale except in "Real scale". The lever tilt is exaggerated.
+==========================================================================
+-->
+<style>
+  :root { --accent:#1F6FD0; --gold:#ffd76a; --text:#e8eef8; --text2:#9fb2cc; --panel:rgba(8,14,26,.9); --line:rgba(120,180,255,.35); }
+  *,*::before,*::after { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#000; color:var(--text); overflow:hidden;
+    font-family:system-ui,"Segoe UI",Roboto,Arial,sans-serif; }
+  [dir="rtl"] body { font-family:system-ui,"Noto Nastaliq Urdu","Noto Naskh Arabic","Segoe UI",Tahoma,sans-serif; }
+  [hidden] { display:none !important; }
+  #app canvas { display:block; touch-action:none; }
+  #overlay { position:fixed; inset:0; display:grid; place-items:center; padding:16px;
+    background:radial-gradient(ellipse at 30% 20%, rgba(30,60,120,.35), rgba(0,0,0,.75) 70%); z-index:5; }
+  .card { width:min(640px,100%); background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:26px 26px 22px;
+    box-shadow:0 20px 60px rgba(0,0,0,.6); backdrop-filter:blur(8px); }
+  h1 { margin:0 0 6px; font-size:clamp(22px,4vw,30px); line-height:1.2; }
+  .sub { margin:0 0 18px; color:var(--text2); font-size:16px; line-height:1.45; }
+  [dir="rtl"] .sub, [dir="rtl"] .how { line-height:1.95; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .grow { flex:1 1 220px; }
+  button, select { font:inherit; min-height:48px; border-radius:12px; cursor:pointer; }
+  .primary { background:var(--gold); color:#111; border:0; font-weight:800; font-size:18px; padding:0 22px; }
+  .primary:disabled { opacity:.45; cursor:default; }
+  .ghost { background:rgba(30,44,68,.95); color:var(--text); border:1px solid var(--line); font-weight:700; padding:0 18px; }
+  .ghost:disabled { opacity:.45; cursor:default; }
+  select { background:rgba(30,44,68,.95); color:var(--text); border:1px solid var(--line); padding:0 12px; }
+  label { color:var(--text2); font-size:14px; }
+  :focus-visible { outline:3px solid #f7a11a; outline-offset:2px; }
+  .progress { height:6px; background:rgba(255,255,255,.1); border-radius:3px; overflow:hidden; margin:18px 0 8px; }
+  #bar { height:100%; width:4%; background:linear-gradient(90deg,#45d0ff,#ffd76a); transition:width .3s; }
+  #status { min-height:20px; color:var(--text2); font-size:14px; margin:0 0 6px; }
+  .how { color:var(--text2); font-size:13.5px; line-height:1.5; margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line); }
+  .how b { color:var(--text); }
+  .credit { color:#71828C; font-size:12.5px; margin:10px 0 0; }
+  #menuBtn { position:fixed; top:12px; inset-inline-start:12px; z-index:4; min-height:44px; padding:0 14px; }
+  @media (prefers-reduced-motion: reduce) { #bar { transition:none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }
+</script>
+</head>
+<body>
+<div id="app" role="application" aria-label="Moon Phases and Eclipses VR lab"></div>
+<button type="button" class="ghost" id="menuBtn" aria-label="Menu">☰</button>
+
+<div id="overlay">
+  <div class="card">
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="row">
+      <button type="button" class="primary grow" id="vrBtn" disabled data-t="enterVR"></button>
+      <button type="button" class="ghost grow" id="deskBtn" disabled data-t="desktop"></button>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+    <p id="status" aria-live="polite"></p>
+    <div class="row">
+      <label for="quality" data-t="quality"></label>
+      <select id="quality">
+        <option value="std" data-t="qStd"></option>
+        <option value="high" data-t="qHigh"></option>
+      </select>
+      <span class="grow"></span>
+      <button type="button" class="ghost" id="langBtn"></button>
+    </div>
+    <p class="how"><b>VR</b> — <span data-t="howVR"></span><br><b>⌨</b> — <span data-t="howDesk"></span></p>
+    <p class="credit">Moon, Earth and star maps: NASA (public domain). 3D deck: built in Blender. three.js (MIT).</p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

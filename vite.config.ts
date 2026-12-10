@@ -10,7 +10,7 @@ import tailwindcss from '@tailwindcss/vite'
  * never SPA index fallback (dev server).
  */
 function serveStandaloneHtml(): Plugin {
-  const prefixes = ['/final-sims/']
+  const prefixes = ['/final-sims/', '/vr/']
   return {
     name: 'serve-standalone-html',
     configureServer(server) {
@@ -25,7 +25,7 @@ function serveStandaloneHtml(): Plugin {
         }
         const rel = url === '/final-sims' || url === '/final-sims/'
           ? 'final-sims/index.html'
-          : url.slice(1)
+          : url.endsWith('/') ? url.slice(1) + 'index.html' : url.slice(1)
         const filePath = path.join(server.config.root, 'public', rel)
         if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
           next()
@@ -33,6 +33,12 @@ function serveStandaloneHtml(): Plugin {
         }
         const type = filePath.endsWith('.html')
           ? 'text/html; charset=utf-8'
+          : filePath.endsWith('.js')
+            ? 'text/javascript; charset=utf-8'
+          : filePath.endsWith('.jpg')
+            ? 'image/jpeg'
+          : filePath.endsWith('.glb')
+            ? 'model/gltf-binary'
           : filePath.endsWith('.md')
             ? 'text/markdown; charset=utf-8'
             : 'application/octet-stream'
@@ -74,7 +80,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/final-sims\//],
+        navigateFallbackDenylist: [/^\/final-sims\//, /^\/vr(\/|$)/],
+        // VR labs load their own large assets on demand; keep them out of the precache
+        globIgnores: ['vr/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
       },
     }),
