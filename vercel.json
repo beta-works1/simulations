@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!final-sims(?:/|$)|covers(?:/|$)|assets(?:/|$)|icons\\.svg$|favicon\\.svg$|og-image\\.svg$|offline\\.html$).*)",
+      "source": "/((?!final-sims(?:/|$)|vr(?:/|$)|covers(?:/|$)|assets(?:/|$)|icons\\.svg$|favicon\\.svg$|og-image\\.svg$|offline\\.html$).*)",
       "destination": "/index.html"
     }
   ]

@@ -26,3 +26,8 @@ dist-ssr
 # Local PhET reference clones (not for publish)
 .phet-src/
 
+
+# NASA source textures for the VR Moon lab (~600 MB, re-download with vr/moon-phases/urls.txt)
+vr/moon-phases/source-textures/
+vr/moon-phases/blender/*.blend1
+vr/moon-phases/**/__pycache__/
