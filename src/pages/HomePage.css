@@ -449,11 +449,3 @@
   .featured-browse span, .simulation-grid-featured .simulation-list-item, .simulation-grid-featured .simulation-thumbnail::after, .simulation-open > span { transition: none; }
   .simulation-grid-featured .simulation-link:hover .simulation-cover, .simulation-link:hover .simulation-open > span { transform: none; }
 }
-
-/* ---------- VR labs band (above the lab grid) ---------- */
-.home-vr {
-  width: min(1280px, 100%);
-  margin-inline: auto;
-  padding: clamp(2rem, 5vw, 3rem) clamp(1.15rem, 4vw, 3rem) 0;
-}
-.home-vr .vr-section { margin-bottom: 0; }

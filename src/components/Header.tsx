@@ -110,6 +110,7 @@ export function Header({ onSearch }: HeaderProps) {
 
   const navLinks = [
     ['/simulations', 'Final Labs'],
+    ['/vr-labs', 'VR Labs'],
     ['/about', 'About'],
   ].map(([to, label]) => (
     <NavLink

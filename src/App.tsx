@@ -4,6 +4,7 @@ import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { HomePage } from './pages/HomePage'
 import { SimulationsPage } from './pages/SimulationsPage'
+import { VrLabsPage } from './pages/VrLabsPage'
 import { AboutPage } from './pages/AboutPage'
 import './App.css'
 
@@ -58,6 +59,7 @@ function App() {
         <Route element={<CatalogLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/simulations" element={<SimulationsPage />} />
+          <Route path="/vr-labs" element={<VrLabsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route
             path="/play/:id"
